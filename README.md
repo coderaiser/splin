@@ -1,4 +1,4 @@
-# splin [![PyPI version][PyPIIMGURL]][PyPIURL] [![Build Status][BuildStatusIMGURL]][BuildStatusURL] [![Coverage Status][CoverageIMGURL]][CoverageURL]
+# Splin [![PyPI version][PyPIIMGURL]][PyPIURL] [![Build Status][BuildStatusIMGURL]][BuildStatusURL] [![Coverage Status][CoverageIMGURL]][CoverageURL]
 
 [PyPIURL]: https://pypi.org/project/splin "PyPI"
 [PyPIIMGURL]: https://img.shields.io/pypi/v/splin.svg?style=flat
@@ -14,8 +14,6 @@ Code transformer and linter for Python, port of 🐊[Putout](https://github.com/
 ```sh
 pip install splin
 ```
-
-Python 3.11 or newer.
 
 ## Usage
 
@@ -39,7 +37,7 @@ from splin.types import is_call, is_name
 ## CLI
 
 ```sh
-splin --fix --fix-count 4 src/
+splin --fix .
 ```
 
 | Flag | Default | Meaning |

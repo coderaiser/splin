@@ -1,0 +1,185 @@
+from tapify import test
+
+from splin import babel
+
+SOURCE = "x = f(a, b)  # c\ny = t.equal(expected, a)\n"
+
+
+def _calls(source):
+    root = babel.parse(source)
+    found = []
+    babel.traverse(root, {"Call": found.append})
+    return root, found
+
+
+@test("babel: generate returns the source of a parsed tree")
+def _(t):
+    t.equal(babel.generate(babel.parse(SOURCE)), SOURCE)
+    t.end()
+
+
+@test("babel: traverse calls the visitor of each node with that name")
+def _(t):
+    t.equal(len(_calls(SOURCE)[1]), 2)
+    t.end()
+
+
+@test("babel: traverse skips a node with no visitor")
+def _(t):
+    t.equal(len(_calls("x = 1\n")[1]), 0)
+    t.end()
+
+
+@test("babel: path position has a line")
+def _(t):
+    t.equal(_calls(SOURCE)[1][1].position["line"], 2)
+    t.end()
+
+
+@test("babel: path position has a column")
+def _(t):
+    t.equal(_calls(SOURCE)[1][1].position["column"], 4)
+    t.end()
+
+
+@test("babel: a write to a node changes the generated code")
+def _(t):
+    root, calls = _calls(SOURCE)
+    calls[0].node.func.value = "g"
+    t.equal(babel.generate(root), "x = g(a, b)  # c\ny = t.equal(expected, a)\n")
+    t.end()
+
+
+@test("babel: a node reads its own pending change")
+def _(t):
+    _, calls = _calls(SOURCE)
+    calls[0].node.func.value = "g"
+    t.equal(calls[0].node.func.value, "g")
+    t.end()
+
+
+@test("babel: a node reads the value of the source")
+def _(t):
+    _, calls = _calls(SOURCE)
+    t.equal(calls[0].node.func.value, "f")
+    t.end()
+
+
+@test("babel: a list field reads as a list of nodes")
+def _(t):
+    _, calls = _calls(SOURCE)
+    t.equal(calls[0].node.args[1].value.value, "b")
+    t.end()
+
+
+@test("babel: a replace changes the generated code")
+def _(t):
+    root, calls = _calls(SOURCE)
+    calls[0].replace_with(babel.template("g(__a)", {"a": calls[1].node.args[1]}))
+    t.equal(babel.generate(root), "x = g(a)  # c\ny = t.equal(expected, a)\n")
+    t.end()
+
+
+@test("babel: a second replace of one node does not win")
+def _(t):
+    _, calls = _calls(SOURCE)
+    calls[0].replace_with(babel.template("g()"))
+    t.not_ok(calls[0].replace_with(babel.template("h()")))
+    t.end()
+
+
+@test("babel: a replace of a node with a field write does not win")
+def _(t):
+    _, calls = _calls(SOURCE)
+    calls[0].node.func = babel.template("h")
+    t.not_ok(calls[0].replace_with(babel.template("g()")))
+    t.end()
+
+
+@test("babel: a field write after a replace is ignored")
+def _(t):
+    root, calls = _calls(SOURCE)
+    calls[0].replace_with(babel.template("g()"))
+    calls[0].node.func = babel.template("h")
+    t.equal(babel.generate(root), "x = g()  # c\ny = t.equal(expected, a)\n")
+    t.end()
+
+
+@test("babel: is_name compares the fields")
+def _(t):
+    _, calls = _calls(SOURCE)
+    t.ok(babel.is_name(calls[0].node.func, value="f"))
+    t.end()
+
+
+@test("babel: is_name fails for another value")
+def _(t):
+    _, calls = _calls(SOURCE)
+    t.not_ok(babel.is_name(calls[0].node.func, value="g"))
+    t.end()
+
+
+@test("babel: is_call accepts a node")
+def _(t):
+    _, calls = _calls(SOURCE)
+    t.ok(babel.is_call(calls[0].node))
+    t.end()
+
+
+@test("babel: match gives the variables of a template")
+def _(t):
+    _, calls = _calls(SOURCE)
+    t.deep_equal(sorted(babel.match("t.equal(expected, __a)", calls[1].node)), ["a"])
+    t.end()
+
+
+@test("babel: match gives None when the node differs")
+def _(t):
+    _, calls = _calls(SOURCE)
+    t.equal(babel.match("t.equal(expected, __a)", calls[0].node), None)
+    t.end()
+
+
+@test("babel: match uses a placeholder inside an expression")
+def _(t):
+    _, calls = _calls("f(a.b)\n")
+    t.deep_equal(sorted(babel.match("f(__a.b)", calls[0].node)), ["a"])
+    t.end()
+
+
+@test("babel: match keeps the keyword of an argument")
+def _(t):
+    _, calls = _calls("f(x=a)\n")
+    t.deep_equal(sorted(babel.match("f(x=__a)", calls[0].node)), ["a"])
+    t.end()
+
+
+@test("babel: match ignores the spaces of the source")
+def _(t):
+    _, calls = _calls("f( a,b )\n")
+    t.ok(babel.match("f(a, b)", calls[0].node) is not None)
+    t.end()
+
+
+@test("babel: root_name gives the node name of a template")
+def _(t):
+    t.equal(babel.root_name("t.equal(expected, __a)"), "Call")
+    t.end()
+
+
+@test("babel: template puts the source of a variable in the text")
+def _(t):
+    root, calls = _calls("t.equal(expected, a, 'm')\n")
+    variables = babel.match("t.equal(expected, __a, __b)", calls[0].node)
+    calls[0].replace_with(babel.template("t.equal(__a, expected, __b)", variables))
+    t.equal(babel.generate(root), "t.equal(a, expected, 'm')\n")
+    t.end()
+
+
+@test("babel: template puts the source of an expression variable in the text")
+def _(t):
+    root, calls = _calls("f(x.b)\n")
+    variables = babel.match("f(__a.b)", calls[0].node)
+    calls[0].replace_with(babel.template("g(__a)", variables))
+    t.equal(babel.generate(root), "g(x)\n")
+    t.end()

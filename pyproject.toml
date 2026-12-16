@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "coderaiser" }]
-keywords = ["tap", "test", "testing", "test-runner", "supertape"]
+keywords = ["linter", "transformer", "libcst", "putout", "codemod"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
@@ -22,13 +22,12 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "Topic :: Software Development :: Testing",
+    "Topic :: Software Development :: Quality Assurance",
     "Typing :: Typed",
 ]
 dependencies = [
-    "deepdiff>=7.0",
-    "colorama>=0.4; sys_platform == 'win32'",
-    "typing-extensions>=4.4",
+    "libcst>=1.9",
+    "tapify>=0.1.2",
 ]
 
 [project.urls]
@@ -50,24 +49,30 @@ include = ["splin", "README.md", "LICENSE"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = ["README.md"]
+extend-exclude = ["README.md", "**/fixture/**"]
 
 [tool.ruff.lint]
 select = [
-    "E", "F", "I", "UP", "B", "SIM",
+    "TID", "E", "F", "I", "UP", "B", "SIM",
     "RET", "RUF", "PTH", "ARG", "BLE", "C90", "PERF", "PIE", "PL",
     "TRY", "ERA", "T20", "A", "C4", "FURB", "SLF", "TC",
 ]
 ignore = ["B006"]
 
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"libcst".msg = "Import libcst only inside splin.babel"
+"libcst.matchers".msg = "Import libcst.matchers only inside splin.babel"
+"libcst.metadata".msg = "Import libcst.metadata only inside splin.babel"
+
 [tool.ruff.lint.per-file-ignores]
 "*.spec.py" = ["ARG", "SLF", "PLR2004", "PLC0415"]
+"splin/babel/*" = ["TID251", "SLF001"]
 "scripts/*.py" = ["TRY003"]
 
 [tool.coverage.run]
 source = ["splin", "scripts"]
 branch = true
-omit = ["**/*spec.py"]
+omit = ["**/*spec.py", "**/fixture/*"]
 
 [tool.coverage.report]
 fail_under = 100
@@ -85,6 +90,7 @@ python-version = "3.11"
 
 [tool.ty.src]
 include = ["splin", "scripts"]
+exclude = ["**/fixture/**"]
 
 [dependency-groups]
 dev = [
@@ -95,12 +101,12 @@ dev = [
 ]
 
 [tool.poe.tasks]
-"test:no-worker" = "python -m splin 'splin/**/*.spec.py' 'scripts/**/*.spec.py' --no-worker"
-"coverage:run" = "coverage run -m splin 'splin/**/*.spec.py' 'scripts/**/*.spec.py'"
+"test:no-worker" = "python -m tapify 'splin/**/*.spec.py' 'scripts/**/*.spec.py' --no-worker"
+"coverage:run" = "coverage run -m tapify 'splin/**/*.spec.py' 'scripts/**/*.spec.py'"
 "coverage:report" = "coverage report"
 "coverage:lcov" = "coverage lcov -o coverage.lcov"
 "types:project" = "ty check"
-"types:api" = "ty check --error all splin/__init__.pyi splin/_typed_api_example.spec.py"
+"types:api" = "ty check --error all splin/__init__.pyi splin/types/__init__.pyi"
 "lint:check" = "ruff check ."
 "lint:format" = "ruff format --check ."
 "fix:lint:check" = "ruff check --fix ."
@@ -110,7 +116,7 @@ dev = [
 
 [tool.poe.tasks.test]
 help = "Run all specs once"
-cmd = "python -m splin 'splin/**/*.spec.py' 'scripts/**/*.spec.py'"
+cmd = "python -m tapify 'splin/**/*.spec.py' 'scripts/**/*.spec.py'"
 
 [tool.poe.tasks.coverage]
 help = "Run specs with coverage, print the report, fail below the limit"

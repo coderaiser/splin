@@ -2,8 +2,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-from scripts import release
 from tapify import test
+
+from scripts import release
 
 
 def _error(function, *args):

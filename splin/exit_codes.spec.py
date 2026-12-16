@@ -1,37 +1,16 @@
-from tapify import exit_codes, test
+from tapify import test
+
+from splin import exit_codes
 
 
-@test("exit_codes: OK is 0")
+@test("exit_codes: the numbers are the numbers of putout")
 def _(t):
-    t.equal(exit_codes.OK, 0)
+    names = [name for name in vars(exit_codes) if name.isupper()]
+    t.deep_equal([getattr(exit_codes, name) for name in names], list(range(16)))
     t.end()
 
 
-@test("exit_codes: FAIL is 1")
+@test("exit_codes: INVALID_OPTION is 7")
 def _(t):
-    t.equal(exit_codes.FAIL, 1)
-    t.end()
-
-
-@test("exit_codes: WAS_STOP is 2")
-def _(t):
-    t.equal(exit_codes.WAS_STOP, 2)
-    t.end()
-
-
-@test("exit_codes: UNHANDLED is 3")
-def _(t):
-    t.equal(exit_codes.UNHANDLED, 3)
-    t.end()
-
-
-@test("exit_codes: INVALID_OPTION is 4")
-def _(t):
-    t.equal(exit_codes.INVALID_OPTION, 4)
-    t.end()
-
-
-@test("exit_codes: SKIPPED is 5")
-def _(t):
-    t.equal(exit_codes.SKIPPED, 5)
+    t.equal(exit_codes.INVALID_OPTION, 7)
     t.end()

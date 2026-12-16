@@ -1,0 +1,62 @@
+import os
+import tempfile
+from contextlib import contextmanager
+from pathlib import Path
+
+from tapify import test
+
+from splin.cli.get_files import get_files
+
+
+def _names(arguments):
+    return [str(path) for path in get_files(arguments)]
+
+
+@contextmanager
+def _project():
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        (Path(directory) / "pkg").mkdir()
+        (Path(directory) / "pkg" / "a.py").write_text("")
+        (Path(directory) / "b.py").write_text("")
+        (Path(directory) / "b.txt").write_text("")
+        try:
+            yield
+        finally:
+            os.chdir(previous)
+
+
+@test("get_files: a directory gives its python files")
+def _(t):
+    with _project():
+        t.deep_equal(_names(["pkg"]), ["pkg/a.py"])
+    t.end()
+
+
+@test("get_files: a file gives itself")
+def _(t):
+    with _project():
+        t.deep_equal(_names(["b.txt"]), ["b.txt"])
+    t.end()
+
+
+@test("get_files: a glob gives the matches")
+def _(t):
+    with _project():
+        t.deep_equal(_names(["*.py"]), ["b.py"])
+    t.end()
+
+
+@test("get_files: a path is not repeated")
+def _(t):
+    with _project():
+        t.deep_equal(_names(["b.py", "*.py"]), ["b.py"])
+    t.end()
+
+
+@test("get_files: no match gives no file")
+def _(t):
+    with _project():
+        t.deep_equal(_names(["nothing"]), [])
+    t.end()

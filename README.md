@@ -7,7 +7,7 @@
 [CoverageURL]: https://coveralls.io/github/coderaiser/splin?branch=master
 [CoverageIMGURL]: https://coveralls.io/repos/coderaiser/splin/badge.svg?branch=master&service=github
 
-TAP-compatible test runner for Python, port of 📼[Supertape](https://github.com/coderaiser/supertape).
+Code transformer and linter for Python, port of 🐊[Putout](https://github.com/coderaiser/putout). It uses [libcst](https://libcst.readthedocs.io), so it keeps the format and the comments of the code.
 
 ## Install
 
@@ -15,181 +15,97 @@ TAP-compatible test runner for Python, port of 📼[Supertape](https://github.co
 pip install splin
 ```
 
-Or add it to a project as a development dependency:
-
-```sh
-uv add --dev splin
-```
-
 Python 3.11 or newer.
 
 ## Usage
 
-Write a spec file:
+```py
+from splin import splin
+from splin.plugins import tapify
+
+code, places = splin(source, fix=True, plugins=[tapify])
+```
+
+- `fix` is off by default. In check mode, `code` is the input source.
+- `fix_count` is the count of fix rounds. The default is 1.
+- A place is `Place(rule, message, position)`. `position` has `line` and `column`.
+
+Type helpers live in `splin.types`. The root does not export them:
 
 ```py
-# math.spec.py
-from splin import test
-
-
-@test('math: adds numbers')
-def _(t):
-    t.equal(1 + 1, 2)
-    t.end()
+from splin.types import is_call, is_name
 ```
 
-Run it:
+## CLI
 
 ```sh
-splin '**/*.spec.py'
+splin --fix --fix-count 4 src/
 ```
 
-Exit codes follow supertape exactly:
+| Flag | Default | Meaning |
+|------|---------|---------|
+| `-h`, `--help` | off | print the help |
+| `-v`, `--version` | off | print the version |
+| `--fix` | off | apply the fixes |
+| `--fix-count` | 4 | count of fix rounds |
+| `--plugins` | `tapify` | comma-separated plugins |
 
 | Code | Meaning |
 |------|---------|
-| `0` | all passed |
-| `1` | failures |
-| `2` | stopped by user |
-| `3` | unhandled error |
-| `4` | invalid CLI option |
-| `5` | skipped tests found (`TAPIFY_CHECK_SKIPPED=1`) |
+| `0` | no place |
+| `1` | places stay |
+| `3` | no files |
+| `7` | invalid option |
+| `8` | cannot load a plugin |
+| `13` | unhandled error, for example a syntax error |
 
-## Formatters
+The table of all codes is in `splin/exit_codes.py`.
 
-`tap`, `fail`, `short`, `progress-bar` (default), `json-lines`. Select with
-`-f/--format`. On CI the default is `tap`.
+## Plugins
 
-A custom formatter is a module with a `create_formatter()` function. The
-function returns an object that implements `splin.formatter.protocol.Formatter`.
-Each hook receives one event from `splin.formatter.event`. A hook returns
-the text to write, or `None`. Register the module in the `splin.formatter`
-entry-point group.
+### tapify
 
-## Environment variables
+| Rule | README | Description |
+|------|--------|-------------|
+| `tapify/switch-expected-with-result` | [📖](splin/plugins/tapify/switch_expected_with_result/README.md) | `t.equal(expected, a)` becomes `t.equal(a, expected)` |
 
-| Variable | Default | Controls |
-|----------|---------|----------|
-| `TAPIFY_TIMEOUT` | `3000` | per-test timeout (ms) |
-| `TAPIFY_CHECK_DUPLICATES` | `1` | duplicate test-name validation |
-| `TAPIFY_CHECK_SCOPES` | `1` | `scope: subject` name validation |
-| `TAPIFY_CHECK_ASSERTIONS_COUNT` | `1` | one assertion per test |
-| `TAPIFY_CHECK_SKIPPED` | `0` | non-zero exit on skipped tests |
-| `TAPIFY_PROGRESS_BAR` | unset | force bar on (`1`) / off (`0`) |
-| `TAPIFY_PROGRESS_BAR_MIN` | `100` | minimum test count that shows the bar |
-| `TAPIFY_PROGRESS_BAR_COLOR` | `#f9d472` | color of the bar |
-| `TAPIFY_PROGRESS_BAR_STACK` | `1` | show the stack of a failure in the bar output |
-| `CI` | unset | truthy → tap format, bar disabled |
+## Write a rule
 
-A sync test that runs past its timeout keeps its thread alive until the
-process exits. Python cannot stop a thread, so the timeout stops reporting
-the result but does not kill the thread.
-
-## Operators
-
-Every test receives `t`. By default a test has exactly one assertion and
-ends with `t.end()`, so each snippet below is the body of its own test.
-
-### `t.ok(value, message)` / `t.not_ok(value, message)`
-
-Pass when the value is truthy / falsy.
+A rule is a directory with `__init__.py`, `README.md`, `<rule>.spec.py` and `fixture/`.
+A Replacer exports `report()`, `replace()` and optional `match()`:
 
 ```py
-t.ok([1], 'list is not empty')
-t.not_ok('', 'string is empty')
+def report():
+    return '"result" should be before "expected"'
+
+
+def replace():
+    return {"t.equal(expected, __a)": "t.equal(__a, expected)"}
 ```
 
-### `t.equal(result, expected, message)` / `t.not_equal(...)`
-
-Compare with `==` and require the same type, so `1` and `1.0` are not equal.
-Use it for scalars and for values that already compare well with `==`.
+A name that starts with `__` is a placeholder. Test it with `splin.test`, which uses [tapify](https://github.com/coderaiser/tapify):
 
 ```py
-t.equal(1 + 1, 2)         # pass
-t.equal(1, 1.0)           # fail: int is not float
-t.not_equal(1, 1.0)       # pass
-```
+from splin.plugins.tapify import switch_expected_with_result as rule
+from splin.test import create_test
 
-### `t.deep_equal(result, expected, message)` / `t.not_deep_equal(...)`
-
-Compare structures. The types must match at every level, and a failure prints
-a diff.
-
-```py
-t.deep_equal({'a': [1, 2]}, {'a': [1, 2]})   # pass
-t.deep_equal([1, 2], [1, 2.0])               # fail: 2 is not 2.0
-t.not_deep_equal([1, 2], [1, 2.0])           # pass
-```
-
-`t.equal([1, 2], [1, 2.0])` passes because `==` ignores the types inside
-a list. Use `deep_equal` when they matter.
-
-### `t.match(text, pattern, message)` / `t.not_match(...)`
-
-Search `text` with a regular expression. `pattern` is a `str` or a compiled
-`re.Pattern`. The pattern does not have to cover the whole text. An invalid
-pattern fails the assertion.
-
-```py
-t.match('splin 0.1.1', r'\d+\.\d+')
-t.match('Hello', re.compile('hello', re.I))
-t.not_match('splin', r'\d')
-```
-
-### `t.pass_(message)` / `t.fail(message)`
-
-Pass or fail without a condition. `pass` is a Python keyword, so the
-operator is named `pass_`.
-
-```py
-t.pass_('reached')
-t.fail('not implemented')
-```
-
-`t.fail` also accepts an exception. The report then shows its traceback.
-
-```py
-try:
-    run()
-except ValueError as e:
-    t.fail(e)
-```
-
-### `t.comment(message)`
-
-Print a line to the report. It is not an assertion and does not count
-toward the one-assertion limit.
-
-```py
-t.comment('slow path')
-t.ok(True)
-```
-
-### `t.end()`
-
-Finish the test. It is not an assertion. Calling it twice, or running an
-assertion after it, fails the test.
-
-### Custom operators
-
-`test.extend` returns a new `test` function with extra operators. Each
-operator is built from a factory that receives the built-in operators and
-returns the function to call. Return the result of a built-in operator to
-get its report for free.
-
-```py
-from splin import test
-
-ext = test.extend({
-    'pos': lambda ops: lambda x: ops['ok'](x > 0, 'should be positive'),
-})
+test = create_test(__file__, rule)
 
 
-@ext('math: positive')
+@test("tapify/switch-expected-with-result: transform")
 def _(t):
-    t.pos(5)
+    t.transform("switch")
     t.end()
 ```
+
+Operators: `report`, `no_report`, `transform`, `no_transform`. A fixture pair is `fixture/<name>.py` and `fixture/<name>-fix.py`. `UPDATE=1` writes the `-fix` files again.
+
+## Rules for the code of splin
+
+- Only `splin.babel` imports `libcst`. The spec `boundaries.spec.py` and the ruff rule `TID251` enforce this.
+- The source has no comments. The spec `no_comments.spec.py` enforces this.
+- Every export of `babel` and `types` has a user. The spec `used.spec.py` enforces this.
+- Coverage is 100% for lines and branches.
 
 ## Development
 

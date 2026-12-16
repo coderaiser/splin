@@ -1,0 +1,3 @@
+from typing import Any
+
+def replace_with(path: Any, node: Any) -> bool: ...

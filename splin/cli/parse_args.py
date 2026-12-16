@@ -1,41 +1,26 @@
 import argparse
-import sys
 
-from tapify import config, exit_codes
-
-_VALID_FORMATS = ("tap", "fail", "short", "progress-bar", "json-lines", "json-lines-fail")
+DEFAULT_FIX_COUNT = 4
+DEFAULT_PLUGINS = "tapify"
 
 
-def _default_format() -> str:
-    return "tap" if config.is_ci() else "progress-bar"
+class InvalidOptionError(Exception):
+    pass
 
 
-def _add_check(parser: argparse.ArgumentParser, short: str, name: str, default: bool) -> None:
-    """Add `-x/--name` to turn a check on and `--no-name` to turn it off."""
-    parser.add_argument(
-        short,
-        f"--{name}",
-        action=argparse.BooleanOptionalAction,
-        default=default,
-    )
+class _Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise InvalidOptionError(message)
 
 
-def parse_args(argv=None):
-    p = argparse.ArgumentParser(prog="tapify", add_help=False)
-    p.add_argument("-h", "--help", action="store_true")
-    p.add_argument("-v", "--version", action="store_true")
-    p.add_argument("-f", "--format", default=_default_format())
-    p.add_argument("-r", "--require", action="append", default=[], metavar="MODULE")
-    _add_check(p, "-d", "check-duplicates", config.check_duplicates())
-    _add_check(p, "-s", "check-scopes", config.check_scopes())
-    _add_check(p, "-a", "check-assertions-count", config.check_assertions_count())
-    p.add_argument("--worker", action=argparse.BooleanOptionalAction, default=True)
-    p.add_argument("--dry-run", action="store_true")
-    p.add_argument("patterns", nargs="*")
-    args = p.parse_args(argv if argv is not None else sys.argv[1:])
-
-    if args.format not in _VALID_FORMATS:
-        sys.stderr.write(f"tapify: unknown format {args.format!r}\n")
-        sys.exit(exit_codes.INVALID_OPTION)
-
+def parse_args(argv):
+    parser = _Parser(prog="splin", add_help=False)
+    parser.add_argument("-h", "--help", action="store_true")
+    parser.add_argument("-v", "--version", action="store_true")
+    parser.add_argument("--fix", action="store_true")
+    parser.add_argument("--fix-count", type=int, default=DEFAULT_FIX_COUNT)
+    parser.add_argument("--plugins", default=DEFAULT_PLUGINS)
+    parser.add_argument("paths", nargs="*")
+    args = parser.parse_intermixed_args(argv)
+    args.plugins = [name for name in args.plugins.split(",") if name]
     return args

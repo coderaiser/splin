@@ -1,14 +1,11 @@
 from splin import babel
+from splin.compare import compare, match, root_name
 
 __all__ = ["bind", "compare", "extract", "remove", "replace_with", "traverse"]
 
 
 def extract(node, template):
-    return babel.match(template, getattr(node, "node", node))
-
-
-def compare(node, template):
-    return extract(node, template) is not None
+    return match(template, getattr(node, "node", node))
 
 
 def remove(path):
@@ -24,10 +21,10 @@ def _bind_one(key, visitor):
         return {key: visitor}
 
     def visit(path):
-        if babel.match(key, path.node) is not None:
+        if match(key, path.node) is not None:
             visitor(path)
 
-    return {babel.root_name(key): visit}
+    return {root_name(key): visit}
 
 
 def bind(visitors):

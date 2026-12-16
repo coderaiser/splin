@@ -15,7 +15,7 @@ ALLOWED = {
     "compare": {"babel"},
     "exit_codes": set(),
     "loader": set(),
-    "operator": {"babel"},
+    "operator": {"babel", "compare"},
     "plugins": {"", "operator", "types"},
     "runner": {"babel", "compare", "traverser", "loader", "operator"},
     "test": {""},

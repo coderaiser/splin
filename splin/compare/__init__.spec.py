@@ -25,3 +25,15 @@ def _(t):
 def _(t):
     t.equal(compare.root_name("f(__a)"), "Call")
     t.end()
+
+
+@test("compare: compare gives True when the template matches")
+def _(t):
+    t.ok(compare.compare(_call("f(1)\n"), "f(__a)"))
+    t.end()
+
+
+@test("compare: compare gives False for another node")
+def _(t):
+    t.not_ok(compare.compare(_call("f(1)\n"), "g(__a)"))
+    t.end()

@@ -1,7 +1,7 @@
 import os
 import tempfile
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 
 import tapify
 from tapify import test
@@ -37,6 +37,23 @@ def _operator(directory, name):
 def _(t):
     plugin = _plugin_of(_rule())
     t.deep_equal((plugin.name, sorted(plugin.rules)), ("demo", ["swap-f"]))
+    t.end()
+
+
+@test("test_module: a plugin is used as it is")
+def _(t):
+    plugin = SimpleNamespace(name="demo", rules={"swap-f": _rule()})
+    t.ok(_plugin_of(plugin) is plugin)
+    t.end()
+
+
+@test("test_module: transform makes more than one pass")
+def _(t):
+    directory = _fixture("f(f(1))\n", "g(g(1))\n")
+    t.deep_equal(
+        _operator(directory, "transform")("a"),
+        ("g(g(1))\n", "g(g(1))\n"),
+    )
     t.end()
 
 

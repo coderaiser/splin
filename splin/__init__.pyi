@@ -19,7 +19,7 @@ def splin(
     *,
     fix: bool = False,
     plugins: Sequence[Any] = (),
-    fix_count: int = 1,
+    fix_count: int = 4,
 ) -> tuple[str, list[Place]]: ...
 def template(
     text: str, variables: dict[str, Any] | None = None, *, statement: bool = False

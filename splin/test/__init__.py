@@ -8,8 +8,13 @@ from splin import splin
 
 __all__ = ["create_test"]
 
+FIX_COUNT = 4
 
-def _plugin_of(rule):
+
+def _plugin_of(target):
+    if hasattr(target, "rules"):
+        return target
+    rule = target
     *_, plugin_name, rule_name = rule.__name__.split(".")
     return SimpleNamespace(name=plugin_name, rules={rule_name.replace("_", "-"): rule})
 
@@ -32,7 +37,7 @@ def _operators(directory, plugin):
     def transform(ops):
         def operator(name):
             source = _read(directory, f"{name}.py")
-            code, _ = splin(source, fix=True, plugins=[plugin])
+            code, _ = splin(source, fix=True, plugins=[plugin], fix_count=FIX_COUNT)
             if os.environ.get("UPDATE") == "1":
                 (directory / "fixture" / f"{name}-fix.py").write_text(code)
             return ops["equal"](code, _read(directory, f"{name}-fix.py"))
@@ -42,7 +47,7 @@ def _operators(directory, plugin):
     def no_transform(ops):
         def operator(name):
             source = _read(directory, f"{name}.py")
-            code, _ = splin(source, fix=True, plugins=[plugin])
+            code, _ = splin(source, fix=True, plugins=[plugin], fix_count=FIX_COUNT)
             return ops["equal"](code, source)
 
         return operator
@@ -55,6 +60,6 @@ def _operators(directory, plugin):
     }
 
 
-def create_test(spec_file, rule):
-    operators = _operators(Path(spec_file).parent, _plugin_of(rule))
+def create_test(spec_file, target):
+    operators = _operators(Path(spec_file).parent, _plugin_of(target))
     return tapify.test.extend(operators)

@@ -4,6 +4,7 @@ Rules for tapify test files.
 
 ## Rules
 
+- ✅ [add-t-end](#add-t-end)
 - ✅ [apply-assertions-order](#apply-assertions-order)
 - ✅ [apply-dedent](#apply-dedent)
 - ✅ [convert-deep-equal-to-equal](#convert-deep-equal-to-equal)
@@ -12,6 +13,7 @@ Rules for tapify test files.
 - ✅ [convert-equal-to-ok](#convert-equal-to-ok)
 - ✅ [convert-no-error-to-not-ok](#convert-no-error-to-not-ok)
 - ✅ [convert-ok-to-not-ok](#convert-ok-to-not-ok)
+- ✅ [extract-result-from-assertion](#extract-result-from-assertion)
 - ✅ [remove-default-messages](#remove-default-messages)
 - ✅ [remove-only](#remove-only)
 - ✅ [remove-skip](#remove-skip)
@@ -27,6 +29,37 @@ The default config turns the plugin on for `*.spec.py` files:
 ```toml
 [match]
 "*.spec.py" = { "tapify" = "on" }
+```
+
+## add-t-end
+> Add the missing 't.end()'
+
+### ❌ Incorrect
+
+```py
+@test("a: b")
+def _(t):
+    t.equal(1, 1)
+
+
+@test.only("c: d", timeout=1)
+def _(t):
+    t.ok(1)
+```
+
+### ✅ Correct
+
+```py
+@test("a: b")
+def _(t):
+    t.equal(1, 1)
+    t.end()
+
+
+@test.only("c: d", timeout=1)
+def _(t):
+    t.ok(1)
+    t.end()
 ```
 
 ## apply-assertions-order
@@ -169,6 +202,29 @@ t.ok(a == None)
 ```py
 t.not_ok(a)
 t.not_ok(a)
+```
+
+## extract-result-from-assertion
+> Extract the inline expression from the assertion
+
+### ❌ Incorrect
+
+```py
+def f(t):
+    t.equal(g(1), 2)
+    t.deep_equal(a, [1, 2])
+    t.end()
+```
+
+### ✅ Correct
+
+```py
+def f(t):
+    result = g(1)
+    t.equal(result, 2)
+    expected = [1, 2]
+    t.deep_equal(a, expected)
+    t.end()
 ```
 
 ## remove-default-messages

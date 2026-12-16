@@ -4,12 +4,15 @@ from splin.babel import (
     is_expr,
     is_float,
     is_import,
+    is_indented_block,
     is_integer,
     is_list,
     is_name,
     is_simple_statement_line,
     is_simple_string,
+    is_trailing_whitespace,
     is_tuple,
+    simple_whitespace,
 )
 
 __all__ = [
@@ -18,10 +21,13 @@ __all__ = [
     "is_expr",
     "is_float",
     "is_import",
+    "is_indented_block",
     "is_integer",
     "is_list",
     "is_name",
     "is_simple_statement_line",
     "is_simple_string",
+    "is_trailing_whitespace",
     "is_tuple",
+    "simple_whitespace",
 ]

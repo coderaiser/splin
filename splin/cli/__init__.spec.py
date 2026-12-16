@@ -202,3 +202,10 @@ def _(t):
         sys.argv = saved
     t.equal(code, 0)
     t.end()
+
+
+@test("cli: a file that the config ignores is not linted")
+def _(t):
+    files = {"a.spec.py": SOURCE, ".splin.toml": 'ignore = ["a.*"]'}
+    t.equal(_run(["a.spec.py"], files)[0], exit_codes.NO_FILES)
+    t.end()

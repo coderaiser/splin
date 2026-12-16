@@ -80,6 +80,12 @@ plugins = ["tapify"]
 "*.spec.py" = { "tapify" = "on" }
 ```
 
+`ignore` is a list of globs. A file that matches is not linted:
+
+```toml
+ignore = ["**/fixture/**"]
+```
+
 Environment: `SPLIN_FORMATTER` sets the formatter. `SPLIN_PROGRESS_BAR=0` turns the bar off. With `CI` set, the default formatter is `stream`.
 
 ## Plugins
@@ -88,6 +94,7 @@ Environment: `SPLIN_FORMATTER` sets the formatter. `SPLIN_PROGRESS_BAR=0` turns 
 
 | Rule | README | Description |
 |------|--------|-------------|
+| `tapify/add-t-end` | [📖](splin/plugins/tapify/add_t_end/README.md) | Add the missing `t.end()` to a test |
 | `tapify/apply-assertions-order` | [📖](splin/plugins/tapify/apply_assertions_order/README.md) | Move a statement after the last assertion before `t.end()` |
 | `tapify/apply-dedent` | [📖](splin/plugins/tapify/apply_dedent/README.md) | `dedent('abc')` becomes `'abc'` |
 | `tapify/convert-deep-equal-to-equal` | [📖](splin/plugins/tapify/convert_deep_equal_to_equal/README.md) | `t.deep_equal(a, 5)` becomes `t.equal(a, 5)` |
@@ -96,6 +103,7 @@ Environment: `SPLIN_FORMATTER` sets the formatter. `SPLIN_PROGRESS_BAR=0` turns 
 | `tapify/convert-equal-to-ok` | [📖](splin/plugins/tapify/convert_equal_to_ok/README.md) | `t.equal(a, True)` becomes `t.ok(a)` |
 | `tapify/convert-no-error-to-not-ok` | [📖](splin/plugins/tapify/convert_no_error_to_not_ok/README.md) | `t.no_error(error)` becomes `t.not_ok(error)` |
 | `tapify/convert-ok-to-not-ok` | [📖](splin/plugins/tapify/convert_ok_to_not_ok/README.md) | `t.ok(not a)` becomes `t.not_ok(a)` |
+| `tapify/extract-result-from-assertion` | [📖](splin/plugins/tapify/extract_result_from_assertion/README.md) | `t.equal(f(1), 2)` becomes `result = f(1)` and `t.equal(result, 2)` |
 | `tapify/remove-default-messages` | [📖](splin/plugins/tapify/remove_default_messages/README.md) | `t.ok(a, 'should be truthy')` becomes `t.ok(a)` |
 | `tapify/remove-only` | [📖](splin/plugins/tapify/remove_only/README.md) | `@test.only('a: b')` becomes `@test('a: b')` |
 | `tapify/remove-skip` | [📖](splin/plugins/tapify/remove_skip/README.md) | `@test.skip('a: b')` becomes `@test('a: b')` |
@@ -103,6 +111,16 @@ Environment: `SPLIN_FORMATTER` sets the formatter. `SPLIN_PROGRESS_BAR=0` turns 
 | `tapify/remove-useless-prefix` | [📖](splin/plugins/tapify/remove_useless_prefix/README.md) | `tapify.test(...)` becomes `test(...)` |
 | `tapify/remove-useless-t-end` | [📖](splin/plugins/tapify/remove_useless_t_end/README.md) | Remove the second `t.end()` of a test |
 | `tapify/switch-expected-with-result` | [📖](splin/plugins/tapify/switch_expected_with_result/README.md) | `t.equal(expected, a)` becomes `t.equal(a, expected)` |
+
+### splin
+
+The rules of this plugin are off by default.
+
+| Rule | README | Default | Description |
+|------|--------|---------|-------------|
+| `splin/remove-comments` | [📖](splin/plugins/splin/remove_comments/README.md) | off | Delete every comment |
+
+splin lints itself. The `.splin.toml` of this repository turns `splin/remove-comments` on. `poe lint` runs `python -m splin .` before `ruff`. `poe fix:lint` runs `python -m splin --fix .` first.
 
 ## Write a rule
 

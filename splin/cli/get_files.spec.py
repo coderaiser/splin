@@ -21,6 +21,10 @@ def _project():
         (Path(directory) / "pkg" / "a.py").write_text("")
         (Path(directory) / "b.py").write_text("")
         (Path(directory) / "b.txt").write_text("")
+        (Path(directory) / "pkg" / "__pycache__").mkdir()
+        (Path(directory) / "pkg" / "__pycache__" / "c.py").write_text("")
+        (Path(directory) / ".hidden").mkdir()
+        (Path(directory) / ".hidden" / "d.py").write_text("")
         try:
             yield
         finally:
@@ -59,4 +63,11 @@ def _(t):
 def _(t):
     with _project():
         t.deep_equal(_names(["nothing"]), [])
+    t.end()
+
+
+@test("get_files: a directory skips hidden directories and __pycache__")
+def _(t):
+    with _project():
+        t.deep_equal(_names(["."]), ["b.py", "pkg/a.py"])
     t.end()

@@ -264,3 +264,63 @@ def _(t):
     _, calls = _calls("f(a)\n")
     t.equal(hash(calls[0].node.args[0]), hash(calls[0].node.args[0]))
     t.end()
+
+
+@test("babel: template with statement builds a statement")
+def _(t):
+    root = babel.parse("x = 1\n")
+    found = []
+    babel.traverse(root, {"SimpleStatementLine": found.append})
+    found[0].replace_with(babel.template("t.end()", statement=True))
+    t.equal(babel.generate(root), "t.end()\n")
+    t.end()
+
+
+@test("babel: a nested change survives a moved node")
+def _(t):
+    root, calls = _calls("f(a)\ng(b)\n")
+    block = root.body
+    calls[0].node.args[0].value.value = "z"
+    root.body = [block[1], block[0]]
+    t.equal(babel.generate(root), "g(b)\nf(z)\n")
+    t.end()
+
+
+@test("babel: a path knows its parent")
+def _(t):
+    root = babel.parse("f(a)\n")
+    found = []
+    babel.traverse(root, {"Name": found.append})
+    t.equal(found[0].parent.node.func.value, "f")
+    t.end()
+
+
+@test("babel: remove deletes a node from its list")
+def _(t):
+    root = babel.parse("x = 1\ny = 2\n")
+    found = []
+    babel.traverse(root, {"SimpleStatementLine": found.append})
+    found[0].remove()
+    t.equal(babel.generate(root), "y = 2\n")
+    t.end()
+
+
+@test("babel: a second remove of one node does not win")
+def _(t):
+    root = babel.parse("x = 1\n")
+    found = []
+    babel.traverse(root, {"SimpleStatementLine": found.append})
+    found[0].remove()
+    t.not_ok(found[0].remove())
+    t.end()
+
+
+@test("babel: simple_whitespace builds a node for a field")
+def _(t):
+    root = babel.parse("x = 1  # c\n")
+    found = []
+    babel.traverse(root, {"TrailingWhitespace": found.append})
+    found[0].node.comment = None
+    found[0].node.whitespace = babel.simple_whitespace()
+    t.equal(babel.generate(root), "x = 1\n")
+    t.end()

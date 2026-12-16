@@ -1,4 +1,5 @@
 from splin.plugins.tapify import (
+    add_t_end,
     apply_assertions_order,
     apply_dedent,
     convert_deep_equal_to_equal,
@@ -7,6 +8,7 @@ from splin.plugins.tapify import (
     convert_equal_to_ok,
     convert_no_error_to_not_ok,
     convert_ok_to_not_ok,
+    extract_result_from_assertion,
     remove_default_messages,
     remove_only,
     remove_skip,
@@ -19,6 +21,7 @@ from splin.plugins.tapify import (
 name = "tapify"
 
 rules = {
+    "add-t-end": add_t_end,
     "apply-assertions-order": apply_assertions_order,
     "apply-dedent": apply_dedent,
     "convert-deep-equal-to-equal": convert_deep_equal_to_equal,
@@ -27,6 +30,7 @@ rules = {
     "convert-equal-to-ok": convert_equal_to_ok,
     "convert-no-error-to-not-ok": convert_no_error_to_not_ok,
     "convert-ok-to-not-ok": convert_ok_to_not_ok,
+    "extract-result-from-assertion": extract_result_from_assertion,
     "remove-default-messages": remove_default_messages,
     "remove-only": remove_only,
     "remove-skip": remove_skip,

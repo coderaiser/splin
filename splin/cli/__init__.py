@@ -8,7 +8,7 @@ from splin.babel import ParseError
 from splin.cli.get_files import get_files
 from splin.cli.parse_args import InvalidOptionError, parse_args
 from splin.cli.runner import Context, run_files
-from splin.config import ConfigError, load
+from splin.config import ConfigError, is_ignored, load
 from splin.formatter import UnknownFormatterError, create_formatter
 
 HELP = """Usage: splin [options] [path]
@@ -60,6 +60,10 @@ def _run(args, files, out, err):
     except ConfigError as error:
         err.write(f"{error}\n")
         return exit_codes.INVALID_CONFIG
+    if config is not None:
+        files = [path for path in files if not is_ignored(config, path)]
+    if not files:
+        return exit_codes.NO_FILES
     try:
         formatter = create_formatter(_formatter_name(args), stream=err)
     except UnknownFormatterError as error:

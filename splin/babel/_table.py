@@ -1,6 +1,8 @@
 import libcst as cst
 import libcst.metadata as meta
 
+REMOVE = object()
+
 
 class Table:
     def __init__(self, module):
@@ -25,6 +27,12 @@ class Table:
         self.changes[id(node)] = new_node
         return True
 
+    def remove(self, node):
+        if id(node) in self.changes:
+            return False
+        self.changes[id(node)] = REMOVE
+        return True
+
     def position(self, node):
         if self._positions is None:
             wrapper = meta.MetadataWrapper(self.module, unsafe_skip_copy=True)
@@ -37,11 +45,22 @@ class Apply(cst.CSTTransformer):
     def __init__(self, changes):
         super().__init__()
         self.changes = changes
+        self.updated = {}
+
+    def _resolve(self, value):
+        if isinstance(value, list):
+            return [self._resolve(item) for item in value]
+        return self.updated.get(id(value), value)
 
     def on_leave(self, original_node, updated_node):
         change = self.changes.get(id(original_node))
-        if change is None:
-            return updated_node
+        if change is REMOVE:
+            return cst.RemoveFromParent()
+        result = updated_node
         if isinstance(change, dict):
-            return updated_node.with_changes(**change)
-        return change
+            fields = {name: self._resolve(value) for name, value in change.items()}
+            result = updated_node.with_changes(**fields)
+        elif change is not None:
+            result = change
+        self.updated[id(original_node)] = result
+        return result

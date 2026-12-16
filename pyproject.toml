@@ -107,8 +107,10 @@ dev = [
 "coverage:lcov" = "coverage lcov -o coverage.lcov"
 "types:project" = "ty check"
 "types:api" = "ty check --error all splin/__init__.pyi splin/types/__init__.pyi"
+"lint:splin" = "python -m splin ."
 "lint:check" = "ruff check ."
 "lint:format" = "ruff format --check ."
+"fix:lint:splin" = "python -m splin --fix ."
 "fix:lint:check" = "ruff check --fix ."
 "fix:lint:format" = "ruff format ."
 "release:check" = ["lint", "coverage", "types"]
@@ -128,11 +130,11 @@ sequence = ["types:project", "types:api"]
 
 [tool.poe.tasks.lint]
 help = "Check code style and errors, do not change files"
-sequence = ["lint:check", "lint:format"]
+sequence = ["lint:splin", "lint:check", "lint:format"]
 
 [tool.poe.tasks."fix:lint"]
 help = "Fix code style and errors, format the code"
-sequence = ["fix:lint:check", "fix:lint:format"]
+sequence = ["fix:lint:splin", "fix:lint:check", "fix:lint:format"]
 ignore_fail = "return_non_zero"
 
 [tool.poe.tasks.patch]

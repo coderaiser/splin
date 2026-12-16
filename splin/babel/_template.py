@@ -14,15 +14,20 @@ def _code(node):
     return _MODULE.code_for_node(node)
 
 
-def template(text, variables=None):
+def _parse(code, statement):
+    if statement:
+        return cst.parse_statement(code)
+    try:
+        return cst.parse_expression(code)
+    except cst.ParserSyntaxError:
+        return cst.parse_statement(code)
+
+
+def template(text, variables=None, *, statement=False):
     variables = variables or {}
 
     def substitute(found):
         return _code(variables[found.group(1)])
 
-    code = _PLACEHOLDER.sub(substitute, text)
-    try:
-        node = cst.parse_expression(code)
-    except cst.ParserSyntaxError:
-        node = cst.parse_statement(code)
+    node = _parse(_PLACEHOLDER.sub(substitute, text), statement)
     return Draft(node, Table(None))

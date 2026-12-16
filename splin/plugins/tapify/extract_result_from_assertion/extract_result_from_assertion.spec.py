@@ -1,0 +1,52 @@
+from splin.plugins.tapify import extract_result_from_assertion as rule
+from splin.test import create_test
+
+test = create_test(__file__, rule)
+
+
+@test("tapify/extract-result-from-assertion: report")
+def _(t):
+    t.report("extract_result_from_assertion", [rule.report()] * 2)
+    t.end()
+
+
+@test("tapify/extract-result-from-assertion: transform")
+def _(t):
+    t.transform("extract_result_from_assertion")
+    t.end()
+
+
+@test("tapify/extract-result-from-assertion: no report no_extract_result_from_assertion")
+def _(t):
+    t.no_report("no_extract_result_from_assertion")
+    t.end()
+
+
+@test("tapify/extract-result-from-assertion: no transform no_extract_result_from_assertion")
+def _(t):
+    t.no_transform("no_extract_result_from_assertion")
+    t.end()
+
+
+@test("tapify/extract-result-from-assertion: no report result")
+def _(t):
+    t.no_report("result")
+    t.end()
+
+
+@test("tapify/extract-result-from-assertion: no transform result")
+def _(t):
+    t.no_transform("result")
+    t.end()
+
+
+@test("tapify/extract-result-from-assertion: no report expected")
+def _(t):
+    t.no_report("expected")
+    t.end()
+
+
+@test("tapify/extract-result-from-assertion: no transform expected")
+def _(t):
+    t.no_transform("expected")
+    t.end()

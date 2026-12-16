@@ -1,10 +1,18 @@
 from splin import babel
 
-__all__ = ["bind", "compare", "replace_with", "traverse"]
+__all__ = ["bind", "compare", "extract", "remove", "replace_with", "traverse"]
+
+
+def extract(node, template):
+    return babel.match(template, getattr(node, "node", node))
 
 
 def compare(node, template):
-    return babel.match(template, getattr(node, "node", node)) is not None
+    return extract(node, template) is not None
+
+
+def remove(path):
+    return path.remove()
 
 
 def replace_with(path, node):

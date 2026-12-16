@@ -19,3 +19,6 @@ class NodePath:
 
     def replace_with(self, new_node):
         return self.node._table.replace(unwrap(self.node), unwrap(new_node))
+
+    def remove(self):
+        return self.node._table.remove(unwrap(self.node))

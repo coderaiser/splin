@@ -9,12 +9,13 @@ __all__ = ["DEFAULT", "ConfigError", "load", "select_plugins"]
 
 DEFAULT: dict[str, Any] = {
     "plugins": ["tapify"],
-    "rules": {"tapify": "off"},
+    "ignore": [],
+    "rules": {"tapify": "off", "splin": "off"},
     "match": {"*.spec.py": {"tapify": "on"}},
 }
 
 
-BAD_PLUGINS = "plugins must be a list of strings"
+BAD_PLUGINS = "plugins and ignore must be lists of strings"
 BAD_TABLES = "rules and match must be tables"
 BAD_MATCH = "each entry of match must be a table"
 
@@ -37,13 +38,18 @@ def _section(path):
 
 def _validate(config):
     plugins, rules, match = config["plugins"], config["rules"], config["match"]
-    if not isinstance(plugins, list) or not all(isinstance(name, str) for name in plugins):
-        raise ConfigError(BAD_PLUGINS)
+    for lists in (plugins, config["ignore"]):
+        if not isinstance(lists, list) or not all(isinstance(name, str) for name in lists):
+            raise ConfigError(BAD_PLUGINS)
     if not isinstance(rules, dict) or not isinstance(match, dict):
         raise ConfigError(BAD_TABLES)
     if not all(isinstance(value, dict) for value in match.values()):
         raise ConfigError(BAD_MATCH)
     return config
+
+
+def is_ignored(config, filename):
+    return any(fnmatch.fnmatch(str(filename), glob) for glob in config["ignore"])
 
 
 def load(directory):

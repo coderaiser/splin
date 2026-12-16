@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 from tapify import test
 
-from splin.config import DEFAULT, ConfigError, load, select_plugins
+from splin.config import DEFAULT, ConfigError, is_ignored, load, select_plugins
 
 
 def _load(files):
@@ -146,4 +146,22 @@ def _(t):
 def _(t):
     config = {"rules": {"p": "off"}, "match": {"dir/*": {"p": "on"}}}
     t.deep_equal(_names(config, "dir/x.py"), ["a", "b"])
+    t.end()
+
+
+@test("config: ignore that is not a list gives ConfigError")
+def _(t):
+    t.match(_error({".splin.toml": "ignore = 1"}), "ignore")
+    t.end()
+
+
+@test("config: is_ignored matches a glob")
+def _(t):
+    t.ok(is_ignored({"ignore": ["**/fixture/**"]}, "a/fixture/b.py"))
+    t.end()
+
+
+@test("config: is_ignored does not match another path")
+def _(t):
+    t.not_ok(is_ignored({"ignore": ["**/fixture/**"]}, "a/b.py"))
     t.end()

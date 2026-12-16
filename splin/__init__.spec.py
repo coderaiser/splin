@@ -35,22 +35,22 @@ def _(t):
     t.end()
 
 
-@test("splin: fix_count 1 is the same as the default")
+@test("splin: fix_count 4 is the same as the default")
 def _(t):
     code = "t.equal(expected, t.equal(expected, a))\n"
     t.equal(
-        splin(code, fix=True, plugins=[tapify_plugin], fix_count=1),
+        splin(code, fix=True, plugins=[tapify_plugin], fix_count=4),
         splin(code, fix=True, plugins=[tapify_plugin]),
     )
     t.end()
 
 
-@test("splin: the default makes one pass")
+@test("splin: the default makes more than one pass")
 def _(t):
     code = "t.equal(expected, t.equal(expected, a))\n"
     t.equal(
         splin(code, fix=True, plugins=[tapify_plugin])[0],
-        "t.equal(t.equal(expected, a), expected)\n",
+        "t.equal(t.equal(a, expected), expected)\n",
     )
     t.end()
 

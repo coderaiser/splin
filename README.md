@@ -25,7 +25,7 @@ code, places = splin(source, fix=True, plugins=[tapify])
 ```
 
 - `fix` is off by default. In check mode, `code` is the input source.
-- `fix_count` is the count of fix rounds. The default is 1.
+- `fix_count` is the count of fix rounds. The default is 4.
 - A place is `Place(rule, message, position)`. `position` has `line` and `column`.
 
 Type helpers live in `splin.types`. The root does not export them:

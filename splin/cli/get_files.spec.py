@@ -9,7 +9,7 @@ from splin.cli.get_files import NoFilesError, get_files
 
 
 def _names(arguments):
-    return [str(path) for path in get_files(arguments)]
+    return [path.as_posix() for path in get_files(arguments)]
 
 
 @contextmanager

@@ -55,7 +55,7 @@ def _validate(config):
 
 
 def is_ignored(config, filename):
-    return any(fnmatch.fnmatch(str(filename), glob) for glob in config["ignore"])
+    return any(fnmatch.fnmatch(Path(filename).as_posix(), glob) for glob in config["ignore"])
 
 
 def load(directory):
@@ -75,7 +75,8 @@ def _is_on(config, filename, plugin, rule):
     tables += [
         table
         for glob, table in config["match"].items()
-        if fnmatch.fnmatch(str(filename), glob) or fnmatch.fnmatch(Path(filename).name, glob)
+        if fnmatch.fnmatch(Path(filename).as_posix(), glob)
+        or fnmatch.fnmatch(Path(filename).name, glob)
     ]
     state = True
     for key in (plugin, f"{plugin}/{rule}"):

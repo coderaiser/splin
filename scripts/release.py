@@ -132,7 +132,7 @@ def run_release(kind, *, runner=shell, root=Path(), today=""):
     main_file = root / "pyproject.toml"
     version = bump(read_version(main_file.read_text()), kind)
 
-    for path in [main_file, root / "tapify/__init__.py"]:
+    for path in [main_file, root / "splin/__init__.py"]:
         path.write_text(set_version(path.read_text(), version))
 
     changelog = root / "CHANGELOG.md"

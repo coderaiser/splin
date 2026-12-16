@@ -30,9 +30,9 @@ class FakeRunner:
 def _release(kind, outputs, old_changelog=None):
     with tempfile.TemporaryDirectory() as name:
         root = Path(name)
-        (root / "tapify").mkdir(parents=True)
-        (root / "pyproject.toml").write_text('name = "tapify"\nversion = "0.1.0"\n')
-        (root / "tapify/__init__.py").write_text('__version__ = "0.1.0"\n')
+        (root / "splin").mkdir(parents=True)
+        (root / "pyproject.toml").write_text('name = "splin"\nversion = "0.1.0"\n')
+        (root / "splin/__init__.py").write_text('__version__ = "0.1.0"\n')
 
         if old_changelog:
             (root / "CHANGELOG.md").write_text(old_changelog)
@@ -44,7 +44,7 @@ def _release(kind, outputs, old_changelog=None):
             "version": version,
             "calls": runner.calls,
             "pyproject": (root / "pyproject.toml").read_text(),
-            "init": (root / "tapify/__init__.py").read_text(),
+            "init": (root / "splin/__init__.py").read_text(),
             "changelog": (root / "CHANGELOG.md").read_text(),
         }
 
@@ -280,9 +280,9 @@ def _no_tag_release():
 
     with tempfile.TemporaryDirectory() as name:
         root = Path(name)
-        (root / "tapify").mkdir(parents=True)
+        (root / "splin").mkdir(parents=True)
         (root / "pyproject.toml").write_text('version = "0.1.0"\n')
-        (root / "tapify/__init__.py").write_text('__version__ = "0.1.0"\n')
+        (root / "splin/__init__.py").write_text('__version__ = "0.1.0"\n')
         (root / "CHANGELOG.md").write_text("# Changelog\n\n## 0.1.0 - 2026-12-01\n")
         runner = NoTag({"git log --format=%s": "feature: api: add\n"})
         version = release.run_release("minor", runner=runner, root=root, today="2026-12-16")

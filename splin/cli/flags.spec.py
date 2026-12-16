@@ -1,5 +1,7 @@
 import io
+import os
 import subprocess
+import tempfile
 from pathlib import Path
 
 from tapify import test
@@ -182,4 +184,40 @@ def _(t):
 @test("flags: --fresh writes a fresh cache")
 def _(t):
     t.ok(".splin-cache.json" in _spec(["--fresh", "-f", "stream"])[3])
+    t.end()
+
+
+class _Tty(io.StringIO):
+    def isatty(self):
+        return True
+
+
+def _colored(env):
+    out = _Tty()
+    saved = dict(os.environ)
+    os.environ.update(env)
+    try:
+        with tempfile.TemporaryDirectory() as directory:
+            previous = Path.cwd()
+            os.chdir(directory)
+            Path("a.spec.py").write_text(SOURCE)
+            try:
+                cli.main(["-f", "dump", "--no-cache", "a.spec.py"], out=out, err=io.StringIO())
+            finally:
+                os.chdir(previous)
+    finally:
+        os.environ.clear()
+        os.environ.update(saved)
+    return out.getvalue()
+
+
+@test("flags: a terminal gets color")
+def _(t):
+    t.match(_colored({"CI": ""}), "\x1b\\[4ma.spec.py")
+    t.end()
+
+
+@test("flags: NO_COLOR turns the color off")
+def _(t):
+    t.not_match(_colored({"NO_COLOR": "1", "CI": ""}), "\x1b")
     t.end()

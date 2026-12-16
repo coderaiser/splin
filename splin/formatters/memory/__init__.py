@@ -5,8 +5,8 @@ from splin.formatters.dump import create_formatter as create_dump
 
 
 class MemoryFormatter:
-    def __init__(self):
-        self.dump = create_dump()
+    def __init__(self, colors=False):
+        self.dump = create_dump(colors)
 
     def report(self, event: FileEvent):
         text = self.dump.report(event) or ""
@@ -15,5 +15,5 @@ class MemoryFormatter:
         return text or None
 
 
-def create_formatter(**_):
-    return MemoryFormatter()
+def create_formatter(colors=False, **_):
+    return MemoryFormatter(colors)

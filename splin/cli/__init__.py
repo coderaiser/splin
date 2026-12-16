@@ -61,6 +61,11 @@ class Session:
         self.err.write(f"{message}\n" if self.args.raw else f"splin: {message}\n")
 
     @property
+    def is_colored(self):
+        is_tty = getattr(self.out, "isatty", lambda: False)()
+        return is_tty and "NO_COLOR" not in os.environ
+
+    @property
     def is_ci(self):
         return bool(os.environ.get("CI")) and not self.args.no_ci
 
@@ -101,7 +106,9 @@ def _formatter_name(session):
 
 def _formatter(session):
     try:
-        session.formatter = create_formatter(_formatter_name(session), stream=session.err)
+        session.formatter = create_formatter(
+            _formatter_name(session), stream=session.err, colors=session.is_colored
+        )
     except UnknownFormatterError as error:
         session.fail(f"Unknown formatter: {error}")
         return exit_codes.NO_FORMATTER

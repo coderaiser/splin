@@ -1,5 +1,3 @@
-import sys
-
 CODES = {
     "bold": "1",
     "underline": "4",
@@ -15,7 +13,5 @@ def paint(text, *codes, enabled):
     return f"\x1b[{';'.join(codes)}m{text}\x1b[0m"
 
 
-def style(text, *names, enabled=None):
-    if enabled is None:
-        enabled = sys.stdout.isatty()
+def style(text, *names, enabled):
     return paint(text, *(CODES[name] for name in names), enabled=enabled)

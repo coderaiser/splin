@@ -3,8 +3,8 @@ from splin.formatters.dump import create_formatter as create_dump
 
 
 class ProgressFormatter:
-    def __init__(self):
-        self.dump = create_dump()
+    def __init__(self, colors=False):
+        self.dump = create_dump(colors)
         self.texts = []
 
     def report(self, event: FileEvent):
@@ -17,5 +17,5 @@ class ProgressFormatter:
         return mark + "\n" + "".join(self.texts)
 
 
-def create_formatter(**_):
-    return ProgressFormatter()
+def create_formatter(colors=False, **_):
+    return ProgressFormatter(colors)

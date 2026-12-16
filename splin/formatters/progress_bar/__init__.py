@@ -55,11 +55,11 @@ def render(event, name, color, *, enabled):
 
 
 class ProgressBarFormatter:
-    def __init__(self, stream, color=BLUE, min_count=0):
+    def __init__(self, stream, color=BLUE, min_count=0, colors=False):
         self.stream = stream
         self.color = color
         self.min_count = min_count
-        self.dump = create_dump()
+        self.dump = create_dump(colors)
         self.texts = []
         self.is_started = False
 
@@ -91,8 +91,8 @@ class ProgressBarFormatter:
         return "\r" + "".join(self.texts) if self.texts else None
 
 
-def create_formatter(stream, **_):
+def create_formatter(stream, colors=False, **_):
     if os.environ.get("SPLIN_PROGRESS_BAR") == "0":
         stream = io.StringIO()
     color = os.environ.get("SPLIN_PROGRESS_BAR_COLOR", BLUE)
-    return ProgressBarFormatter(stream, color)
+    return ProgressBarFormatter(stream, color, colors=colors)

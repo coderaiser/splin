@@ -5,8 +5,8 @@ from splin.formatters.dump import create_formatter as create_dump
 
 
 class TimeFormatter:
-    def __init__(self):
-        self.dump = create_dump()
+    def __init__(self, colors=False):
+        self.dump = create_dump(colors)
         self.start = None
 
     def report(self, event: FileEvent):
@@ -18,5 +18,5 @@ class TimeFormatter:
         return text or None
 
 
-def create_formatter(**_):
-    return TimeFormatter()
+def create_formatter(colors=False, **_):
+    return TimeFormatter(colors)

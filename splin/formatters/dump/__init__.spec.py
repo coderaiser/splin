@@ -51,3 +51,17 @@ def _(t):
         "a.py\n  2:3   error   bad    p/r\n  10:4  error   worse  p/s\n\n",
     )
     t.end()
+
+
+@test("dump: report uses color when it is on")
+def _(t):
+    event = FileEvent("a.py", "", [PLACE], 0, 1, 1, 1)
+    t.match(create_formatter(colors=True).report(event), "\x1b\\[4ma.py\x1b\\[0m")
+    t.end()
+
+
+@test("dump: report uses no color by default")
+def _(t):
+    event = FileEvent("a.py", "", [PLACE], 0, 1, 1, 1)
+    t.not_match(create_formatter().report(event), "\x1b")
+    t.end()

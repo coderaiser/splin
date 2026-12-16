@@ -4,9 +4,12 @@ from splin.formatters.dump import summary
 
 
 class FrameFormatter:
+    def __init__(self, colors=False):
+        self.colors = colors
+
     def report(self, event: FileEvent):
-        return frame(event) + summary(event) or None
+        return frame(event) + summary(event, self.colors) or None
 
 
-def create_formatter(**_):
-    return FrameFormatter()
+def create_formatter(colors=False, **_):
+    return FrameFormatter(colors)

@@ -1,0 +1,185 @@
+import io
+import subprocess
+from pathlib import Path
+
+from tapify import test
+
+from splin import cli, exit_codes
+from splin.cli._harness import run
+
+SOURCE = "t.equal(expected, a)\n"
+FIXED = "t.equal(a, expected)\n"
+RULE = "def report():\n    return 'use g'\n\n\ndef replace():\n    return {'f(__a)': 'g(__a)'}\n"
+STOP = "def report():\n    return 'x'\n\n\ndef replace():\n    raise KeyboardInterrupt\n"
+
+
+def _git():
+    subprocess.run(["git", "init", "-q"], check=True)
+    subprocess.run(["git", "add", "a.spec.py"], check=True)
+
+
+def _spec(argv, **kwargs):
+    return run([*argv, "a.spec.py"], {"a.spec.py": SOURCE}, **kwargs)
+
+
+@test("flags: a pattern with no match gives NO_FILES")
+def _(t):
+    t.equal(run(["nothing*"])[0], exit_codes.NO_FILES)
+    t.end()
+
+
+@test("flags: SPLIN_FILES adds paths")
+def _(t):
+    code = run(["-f", "stream"], {"a.spec.py": SOURCE}, {"SPLIN_FILES": "a.spec.py"})[0]
+    t.equal(code, exit_codes.PLACE)
+    t.end()
+
+
+@test("flags: SPLIN_TIME prints the time")
+def _(t):
+    t.match(_spec(["-f", "stream"], env={"SPLIN_TIME": "1"})[2], r"time: \d+\.\d{3}s")
+    t.end()
+
+
+@test("flags: the time is not printed by default")
+def _(t):
+    t.not_match(_spec(["-f", "stream"])[2], "time:")
+    t.end()
+
+
+@test("flags: --raw prints an error without decoration")
+def _(t):
+    t.equal(_spec(["--raw", "-f", "nope"])[2], "Unknown formatter: nope\n")
+    t.end()
+
+
+@test("flags: an error has a prefix without --raw")
+def _(t):
+    t.equal(_spec(["-f", "nope"])[2], "splin: Unknown formatter: nope\n")
+    t.end()
+
+
+@test("flags: --no-worker is accepted")
+def _(t):
+    t.equal(_spec(["--no-worker", "-f", "stream"])[0], exit_codes.PLACE)
+    t.end()
+
+
+@test("flags: -f json prints a list")
+def _(t):
+    t.match(_spec(["-f", "json"])[1], r'^\[\{"name": "a.spec.py"')
+    t.end()
+
+
+@test("flags: --rulesdir adds the rules of a directory")
+def _(t):
+    files = {"rules/swap_f.py": RULE, "a.py": "f(1)\n"}
+    t.match(
+        run(["--rulesdir", "rules", "-f", "stream", "a.py"], files)[1], r"use g \(rulesdir/swap-f\)"
+    )
+    t.end()
+
+
+@test("flags: a stop of the user gives WAS_STOP")
+def _(t):
+    files = {"rules/stop.py": STOP, "a.py": "f(1)\n"}
+    t.equal(run(["--rulesdir", "rules", "a.py"], files)[0], exit_codes.WAS_STOP)
+    t.end()
+
+
+@test("flags: --transform applies one Replacer")
+def _(t):
+    out = run(["-t", "f(__a) -> g(__a)", "-f", "stream", "a.py"], {"a.py": "f(1)\n"})[1]
+    t.match(out, r"Transform \(transform/transform\)")
+    t.end()
+
+
+@test("flags: --transform with --fix changes the file")
+def _(t):
+    content = run(["-t", "f(__a) -> g(__a)", "--fix", "a.py"], {"a.py": "f(1)\n"})[3]
+    t.equal(content["a.py"], "g(1)\n")
+    t.end()
+
+
+@test("flags: a transform with no arrow gives INVALID_OPTION")
+def _(t):
+    t.equal(run(["-t", "f(__a)", "a.py"], {"a.py": "f(1)\n"})[0], exit_codes.INVALID_OPTION)
+    t.end()
+
+
+@test("flags: --staged lints the staged files")
+def _(t):
+    t.equal(_spec(["--staged", "-f", "stream"], setup=_git)[0], exit_codes.PLACE)
+    t.end()
+
+
+@test("flags: --staged outside a repository gives CANNOT_LINT_STAGED")
+def _(t):
+    t.equal(run(["--staged"], {"a.spec.py": SOURCE})[0], exit_codes.CANNOT_LINT_STAGED)
+    t.end()
+
+
+@test("flags: --staged with --fix stages the changes")
+def _(t):
+    def check():
+        _git()
+        cli.main(["--staged", "--fix", "-f", "stream"], out=io.StringIO())
+        Path("diff").write_text(
+            subprocess.run(
+                ["git", "diff", "--name-only"], check=False, capture_output=True, text=True
+            ).stdout
+        )
+
+    content = _spec([], setup=check)[3]
+    t.deep_equal((content["a.spec.py"], content["diff"]), (FIXED, ""))
+    t.end()
+
+
+@test("flags: a failed stage gives STAGE")
+def _(t):
+    saved = cli.stage
+
+    def fail(files):
+        raise OSError
+
+    vars(cli)["stage"] = fail
+    try:
+        code = _spec(["--staged", "--fix", "-f", "stream"], setup=_git)[0]
+    finally:
+        vars(cli)["stage"] = saved
+    t.equal(code, exit_codes.STAGE)
+    t.end()
+
+
+@test("flags: a run outside CI writes the cache")
+def _(t):
+    t.ok(".splin-cache.json" in _spec(["-f", "stream"])[3])
+    t.end()
+
+
+@test("flags: --no-cache writes no cache")
+def _(t):
+    t.not_ok(".splin-cache.json" in _spec(["--no-cache", "-f", "stream"])[3])
+    t.end()
+
+
+@test("flags: CI writes no cache")
+def _(t):
+    t.not_ok(".splin-cache.json" in _spec(["-f", "stream"], env={"CI": "1"})[3])
+    t.end()
+
+
+@test("flags: a second run reports the cached places")
+def _(t):
+    def again():
+        cli.main(["a.spec.py", "-f", "stream"], out=io.StringIO())
+
+    out = _spec(["-f", "stream"], setup=again)[1]
+    t.equal(out.count("\n"), 1)
+    t.end()
+
+
+@test("flags: --fresh writes a fresh cache")
+def _(t):
+    t.ok(".splin-cache.json" in _spec(["--fresh", "-f", "stream"])[3])
+    t.end()

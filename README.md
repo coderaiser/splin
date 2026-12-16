@@ -46,23 +46,33 @@ splin --fix --fix-count 4 src/
 |------|---------|---------|
 | `-h`, `--help` | off | print the help |
 | `-v`, `--version` | off | print the version |
-| `--fix` | off | apply the fixes |
+| `-f`, `--format` | `progress_bar` | the formatter, see below |
+| `-s`, `--staged` | off | add the staged files of the git repository |
+| `-t`, `--transform` | none | apply one Replacer: `"from -> to"` |
+| `--rulesdir` | none | use more rules from a directory |
+| `--fix` | off | apply the fixes. With `--staged`, stage the changed files |
 | `--fix-count` | 4 | count of fix rounds |
-| `-f`, `--format` | `progress_bar` | `stream`, `dump` or `progress_bar` |
+| `--plugins` | none | more plugins, comma-separated |
+| `--fresh` | off | write a fresh cache |
+| `--no-cache` | off | turn off the cache |
+| `--no-worker` | off | accepted, splin has no worker |
 | `--no-config` | off | do not read the config |
 | `--no-ci` | off | turn off the CI detection |
-| `--plugins` | none | more plugins, comma-separated |
+| `--raw` | off | print the errors without the `splin:` prefix |
 
 | Code | Meaning |
 |------|---------|
 | `0` | no place |
 | `1` | places stay |
-| `3` | no files |
+| `2` | staging failed |
+| `3` | a path matches no file |
 | `5` | unknown formatter |
+| `6` | stopped by the user |
 | `7` | invalid option |
 | `8` | cannot load a plugin |
 | `12` | invalid config |
 | `13` | unhandled error, for example a syntax error |
+| `14` | cannot read the staged files |
 
 The table of all codes is in `splin/exit_codes.py`.
 
@@ -86,7 +96,36 @@ plugins = ["tapify"]
 ignore = ["**/fixture/**"]
 ```
 
-Environment: `SPLIN_FORMATTER` sets the formatter. `SPLIN_PROGRESS_BAR=0` turns the bar off. With `CI` set, the default formatter is `stream`.
+Environment:
+
+| Variable | Meaning |
+|----------|---------|
+| `SPLIN_FORMATTER` | the name of the formatter |
+| `SPLIN_FILES` | more paths, comma-separated |
+| `SPLIN_TIME` | any value but `0` prints the time of the run |
+| `SPLIN_PROGRESS_BAR` | `0` turns the bar off |
+| `CI` | the default formatter is `stream`, and the cache is off |
+
+## Formatters
+
+The order is: `--format`, then `SPLIN_FORMATTER`, then the CI rule, then `progress_bar`. A dash maps to an underscore, so `progress-bar` works.
+
+| Name | Output |
+|------|--------|
+| `stream` | one line for each place, at once |
+| `dump` | the places of each file, then a summary |
+| `progress_bar` | a bar on stderr, then `dump` |
+| `json` | one list at the end |
+| `json_lines` | one JSON object for each file with places |
+| `progress` | `.` or `x` for each file, then `dump` |
+| `codeframe` | the line of each place, with a caret |
+| `frame` | `codeframe`, then the summary |
+| `memory` | `dump`, then the count of allocated blocks |
+| `time` | `dump`, then the time of the run |
+
+## Cache
+
+The cache is the file `.splin-cache.json`. It holds the places of each file. A file is not linted again when its size, its time, and the options are the same. `--no-cache`, `--rulesdir`, `--transform` and `CI` turn it off. `--fresh` writes it again.
 
 ## Plugins
 

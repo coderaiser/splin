@@ -5,7 +5,7 @@ from pathlib import Path
 
 from tapify import test
 
-from splin.cli.get_files import get_files
+from splin.cli.get_files import NoFilesError, get_files
 
 
 def _names(arguments):
@@ -59,10 +59,14 @@ def _(t):
     t.end()
 
 
-@test("get_files: no match gives no file")
+@test("get_files: no match raises NoFilesError")
 def _(t):
     with _project():
-        t.deep_equal(_names(["nothing"]), [])
+        try:
+            get_files(["nothing"])
+        except NoFilesError as error:
+            result = str(error)
+    t.equal(result, "nothing")
     t.end()
 
 

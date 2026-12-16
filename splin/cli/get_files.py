@@ -1,6 +1,10 @@
 from pathlib import Path
 
 
+class NoFilesError(Exception):
+    pass
+
+
 def _is_hidden(found, root):
     return any(
         part.startswith(".") or part == "__pycache__" for part in found.relative_to(root).parts
@@ -19,7 +23,8 @@ def _expand(argument):
 def get_files(arguments):
     files = []
     for argument in arguments:
-        for path in _expand(argument):
-            if path not in files:
-                files.append(path)
+        found = _expand(argument)
+        if not found:
+            raise NoFilesError(argument)
+        files += [path for path in found if path not in files]
     return files

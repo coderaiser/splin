@@ -1,11 +1,18 @@
 import importlib
 import os
+import subprocess
 import sys
+import time
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from splin import __version__, exit_codes
 from splin.babel import ParseError
-from splin.cli.get_files import get_files
+from splin.cli.cache import FileCache, options_key
+from splin.cli.extra_rules import InvalidTransformError, rules_dir_plugin, transform_plugin
+from splin.cli.get_files import NoFilesError, get_files
+from splin.cli.git import stage, staged_files
 from splin.cli.parse_args import InvalidOptionError, parse_args
 from splin.cli.runner import Context, run_files
 from splin.config import ConfigError, is_ignored, load
@@ -16,87 +23,216 @@ HELP = """Usage: splin [options] [path]
 Options:
   -h, --help          print the help
   -v, --version       print the version
-  -f, --format NAME   stream | dump | progress_bar (default: progress_bar)
+  -f, --format NAME   stream | dump | progress_bar | json | json_lines | progress
+                      | codeframe | frame | memory | time (default: progress_bar)
+  -s, --staged        add the staged files
+  -t, --transform T   apply one Replacer: "from -> to"
+      --rulesdir DIR  use more rules from a directory
       --fix           apply the fixes
       --fix-count N   count of fix rounds (default: 4)
       --plugins LIST  more plugins, comma-separated
+      --fresh         write a fresh cache
+      --no-cache      turn off the cache
+      --no-worker     accepted, splin has no worker
       --no-config     do not read the config
       --no-ci         turn off the CI detection
+      --raw           print the errors without decoration
 
 Environment:
   SPLIN_FORMATTER     the name of the formatter
+  SPLIN_FILES         more paths, comma-separated
+  SPLIN_TIME          print the time of the run
   SPLIN_PROGRESS_BAR  0 turns the bar off
 """
 
 
-def _early_exit(args, out):
-    if args.help:
-        out.write(HELP)
-        return exit_codes.OK
-    if args.version:
-        out.write(f"v{__version__}\n")
+@dataclass
+class Session:
+    args: Any
+    out: Any
+    err: Any
+    config: Any = None
+    formatter: Any = None
+    files: list = field(default_factory=list)
+    plugins: list = field(default_factory=list)
+    context: Any = None
+
+    def fail(self, message):
+        self.err.write(f"{message}\n" if self.args.raw else f"splin: {message}\n")
+
+    @property
+    def is_ci(self):
+        return bool(os.environ.get("CI")) and not self.args.no_ci
+
+
+def _version(session):
+    if session.args.version:
+        session.out.write(f"v{__version__}\n")
         return exit_codes.OK
     return None
 
 
-def _formatter_name(args):
+def _help(session):
+    if session.args.help:
+        session.out.write(HELP)
+        return exit_codes.OK
+    return None
+
+
+def _config(session):
+    if session.args.no_config:
+        return None
+    try:
+        session.config = load(Path.cwd())
+    except ConfigError as error:
+        session.fail(str(error))
+        return exit_codes.INVALID_CONFIG
+    return None
+
+
+def _formatter_name(session):
+    args = session.args
     if args.format:
         return args.format
     if os.environ.get("SPLIN_FORMATTER"):
         return os.environ["SPLIN_FORMATTER"]
-    if os.environ.get("CI") and not args.no_ci:
-        return "stream"
-    return "progress_bar"
+    return "stream" if session.is_ci else "progress_bar"
 
 
-def _plugin_names(args, config):
-    names = [] if config is None else list(config["plugins"])
-    return names + [name for name in args.plugins if name not in names]
-
-
-def _run(args, files, out, err):
+def _formatter(session):
     try:
-        config = None if args.no_config else load(Path.cwd())
-    except ConfigError as error:
-        err.write(f"{error}\n")
-        return exit_codes.INVALID_CONFIG
-    if config is not None:
-        files = [path for path in files if not is_ignored(config, path)]
-    if not files:
-        return exit_codes.NO_FILES
-    try:
-        formatter = create_formatter(_formatter_name(args), stream=err)
+        session.formatter = create_formatter(_formatter_name(session), stream=session.err)
     except UnknownFormatterError as error:
-        err.write(f"Unknown formatter: {error}\n")
+        session.fail(f"Unknown formatter: {error}")
         return exit_codes.NO_FORMATTER
+    return None
+
+
+def _paths(args):
+    extra = [path for path in os.environ.get("SPLIN_FILES", "").split(",") if path]
+    return [*args.paths, *extra]
+
+
+def _collect(session):
+    files = get_files(_paths(session.args))
+    if session.args.staged:
+        files += [path for path in staged_files() if path not in files]
+    return files
+
+
+def _files(session):
     try:
-        plugins = [
-            importlib.import_module(f"splin.plugins.{name}") for name in _plugin_names(args, config)
+        files = _collect(session)
+    except NoFilesError as error:
+        session.fail(f"No files matching the pattern '{error}' were found")
+        return exit_codes.NO_FILES
+    except (subprocess.CalledProcessError, OSError) as error:
+        session.fail(str(error))
+        return exit_codes.CANNOT_LINT_STAGED
+    if session.config is not None:
+        files = [path for path in files if not is_ignored(session.config, path)]
+    session.files = files
+    if files:
+        return None
+    return exit_codes.OK
+
+
+def _plugin_names(session):
+    names = [] if session.config is None else list(session.config["plugins"])
+    return names + [name for name in session.args.plugins if name not in names]
+
+
+def _plugins(session):
+    args = session.args
+    try:
+        session.plugins = [
+            importlib.import_module(f"splin.plugins.{name}") for name in _plugin_names(session)
         ]
+        if args.rulesdir:
+            session.plugins.append(rules_dir_plugin(args.rulesdir))
+        if args.transform:
+            session.plugins.append(transform_plugin(args.transform))
+    except InvalidTransformError as error:
+        session.fail(f"Invalid transform: {error}")
+        return exit_codes.INVALID_OPTION
     except ImportError as error:
-        err.write(f"{error}\n")
+        session.fail(str(error))
         return exit_codes.CANNOT_LOAD_PROCESSOR
-    context = Context(args.fix, args.fix_count, plugins, config, formatter, out)
+    return None
+
+
+def _cache(session):
+    args = session.args
+    enabled = not (args.no_cache or session.is_ci or args.rulesdir or args.transform)
+    plugins = [(plugin.name, sorted(plugin.rules)) for plugin in session.plugins]
+    key = options_key(__version__, args.fix, args.fix_count, plugins, session.config)
+    return FileCache(Path.cwd(), key, enabled=enabled, fresh=args.fresh)
+
+
+def _run(session):
+    args = session.args
+    cache = _cache(session)
+    session.context = Context(
+        args.fix,
+        args.fix_count,
+        session.plugins,
+        session.config,
+        session.formatter,
+        session.out,
+        cache,
+    )
+    started = time.perf_counter()
     try:
-        count = run_files([Path(path) for path in files], context)
+        run_files([Path(path) for path in session.files], session.context)
     except ParseError as error:
-        err.write(f"{error}\n")
+        session.fail(str(error))
         return exit_codes.UNHANDLED
-    return exit_codes.PLACE if count else exit_codes.OK
+    except KeyboardInterrupt:
+        return exit_codes.WAS_STOP
+    cache.save()
+    if os.environ.get("SPLIN_TIME", "0") != "0":
+        session.err.write(f"time: {time.perf_counter() - started:.3f}s\n")
+    return None
+
+
+def _stage(session):
+    context = session.context
+    if not (session.args.fix and session.args.staged and context.changed):
+        return None
+    try:
+        stage(context.changed)
+    except (subprocess.CalledProcessError, OSError) as error:
+        session.fail(str(error))
+        return exit_codes.STAGE
+    return None
+
+
+def _exit(session):
+    return exit_codes.PLACE if session.context.errors_count else exit_codes.OK
+
+
+STEPS = (
+    _version,
+    _help,
+    _config,
+    _formatter,
+    _files,
+    _plugins,
+    _run,
+    _stage,
+)
 
 
 def main(argv=None, out=None, err=None):
-    out = out or sys.stdout
     err = err or sys.stderr
     try:
         args = parse_args(sys.argv[1:] if argv is None else argv)
     except InvalidOptionError as error:
         err.write(f"{error}\n")
         return exit_codes.INVALID_OPTION
-    early = _early_exit(args, out)
-    if early is not None:
-        return early
-    files = get_files(args.paths)
-    if not files:
-        return exit_codes.NO_FILES
-    return _run(args, files, out, err)
+    session = Session(args, out or sys.stdout, err)
+    for step in STEPS:
+        code = step(session)
+        if code is not None:
+            return code
+    return _exit(session)

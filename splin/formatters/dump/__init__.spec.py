@@ -1,7 +1,7 @@
 from tapify import test
 
 from splin.formatter import FileEvent
-from splin.formatters.dump import create_formatter
+from splin.formatters.dump import create_formatter, summary
 from splin.runner import Place, Position
 
 PLACE = Place("p/r", "bad", Position(2, 3))
@@ -24,4 +24,10 @@ def _(t):
 @test("dump: report prints nothing when all is clean")
 def _(t):
     t.equal(create_formatter().report(FileEvent("a.py", "", [], 0, 1, 0, 0)), None)
+    t.end()
+
+
+@test("dump: summary is empty before the last file")
+def _(t):
+    t.equal(summary(FileEvent("a.py", "", [], 0, 2, 1, 1)), "")
     t.end()

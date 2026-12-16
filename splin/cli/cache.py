@@ -1,0 +1,51 @@
+import dataclasses
+import hashlib
+import json
+from pathlib import Path
+
+from splin.runner import Place, Position
+
+CACHE_FILE = ".splin-cache.json"
+
+
+def _stamp(path):
+    try:
+        stat = path.stat()
+    except OSError:
+        return None
+    return [stat.st_mtime_ns, stat.st_size]
+
+
+def options_key(*parts):
+    return hashlib.sha256(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()
+
+
+class FileCache:
+    def __init__(self, directory, key, *, enabled, fresh):
+        self.path = Path(directory) / CACHE_FILE
+        self.key = key
+        self.enabled = enabled
+        self.entries = {}
+        if enabled and not fresh and self.path.exists():
+            self.entries = json.loads(self.path.read_text())
+
+    def get(self, path):
+        entry = self.entries.get(str(path))
+        if not self.enabled or entry is None:
+            return None
+        if entry["key"] != self.key or entry["stamp"] != _stamp(path):
+            return None
+        return [Place(p["rule"], p["message"], Position(**p["position"])) for p in entry["places"]]
+
+    def set(self, path, places):
+        stamp = _stamp(path)
+        if self.enabled and stamp is not None:
+            self.entries[str(path)] = {
+                "key": self.key,
+                "stamp": stamp,
+                "places": [dataclasses.asdict(place) for place in places],
+            }
+
+    def save(self):
+        if self.enabled:
+            self.path.write_text(json.dumps(self.entries))

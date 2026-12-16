@@ -1,5 +1,4 @@
 import io
-import os
 import tempfile
 from pathlib import Path
 
@@ -7,34 +6,14 @@ from tapify import test
 
 from splin import exit_codes
 from splin.cli import main
+from splin.cli._harness import run
 
 SOURCE = "t.equal(expected, a)\n"
 FIXED = "t.equal(a, expected)\n"
 
 
 def _run(argv, files=None, env=None):
-    out, err = io.StringIO(), io.StringIO()
-    env = env or {}
-    saved = {key: os.environ.get(key) for key in [*env, "CI", "SPLIN_FORMATTER"]}
-    os.environ.pop("CI", None)
-    os.environ.pop("SPLIN_FORMATTER", None)
-    os.environ.update(env)
-    with tempfile.TemporaryDirectory() as directory:
-        previous = Path.cwd()
-        os.chdir(directory)
-        for name, text in (files or {}).items():
-            Path(name).write_text(text)
-        try:
-            code = main(argv, out=out, err=err)
-            content = {name: Path(name).read_text() for name in files or {}}
-        finally:
-            os.chdir(previous)
-            for key, value in saved.items():
-                if value is None:
-                    os.environ.pop(key, None)
-                else:
-                    os.environ[key] = value
-    return code, out.getvalue(), err.getvalue(), content
+    return run(argv, files, env)
 
 
 def _spec(argv, **kwargs):
@@ -59,9 +38,9 @@ def _(t):
     t.end()
 
 
-@test("cli: no path gives NO_FILES")
+@test("cli: no path gives OK")
 def _(t):
-    t.equal(_run([])[0], exit_codes.NO_FILES)
+    t.equal(_run([])[0], exit_codes.OK)
     t.end()
 
 
@@ -207,5 +186,5 @@ def _(t):
 @test("cli: a file that the config ignores is not linted")
 def _(t):
     files = {"a.spec.py": SOURCE, ".splin.toml": 'ignore = ["a.*"]'}
-    t.equal(_run(["a.spec.py"], files)[0], exit_codes.NO_FILES)
+    t.equal(_run(["a.spec.py"], files)[0], exit_codes.OK)
     t.end()

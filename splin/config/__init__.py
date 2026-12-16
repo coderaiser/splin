@@ -5,7 +5,13 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-__all__ = ["DEFAULT", "ConfigError", "load", "select_plugins"]
+__all__ = [
+    "DEFAULT",
+    "ConfigError",
+    "is_ignored",
+    "load",
+    "select_plugins",
+]
 
 DEFAULT: dict[str, Any] = {
     "plugins": ["tapify"],

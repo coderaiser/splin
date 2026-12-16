@@ -1,6 +1,12 @@
 from splin.formatter import FileEvent
 
 
+def summary(event: FileEvent):
+    if event.index + 1 == event.count and event.errors_count:
+        return f"✖ {event.errors_count} errors in {event.files_count} files\n"
+    return ""
+
+
 class DumpFormatter:
     def report(self, event: FileEvent):
         chunks = []
@@ -11,8 +17,7 @@ class DumpFormatter:
                 for place in event.places
             ]
             chunks.append("\n")
-        if event.index + 1 == event.count and event.errors_count:
-            chunks.append(f"✖ {event.errors_count} errors in {event.files_count} files\n")
+        chunks.append(summary(event))
         return "".join(chunks) or None
 
 

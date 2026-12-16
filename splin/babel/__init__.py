@@ -11,7 +11,13 @@ __all__ = [
     "ParseError",
     "generate",
     "is_call",
+    "is_dict",
+    "is_float",
+    "is_integer",
+    "is_list",
     "is_name",
+    "is_simple_string",
+    "is_tuple",
     "match",
     "parse",
     "root_name",
@@ -44,9 +50,20 @@ def generate(root):
     return unwrap(root).visit(Apply(root._table.changes)).code
 
 
-def is_name(node, **fields):
-    return m.matches(unwrap(node), m.Name(**fields))
+def _predicate(class_name):
+    matcher = getattr(m, class_name)
+
+    def predicate(node, **fields):
+        return m.matches(unwrap(node), matcher(**fields))
+
+    return predicate
 
 
-def is_call(node, **fields):
-    return m.matches(unwrap(node), m.Call(**fields))
+is_call = _predicate("Call")
+is_dict = _predicate("Dict")
+is_float = _predicate("Float")
+is_integer = _predicate("Integer")
+is_list = _predicate("List")
+is_name = _predicate("Name")
+is_simple_string = _predicate("SimpleString")
+is_tuple = _predicate("Tuple")

@@ -11,5 +11,20 @@ def _(t):
 
 @test("tapify plugin: rules")
 def _(t):
-    t.deep_equal(sorted(plugin.rules), ["switch-expected-with-result"])
+    t.deep_equal(
+        sorted(plugin.rules),
+        [
+            "convert-deep-equal-to-equal",
+            "convert-equal-to-deep-equal",
+            "convert-equal-to-not-ok",
+            "convert-equal-to-ok",
+            "convert-no-error-to-not-ok",
+            "convert-ok-to-not-ok",
+            "remove-default-messages",
+            "remove-only",
+            "remove-skip",
+            "remove-useless-condition",
+            "switch-expected-with-result",
+        ],
+    )
     t.end()

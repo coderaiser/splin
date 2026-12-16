@@ -5,7 +5,7 @@ import re
 import libcst as cst
 import libcst.matchers as m
 
-from splin.babel._draft import unwrap
+from splin.babel._draft import Draft, unwrap
 
 _FORMAT_TYPES = (
     cst.MaybeSentinel,
@@ -64,4 +64,7 @@ def root_name(template):
 
 
 def match(template, node):
-    return m.extract(unwrap(node), compile_pattern(template))
+    found = m.extract(unwrap(node), compile_pattern(template))
+    if found is None:
+        return None
+    return {name: Draft(value, node._table) for name, value in found.items()}

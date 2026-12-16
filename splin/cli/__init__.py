@@ -1,32 +1,32 @@
 import importlib
+import os
 import sys
 from pathlib import Path
 
-from splin import __version__, exit_codes, splin
+from splin import __version__, exit_codes
 from splin.babel import ParseError
 from splin.cli.get_files import get_files
 from splin.cli.parse_args import InvalidOptionError, parse_args
+from splin.cli.runner import Context, run_files
+from splin.config import ConfigError, load
+from splin.formatter import UnknownFormatterError, create_formatter
 
 HELP = """Usage: splin [options] [path]
 
 Options:
   -h, --help          print the help
   -v, --version       print the version
+  -f, --format NAME   stream | dump | progress_bar (default: progress_bar)
       --fix           apply the fixes
       --fix-count N   count of fix rounds (default: 4)
-      --plugins LIST  comma-separated plugins (default: tapify)
+      --plugins LIST  more plugins, comma-separated
+      --no-config     do not read the config
+      --no-ci         turn off the CI detection
+
+Environment:
+  SPLIN_FORMATTER     the name of the formatter
+  SPLIN_PROGRESS_BAR  0 turns the bar off
 """
-
-
-def _lint(path, args, plugins, out):
-    source = path.read_text()
-    code, places = splin(source, fix=args.fix, plugins=plugins, fix_count=args.fix_count)
-    if code != source:
-        path.write_text(code)
-    for place in places:
-        position = place.position
-        out.write(f"{path}:{position.line}:{position.column}: {place.message} ({place.rule})\n")
-    return len(places)
 
 
 def _early_exit(args, out):
@@ -39,14 +39,42 @@ def _early_exit(args, out):
     return None
 
 
+def _formatter_name(args):
+    if args.format:
+        return args.format
+    if os.environ.get("SPLIN_FORMATTER"):
+        return os.environ["SPLIN_FORMATTER"]
+    if os.environ.get("CI") and not args.no_ci:
+        return "stream"
+    return "progress_bar"
+
+
+def _plugin_names(args, config):
+    names = [] if config is None else list(config["plugins"])
+    return names + [name for name in args.plugins if name not in names]
+
+
 def _run(args, files, out, err):
     try:
-        plugins = [importlib.import_module(f"splin.plugins.{name}") for name in args.plugins]
+        config = None if args.no_config else load(Path.cwd())
+    except ConfigError as error:
+        err.write(f"{error}\n")
+        return exit_codes.INVALID_CONFIG
+    try:
+        formatter = create_formatter(_formatter_name(args), stream=err)
+    except UnknownFormatterError as error:
+        err.write(f"Unknown formatter: {error}\n")
+        return exit_codes.NO_FORMATTER
+    try:
+        plugins = [
+            importlib.import_module(f"splin.plugins.{name}") for name in _plugin_names(args, config)
+        ]
     except ImportError as error:
         err.write(f"{error}\n")
         return exit_codes.CANNOT_LOAD_PROCESSOR
+    context = Context(args.fix, args.fix_count, plugins, config, formatter, out)
     try:
-        count = sum(_lint(Path(path), args, plugins, out) for path in files)
+        count = run_files([Path(path) for path in files], context)
     except ParseError as error:
         err.write(f"{error}\n")
         return exit_codes.UNHANDLED

@@ -1,0 +1,149 @@
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
+
+from tapify import test
+
+from splin.config import DEFAULT, ConfigError, load, select_plugins
+
+
+def _load(files):
+    with tempfile.TemporaryDirectory() as directory:
+        for name, text in files.items():
+            (Path(directory) / name).write_text(text)
+        return load(directory)
+
+
+def _error(files):
+    try:
+        _load(files)
+    except ConfigError as error:
+        return str(error)
+    return None
+
+
+def _plugin():
+    rule = SimpleNamespace(report=lambda: "m", replace=dict)
+    return SimpleNamespace(name="p", rules={"a": rule, "b": rule})
+
+
+def _names(config, filename):
+    return sorted(select_plugins(config, [_plugin()], filename)[0].rules)
+
+
+@test("config: load gives the default with no file")
+def _(t):
+    t.deep_equal(_load({}), DEFAULT)
+    t.end()
+
+
+@test("config: load reads .splin.toml")
+def _(t):
+    t.deep_equal(_load({".splin.toml": 'plugins = ["x"]'})["plugins"], ["x"])
+    t.end()
+
+
+@test("config: load keeps the default rules")
+def _(t):
+    t.deep_equal(_load({".splin.toml": 'plugins = ["x"]'})["rules"], DEFAULT["rules"])
+    t.end()
+
+
+@test("config: load reads the tool.splin table of pyproject.toml")
+def _(t):
+    t.deep_equal(_load({"pyproject.toml": '[tool.splin]\nplugins = ["y"]'})["plugins"], ["y"])
+    t.end()
+
+
+@test("config: load skips a pyproject.toml with no tool.splin")
+def _(t):
+    t.deep_equal(_load({"pyproject.toml": "[project]\nname = 'a'"}), DEFAULT)
+    t.end()
+
+
+@test("config: load does not change the default")
+def _(t):
+    _load({".splin.toml": 'plugins = ["x"]'})
+    t.deep_equal(DEFAULT["plugins"], ["tapify"])
+    t.end()
+
+
+@test("config: a TOML error gives ConfigError")
+def _(t):
+    t.match(_error({".splin.toml": "plugins = ["}), r"\.splin\.toml")
+    t.end()
+
+
+@test("config: plugins that is not a list gives ConfigError")
+def _(t):
+    t.match(_error({".splin.toml": "plugins = 1"}), "plugins")
+    t.end()
+
+
+@test("config: plugins with a number inside gives ConfigError")
+def _(t):
+    t.match(_error({".splin.toml": "plugins = [1]"}), "plugins")
+    t.end()
+
+
+@test("config: rules that is not a table gives ConfigError")
+def _(t):
+    t.match(_error({".splin.toml": "rules = 1"}), "tables")
+    t.end()
+
+
+@test("config: match that is not a table gives ConfigError")
+def _(t):
+    t.match(_error({".splin.toml": "match = 1"}), "tables")
+    t.end()
+
+
+@test("config: a match entry that is not a table gives ConfigError")
+def _(t):
+    t.match(_error({".splin.toml": "[match]\n'*.py' = 1"}), "match")
+    t.end()
+
+
+@test("config: select_plugins keeps all rules with an empty config")
+def _(t):
+    t.deep_equal(_names({"rules": {}, "match": {}}, "x.py"), ["a", "b"])
+    t.end()
+
+
+@test("config: select_plugins drops a rule that is off")
+def _(t):
+    t.deep_equal(_names({"rules": {"p/a": "off"}, "match": {}}, "x.py"), ["b"])
+    t.end()
+
+
+@test("config: select_plugins drops a plugin that is off")
+def _(t):
+    t.deep_equal(_names({"rules": {"p": "off"}, "match": {}}, "x.py"), [])
+    t.end()
+
+
+@test("config: a rule with options is on")
+def _(t):
+    t.deep_equal(_names({"rules": {"p/a": {"x": 1}}, "match": {}}, "x.py"), ["a", "b"])
+    t.end()
+
+
+@test("config: match turns a plugin on for a file")
+def _(t):
+    config = {"rules": {"p": "off"}, "match": {"*.spec.py": {"p": "on"}}}
+    t.deep_equal(_names(config, "dir/x.spec.py"), ["a", "b"])
+    t.end()
+
+
+@test("config: match does not touch another file")
+def _(t):
+    config = {"rules": {"p": "off"}, "match": {"*.spec.py": {"p": "on"}}}
+    t.deep_equal(_names(config, "dir/x.py"), [])
+    t.end()
+
+
+@test("config: match with a path glob works")
+def _(t):
+    config = {"rules": {"p": "off"}, "match": {"dir/*": {"p": "on"}}}
+    t.deep_equal(_names(config, "dir/x.py"), ["a", "b"])
+    t.end()

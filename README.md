@@ -48,18 +48,39 @@ splin --fix --fix-count 4 src/
 | `-v`, `--version` | off | print the version |
 | `--fix` | off | apply the fixes |
 | `--fix-count` | 4 | count of fix rounds |
-| `--plugins` | `tapify` | comma-separated plugins |
+| `-f`, `--format` | `progress_bar` | `stream`, `dump` or `progress_bar` |
+| `--no-config` | off | do not read the config |
+| `--no-ci` | off | turn off the CI detection |
+| `--plugins` | none | more plugins, comma-separated |
 
 | Code | Meaning |
 |------|---------|
 | `0` | no place |
 | `1` | places stay |
 | `3` | no files |
+| `5` | unknown formatter |
 | `7` | invalid option |
 | `8` | cannot load a plugin |
+| `12` | invalid config |
 | `13` | unhandled error, for example a syntax error |
 
 The table of all codes is in `splin/exit_codes.py`.
+
+## Config
+
+Put the config in `.splin.toml`, or in `[tool.splin]` of `pyproject.toml`. The default turns `tapify` on for `*.spec.py`:
+
+```toml
+plugins = ["tapify"]
+
+[rules]
+"tapify" = "off"
+
+[match]
+"*.spec.py" = { "tapify" = "on" }
+```
+
+Environment: `SPLIN_FORMATTER` sets the formatter. `SPLIN_PROGRESS_BAR=0` turns the bar off. With `CI` set, the default formatter is `stream`.
 
 ## Plugins
 
@@ -67,6 +88,16 @@ The table of all codes is in `splin/exit_codes.py`.
 
 | Rule | README | Description |
 |------|--------|-------------|
+| `tapify/convert-deep-equal-to-equal` | [📖](splin/plugins/tapify/convert_deep_equal_to_equal/README.md) | `t.deep_equal(a, 5)` becomes `t.equal(a, 5)` |
+| `tapify/convert-equal-to-deep-equal` | [📖](splin/plugins/tapify/convert_equal_to_deep_equal/README.md) | `t.equal(a, [1])` becomes `t.deep_equal(a, [1])` |
+| `tapify/convert-equal-to-not-ok` | [📖](splin/plugins/tapify/convert_equal_to_not_ok/README.md) | `t.equal(a, None)` becomes `t.not_ok(a)` |
+| `tapify/convert-equal-to-ok` | [📖](splin/plugins/tapify/convert_equal_to_ok/README.md) | `t.equal(a, True)` becomes `t.ok(a)` |
+| `tapify/convert-no-error-to-not-ok` | [📖](splin/plugins/tapify/convert_no_error_to_not_ok/README.md) | `t.no_error(error)` becomes `t.not_ok(error)` |
+| `tapify/convert-ok-to-not-ok` | [📖](splin/plugins/tapify/convert_ok_to_not_ok/README.md) | `t.ok(not a)` becomes `t.not_ok(a)` |
+| `tapify/remove-default-messages` | [📖](splin/plugins/tapify/remove_default_messages/README.md) | `t.ok(a, 'should be truthy')` becomes `t.ok(a)` |
+| `tapify/remove-only` | [📖](splin/plugins/tapify/remove_only/README.md) | `@test.only('a: b')` becomes `@test('a: b')` |
+| `tapify/remove-skip` | [📖](splin/plugins/tapify/remove_skip/README.md) | `@test.skip('a: b')` becomes `@test('a: b')` |
+| `tapify/remove-useless-condition` | [📖](splin/plugins/tapify/remove_useless_condition/README.md) | `t.ok(a != None)` becomes `t.ok(a)` |
 | `tapify/switch-expected-with-result` | [📖](splin/plugins/tapify/switch_expected_with_result/README.md) | `t.equal(expected, a)` becomes `t.equal(a, expected)` |
 
 ## Write a rule

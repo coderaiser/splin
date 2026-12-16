@@ -33,9 +33,9 @@ def _(t):
     t.end()
 
 
-@test("parse_args: --plugins is tapify by default")
+@test("parse_args: --plugins is empty by default")
 def _(t):
-    t.deep_equal(parse_args([]).plugins, ["tapify"])
+    t.deep_equal(parse_args([]).plugins, [])
     t.end()
 
 
@@ -60,4 +60,17 @@ def _(t):
         t.pass_("raised")
     else:
         t.fail("no error")
+    t.end()
+
+
+@test("parse_args: -f takes a formatter name")
+def _(t):
+    t.equal(parse_args(["-f", "dump"]).format, "dump")
+    t.end()
+
+
+@test("parse_args: --no-config and --no-ci are flags")
+def _(t):
+    args = parse_args(["--no-config", "--no-ci"])
+    t.deep_equal((args.no_config, args.no_ci), (True, True))
     t.end()

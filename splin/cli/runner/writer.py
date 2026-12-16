@@ -1,0 +1,31 @@
+from splin import splin
+from splin.cli.runner.reader import read
+from splin.config import select_plugins
+from splin.formatter import FileEvent
+
+
+def write(path, index, count, context):
+    source, places = read(path)
+    if source is not None:
+        plugins = (
+            context.plugins
+            if context.config is None
+            else select_plugins(context.config, context.plugins, path)
+        )
+        code, places = splin(source, fix=context.fix, plugins=plugins, fix_count=context.fix_count)
+        if code != source:
+            path.write_text(code)
+    context.errors_count += len(places)
+    context.files_count += bool(places)
+    event = FileEvent(
+        name=str(path),
+        source=source or "",
+        places=places,
+        index=index,
+        count=count,
+        files_count=context.files_count,
+        errors_count=context.errors_count,
+    )
+    text = context.formatter.report(event)
+    if text:
+        context.out.write(text)

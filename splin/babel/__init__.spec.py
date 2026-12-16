@@ -183,3 +183,32 @@ def _(t):
     calls[0].replace_with(babel.template("g(__a)", variables))
     t.equal(babel.generate(root), "g(x)\n")
     t.end()
+
+
+@test("babel: match gives drafts")
+def _(t):
+    _, calls = _calls("f(1)\n")
+    t.equal(babel.match("f(__a)", calls[0].node)["a"].value.value, "1")
+    t.end()
+
+
+@test("babel: predicates check the kind of a node")
+def _(t):
+    _, calls = _calls("f([1], {}, (1,), 'a', 1.5, 2)\n")
+    kinds = [
+        check(arg.value)
+        for check, arg in zip(
+            [
+                babel.is_list,
+                babel.is_dict,
+                babel.is_tuple,
+                babel.is_simple_string,
+                babel.is_float,
+                babel.is_integer,
+            ],
+            calls[0].node.args,
+            strict=True,
+        )
+    ]
+    t.deep_equal(kinds, [True] * 6)
+    t.end()

@@ -13,7 +13,10 @@ LAST = FileEvent("b.py", "", [], 1, 2, 1, 1)
 @test("frame: report shows the frame and the summary on the last file")
 def _(t):
     event = FileEvent("a.py", "x\n", [PLACE], 0, 1, 1, 1)
-    t.match(create_formatter().report(event), r"\^\n\n✖ 1 errors in 1 files\n$")
+    t.match(
+        create_formatter().report(event),
+        r"\^\n\n✖ 1 error in 1 file\n  fixable with the `--fix` option\n$",
+    )
     t.end()
 
 

@@ -10,14 +10,16 @@ PLACE = Place("p/r", "bad", Position(2, 3))
 @test("dump: report prints the places of a file")
 def _(t):
     event = FileEvent("a.py", "", [PLACE], 0, 2, 1, 1)
-    t.equal(create_formatter().report(event), "a.py\n  2:3  bad  p/r\n\n")
+    t.equal(create_formatter().report(event), "a.py\n  2:3  error   bad  p/r\n\n")
     t.end()
 
 
 @test("dump: report prints the summary on the last file")
 def _(t):
     event = FileEvent("a.py", "", [], 1, 2, 1, 1)
-    t.equal(create_formatter().report(event), "✖ 1 errors in 1 files\n")
+    t.equal(
+        create_formatter().report(event), "✖ 1 error in 1 file\n  fixable with the `--fix` option\n"
+    )
     t.end()
 
 
@@ -30,4 +32,22 @@ def _(t):
 @test("dump: summary is empty before the last file")
 def _(t):
     t.equal(summary(FileEvent("a.py", "", [], 0, 2, 1, 1)), "")
+    t.end()
+
+
+@test("dump: report uses the plural for many errors and files")
+def _(t):
+    event = FileEvent("a.py", "", [], 1, 2, 2, 3)
+    t.match(create_formatter().report(event), r"✖ 3 errors in 2 files")
+    t.end()
+
+
+@test("dump: report aligns the columns of many places")
+def _(t):
+    places = [Place("p/r", "bad", Position(2, 3)), Place("p/s", "worse", Position(10, 4))]
+    event = FileEvent("a.py", "", places, 0, 2, 1, 2)
+    t.equal(
+        create_formatter().report(event),
+        "a.py\n  2:3   error   bad    p/r\n  10:4  error   worse  p/s\n\n",
+    )
     t.end()

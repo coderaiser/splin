@@ -4,6 +4,8 @@ from splin.formatter import FileEvent
 from splin.formatters.progress import create_formatter
 from splin.runner import Place, Position
 
+DUMP = "a.py\n  2:3  error   bad  p/r\n\n✖ 1 error in 1 file\n  fixable with the `--fix` option\n"
+
 PLACE = Place("p/r", "bad", Position(2, 3))
 CLEAN = FileEvent("a.py", "x = 1\n", [], 0, 1, 0, 0)
 FIRST = FileEvent("a.py", "x = 1\ny = (\n", [PLACE], 0, 2, 1, 1)
@@ -20,7 +22,10 @@ def _(t):
 def _(t):
     formatter = create_formatter()
     formatter.report(FIRST)
-    t.equal(formatter.report(LAST), ".\na.py\n  2:3  bad  p/r\n\n✖ 1 errors in 1 files\n")
+    t.equal(
+        formatter.report(LAST),
+        ".\n" + DUMP,
+    )
     t.end()
 
 

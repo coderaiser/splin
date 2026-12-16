@@ -1,9 +1,17 @@
 import importlib
 
+from splin.formatter._style import paint, style
 from splin.formatter.event import FileEvent
 from splin.formatter.protocol import Formatter
 
-__all__ = ["FileEvent", "Formatter", "UnknownFormatterError", "create_formatter"]
+__all__ = [
+    "FileEvent",
+    "Formatter",
+    "UnknownFormatterError",
+    "create_formatter",
+    "paint",
+    "style",
+]
 
 
 class UnknownFormatterError(Exception):

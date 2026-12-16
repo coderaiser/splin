@@ -1,5 +1,6 @@
 import io
 import os
+from pathlib import Path
 
 from tapify import test
 
@@ -8,6 +9,12 @@ from splin.formatters.progress_bar import ProgressBarFormatter, create_formatter
 from splin.runner import Place, Position
 
 PLACE = Place("p/r", "bad", Position(2, 3))
+DUMP = "a.py\n  2:3  error   bad  p/r\n\n✖ 1 error in 1 file\n  fixable with the `--fix` option\n"
+
+
+class Tty(io.StringIO):
+    def isatty(self):
+        return True
 
 
 def _events():
@@ -21,6 +28,18 @@ def _run(formatter):
     return [formatter.report(event) for event in _events()]
 
 
+def _columns(columns, function):
+    saved = os.environ.get("COLUMNS")
+    os.environ["COLUMNS"] = str(columns)
+    try:
+        return function()
+    finally:
+        if saved is None:
+            os.environ.pop("COLUMNS")
+        else:
+            os.environ["COLUMNS"] = saved
+
+
 @test("progress_bar: report returns nothing before the last file")
 def _(t):
     t.equal(_run(ProgressBarFormatter(io.StringIO()))[0], None)
@@ -29,24 +48,23 @@ def _(t):
 
 @test("progress_bar: report returns the dump on the last file")
 def _(t):
-    last = _run(ProgressBarFormatter(io.StringIO()))[1]
-    t.equal(last, "\ra.py\n  2:3  bad  p/r\n\n✖ 1 errors in 1 files\n")
+    t.equal(_run(ProgressBarFormatter(io.StringIO()))[1], "\r" + DUMP)
     t.end()
 
 
-@test("progress_bar: report draws a tick for each file")
+@test("progress_bar: report redraws the bar for each file")
 def _(t):
     stream = io.StringIO()
     _run(ProgressBarFormatter(stream))
-    t.equal(stream.getvalue().count("\r["), 2)
+    t.equal(stream.getvalue().count("\r"), 2)
     t.end()
 
 
-@test("progress_bar: the bar shows the count of errors")
+@test("progress_bar: the bar shows the percent, the errors, the count, and the name")
 def _(t):
     stream = io.StringIO()
-    _run(ProgressBarFormatter(stream))
-    t.match(stream.getvalue(), r"1/2 a\.py 1")
+    ProgressBarFormatter(stream).report(_events()[0])
+    t.match(stream.getvalue(), r"50% \| 1 \| 1/2 \| a\.py$")
     t.end()
 
 
@@ -55,6 +73,113 @@ def _(t):
     stream = io.StringIO()
     ProgressBarFormatter(stream).report(FileEvent("a.py", "", [], 0, 1, 0, 0))
     t.match(stream.getvalue(), "👌")
+    t.end()
+
+
+@test("progress_bar: the bar fills the width of the terminal")
+def _(t):
+    stream = io.StringIO()
+    _columns(60, lambda: ProgressBarFormatter(stream).report(FileEvent("a.py", "", [], 0, 1, 0, 0)))
+    t.equal(len(stream.getvalue().lstrip("\r").replace("👌", "  ")), 59)
+    t.end()
+
+
+@test("progress_bar: the bar cuts a long name")
+def _(t):
+    stream = io.StringIO()
+    event = FileEvent("a" * 200, "", [], 0, 1, 0, 0)
+    _columns(60, lambda: ProgressBarFormatter(stream).report(event))
+    t.match(stream.getvalue(), "…$")
+    t.end()
+
+
+@test("progress_bar: the bar cuts to nothing in a narrow terminal")
+def _(t):
+    stream = io.StringIO()
+    event = FileEvent("a" * 20, "", [], 0, 1, 0, 0)
+    _columns(10, lambda: ProgressBarFormatter(stream).report(event))
+    t.match(stream.getvalue(), r"\| $")
+    t.end()
+
+
+@test("progress_bar: the bar shows the name relative to the directory")
+def _(t):
+    stream = io.StringIO()
+    event = FileEvent(f"{Path.cwd()}{os.sep}a.py", "", [], 0, 1, 0, 0)
+    ProgressBarFormatter(stream).report(event)
+    t.match(stream.getvalue(), r"\| a\.py$")
+    t.end()
+
+
+@test("progress_bar: a terminal gets color")
+def _(t):
+    stream = Tty()
+    ProgressBarFormatter(stream).report(_events()[0])
+    t.match(stream.getvalue(), r"\x1b\[38;2;111;189;241m")
+    t.end()
+
+
+@test("progress_bar: a named color works")
+def _(t):
+    stream = Tty()
+    ProgressBarFormatter(stream, "red").report(_events()[0])
+    t.match(stream.getvalue(), r"\x1b\[31m█")
+    t.end()
+
+
+@test("progress_bar: an unknown color gives no color")
+def _(t):
+    stream = Tty()
+    ProgressBarFormatter(stream, "nope").report(_events()[0])
+    t.match(stream.getvalue(), r"\x1b\[39m█")
+    t.end()
+
+
+@test("progress_bar: the count of errors is red on a terminal")
+def _(t):
+    stream = Tty()
+    ProgressBarFormatter(stream).report(_events()[0])
+    t.match(stream.getvalue(), r"\x1b\[31m1\x1b\[0m")
+    t.end()
+
+
+@test("progress_bar: a terminal gets no color without errors")
+def _(t):
+    stream = Tty()
+    ProgressBarFormatter(stream).report(FileEvent("a.py", "", [], 0, 1, 0, 0))
+    t.match(stream.getvalue(), "👌")
+    t.end()
+
+
+@test("progress_bar: the bar hides the cursor on a terminal")
+def _(t):
+    stream = Tty()
+    ProgressBarFormatter(stream).report(_events()[0])
+    t.ok(stream.getvalue().startswith("\x1b[?25l"))
+    t.end()
+
+
+@test("progress_bar: the bar hides the cursor one time")
+def _(t):
+    stream = Tty()
+    _run(ProgressBarFormatter(stream))
+    t.equal(stream.getvalue().count("\x1b[?25l"), 1)
+    t.end()
+
+
+@test("progress_bar: the bar clears the line and shows the cursor at the end")
+def _(t):
+    stream = Tty()
+    _run(ProgressBarFormatter(stream))
+    t.ok(stream.getvalue().endswith("\r\x1b[2K\x1b[?25h"))
+    t.end()
+
+
+@test("progress_bar: a plain stream gets no escape codes")
+def _(t):
+    stream = io.StringIO()
+    _run(ProgressBarFormatter(stream))
+    t.not_match(stream.getvalue(), "\x1b")
     t.end()
 
 
@@ -67,8 +192,7 @@ def _(t):
 @test("progress_bar: report skips the bar when the count is not more than min_count")
 def _(t):
     stream = io.StringIO()
-    formatter = ProgressBarFormatter(stream, min_count=5)
-    formatter.report(FileEvent("a.py", "", [PLACE], 0, 1, 1, 1))
+    ProgressBarFormatter(stream, min_count=5).report(FileEvent("a.py", "", [PLACE], 0, 1, 1, 1))
     t.equal(stream.getvalue(), "")
     t.end()
 
@@ -92,10 +216,22 @@ def _(t):
     t.end()
 
 
+@test("progress_bar: SPLIN_PROGRESS_BAR_COLOR sets the color")
+def _(t):
+    stream = Tty()
+    os.environ["SPLIN_PROGRESS_BAR_COLOR"] = "green"
+    try:
+        _run(create_formatter(stream=stream))
+    finally:
+        os.environ.pop("SPLIN_PROGRESS_BAR_COLOR")
+    t.match(stream.getvalue(), r"\x1b\[32m█")
+    t.end()
+
+
 @test("progress_bar: create_formatter draws on the stream")
 def _(t):
     stream = io.StringIO()
     os.environ.pop("SPLIN_PROGRESS_BAR", None)
     _run(create_formatter(stream=stream))
-    t.match(stream.getvalue(), r"\[")
+    t.match(stream.getvalue(), "100%")
     t.end()

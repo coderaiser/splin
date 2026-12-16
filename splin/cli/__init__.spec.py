@@ -60,13 +60,13 @@ def _(t):
 
 @test("cli: the default formatter is progress_bar")
 def _(t):
-    t.match(_spec([])[2], r"1/1 a\.spec\.py 1")
+    t.match(_spec([])[2], r"100% \| 1 \| 1/1 \| a\.spec\.py")
     t.end()
 
 
 @test("cli: SPLIN_FORMATTER chooses the formatter")
 def _(t):
-    t.match(_spec([], env={"SPLIN_FORMATTER": "dump"})[1], r"✖ 1 errors in 1 files")
+    t.match(_spec([], env={"SPLIN_FORMATTER": "dump"})[1], r"✖ 1 error in 1 file")
     t.end()
 
 

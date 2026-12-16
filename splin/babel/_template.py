@@ -20,5 +20,9 @@ def template(text, variables=None):
     def substitute(found):
         return _code(variables[found.group(1)])
 
-    node = cst.parse_expression(_PLACEHOLDER.sub(substitute, text))
+    code = _PLACEHOLDER.sub(substitute, text)
+    try:
+        node = cst.parse_expression(code)
+    except cst.ParserSyntaxError:
+        node = cst.parse_statement(code)
     return Draft(node, Table(None))

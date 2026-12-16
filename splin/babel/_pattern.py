@@ -43,6 +43,8 @@ def _compile(node):
         return _save(name)
     if isinstance(node, cst.Arg):
         name = _placeholder(node.value)
+        if name == "args":
+            return m.ZeroOrMore()
         if name and not node.keyword and not node.star:
             return _save(name)
     fields = {}

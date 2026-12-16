@@ -212,3 +212,55 @@ def _(t):
     ]
     t.deep_equal(kinds, [True] * 6)
     t.end()
+
+
+@test("babel: path get reads a dotted name")
+def _(t):
+    _, calls = _calls("f(a, b)\n")
+    t.equal(calls[0].get("args.1.value").node.value, "b")
+    t.end()
+
+
+@test("babel: path get keeps the parent")
+def _(t):
+    _, calls = _calls("f(a, b)\n")
+    t.ok(calls[0].get("args.1").parent is calls[0])
+    t.end()
+
+
+@test("babel: two drafts of one node are equal")
+def _(t):
+    _, calls = _calls("f(a)\n")
+    t.ok(calls[0].node.args[0] == calls[0].node.args[0])
+    t.end()
+
+
+@test("babel: a draft is not equal to a plain value")
+def _(t):
+    _, calls = _calls("f(a)\n")
+    t.not_ok(calls[0].node == 1)
+    t.end()
+
+
+@test("babel: template builds a statement")
+def _(t):
+    root = babel.parse("import x\n")
+    found = []
+    babel.traverse(root, {"SimpleStatementLine": found.append})
+    found[0].replace_with(babel.template("import y"))
+    t.equal(babel.generate(root), "import y\n")
+    t.end()
+
+
+@test("babel: match uses __args for any arguments")
+def _(t):
+    _, calls = _calls("t.equal(1, 2, 3)\n")
+    t.deep_equal(babel.match("t.__a(__args)", calls[0].node).keys(), {"a": 1}.keys())
+    t.end()
+
+
+@test("babel: two drafts of one node have one hash")
+def _(t):
+    _, calls = _calls("f(a)\n")
+    t.equal(hash(calls[0].node.args[0]), hash(calls[0].node.args[0]))
+    t.end()

@@ -14,6 +14,8 @@ def _(t):
     t.deep_equal(
         sorted(plugin.rules),
         [
+            "apply-assertions-order",
+            "apply-dedent",
             "convert-deep-equal-to-equal",
             "convert-equal-to-deep-equal",
             "convert-equal-to-not-ok",
@@ -24,6 +26,8 @@ def _(t):
             "remove-only",
             "remove-skip",
             "remove-useless-condition",
+            "remove-useless-prefix",
+            "remove-useless-t-end",
             "switch-expected-with-result",
         ],
     )

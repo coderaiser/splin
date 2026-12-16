@@ -4,6 +4,8 @@ Rules for tapify test files.
 
 ## Rules
 
+- ✅ [apply-assertions-order](#apply-assertions-order)
+- ✅ [apply-dedent](#apply-dedent)
 - ✅ [convert-deep-equal-to-equal](#convert-deep-equal-to-equal)
 - ✅ [convert-equal-to-deep-equal](#convert-equal-to-deep-equal)
 - ✅ [convert-equal-to-not-ok](#convert-equal-to-not-ok)
@@ -14,6 +16,8 @@ Rules for tapify test files.
 - ✅ [remove-only](#remove-only)
 - ✅ [remove-skip](#remove-skip)
 - ✅ [remove-useless-condition](#remove-useless-condition)
+- ✅ [remove-useless-prefix](#remove-useless-prefix)
+- ✅ [remove-useless-t-end](#remove-useless-t-end)
 - ✅ [switch-expected-with-result](#switch-expected-with-result)
 
 ## Configuration
@@ -25,8 +29,43 @@ The default config turns the plugin on for `*.spec.py` files:
 "*.spec.py" = { "tapify" = "on" }
 ```
 
-## convert-deep-equal-to-equal
+## apply-assertions-order
+> Use the assertion before the other statements and 't.end()'
 
+### ❌ Incorrect
+
+```py
+def f(t):
+    t.equal(1, 1)
+    cleanup()
+    t.end()
+```
+
+### ✅ Correct
+
+```py
+def f(t):
+    cleanup()
+    t.equal(1, 1)
+    t.end()
+```
+
+## apply-dedent
+> Remove the useless 'dedent'
+
+### ❌ Incorrect
+
+```py
+x = dedent('abc')
+```
+
+### ✅ Correct
+
+```py
+x = 'abc'
+```
+
+## convert-deep-equal-to-equal
 > Use t.equal when you compare with a primitive
 
 ### ❌ Incorrect
@@ -46,7 +85,6 @@ t.equal(a, None)
 ```
 
 ## convert-equal-to-deep-equal
-
 > Use t.deep_equal for a list, a dict or a tuple
 
 ### ❌ Incorrect
@@ -66,7 +104,6 @@ t.deep_equal(a, (1, 2))
 ```
 
 ## convert-equal-to-not-ok
-
 > Use t.not_ok when you compare with None, False or an empty string
 
 ### ❌ Incorrect
@@ -88,7 +125,6 @@ t.not_ok(a)
 ```
 
 ## convert-equal-to-ok
-
 > Use t.ok when you compare with True
 
 ### ❌ Incorrect
@@ -104,7 +140,6 @@ t.ok(a)
 ```
 
 ## convert-no-error-to-not-ok
-
 > Use t.not_ok instead of t.no_error
 
 ### ❌ Incorrect
@@ -120,7 +155,6 @@ t.not_ok(error)
 ```
 
 ## convert-ok-to-not-ok
-
 > Use t.not_ok when you check a negation
 
 ### ❌ Incorrect
@@ -138,7 +172,6 @@ t.not_ok(a)
 ```
 
 ## remove-default-messages
-
 > Do not pass a default message to an operator
 
 ### ❌ Incorrect
@@ -158,7 +191,6 @@ t.not_match(a, b)
 ```
 
 ## remove-only
-
 > Remove test.only
 
 ### ❌ Incorrect
@@ -178,7 +210,6 @@ def _(t):
 ```
 
 ## remove-skip
-
 > Remove test.skip
 
 ### ❌ Incorrect
@@ -198,7 +229,6 @@ def _(t):
 ```
 
 ## remove-useless-condition
-
 > Remove a useless condition
 
 ### ❌ Incorrect
@@ -219,18 +249,64 @@ t.ok(a)
 t.not_ok(a)
 ```
 
-## switch-expected-with-result
+## remove-useless-prefix
+> Remove the useless 'tapify.' prefix
 
+### ❌ Incorrect
+
+```py
+import tapify
+
+
+@tapify.test('a: b')
+def _(t):
+    t.end()
+```
+
+### ✅ Correct
+
+```py
+from tapify import test
+
+
+@test('a: b')
+def _(t):
+    t.end()
+```
+
+## remove-useless-t-end
+> Avoid useless 't.end()'
+
+### ❌ Incorrect
+
+```py
+def f(t):
+    t.equal(1, 1)
+    t.end()
+    t.end()
+```
+
+### ✅ Correct
+
+```py
+def f(t):
+    t.equal(1, 1)
+    t.end()
+```
+
+## switch-expected-with-result
 > Put "result" before "expected"
 
 ### ❌ Incorrect
 
 ```py
 t.equal(expected, a)
+t.equal(expected, a, "message")
 ```
 
 ### ✅ Correct
 
 ```py
 t.equal(a, expected)
+t.equal(a, expected, "message")
 ```

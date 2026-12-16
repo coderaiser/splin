@@ -88,6 +88,8 @@ Environment: `SPLIN_FORMATTER` sets the formatter. `SPLIN_PROGRESS_BAR=0` turns 
 
 | Rule | README | Description |
 |------|--------|-------------|
+| `tapify/apply-assertions-order` | [📖](splin/plugins/tapify/apply_assertions_order/README.md) | Move a statement after the last assertion before `t.end()` |
+| `tapify/apply-dedent` | [📖](splin/plugins/tapify/apply_dedent/README.md) | `dedent('abc')` becomes `'abc'` |
 | `tapify/convert-deep-equal-to-equal` | [📖](splin/plugins/tapify/convert_deep_equal_to_equal/README.md) | `t.deep_equal(a, 5)` becomes `t.equal(a, 5)` |
 | `tapify/convert-equal-to-deep-equal` | [📖](splin/plugins/tapify/convert_equal_to_deep_equal/README.md) | `t.equal(a, [1])` becomes `t.deep_equal(a, [1])` |
 | `tapify/convert-equal-to-not-ok` | [📖](splin/plugins/tapify/convert_equal_to_not_ok/README.md) | `t.equal(a, None)` becomes `t.not_ok(a)` |
@@ -98,6 +100,8 @@ Environment: `SPLIN_FORMATTER` sets the formatter. `SPLIN_PROGRESS_BAR=0` turns 
 | `tapify/remove-only` | [📖](splin/plugins/tapify/remove_only/README.md) | `@test.only('a: b')` becomes `@test('a: b')` |
 | `tapify/remove-skip` | [📖](splin/plugins/tapify/remove_skip/README.md) | `@test.skip('a: b')` becomes `@test('a: b')` |
 | `tapify/remove-useless-condition` | [📖](splin/plugins/tapify/remove_useless_condition/README.md) | `t.ok(a != None)` becomes `t.ok(a)` |
+| `tapify/remove-useless-prefix` | [📖](splin/plugins/tapify/remove_useless_prefix/README.md) | `tapify.test(...)` becomes `test(...)` |
+| `tapify/remove-useless-t-end` | [📖](splin/plugins/tapify/remove_useless_t_end/README.md) | Remove the second `t.end()` of a test |
 | `tapify/switch-expected-with-result` | [📖](splin/plugins/tapify/switch_expected_with_result/README.md) | `t.equal(expected, a)` becomes `t.equal(a, expected)` |
 
 ## Write a rule

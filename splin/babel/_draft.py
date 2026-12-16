@@ -14,6 +14,12 @@ class Draft:
             value = getattr(self._node, name)
         return wrap(value, self._table)
 
+    def __eq__(self, other):
+        return isinstance(other, Draft) and self._node is other._node
+
+    def __hash__(self):
+        return id(self._node)
+
     def __setattr__(self, name, value):
         self._table.set_field(self._node, name, unwrap(value))
 
@@ -29,4 +35,6 @@ def wrap(value, table):
 def unwrap(value):
     if isinstance(value, Draft):
         return value._node
+    if isinstance(value, list):
+        return [unwrap(item) for item in value]
     return value

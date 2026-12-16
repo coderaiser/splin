@@ -1,0 +1,28 @@
+from splin.plugins.tapify import remove_useless_t_end as rule
+from splin.test import create_test
+
+test = create_test(__file__, rule)
+
+
+@test("tapify/remove-useless-t-end: report")
+def _(t):
+    t.report("remove_useless_t_end", [rule.report()])
+    t.end()
+
+
+@test("tapify/remove-useless-t-end: transform")
+def _(t):
+    t.transform("remove_useless_t_end")
+    t.end()
+
+
+@test("tapify/remove-useless-t-end: no report no_remove_useless_t_end")
+def _(t):
+    t.no_report("no_remove_useless_t_end")
+    t.end()
+
+
+@test("tapify/remove-useless-t-end: no transform no_remove_useless_t_end")
+def _(t):
+    t.no_transform("no_remove_useless_t_end")
+    t.end()

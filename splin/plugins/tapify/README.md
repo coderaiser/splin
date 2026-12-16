@@ -6,7 +6,6 @@ Rules for tapify test files.
 
 - ✅ [add-t-end](#add-t-end)
 - ✅ [apply-assertions-order](#apply-assertions-order)
-- ✅ [apply-dedent](#apply-dedent)
 - ✅ [convert-deep-equal-to-equal](#convert-deep-equal-to-equal)
 - ✅ [convert-equal-to-deep-equal](#convert-equal-to-deep-equal)
 - ✅ [convert-equal-to-not-ok](#convert-equal-to-not-ok)
@@ -81,21 +80,6 @@ def f(t):
     cleanup()
     t.equal(1, 1)
     t.end()
-```
-
-## apply-dedent
-> Remove the useless 'dedent'
-
-### ❌ Incorrect
-
-```py
-x = dedent('abc')
-```
-
-### ✅ Correct
-
-```py
-x = 'abc'
 ```
 
 ## convert-deep-equal-to-equal

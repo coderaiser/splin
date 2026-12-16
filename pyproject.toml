@@ -1,0 +1,142 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "splin"
+version = "0.1.0"
+description = "Code transformer for Python, ported from putout"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "coderaiser" }]
+keywords = ["tap", "test", "testing", "test-runner", "supertape"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+    "Typing :: Typed",
+]
+dependencies = [
+    "deepdiff>=7.0",
+    "colorama>=0.4; sys_platform == 'win32'",
+    "typing-extensions>=4.4",
+]
+
+[project.urls]
+Homepage = "https://github.com/coderaiser/splin"
+Repository = "https://github.com/coderaiser/splin"
+Issues = "https://github.com/coderaiser/splin/issues"
+Releases = "https://github.com/coderaiser/splin/releases"
+
+[project.scripts]
+splin = "splin.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["splin"]
+exclude = ["**/*.spec.py"]
+
+[tool.hatch.build.targets.sdist]
+include = ["splin", "README.md", "LICENSE"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["README.md"]
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "I", "UP", "B", "SIM",
+    "RET", "RUF", "PTH", "ARG", "BLE", "C90", "PERF", "PIE", "PL",
+    "TRY", "ERA", "T20", "A", "C4", "FURB", "SLF", "TC",
+]
+ignore = ["B006"]
+
+[tool.ruff.lint.per-file-ignores]
+"*.spec.py" = ["ARG", "SLF", "PLR2004", "PLC0415"]
+"scripts/*.py" = ["TRY003"]
+
+[tool.coverage.run]
+source = ["splin", "scripts"]
+branch = true
+omit = ["**/*spec.py"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+skip_covered = true
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "if os.name == .nt.:",
+    ": \\.\\.\\.$",
+]
+
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.src]
+include = ["splin", "scripts"]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.6",
+    "coverage>=7",
+    "ty>=1.3",
+    "poethepoet>=0.49.0",
+]
+
+[tool.poe.tasks]
+"test:no-worker" = "python -m splin 'splin/**/*.spec.py' 'scripts/**/*.spec.py' --no-worker"
+"coverage:run" = "coverage run -m splin 'splin/**/*.spec.py' 'scripts/**/*.spec.py'"
+"coverage:report" = "coverage report"
+"coverage:lcov" = "coverage lcov -o coverage.lcov"
+"types:project" = "ty check"
+"types:api" = "ty check --error all splin/__init__.pyi splin/_typed_api_example.spec.py"
+"lint:check" = "ruff check ."
+"lint:format" = "ruff format --check ."
+"fix:lint:check" = "ruff check --fix ."
+"fix:lint:format" = "ruff format ."
+"release:check" = ["lint", "coverage", "types"]
+"release:run" = "python scripts/release.py"
+
+[tool.poe.tasks.test]
+help = "Run all specs once"
+cmd = "python -m splin 'splin/**/*.spec.py' 'scripts/**/*.spec.py'"
+
+[tool.poe.tasks.coverage]
+help = "Run specs with coverage, print the report, fail below the limit"
+sequence = ["coverage:run", "coverage:report", "coverage:lcov"]
+
+[tool.poe.tasks.types]
+help = "Check types for the project and for the public API"
+sequence = ["types:project", "types:api"]
+
+[tool.poe.tasks.lint]
+help = "Check code style and errors, do not change files"
+sequence = ["lint:check", "lint:format"]
+
+[tool.poe.tasks."fix:lint"]
+help = "Fix code style and errors, format the code"
+sequence = ["fix:lint:check", "fix:lint:format"]
+ignore_fail = "return_non_zero"
+
+[tool.poe.tasks.patch]
+help = "Release a patch version"
+sequence = ["release:check", { ref = "release:run patch" }]
+
+[tool.poe.tasks.minor]
+help = "Release a minor version"
+sequence = ["release:check", { ref = "release:run minor" }]
+
+[tool.poe.tasks.major]
+help = "Release a major version"
+sequence = ["release:check", { ref = "release:run major" }]

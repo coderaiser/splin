@@ -1,0 +1,223 @@
+# splin [![PyPI version][PyPIIMGURL]][PyPIURL] [![Build Status][BuildStatusIMGURL]][BuildStatusURL] [![Coverage Status][CoverageIMGURL]][CoverageURL]
+
+[PyPIURL]: https://pypi.org/project/splin "PyPI"
+[PyPIIMGURL]: https://img.shields.io/pypi/v/splin.svg?style=flat
+[BuildStatusURL]: https://github.com/coderaiser/splin/actions/workflows/ci.yml "Build Status"
+[BuildStatusIMGURL]: https://github.com/coderaiser/splin/actions/workflows/ci.yml/badge.svg
+[CoverageURL]: https://coveralls.io/github/coderaiser/splin?branch=master
+[CoverageIMGURL]: https://coveralls.io/repos/coderaiser/splin/badge.svg?branch=master&service=github
+
+TAP-compatible test runner for Python, port of 📼[Supertape](https://github.com/coderaiser/supertape).
+
+## Install
+
+```sh
+pip install splin
+```
+
+Or add it to a project as a development dependency:
+
+```sh
+uv add --dev splin
+```
+
+Python 3.11 or newer.
+
+## Usage
+
+Write a spec file:
+
+```py
+# math.spec.py
+from splin import test
+
+
+@test('math: adds numbers')
+def _(t):
+    t.equal(1 + 1, 2)
+    t.end()
+```
+
+Run it:
+
+```sh
+splin '**/*.spec.py'
+```
+
+Exit codes follow supertape exactly:
+
+| Code | Meaning |
+|------|---------|
+| `0` | all passed |
+| `1` | failures |
+| `2` | stopped by user |
+| `3` | unhandled error |
+| `4` | invalid CLI option |
+| `5` | skipped tests found (`TAPIFY_CHECK_SKIPPED=1`) |
+
+## Formatters
+
+`tap`, `fail`, `short`, `progress-bar` (default), `json-lines`. Select with
+`-f/--format`. On CI the default is `tap`.
+
+A custom formatter is a module with a `create_formatter()` function. The
+function returns an object that implements `splin.formatter.protocol.Formatter`.
+Each hook receives one event from `splin.formatter.event`. A hook returns
+the text to write, or `None`. Register the module in the `splin.formatter`
+entry-point group.
+
+## Environment variables
+
+| Variable | Default | Controls |
+|----------|---------|----------|
+| `TAPIFY_TIMEOUT` | `3000` | per-test timeout (ms) |
+| `TAPIFY_CHECK_DUPLICATES` | `1` | duplicate test-name validation |
+| `TAPIFY_CHECK_SCOPES` | `1` | `scope: subject` name validation |
+| `TAPIFY_CHECK_ASSERTIONS_COUNT` | `1` | one assertion per test |
+| `TAPIFY_CHECK_SKIPPED` | `0` | non-zero exit on skipped tests |
+| `TAPIFY_PROGRESS_BAR` | unset | force bar on (`1`) / off (`0`) |
+| `TAPIFY_PROGRESS_BAR_MIN` | `100` | minimum test count that shows the bar |
+| `TAPIFY_PROGRESS_BAR_COLOR` | `#f9d472` | color of the bar |
+| `TAPIFY_PROGRESS_BAR_STACK` | `1` | show the stack of a failure in the bar output |
+| `CI` | unset | truthy → tap format, bar disabled |
+
+A sync test that runs past its timeout keeps its thread alive until the
+process exits. Python cannot stop a thread, so the timeout stops reporting
+the result but does not kill the thread.
+
+## Operators
+
+Every test receives `t`. By default a test has exactly one assertion and
+ends with `t.end()`, so each snippet below is the body of its own test.
+
+### `t.ok(value, message)` / `t.not_ok(value, message)`
+
+Pass when the value is truthy / falsy.
+
+```py
+t.ok([1], 'list is not empty')
+t.not_ok('', 'string is empty')
+```
+
+### `t.equal(result, expected, message)` / `t.not_equal(...)`
+
+Compare with `==` and require the same type, so `1` and `1.0` are not equal.
+Use it for scalars and for values that already compare well with `==`.
+
+```py
+t.equal(1 + 1, 2)         # pass
+t.equal(1, 1.0)           # fail: int is not float
+t.not_equal(1, 1.0)       # pass
+```
+
+### `t.deep_equal(result, expected, message)` / `t.not_deep_equal(...)`
+
+Compare structures. The types must match at every level, and a failure prints
+a diff.
+
+```py
+t.deep_equal({'a': [1, 2]}, {'a': [1, 2]})   # pass
+t.deep_equal([1, 2], [1, 2.0])               # fail: 2 is not 2.0
+t.not_deep_equal([1, 2], [1, 2.0])           # pass
+```
+
+`t.equal([1, 2], [1, 2.0])` passes because `==` ignores the types inside
+a list. Use `deep_equal` when they matter.
+
+### `t.match(text, pattern, message)` / `t.not_match(...)`
+
+Search `text` with a regular expression. `pattern` is a `str` or a compiled
+`re.Pattern`. The pattern does not have to cover the whole text. An invalid
+pattern fails the assertion.
+
+```py
+t.match('splin 0.1.1', r'\d+\.\d+')
+t.match('Hello', re.compile('hello', re.I))
+t.not_match('splin', r'\d')
+```
+
+### `t.pass_(message)` / `t.fail(message)`
+
+Pass or fail without a condition. `pass` is a Python keyword, so the
+operator is named `pass_`.
+
+```py
+t.pass_('reached')
+t.fail('not implemented')
+```
+
+`t.fail` also accepts an exception. The report then shows its traceback.
+
+```py
+try:
+    run()
+except ValueError as e:
+    t.fail(e)
+```
+
+### `t.comment(message)`
+
+Print a line to the report. It is not an assertion and does not count
+toward the one-assertion limit.
+
+```py
+t.comment('slow path')
+t.ok(True)
+```
+
+### `t.end()`
+
+Finish the test. It is not an assertion. Calling it twice, or running an
+assertion after it, fails the test.
+
+### Custom operators
+
+`test.extend` returns a new `test` function with extra operators. Each
+operator is built from a factory that receives the built-in operators and
+returns the function to call. Return the result of a built-in operator to
+get its report for free.
+
+```py
+from splin import test
+
+ext = test.extend({
+    'pos': lambda ops: lambda x: ops['ok'](x > 0, 'should be positive'),
+})
+
+
+@ext('math: positive')
+def _(t):
+    t.pos(5)
+    t.end()
+```
+
+## Development
+
+Install the dependencies with `uv sync`.
+
+Run every task with [Poe the Poet](https://poethepoet.natn.io): `uv run poe <task>`.
+
+| Task | Action |
+|------|--------|
+| `poe test` | run all specs once |
+| `poe test:no-worker` | run all specs in the main process |
+| `poe coverage` | run specs with coverage, fail below 100% |
+| `poe types` | check types for the project and the public API |
+| `poe lint` | check style and errors, change no file |
+| `poe fix:lint` | fix errors, format the code |
+| `poe patch` | check, then release a patch version |
+| `poe minor` | check, then release a minor version |
+| `poe major` | check, then release a major version |
+
+A release task runs the checks, then bumps the version,
+updates `CHANGELOG.md`, builds, commits, tags `vMAJOR.MINOR.PATCH`, and pushes.
+The tag starts the `Release` workflow. The workflow publishes to PyPI
+([Trusted Publishing](https://docs.pypi.org/trusted-publishers/)) and creates
+the GitHub Release from the changelog entry.
+
+Commit messages use `<type>: <scope>: <message>`. Types: `feature`, `fix`,
+`performance`, `refactor`, `documentation`, `test`, `chore`.
+
+# License
+
+MIT

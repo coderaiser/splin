@@ -1,0 +1,270 @@
+import re
+import traceback
+from collections.abc import Callable
+from typing import Any, TypedDict
+
+from deepdiff import DeepDiff
+
+from tapify.diff import diff as _diff
+from tapify.format import format_output
+from tapify.runner_state import RunnerState
+from tapify.stack import filter_frames, get_at, get_stack, is_internal
+
+OperatorResult = TypedDict(
+    "OperatorResult",
+    {
+        "is": bool,
+        "message": str | BaseException,
+        "result": Any,
+        "expected": Any,
+        "output": str,
+        "stack": str,
+        "at": str,
+    },
+    total=False,
+)
+"""Name the keys that an operator returns. The key `is` is a keyword: use the functional syntax."""
+
+
+def _deep_is(result, expected) -> bool:
+    """Structural equality: same types recursively, same values."""
+    if type(result) is not type(expected):
+        return False
+    return not DeepDiff(
+        result,
+        expected,
+        ignore_nan_inequality=True,
+        zip_ordered_iterables=True,
+    )
+
+
+def ok(result, message="should be truthy") -> OperatorResult:
+    return {"is": bool(result), "expected": True, "result": result, "message": message}
+
+
+def not_ok(result, message="should be falsy") -> OperatorResult:
+    return {"is": not result, "expected": False, "result": result, "message": message}
+
+
+def equal(result, expected, message="should equal") -> OperatorResult:
+    is_eq = result == expected and type(result) is type(expected)
+    output = (
+        "" if is_eq else (_diff(expected, result) or "    result: values not equal, but deepEqual")
+    )
+    return {
+        "is": is_eq,
+        "result": result,
+        "expected": expected,
+        "message": message,
+        "output": output,
+    }
+
+
+def not_equal(result, expected, message="should not equal") -> OperatorResult:
+    is_eq = result == expected and type(result) is type(expected)
+    output = (
+        ""
+        if not is_eq
+        else (_diff(expected, result) or "    result: values are equal, but deepEqual")
+    )
+    return {
+        "is": not is_eq,
+        "result": result,
+        "expected": expected,
+        "message": message,
+        "output": output,
+    }
+
+
+def deep_equal(result, expected, message="should deep equal") -> OperatorResult:
+    is_eq = _deep_is(result, expected)
+    output = "" if is_eq else _diff(expected, result)
+    return {
+        "is": is_eq,
+        "result": result,
+        "expected": expected,
+        "message": message,
+        "output": output,
+    }
+
+
+def not_deep_equal(result, expected, message="should not deep equal") -> OperatorResult:
+    is_eq = _deep_is(result, expected)
+    output = "" if not is_eq else _diff(expected, result)
+    return {
+        "is": not is_eq,
+        "result": result,
+        "expected": expected,
+        "message": message,
+        "output": output,
+    }
+
+
+def pass_(message="(unnamed assert)") -> OperatorResult:
+    return {"is": True, "output": "", "message": message}
+
+
+def fail(error, at="") -> OperatorResult:
+
+    frames = traceback.extract_tb(getattr(error, "__traceback__", None))
+    kept = [frame for frame in frames if not is_internal(frame.filename)]
+    stack = "".join(traceback.format_list(filter_frames(kept))) if kept else ""
+    return {"is": False, "stack": stack, "output": "", "message": error, "at": at}
+
+
+def _compile(pattern) -> re.Pattern | OperatorResult:
+    """Return the compiled pattern, or the failed result when the pattern is not valid."""
+    if not pattern or not isinstance(pattern, (str, re.Pattern)):
+        return fail(TypeError("pattern should be a str or re.Pattern"))
+    if isinstance(pattern, re.Pattern):
+        return pattern
+    try:
+        return re.compile(pattern)
+    except re.error as e:
+        return fail(e)
+
+
+def match(result, pattern, message="should match") -> OperatorResult:
+    rx = _compile(pattern)
+    if not isinstance(rx, re.Pattern):
+        return rx
+    return {
+        "is": rx.search(result) is not None,
+        "result": result,
+        "expected": pattern,
+        "message": message,
+    }
+
+
+def not_match(result, pattern, message="should not match") -> OperatorResult:
+    rx = _compile(pattern)
+    if not isinstance(rx, re.Pattern):
+        return rx
+    return {
+        "is": rx.search(result) is None,
+        "result": result,
+        "expected": pattern,
+        "message": message,
+    }
+
+
+def end() -> OperatorResult:
+    return {}  # special-cased; never reaches _run()
+
+
+_OPERATORS: dict[str, Callable[..., OperatorResult | None]] = {
+    "ok": ok,
+    "not_ok": not_ok,
+    "equal": equal,
+    "not_equal": not_equal,
+    "deep_equal": deep_equal,
+    "not_deep_equal": not_deep_equal,
+    "pass": pass_,
+    "pass_": pass_,
+    "fail": fail,
+    "match": match,
+    "not_match": not_match,
+    "end": end,
+}
+
+
+def _run(name: str, state: RunnerState, test_state: OperatorResult) -> None:
+    state.counts.inc_count()
+    count = state.counts.count
+    fmt = state.formatter
+
+    if test_state.get("is"):
+        state.counts.inc_passed()
+        fmt.emit("success", {"count": count, "message": test_state["message"]})
+        return
+
+    state.counts.inc_failed()
+    error_stack = test_state.get("stack") or get_stack()
+    fmt.emit(
+        "fail",
+        {
+            "count": count,
+            "message": str(test_state["message"]),
+            "operator": name,
+            "result": test_state.get("result"),
+            "expected": test_state.get("expected"),
+            "output": test_state.get("output", ""),
+            "error_stack": format_output(error_stack),
+            "at": test_state.get("at") or get_at(),
+        },
+    )
+
+
+class _Operators:
+    def __init__(self, state: RunnerState, extensions):
+        self._state = state
+        self.comment = self._make_comment()
+        for name, pure_fn in _OPERATORS.items():
+            setattr(self, name, _make_operator(name, pure_fn, state))
+        for name, factory in (extensions or {}).items():
+            ext_fn = factory(_OPERATORS)
+            setattr(self, name, _make_operator(name, ext_fn, state, external=True))
+
+    def __getattr__(self, name: str):
+        """Satisfy the type checker: every real attribute is set in `__init__`.
+
+        Python calls `__getattr__` only when normal lookup already failed.
+        """
+        raise AttributeError(name)
+
+    def _make_comment(self):
+        state = self._state
+
+        def comment(message: str) -> None:
+            for line in message.splitlines():
+                stripped = line.strip().lstrip("#").strip()
+                state.formatter.emit("comment", {"message": stripped})
+
+        return comment
+
+
+def _make_operator(name, pure_fn, state: RunnerState, external=False):
+    def wrapper(*args, **kwargs):
+        if state.closed:
+            return
+
+        if name == "end":
+            if state.is_ended:
+                _run(
+                    "fail",
+                    state,
+                    fail(Exception("Cannot use a couple 't.end()' operators in one test")),
+                )
+                return
+            state.is_ended = True
+            return  # end() does NOT count as an assertion
+
+        state.assertions_count += 1
+
+        if state.is_ended:
+            _run(
+                "fail",
+                state,
+                fail(Exception("Cannot run assertions after 't.end()' called")),
+            )
+            return
+
+        if external:
+            test_state = pure_fn(*args, **kwargs)
+            if isinstance(test_state, dict) and "is" in test_state:
+                _run(name, state, test_state)
+            return
+
+        test_state = pure_fn(*args, **kwargs)
+
+        if test_state is None:
+            _run("fail", state, fail(Exception("☝️ Looks like operator returns nothing")))
+            return
+
+        _run(name, state, test_state)
+
+    return wrapper
+
+
+def init_operators(state: RunnerState, extensions=None) -> _Operators:
+    return _Operators(state, extensions)

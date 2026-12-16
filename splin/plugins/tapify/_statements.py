@@ -1,4 +1,4 @@
-from splin import operator
+from splin.operator import compare
 from splin.types import is_expr, is_simple_statement_line
 
 
@@ -10,7 +10,7 @@ def expression_of(statement):
 
 def _is(statement, template):
     expression = expression_of(statement)
-    return expression is not None and operator.compare(expression, template)
+    return expression is not None and compare(expression, template)
 
 
 def is_t_call(statement):

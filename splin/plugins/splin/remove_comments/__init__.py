@@ -1,4 +1,4 @@
-from splin import operator
+from splin.operator import remove
 from splin.types import is_trailing_whitespace, simple_whitespace
 
 
@@ -19,4 +19,4 @@ def fix(path):
         path.node.comment = None
         path.node.whitespace = simple_whitespace()
     else:
-        operator.remove(path)
+        remove(path)

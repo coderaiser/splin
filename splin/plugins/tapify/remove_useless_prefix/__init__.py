@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 
-from splin import operator, template
+from splin import template
+from splin.operator import replace_with
+from splin.operator import traverse as _traverse
 from splin.types import is_import, is_name, is_simple_statement_line
 
 MODULE = "tapify"
@@ -28,7 +30,7 @@ def _is_import(statement):
 def _scan(module):
     imports = [i for i, statement in enumerate(module.node.body) if _is_import(statement)]
     uses, all_names = [], []
-    operator.traverse(
+    _traverse(
         module,
         {
             f"{MODULE}.__a": uses.append,
@@ -55,5 +57,5 @@ def traverse(*, push):
 def fix(path):
     scan = _scan(path.parent)
     for use in scan.uses:
-        operator.replace_with(use, template(use.node.attr.value))
-    operator.replace_with(path, template(f"from {MODULE} import {', '.join(sorted(scan.names))}"))
+        replace_with(use, template(use.node.attr.value))
+    replace_with(path, template(f"from {MODULE} import {', '.join(sorted(scan.names))}"))

@@ -1,4 +1,6 @@
-from splin import operator, template
+from splin import template
+from splin.operator import extract
+from splin.operator import traverse as _traverse
 from splin.plugins.tapify._guards import is_collection
 from splin.plugins.tapify._statements import expression_of
 from splin.types import is_call
@@ -15,7 +17,7 @@ def _plan(statement, names):
     if expression is None:
         return None
     for name in OPERATORS:
-        found = operator.extract(expression, f"t.{name}(__a, __b)")
+        found = extract(expression, f"t.{name}(__a, __b)")
         if found and is_call(found["a"].value) and "result" not in names:
             return "result", found["a"]
         if found and is_collection(found["b"]) and "expected" not in names:
@@ -25,7 +27,7 @@ def _plan(statement, names):
 
 def _names(block):
     names = set()
-    operator.traverse(block, {"Name": lambda path: names.add(path.node.value)})
+    _traverse(block, {"Name": lambda path: names.add(path.node.value)})
     return names
 
 

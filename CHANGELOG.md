@@ -7,7 +7,7 @@
 - splin: formatters
 - splin: plugins: tapify: add-t-end
 - splin: plugins: tapify: remove_useless_t_end
-- splin: plugins: tapify: remove-useless-consition
+- splin: plugins: tapify: remove-useless-condition
 - splin: plugin-tapify: add
 - splin: add
 

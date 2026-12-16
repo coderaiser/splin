@@ -7,7 +7,7 @@
 [CoverageURL]: https://coveralls.io/github/coderaiser/splin?branch=master
 [CoverageIMGURL]: https://coveralls.io/repos/coderaiser/splin/badge.svg?branch=master&service=github
 
-Code transformer and linter for Python, port of 🐊[Putout](https://github.com/coderaiser/putout). It uses [libcst](https://libcst.readthedocs.io), so it keeps the format and the comments of the code.
+Code transformer and linter for Python, port of 🐊[**Putout**](https://github.com/coderaiser/putout). It uses [libcst](https://libcst.readthedocs.io), so it keeps the format and the comments of the code.
 
 ## Install
 

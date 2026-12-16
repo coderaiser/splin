@@ -16,12 +16,6 @@ def _(t):
     t.end()
 
 
-@test("tapify: transform: apply-dedent")
-def _(t):
-    t.transform("apply_dedent")
-    t.end()
-
-
 @test("tapify: transform: convert-deep-equal-to-equal")
 def _(t):
     t.transform("convert_deep_equal_to_equal")

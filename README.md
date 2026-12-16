@@ -133,7 +133,6 @@ The cache is the file `.splin-cache.json`. It holds the places of each file. A f
 |------|--------|-------------|
 | `tapify/add-t-end` | [📖](splin/plugins/tapify/add_t_end/README.md) | Add the missing `t.end()` to a test |
 | `tapify/apply-assertions-order` | [📖](splin/plugins/tapify/apply_assertions_order/README.md) | Move a statement after the last assertion before `t.end()` |
-| `tapify/apply-dedent` | [📖](splin/plugins/tapify/apply_dedent/README.md) | `dedent('abc')` becomes `'abc'` |
 | `tapify/convert-deep-equal-to-equal` | [📖](splin/plugins/tapify/convert_deep_equal_to_equal/README.md) | `t.deep_equal(a, 5)` becomes `t.equal(a, 5)` |
 | `tapify/convert-equal-to-deep-equal` | [📖](splin/plugins/tapify/convert_equal_to_deep_equal/README.md) | `t.equal(a, [1])` becomes `t.deep_equal(a, [1])` |
 | `tapify/convert-equal-to-not-ok` | [📖](splin/plugins/tapify/convert_equal_to_not_ok/README.md) | `t.equal(a, None)` becomes `t.not_ok(a)` |
@@ -161,7 +160,7 @@ splin lints itself. The `.splin.toml` of this repository turns `splin/remove-com
 
 ## Write a rule
 
-A rule is a directory with `__init__.py`, `README.md`, `<rule>.spec.py` and `fixture/`.
+A rule is a directory with `__init__.py`, `README.md`, `__init__.spec.py` and `fixture/`.
 A Replacer exports `report()`, `replace()` and optional `match()`:
 
 ```py

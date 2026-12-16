@@ -1,7 +1,6 @@
 from splin.plugins.tapify import (
     add_t_end,
     apply_assertions_order,
-    apply_dedent,
     convert_deep_equal_to_equal,
     convert_equal_to_deep_equal,
     convert_equal_to_not_ok,
@@ -23,7 +22,6 @@ name = "tapify"
 rules = {
     "add-t-end": add_t_end,
     "apply-assertions-order": apply_assertions_order,
-    "apply-dedent": apply_dedent,
     "convert-deep-equal-to-equal": convert_deep_equal_to_equal,
     "convert-equal-to-deep-equal": convert_equal_to_deep_equal,
     "convert-equal-to-not-ok": convert_equal_to_not_ok,

@@ -32,6 +32,8 @@ def _slot(template):
     kind = babel.type_of(template)
     if kind == 'SimpleStatementLine' and babel.type_of(template.body[0]) == 'Expr':
         return _name(template.body[0].value)
+    if kind == 'Param' and template.star:
+        return _name(template.name)
     if kind != 'Arg' or template.keyword or template.star:
         return None
     return _name(template.value)
@@ -71,6 +73,16 @@ def _compile_slot(name):
     return match
 
 
+def _compile_star(name, star):
+    def match(node, values):
+        if not babel.is_node(node) or babel.type_of(node) != 'Param' or node.star != star:
+            return False
+        values[name] = node
+        return True
+
+    return match
+
+
 def _compile_string(template):
     kind = babel.type_of(template)
     value = template.evaluated_value
@@ -99,6 +111,8 @@ def _compile(template):
     if not babel.is_node(template):
         return lambda node, _values: node == template
     slot = _slot(template)
+    if slot and babel.type_of(template) == 'Param':
+        return _compile_star(slot, template.star)
     if slot:
         return _compile_slot(slot)
     if babel.is_simple_string(template):

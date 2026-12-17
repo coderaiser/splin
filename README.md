@@ -167,7 +167,7 @@ def replace():
     return {"t.equal(__args, None)": "t.not_ok(__args)"}
 ```
 
-A template can be a statement. `__body` in the place of a statement matches any count of statements and gives the list of them. A template with `async def` does not match a `def`:
+A template can be a statement. `__body` in the place of a statement matches any count of statements and gives the list of them. `*__a` in the place of a star parameter matches a `*args` parameter and gives it, and `**__b` does the same for `**kwargs`. They are separate from `__args`. A template with no star parameter also matches a function that has one, so use `exclude()` to skip it. A template with `async def` does not match a `def`:
 
 ```py
 TEMPLATE = "@test(__args)\ndef __name(t):\n    __body"
@@ -192,7 +192,7 @@ def transform(variables, path):
     block.node.body = [*block.node.body, template("t.end()", statement=True)]
 ```
 
-An Includer exports `report()`, `include()`, optional `filter(path)` and `fix(path)`, as in putout. `include()` gives node names or templates. `filter(path)` keeps the nodes that the rule reports. `fix(path)` changes the node in fix mode:
+An Includer exports `report()`, `include()`, optional `exclude()`, `filter(path)` and `fix(path)`, as in putout. `include()` gives node names or templates. `exclude()` gives node names or templates too: a node that matches one of them is not reported. `filter(path)` keeps the nodes that the rule reports. `fix(path)` changes the node in fix mode:
 
 ```py
 from splin import template

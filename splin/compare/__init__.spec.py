@@ -259,3 +259,100 @@ def _(t):
     line = _statement('expected = t.ok()\n', 'SimpleStatementLine')
     t.not_ok(compare.compare(line, '__a = t.end()'))
     t.end()
+
+
+def _params(source, template, name='FunctionDef'):
+    return compare.get_template_values(_statement(source, name), template)
+
+
+@test('compare: *__a matches a def with a star parameter')
+def _(t):
+    result = _params('def f(*args):\n    pass\n', 'def f(*__a):\n    __body')
+    t.equal(result['__a'].name.value, 'args')
+    t.end()
+
+
+@test('compare: *__a does not match a def with no star parameter')
+def _(t):
+    t.not_ok(_params('def f():\n    pass\n', 'def f(*__a):\n    __body'))
+    t.end()
+
+
+@test('compare: *__a does not match a def with a bare star')
+def _(t):
+    t.not_ok(_params('def f(*, a):\n    pass\n', 'def f(*__a, a):\n    __body'))
+    t.end()
+
+
+@test('compare: *__a does not match a def with a double-star parameter only')
+def _(t):
+    t.not_ok(_params('def f(**k):\n    pass\n', 'def f(*__a):\n    __body'))
+    t.end()
+
+
+@test('compare: a template with no star parameter still matches a def with one')
+def _(t):
+    t.ok(_params('def f(*args):\n    pass\n', 'def f():\n    __body') is not None)
+    t.end()
+
+
+@test('compare: *__a matches a lambda with a star parameter')
+def _(t):
+    result = _params('x = lambda *a: 1\n', 'x = lambda *__a: __b', 'SimpleStatementLine')
+    expected = ['__a', '__b']
+    t.deep_equal(sorted(result), expected)
+    t.end()
+
+
+@test('compare: *__a does not match a lambda with no star parameter')
+def _(t):
+    t.not_ok(_params('x = lambda: 1\n', 'x = lambda *__a: __b', 'SimpleStatementLine'))
+    t.end()
+
+
+@test('compare: **__b matches a def with a double-star parameter')
+def _(t):
+    result = _params('def f(**k):\n    pass\n', 'def f(**__b):\n    __body')
+    t.equal(result['__b'].name.value, 'k')
+    t.end()
+
+
+@test('compare: **__b does not match a def with no double-star parameter')
+def _(t):
+    t.not_ok(_params('def f(*a):\n    pass\n', 'def f(*__a, **__b):\n    __body'))
+    t.end()
+
+
+@test('compare: **__b does not match a def with a single star parameter in its place')
+def _(t):
+    t.not_ok(_params('def f(*k):\n    pass\n', 'def f(**__b):\n    __body'))
+    t.end()
+
+
+@test('compare: *__a and **__b match both parameters of a lambda')
+def _(t):
+    result = _params('x = lambda *a, **k: 1\n', 'x = lambda *__a, **__b: 1', 'SimpleStatementLine')
+    expected = ['__a', '__b']
+    t.deep_equal(sorted(result), expected)
+    t.end()
+
+
+@test('compare: *__a is separate from __args')
+def _(t):
+    result = _params('def f(*a):\n    pass\n', 'def f(*__args):\n    __body')
+    expected = ['__args', '__body']
+    t.deep_equal(sorted(result), expected)
+    t.end()
+
+
+@test('compare: *__a matches an annotated star parameter')
+def _(t):
+    result = _params('def f(*a: int):\n    pass\n', 'def f(*__a):\n    __body')
+    t.equal(result['__a'].name.value, 'a')
+    t.end()
+
+
+@test('compare: *__a does not match a double-star parameter in its place')
+def _(t):
+    t.not_ok(_params('x = lambda **k: 1\n', 'x = lambda *__a: 1', 'SimpleStatementLine'))
+    t.end()

@@ -77,12 +77,50 @@ def _(t):
     t.end()
 
 
-@test("progress_bar: the bar fills the width of the terminal")
+def _bar_size(name, index=0, count=1, columns=100):
+    stream = io.StringIO()
+    event = FileEvent(name, "", [], index, count, 0, 0)
+    _columns(columns, lambda: ProgressBarFormatter(stream).report(event))
+    return len(stream.getvalue().lstrip("\r").split(" ")[0])
+
+
+@test("progress_bar: the bar has a fixed size")
+def _(t):
+    result = _bar_size("a.py")
+    t.equal(result, 40)
+    t.end()
+
+
+@test("progress_bar: the bar keeps its size when the name changes")
+def _(t):
+    expected = _bar_size("a.py")
+    result = _bar_size("a" * 200)
+    t.equal(result, expected)
+    t.end()
+
+
+@test("progress_bar: the bar keeps its size when the progress changes")
+def _(t):
+    expected = _bar_size("a.py", 0, 200)
+    result = _bar_size("a.py", 199, 200)
+    t.equal(result, expected)
+    t.end()
+
+
+@test("progress_bar: the bar gets smaller in a narrow terminal")
+def _(t):
+    result = _bar_size("a.py", columns=50)
+    t.ok(result < 40)
+    t.end()
+
+
+@test("progress_bar: the line fits in a narrow terminal")
 def _(t):
     stream = io.StringIO()
-    _columns(60, lambda: ProgressBarFormatter(stream).report(FileEvent("a.py", "", [], 0, 1, 0, 0)))
+    event = FileEvent("a.py", "", [], 0, 1, 0, 0)
+    _columns(30, lambda: ProgressBarFormatter(stream).report(event))
     result = len(stream.getvalue().lstrip("\r").replace("👌", "  "))
-    t.equal(result, 59)
+    t.ok(result < 30)
     t.end()
 
 

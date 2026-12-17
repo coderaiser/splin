@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.7 - 2026-12-17
+
+### Bug Fixes
+
+- formatters: memory: cover the rss fallback and the bar off
+- splin: babel: import libcst.matchers lazily
+- splin: runner: fix: check once, fix only the rules with places
+- splin: compare: compile a template once
+- splin: plugins: tapify: remove-useless-prefix: scan only a module with the import
+- formatters: memory: heap: opt-in with SPLIN_FORMATTER_MEMORY_HEAP
+- formatters: memory
+
+### Maintenance
+
+- poe: memory
+- splin: actions: lint ☘️
+
 ## 0.1.6 - 2026-12-17
 
 ### Features

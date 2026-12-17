@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.2 - 2026-12-17
+
+### Features
+
+- compare: tests: call compare with source, as @putout/compare
+- plugins: add_path_arg_to_filter: migrate to includer, add exclude, remove is_without_params
+- compare: add star parameter slots
+- plugins: add_path_arg_to_filter: add
+
 ## 0.3.1 - 2026-12-17
 
 ### Features

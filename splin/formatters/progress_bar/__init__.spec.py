@@ -28,18 +28,6 @@ def _run(formatter):
     return [formatter.report(event) for event in _events()]
 
 
-def _columns(columns, function):
-    saved = os.environ.get('COLUMNS')
-    os.environ['COLUMNS'] = str(columns)
-    try:
-        return function()
-    finally:
-        if saved is None:
-            os.environ.pop('COLUMNS')
-        else:
-            os.environ['COLUMNS'] = saved
-
-
 @test('progress_bar: report returns nothing before the last file')
 def _(t):
     t.not_ok(_run(ProgressBarFormatter(io.StringIO()))[0])
@@ -80,7 +68,7 @@ def _(t):
 def _bar_size(name, index=0, count=1, columns=100):
     stream = io.StringIO()
     event = FileEvent(name, '', [], index, count, 0, 0)
-    _columns(columns, lambda: ProgressBarFormatter(stream).report(event))
+    ProgressBarFormatter(stream, columns=columns).report(event)
     return len(stream.getvalue().lstrip('\r').split(' ')[0])
 
 
@@ -118,7 +106,7 @@ def _(t):
 def _(t):
     stream = io.StringIO()
     event = FileEvent('a.py', '', [], 0, 1, 0, 0)
-    _columns(30, lambda: ProgressBarFormatter(stream).report(event))
+    ProgressBarFormatter(stream, columns=30).report(event)
     result = len(stream.getvalue().lstrip('\r').replace('👌', '  '))
     t.ok(result < 30)
     t.end()
@@ -128,7 +116,7 @@ def _(t):
 def _(t):
     stream = io.StringIO()
     event = FileEvent('a' * 200, '', [], 0, 1, 0, 0)
-    _columns(60, lambda: ProgressBarFormatter(stream).report(event))
+    ProgressBarFormatter(stream, columns=60).report(event)
     t.match(stream.getvalue(), '…$')
     t.end()
 
@@ -137,7 +125,7 @@ def _(t):
 def _(t):
     stream = io.StringIO()
     event = FileEvent('a' * 20, '', [], 0, 1, 0, 0)
-    _columns(10, lambda: ProgressBarFormatter(stream).report(event))
+    ProgressBarFormatter(stream, columns=10).report(event)
     t.match(stream.getvalue(), r'\| $')
     t.end()
 
@@ -284,7 +272,7 @@ def _(t):
 @test('progress_bar: a redraw erases the rest of the line in a tty')
 def _(t):
     stream = Tty()
-    _columns(80, lambda: ProgressBarFormatter(stream).report(_events()[0]))
+    ProgressBarFormatter(stream, columns=80).report(_events()[0])
     t.match(stream.getvalue(), r'a\.py\x1b\[K$')
     t.end()
 
@@ -294,4 +282,23 @@ def _(t):
     stream = io.StringIO()
     ProgressBarFormatter(stream).report(_events()[0])
     t.not_match(stream.getvalue(), r'\x1b')
+    t.end()
+
+
+@test('progress_bar: the width comes from the columns argument')
+def _(t):
+    stream = io.StringIO()
+    event = FileEvent('a.py', '', [], 0, 1, 0, 0)
+    ProgressBarFormatter(stream, columns=30).report(event)
+    result = len(stream.getvalue().lstrip('\r').replace('👌', '  '))
+    t.ok(result < 30)
+    t.end()
+
+
+@test('progress_bar: the columns argument does not touch the environment')
+def _(t):
+    expected = dict(os.environ)
+    ProgressBarFormatter(io.StringIO(), columns=30).report(_events()[0])
+    result = dict(os.environ)
+    t.equal(result, expected)
     t.end()

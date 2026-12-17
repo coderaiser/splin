@@ -1,18 +1,34 @@
+import contextlib
+import io
 import runpy
 import sys
 
 from tapify import test
 
+from splin import __version__
+
+
+def _run_main():
+    saved = sys.argv
+    sys.argv = ["splin", "--version"]
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out):
+            runpy.run_module("splin", run_name="__main__")
+    except SystemExit as error:
+        return error.code, out.getvalue()
+    finally:
+        sys.argv = saved
+    return None, out.getvalue()
+
 
 @test("__main__: runs the CLI and exits")
 def _(t):
-    saved = sys.argv
-    sys.argv = ["splin", "--version"]
-    try:
-        runpy.run_module("splin", run_name="__main__")
-    except SystemExit as error:
-        code = error.code
-    finally:
-        sys.argv = saved
-    t.equal(code, 0)
+    t.equal(_run_main()[0], 0)
+    t.end()
+
+
+@test("__main__: prints the version to stdout")
+def _(t):
+    t.equal(_run_main()[1], f"v{__version__}\n")
     t.end()

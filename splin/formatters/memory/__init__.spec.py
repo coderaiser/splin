@@ -24,19 +24,22 @@ def _formatter(stream=None, colors=False):
 
 @test('memory: format_size gives bytes')
 def _(t):
-    t.equal(format_size(12), '12b')
+    result = format_size(12)
+    t.equal(result, '12b')
     t.end()
 
 
 @test('memory: format_size gives megabytes with two digits')
 def _(t):
-    t.equal(format_size(65 * MEGABYTE + 300000), '65.29mb')
+    result = format_size(65 * MEGABYTE + 300000)
+    t.equal(result, '65.29mb')
     t.end()
 
 
 @test('memory: format_time pads the minutes and the seconds')
 def _(t):
-    t.equal(format_time(65), '01:05')
+    result = format_time(65)
+    t.equal(result, '01:05')
     t.end()
 
 

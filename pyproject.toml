@@ -89,6 +89,7 @@ skip_covered = true
 exclude_lines = [
     "pragma: no cover",
     "def _run_today",
+    "def _windows_rss",
     "if __name__ == .__main__.:",
     "if os.name == .nt.:",
     ": \\.\\.\\.$",
@@ -96,6 +97,7 @@ exclude_lines = [
 
 [tool.ty.environment]
 python-version = "3.11"
+python-platform = "all"
 
 [tool.ty.src]
 include = ["splin", "scripts"]

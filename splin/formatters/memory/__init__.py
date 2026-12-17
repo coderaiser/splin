@@ -1,6 +1,9 @@
+import ctypes
+import importlib
 import io
+import mmap
 import os
-import resource
+import sys
 import time
 import tracemalloc
 from pathlib import Path
@@ -24,12 +27,48 @@ def format_size(size):
     return f'{value:.2f}'.removesuffix('.00') + UNITS[unit]
 
 
+class ProcessMemory(ctypes.Structure):
+    _fields_ = (
+        ('cb', ctypes.c_ulong),
+        ('page_faults', ctypes.c_ulong),
+        ('peak_working_set', ctypes.c_size_t),
+        ('working_set', ctypes.c_size_t),
+        ('quota_peak_paged_pool', ctypes.c_size_t),
+        ('quota_paged_pool', ctypes.c_size_t),
+        ('quota_peak_non_paged_pool', ctypes.c_size_t),
+        ('quota_non_paged_pool', ctypes.c_size_t),
+        ('pagefile', ctypes.c_size_t),
+        ('peak_pagefile', ctypes.c_size_t),
+    )
+
+
+def _windows_rss():
+    kernel32 = ctypes.WinDLL('kernel32')
+    kernel32.GetCurrentProcess.restype = ctypes.c_void_p
+    kernel32.K32GetProcessMemoryInfo.argtypes = (
+        ctypes.c_void_p,
+        ctypes.POINTER(ProcessMemory),
+        ctypes.c_ulong,
+    )
+    memory = ProcessMemory()
+    memory.cb = ctypes.sizeof(memory)
+    kernel32.K32GetProcessMemoryInfo(kernel32.GetCurrentProcess(), ctypes.byref(memory), memory.cb)
+    return memory.working_set
+
+
+def _peak_rss():
+    if os.name == 'nt':
+        return _windows_rss()
+    peak = importlib.import_module('resource').getrusage(0).ru_maxrss
+    return peak if sys.platform == 'darwin' else peak * KILOBYTE
+
+
 def read_rss(statm='/proc/self/statm'):
     try:
         pages = int(Path(statm).read_text().split()[1])
     except (OSError, ValueError, IndexError):
-        return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * KILOBYTE
-    return pages * resource.getpagesize()
+        return _peak_rss()
+    return pages * mmap.PAGESIZE
 
 
 def read_heap():

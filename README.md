@@ -120,7 +120,7 @@ The order is: `--format`, then `SPLIN_FORMATTER`, then the CI rule, then `progre
 | `progress` | `.` or `x` for each file, then `dump` |
 | `codeframe` | the line of each place, with a caret |
 | `frame` | `codeframe`, then the summary |
-| `memory` | `dump`, then the count of allocated blocks |
+| `memory` | `progress_bar` with the rss, then `dump`, then the heap, the rss and the time |
 | `time` | `dump`, then the time of the run |
 
 ## Cache

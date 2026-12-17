@@ -74,6 +74,7 @@ ignore = ["B006"]
 "*.spec.py" = ["ARG", "SLF", "PLR2004", "PLC0415"]
 "splin/babel/*" = ["TID251", "SLF001"]
 "splin/plugins/**/__init__.py" = ["A001"]
+"splin/formatters/memory/__init__.py" = ["ARG002"]
 "scripts/*.py" = ["TRY003"]
 
 [tool.coverage.run]

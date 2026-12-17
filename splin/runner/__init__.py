@@ -35,13 +35,17 @@ def _fix_rule(source, rule):
     return babel.generate(root)
 
 
-def _pass(source, rules, fix):
-    if not fix:
-        return source, _check(source, rules)
-    code = source
-    for rule in rules:
+def _fix_round(code, rules):
+    pending = rules
+    while pending:
+        reported = {place.rule for place in _check(code, pending)}
+        active = [rule for rule in pending if rule.name in reported]
+        if not active:
+            return code
+        rule = active[0]
         code = _fix_rule(code, rule)
-    return code, []
+        pending = pending[pending.index(rule) + 1 :]
+    return code
 
 
 def run(source, plugins, *, fix, fix_count):
@@ -49,8 +53,8 @@ def run(source, plugins, *, fix, fix_count):
     code = source
     if fix:
         for _ in range(fix_count):
-            fixed, _ = _pass(code, rules, True)
+            fixed = _fix_round(code, rules)
             if fixed == code:
                 break
             code = fixed
-    return code, _pass(code, rules, False)[1]
+    return code, _check(code, rules)

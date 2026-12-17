@@ -92,3 +92,9 @@ def _(t):
 def _(t):
     t.transform('switch_expected_with_result')
     t.end()
+
+
+@test('tapify: transform: convert-ok-to-pass')
+def _(t):
+    t.transform('convert_ok_to_pass')
+    t.end()

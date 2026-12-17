@@ -40,8 +40,7 @@ def _slot(template):
 def _match_slot(nodes, slot, rest, values):
     for index in range(len(nodes) + 1):
         if _match_list(nodes[index:], rest, values):
-            if slot == _BODY:
-                values[slot] = nodes[:index]
+            values[slot] = nodes[:index]
             return True
     return False
 

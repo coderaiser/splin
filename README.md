@@ -104,6 +104,7 @@ Environment:
 | `SPLIN_FILES` | more paths, comma-separated |
 | `SPLIN_TIME` | any value but `0` prints the time of the run |
 | `SPLIN_PROGRESS_BAR` | `0` turns the bar off |
+| `SPLIN_FORMATTER_MEMORY_HEAP` | `1` adds `heap used` and `heap total` to `memory`, it slows the run down |
 | `CI` | the default formatter is `stream`, and the cache is off |
 
 ## Formatters
@@ -120,7 +121,7 @@ The order is: `--format`, then `SPLIN_FORMATTER`, then the CI rule, then `progre
 | `progress` | `.` or `x` for each file, then `dump` |
 | `codeframe` | the line of each place, with a caret |
 | `frame` | `codeframe`, then the summary |
-| `memory` | `progress_bar` with the rss, then `dump`, then the heap, the rss and the time |
+| `memory` | `progress_bar` with the rss, then `dump`, then the rss and the time |
 | `time` | `dump`, then the time of the run |
 
 ## Cache

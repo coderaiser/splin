@@ -42,25 +42,32 @@ def format_time(seconds):
 
 
 class MemoryFormatter(ProgressBarFormatter):
-    def __init__(self, stream, color=BLUE, colors=False, usage=(read_rss, read_heap)):
+    def __init__(
+        self, stream, color=BLUE, colors=False, usage=(read_rss, read_heap), *, heap=False
+    ):
         super().__init__(stream, color, colors=colors)
         self.colors = colors
         self.read_rss, self.read_heap = usage
+        self.heap = heap
         self.start = time.monotonic()
-        if not tracemalloc.is_tracing():
+        if heap and not tracemalloc.is_tracing():
             tracemalloc.start()
 
     def _name(self, event):
         return format_size(self.read_rss())
 
     def _info(self):
-        used, total = self.read_heap()
         lines = (
-            ('heap used', format_size(used), GREEN),
-            ('heap total', format_size(total), YELLOW),
             ('rss', format_size(self.read_rss()), RED),
             ('time', format_time(time.monotonic() - self.start), BRIGHT_BLUE),
         )
+        if self.heap:
+            used, total = self.read_heap()
+            lines = (
+                ('heap used', format_size(used), GREEN),
+                ('heap total', format_size(total), YELLOW),
+                *lines,
+            )
         return ''.join(
             f'{name}: {paint(value, code, enabled=self.colors)}\n' for name, value, code in lines
         )
@@ -70,7 +77,8 @@ class MemoryFormatter(ProgressBarFormatter):
         if event.index + 1 < event.count or event.count <= self.min_count:
             return result
         info = self._info()
-        tracemalloc.stop()
+        if self.heap:
+            tracemalloc.stop()
         return f'{result or CARRIAGE_RETURN}\n{info}\n'
 
 
@@ -78,4 +86,5 @@ def create_formatter(stream, colors=False, **_):
     if os.environ.get('SPLIN_PROGRESS_BAR') == '0':
         stream = io.StringIO()
     color = os.environ.get('SPLIN_PROGRESS_BAR_COLOR', BLUE)
-    return MemoryFormatter(stream, color, colors)
+    heap = os.environ.get('SPLIN_FORMATTER_MEMORY_HEAP') == '1'
+    return MemoryFormatter(stream, color, colors, heap=heap)

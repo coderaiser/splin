@@ -43,6 +43,8 @@ Environment:
   SPLIN_FILES         more paths, comma-separated
   SPLIN_TIME          print the time of the run
   SPLIN_PROGRESS_BAR  0 turns the bar off
+  SPLIN_FORMATTER_MEMORY_HEAP
+                      1 adds the heap to the memory formatter (slow)
 """
 
 

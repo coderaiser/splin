@@ -21,9 +21,9 @@ def _uses(path, name):
 def traverse(*, push):
     def visit(path):
         function = path.node
-        if is_top_level(path) and function.name.value == 'traverse':
-            if not _declares(function, 'push') and _uses(path.get('body'), 'push'):
-                push(path)
+        is_traverse = is_top_level(path) and function.name.value == 'traverse'
+        if is_traverse and not _declares(function, 'push') and _uses(path.get('body'), 'push'):
+            push(path)
 
     return {'FunctionDef': visit}
 

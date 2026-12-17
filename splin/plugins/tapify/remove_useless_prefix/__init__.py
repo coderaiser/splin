@@ -29,6 +29,8 @@ def _is_import(statement):
 
 def _scan(module):
     imports = [i for i, statement in enumerate(module.node.body) if _is_import(statement)]
+    if len(imports) != 1:
+        return None
     uses, all_names = [], []
     _traverse(
         module,
@@ -40,7 +42,7 @@ def _scan(module):
     names = {use.node.attr.value for use in uses}
     shown = [use.node.attr.value for use in uses]
     has_collision = any(all_names.count(name) > shown.count(name) for name in names)
-    if len(imports) != 1 or not uses:
+    if not uses:
         return None
     return Scan(imports[0], uses, names, has_collision)
 

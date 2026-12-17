@@ -16,7 +16,7 @@ Rules for the code of splin.
 - [x] add-path-arg-to-match
 - [ ] add-path-arg-to-visitors
 - [ ] add-places-to-compare-places
-- [ ] add-push-arg
+- [x] add-push-arg
 - [ ] add-test-args
 - [ ] add-track-file
 - [ ] add-traverse-args
@@ -109,6 +109,7 @@ Rules for the code of splin.
 ## Rules
 
 - ❌ [add-path-arg-to-match](#add-path-arg-to-match)
+- ❌ [add-push-arg](#add-push-arg)
 - ❌ [check-match](#check-match)
 - ❌ [convert-match-to-function](#convert-match-to-function)
 - ❌ [convert-replace-to-function](#convert-replace-to-function)
@@ -271,4 +272,22 @@ def match():
 
 def replace():
     return {'t.end()': transform}
+```
+
+## add-push-arg
+
+> Add the `push` argument to `traverse()` when it uses `push`
+
+### ❌ Incorrect
+
+```py
+def traverse():
+    return {'Call': lambda path: push(path)}
+```
+
+### ✅ Correct
+
+```py
+def traverse(*, push):
+    return {'Call': lambda path: push(path)}
 ```

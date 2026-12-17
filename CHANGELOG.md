@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.1.1 - 2026-12-17
+
+### Features
+
+- get_template_values: move out from babel
+- splin: get_template_values
+- splin: plugins: extract_result_from_assertions: improve
+- splin: configs: improve
+- splin: apply short name
+- splin: plugins: tapify: remove useless apply-dedent
+
+### Tests
+
+- splin: rm unused
+- plugins: improve
+
+### Maintenance
+
+- splin: actions: lint ☘️
+
 ## 0.1.0 - 2026-12-16
 
 ### Features

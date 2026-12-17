@@ -68,6 +68,22 @@ def _(t):
     t.end()
 
 
+@test('test_module: report with a string checks only the first message')
+def _(t):
+    result = _operator(_fixture('f(1)\nf(2)\n'), 'report')('a', 'use g')
+    expected = ('use g', 'use g')
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('test_module: report with a string and no places gives None')
+def _(t):
+    result = _operator(_fixture('g(1)\n'), 'report')('a', 'use g')
+    expected = (None, 'use g')
+    t.deep_equal(result, expected)
+    t.end()
+
+
 @test('test_module: no_report expects no message')
 def _(t):
     result = _operator(_fixture('g(1)\n'), 'no_report')('a')

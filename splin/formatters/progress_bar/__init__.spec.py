@@ -246,7 +246,7 @@ def _(t):
 @test("progress_bar: a redraw erases the rest of the line in a tty")
 def _(t):
     stream = Tty()
-    ProgressBarFormatter(stream).report(_events()[0])
+    _columns(80, lambda: ProgressBarFormatter(stream).report(_events()[0]))
     t.match(stream.getvalue(), r"a\.py\x1b\[K$")
     t.end()
 

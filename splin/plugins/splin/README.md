@@ -101,7 +101,7 @@ Rules for the code of splin.
 - 🪨 replace-operate-with-operator
 - [ ] replace-test-message
 - 🪨 shorten-imports
-- [ ] shorten-path-get
+- [x] shorten-path-get
 - [ ] simplify-replace-template
 - 🪨 sort-readme-file
 <!-- progress:end -->
@@ -113,6 +113,7 @@ Rules for the code of splin.
 - ❌ [convert-report-to-function](#convert-report-to-function)
 - ❌ [includer](#includer)
 - ❌ [remove-comments](#remove-comments)
+- ❌ [shorten-path-get](#shorten-path-get)
 
 ## Configuration
 
@@ -208,4 +209,20 @@ include = ['FunctionDef']
 ```py
 def include():
     return ['FunctionDef']
+```
+
+## shorten-path-get
+
+> Shorten `path.get()`: it takes a dotted path
+
+### ❌ Incorrect
+
+```py
+block = path.get('body').get('body')
+```
+
+### ✅ Correct
+
+```py
+block = path.get('body.body')
 ```

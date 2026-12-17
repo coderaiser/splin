@@ -4,6 +4,7 @@ from splin.plugins.splin import (
     convert_report_to_function,
     includer,
     remove_comments,
+    shorten_path_get,
 )
 
 name = 'splin'
@@ -14,4 +15,5 @@ rules = {
     'convert-report-to-function': convert_report_to_function,
     'includer': includer,
     'remove-comments': remove_comments,
+    'shorten-path-get': shorten_path_get,
 }

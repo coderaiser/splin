@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.0 - 2026-12-17
+
+### Features
+
+- plugin: remove-useless-comments: move out from splin
+- plugins: splin: add-push-arg
+- plugins: splin: check-match
+- plugins: splin: add-path-arg-to-match
+- splin: operator: add_args
+- plugins: splin: shorten-path-get
+- plugins: splin: includer
+- plugins: splin: convert-report-to-function, convert-match-to-function, convert-replace-to-function
+
+### Bug Fixes
+
+- plugins: splin: check-match: types
+- plugins: splin: add-push-arg: lint
+- splin: babel: replace: keep the blank lines before a replaced statement
+
 ## 0.2.1 - 2026-12-17
 
 ### Features

@@ -26,7 +26,7 @@ def _read(directory, name):
 def _operators(directory, plugin):
     def report(ops):
         def operator(name, messages):
-            _, places = splin(_read(directory, f"{name}.py"), plugins=[plugin])
+            _, places = splin(_read(directory, f"{name}.py"), fix=False, plugins=[plugin])
             return ops["deep_equal"]([place.message for place in places], messages)
 
         return operator

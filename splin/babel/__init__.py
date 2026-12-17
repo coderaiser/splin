@@ -3,13 +3,14 @@ import libcst.matchers as m
 
 from splin.babel._draft import Draft, unwrap
 from splin.babel._path import NodePath
-from splin.babel._pattern import match, root_name
+from splin.babel._pattern import get_template_values, root_name
 from splin.babel._table import Apply, Table
 from splin.babel._template import template
 
 __all__ = [
     "ParseError",
     "generate",
+    "get_template_values",
     "is_call",
     "is_dict",
     "is_expr",
@@ -23,7 +24,6 @@ __all__ = [
     "is_simple_string",
     "is_trailing_whitespace",
     "is_tuple",
-    "match",
     "parse",
     "root_name",
     "simple_whitespace",

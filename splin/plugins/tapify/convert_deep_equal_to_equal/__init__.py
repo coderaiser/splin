@@ -14,6 +14,6 @@ def replace():
 
 def match():
     return {
-        "t.deep_equal(__a, __b)": lambda variables, _: is_primitive(variables["b"]),
-        "t.deep_equal(__a, __b, __c)": lambda variables, _: is_primitive(variables["b"]),
+        "t.deep_equal(__a, __b)": lambda variables, _: is_primitive(variables["__b"]),
+        "t.deep_equal(__a, __b, __c)": lambda variables, _: is_primitive(variables["__b"]),
     }

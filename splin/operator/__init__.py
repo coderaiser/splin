@@ -1,11 +1,7 @@
 from splin import babel
-from splin.compare import compare, match, root_name
+from splin.compare import compare, get_template_values, root_name
 
-__all__ = ["bind", "compare", "extract", "remove", "replace_with", "traverse"]
-
-
-def extract(node, template):
-    return match(template, getattr(node, "node", node))
+__all__ = ["bind", "compare", "get_template_values", "remove", "replace_with", "traverse"]
 
 
 def remove(path):
@@ -21,7 +17,7 @@ def _bind_one(key, visitor):
         return {key: visitor}
 
     def visit(path):
-        if match(key, path.node) is not None:
+        if compare(path.node, key):
             visitor(path)
 
     return {root_name(key): visit}

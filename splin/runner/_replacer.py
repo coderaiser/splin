@@ -8,7 +8,7 @@ def replacer_visitors(rule, places, fix):
     for template, replacement in rule.replace().items():
 
         def visit(path, template=template, replacement=replacement):
-            variables = compare.match(template, path.node)
+            variables = compare.get_template_values(path.node, template)
             if variables is None:
                 return
             guard = guards.get(template)

@@ -13,10 +13,13 @@ def _keys(statement, name):
     returned = get_template_values(function['__body'][-1], 'return __a')
     if returned is None or not is_dict(returned['__a']):
         return None
-    keys = [getattr(element, 'key', None) for element in returned['__a'].elements]
-    if not all(key is not None and is_simple_string(key) for key in keys):
-        return None
-    return [key.evaluated_value for key in keys]
+    keys = []
+    for element in returned['__a'].elements:
+        key = getattr(element, 'key', None)
+        if key is None or not is_simple_string(key):
+            return None
+        keys.append(key.evaluated_value)
+    return keys
 
 
 def _find(statements, name):

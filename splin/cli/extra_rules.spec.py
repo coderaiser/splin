@@ -14,7 +14,9 @@ def _directory():
 
 @test("extra_rules: rules_dir_plugin names the rules with dashes")
 def _(t):
-    t.deep_equal(sorted(rules_dir_plugin(_directory()).rules), ["swap-f"])
+    result = sorted(rules_dir_plugin(_directory()).rules)
+    expected = ["swap-f"]
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -27,13 +29,16 @@ def _(t):
 @test("extra_rules: transform_plugin makes a Replacer")
 def _(t):
     rule = transform_plugin("f(__a) -> g(__a)").rules["transform"]
-    t.deep_equal(rule.replace(), {"f(__a)": "g(__a)"})
+    result = rule.replace()
+    expected = {"f(__a)": "g(__a)"}
+    t.deep_equal(result, expected)
     t.end()
 
 
 @test("extra_rules: transform_plugin has a report")
 def _(t):
-    t.equal(transform_plugin("a -> b").rules["transform"].report(), "Transform")
+    result = transform_plugin("a -> b").rules["transform"].report()
+    t.equal(result, "Transform")
     t.end()
 
 

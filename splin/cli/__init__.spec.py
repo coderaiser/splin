@@ -128,7 +128,8 @@ def _(t):
 
 @test("cli: --plugins does not repeat a plugin of the config")
 def _(t):
-    t.equal(_spec(["--plugins", "tapify", "-f", "stream"])[1].count("\n"), 1)
+    result = _spec(["--plugins", "tapify", "-f", "stream"])[1].count("\n")
+    t.equal(result, 1)
     t.end()
 
 

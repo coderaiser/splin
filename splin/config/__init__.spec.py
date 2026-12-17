@@ -33,13 +33,15 @@ def _names(config, filename):
 
 @test("config: load gives the default with no file")
 def _(t):
-    t.deep_equal(_load({}), DEFAULT)
+    result = _load({})
+    t.deep_equal(result, DEFAULT)
     t.end()
 
 
 @test("config: load reads .splin.toml")
 def _(t):
-    t.deep_equal(_load({".splin.toml": 'plugins = ["x"]'})["plugins"], ["x"])
+    expected = ["x"]
+    t.deep_equal(_load({".splin.toml": 'plugins = ["x"]'})["plugins"], expected)
     t.end()
 
 
@@ -51,20 +53,23 @@ def _(t):
 
 @test("config: load reads the tool.splin table of pyproject.toml")
 def _(t):
-    t.deep_equal(_load({"pyproject.toml": '[tool.splin]\nplugins = ["y"]'})["plugins"], ["y"])
+    expected = ["y"]
+    t.deep_equal(_load({"pyproject.toml": '[tool.splin]\nplugins = ["y"]'})["plugins"], expected)
     t.end()
 
 
 @test("config: load skips a pyproject.toml with no tool.splin")
 def _(t):
-    t.deep_equal(_load({"pyproject.toml": "[project]\nname = 'a'"}), DEFAULT)
+    result = _load({"pyproject.toml": "[project]\nname = 'a'"})
+    t.deep_equal(result, DEFAULT)
     t.end()
 
 
 @test("config: load does not change the default")
 def _(t):
     _load({".splin.toml": 'plugins = ["x"]'})
-    t.deep_equal(DEFAULT["plugins"], ["tapify"])
+    expected = ["tapify"]
+    t.deep_equal(DEFAULT["plugins"], expected)
     t.end()
 
 
@@ -106,46 +111,60 @@ def _(t):
 
 @test("config: select_plugins keeps all rules with an empty config")
 def _(t):
-    t.deep_equal(_names({"rules": {}, "match": {}}, "x.py"), ["a", "b"])
+    result = _names({"rules": {}, "match": {}}, "x.py")
+    expected = ["a", "b"]
+    t.deep_equal(result, expected)
     t.end()
 
 
 @test("config: select_plugins drops a rule that is off")
 def _(t):
-    t.deep_equal(_names({"rules": {"p/a": "off"}, "match": {}}, "x.py"), ["b"])
+    result = _names({"rules": {"p/a": "off"}, "match": {}}, "x.py")
+    expected = ["b"]
+    t.deep_equal(result, expected)
     t.end()
 
 
 @test("config: select_plugins drops a plugin that is off")
 def _(t):
-    t.deep_equal(_names({"rules": {"p": "off"}, "match": {}}, "x.py"), [])
+    result = _names({"rules": {"p": "off"}, "match": {}}, "x.py")
+    expected = []
+    t.deep_equal(result, expected)
     t.end()
 
 
 @test("config: a rule with options is on")
 def _(t):
-    t.deep_equal(_names({"rules": {"p/a": {"x": 1}}, "match": {}}, "x.py"), ["a", "b"])
+    result = _names({"rules": {"p/a": {"x": 1}}, "match": {}}, "x.py")
+    expected = ["a", "b"]
+    t.deep_equal(result, expected)
     t.end()
 
 
 @test("config: match turns a plugin on for a file")
 def _(t):
     config = {"rules": {"p": "off"}, "match": {"*.spec.py": {"p": "on"}}}
-    t.deep_equal(_names(config, "dir/x.spec.py"), ["a", "b"])
+    result = _names(config, "dir/x.spec.py")
+    expected = ["a", "b"]
+    t.deep_equal(result, expected)
     t.end()
 
 
 @test("config: match does not touch another file")
 def _(t):
     config = {"rules": {"p": "off"}, "match": {"*.spec.py": {"p": "on"}}}
-    t.deep_equal(_names(config, "dir/x.py"), [])
+    result = _names(config, "dir/x.py")
+    expected = []
+    t.deep_equal(result, expected)
     t.end()
 
 
 @test("config: match with a path glob works")
 def _(t):
     config = {"rules": {"p": "off"}, "match": {"dir/*": {"p": "on"}}}
-    t.deep_equal(_names(config, "dir/x.py"), ["a", "b"])
+    result = _names(config, "dir/x.py")
+    expected = ["a", "b"]
+    t.deep_equal(result, expected)
     t.end()
 
 

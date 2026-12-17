@@ -34,28 +34,36 @@ def _project():
 @test("get_files: a directory gives its python files")
 def _(t):
     with _project():
-        t.deep_equal(_names(["pkg"]), ["pkg/a.py"])
+        result = _names(["pkg"])
+        expected = ["pkg/a.py"]
+        t.deep_equal(result, expected)
     t.end()
 
 
 @test("get_files: a file gives itself")
 def _(t):
     with _project():
-        t.deep_equal(_names(["b.txt"]), ["b.txt"])
+        result = _names(["b.txt"])
+        expected = ["b.txt"]
+        t.deep_equal(result, expected)
     t.end()
 
 
 @test("get_files: a glob gives the matches")
 def _(t):
     with _project():
-        t.deep_equal(_names(["*.py"]), ["b.py"])
+        result = _names(["*.py"])
+        expected = ["b.py"]
+        t.deep_equal(result, expected)
     t.end()
 
 
 @test("get_files: a path is not repeated")
 def _(t):
     with _project():
-        t.deep_equal(_names(["b.py", "*.py"]), ["b.py"])
+        result = _names(["b.py", "*.py"])
+        expected = ["b.py"]
+        t.deep_equal(result, expected)
     t.end()
 
 
@@ -73,5 +81,7 @@ def _(t):
 @test("get_files: a directory skips hidden directories and __pycache__")
 def _(t):
     with _project():
-        t.deep_equal(_names(["."]), ["b.py", "pkg/a.py"])
+        result = _names(["."])
+        expected = ["b.py", "pkg/a.py"]
+        t.deep_equal(result, expected)
     t.end()

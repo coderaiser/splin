@@ -14,7 +14,8 @@ LAST = FileEvent("b.py", "", [], 1, 2, 1, 1)
 
 @test("progress: report marks a file with places")
 def _(t):
-    t.equal(create_formatter().report(FIRST), "x")
+    result = create_formatter().report(FIRST)
+    t.equal(result, "x")
     t.end()
 
 
@@ -22,8 +23,9 @@ def _(t):
 def _(t):
     formatter = create_formatter()
     formatter.report(FIRST)
+    result = formatter.report(LAST)
     t.equal(
-        formatter.report(LAST),
+        result,
         ".\n" + DUMP,
     )
     t.end()
@@ -31,5 +33,6 @@ def _(t):
 
 @test("progress: report prints no dump for a clean run")
 def _(t):
-    t.equal(create_formatter().report(CLEAN), ".\n")
+    result = create_formatter().report(CLEAN)
+    t.equal(result, ".\n")
     t.end()

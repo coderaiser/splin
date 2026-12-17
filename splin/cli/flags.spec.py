@@ -133,7 +133,8 @@ def _(t):
         )
 
     content = _spec([], setup=check)[3]
-    t.deep_equal((content["a.spec.py"], content["diff"]), (FIXED, ""))
+    expected = (FIXED, "")
+    t.deep_equal((content["a.spec.py"], content["diff"]), expected)
     t.end()
 
 
@@ -177,7 +178,8 @@ def _(t):
         cli.main(["a.spec.py", "-f", "stream"], out=io.StringIO())
 
     out = _spec(["-f", "stream"], setup=again)[1]
-    t.equal(out.count("\n"), 1)
+    result = out.count("\n")
+    t.equal(result, 1)
     t.end()
 
 

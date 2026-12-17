@@ -20,13 +20,17 @@ def _unused(module):
 
 @test("used: every export of babel is used outside babel")
 def _(t):
-    t.deep_equal(_unused("babel"), [])
+    result = _unused("babel")
+    expected = []
+    t.deep_equal(result, expected)
     t.end()
 
 
 @test("used: every export of types is used outside types")
 def _(t):
-    t.deep_equal(_unused("types"), [])
+    result = _unused("types")
+    expected = []
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -38,5 +42,6 @@ def _(t):
         for p in sources(specs=True)
         if p.name != "__init__.spec.py" or p.parent != ROOT
     ]
-    t.deep_equal([n for n in names if not any(re.search(rf"\b{n}\b", x) for x in texts)], [])
+    expected = []
+    t.deep_equal([n for n in names if not any(re.search(rf"\b{n}\b", x) for x in texts)], expected)
     t.end()

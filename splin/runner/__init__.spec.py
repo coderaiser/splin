@@ -26,9 +26,10 @@ def _(t):
 @test("runner: run in check mode returns a place")
 def _(t):
     _, places = runner.run("x = 1\nf(1)\n", [_plugin()], fix=False, fix_count=1)
+    expected = [runner.Place("p/r", "use g", runner.Position(2, 0))]
     t.deep_equal(
         places,
-        [runner.Place("p/r", "use g", runner.Position(2, 0))],
+        expected,
     )
     t.end()
 
@@ -41,21 +42,24 @@ def _(t):
 
 @test("runner: run in fix mode returns no place after the fix")
 def _(t):
-    t.deep_equal(runner.run("f(1)\n", [_plugin()], fix=True, fix_count=1)[1], [])
+    expected = []
+    t.deep_equal(runner.run("f(1)\n", [_plugin()], fix=True, fix_count=1)[1], expected)
     t.end()
 
 
 @test("runner: run with a guard that says no does not report")
 def _(t):
     plugin = _plugin(match=lambda: {"f(__a)": lambda variables, path: False})
-    t.deep_equal(runner.run("f(1)\n", [plugin], fix=False, fix_count=1)[1], [])
+    expected = []
+    t.deep_equal(runner.run("f(1)\n", [plugin], fix=False, fix_count=1)[1], expected)
     t.end()
 
 
 @test("runner: run with a guard that says yes reports")
 def _(t):
     plugin = _plugin(match=lambda: {"f(__a)": lambda variables, path: True})
-    t.equal(len(runner.run("f(1)\n", [plugin], fix=False, fix_count=1)[1]), 1)
+    result = len(runner.run("f(1)\n", [plugin], fix=False, fix_count=1)[1])
+    t.equal(result, 1)
     t.end()
 
 

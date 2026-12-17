@@ -10,12 +10,15 @@ def _(t):
         [{"Call": lambda p: calls.append(1)}, {"Call": lambda p: calls.append(2)}]
     )
     merged["Call"](None)
-    t.deep_equal(calls, [1, 2])
+    expected = [1, 2]
+    t.deep_equal(calls, expected)
     t.end()
 
 
 @test("traverser: merge keeps the names apart")
 def _(t):
     merged = traverser.merge([{"Call": print}, {"Name": print}])
-    t.deep_equal(sorted(merged), ["Call", "Name"])
+    result = sorted(merged)
+    expected = ["Call", "Name"]
+    t.deep_equal(result, expected)
     t.end()

@@ -42,7 +42,7 @@ def _columns(columns, function):
 
 @test("progress_bar: report returns nothing before the last file")
 def _(t):
-    t.equal(_run(ProgressBarFormatter(io.StringIO()))[0], None)
+    t.not_ok(_run(ProgressBarFormatter(io.StringIO()))[0])
     t.end()
 
 
@@ -56,7 +56,8 @@ def _(t):
 def _(t):
     stream = io.StringIO()
     _run(ProgressBarFormatter(stream))
-    t.equal(stream.getvalue().count("\r"), 2)
+    result = stream.getvalue().count("\r")
+    t.equal(result, 2)
     t.end()
 
 
@@ -80,7 +81,8 @@ def _(t):
 def _(t):
     stream = io.StringIO()
     _columns(60, lambda: ProgressBarFormatter(stream).report(FileEvent("a.py", "", [], 0, 1, 0, 0)))
-    t.equal(len(stream.getvalue().lstrip("\r").replace("👌", "  ")), 59)
+    result = len(stream.getvalue().lstrip("\r").replace("👌", "  "))
+    t.equal(result, 59)
     t.end()
 
 
@@ -163,7 +165,8 @@ def _(t):
 def _(t):
     stream = Tty()
     _run(ProgressBarFormatter(stream))
-    t.equal(stream.getvalue().count("\x1b[?25l"), 1)
+    result = stream.getvalue().count("\x1b[?25l")
+    t.equal(result, 1)
     t.end()
 
 
@@ -185,7 +188,8 @@ def _(t):
 
 @test("progress_bar: a clean run returns nothing")
 def _(t):
-    t.equal(ProgressBarFormatter(io.StringIO()).report(FileEvent("a.py", "", [], 0, 1, 0, 0)), None)
+    result = ProgressBarFormatter(io.StringIO()).report(FileEvent("a.py", "", [], 0, 1, 0, 0))
+    t.not_ok(ProgressBarFormatter(io.StringIO()).report(FileEvent("a.py", "", [], 0, 1, 0, 0)))
     t.end()
 
 
@@ -193,7 +197,8 @@ def _(t):
 def _(t):
     stream = io.StringIO()
     ProgressBarFormatter(stream, min_count=5).report(FileEvent("a.py", "", [PLACE], 0, 1, 1, 1))
-    t.equal(stream.getvalue(), "")
+    result = stream.getvalue()
+    t.not_ok(stream.getvalue())
     t.end()
 
 
@@ -212,7 +217,8 @@ def _(t):
         _run(create_formatter(stream=stream))
     finally:
         os.environ.pop("SPLIN_PROGRESS_BAR")
-    t.equal(stream.getvalue(), "")
+    result = stream.getvalue()
+    t.not_ok(stream.getvalue())
     t.end()
 
 

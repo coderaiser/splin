@@ -1,19 +1,81 @@
-import sys
+import io
+import os
+import resource
+import time
+import tracemalloc
+from pathlib import Path
 
-from splin.formatter import FileEvent
-from splin.formatters.dump import create_formatter as create_dump
+from splin.formatter import FileEvent, paint
+from splin.formatters.progress_bar import BLUE, ProgressBarFormatter
+
+KILOBYTE = 1024
+UNITS = ('b', 'kb', 'mb', 'gb', 'tb')
+MINUTE = 60
+CARRIAGE_RETURN = '\r'
+GREEN, YELLOW, RED, BRIGHT_BLUE = '32', '33', '31', '94'
 
 
-class MemoryFormatter:
-    def __init__(self, colors=False):
-        self.dump = create_dump(colors)
+def format_size(size):
+    unit = 0
+    value = float(size)
+    while value >= KILOBYTE and unit < len(UNITS) - 1:
+        value /= KILOBYTE
+        unit += 1
+    return f'{value:.2f}'.removesuffix('.00') + UNITS[unit]
+
+
+def read_rss():
+    try:
+        pages = int(Path('/proc/self/statm').read_text().split()[1])
+    except (OSError, ValueError, IndexError):
+        return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * KILOBYTE
+    return pages * resource.getpagesize()
+
+
+def read_heap():
+    return tracemalloc.get_traced_memory()
+
+
+def format_time(seconds):
+    minutes, rest = divmod(round(seconds), MINUTE)
+    return f'{minutes:02}:{rest:02}'
+
+
+class MemoryFormatter(ProgressBarFormatter):
+    def __init__(self, stream, color=BLUE, colors=False, usage=(read_rss, read_heap)):
+        super().__init__(stream, color, colors=colors)
+        self.colors = colors
+        self.read_rss, self.read_heap = usage
+        self.start = time.monotonic()
+        if not tracemalloc.is_tracing():
+            tracemalloc.start()
+
+    def _name(self, event):
+        return format_size(self.read_rss())
+
+    def _info(self):
+        used, total = self.read_heap()
+        lines = (
+            ('heap used', format_size(used), GREEN),
+            ('heap total', format_size(total), YELLOW),
+            ('rss', format_size(self.read_rss()), RED),
+            ('time', format_time(time.monotonic() - self.start), BRIGHT_BLUE),
+        )
+        return ''.join(
+            f'{name}: {paint(value, code, enabled=self.colors)}\n' for name, value, code in lines
+        )
 
     def report(self, event: FileEvent):
-        text = self.dump.report(event) or ''
-        if event.index + 1 == event.count:
-            text += f'memory: {sys.getallocatedblocks()} blocks\n'
-        return text or None
+        result = super().report(event)
+        if event.index + 1 < event.count or event.count <= self.min_count:
+            return result
+        info = self._info()
+        tracemalloc.stop()
+        return f'{result or CARRIAGE_RETURN}\n{info}\n'
 
 
-def create_formatter(colors=False, **_):
-    return MemoryFormatter(colors)
+def create_formatter(stream, colors=False, **_):
+    if os.environ.get('SPLIN_PROGRESS_BAR') == '0':
+        stream = io.StringIO()
+    color = os.environ.get('SPLIN_PROGRESS_BAR_COLOR', BLUE)
+    return MemoryFormatter(stream, color, colors)

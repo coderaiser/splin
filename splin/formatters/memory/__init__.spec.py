@@ -1,29 +1,94 @@
+import io
+
 from tapify import test
 
 from splin.formatter import FileEvent
-from splin.formatters.memory import create_formatter
+from splin.formatters.memory import (
+    MemoryFormatter,
+    create_formatter,
+    format_size,
+    format_time,
+)
 from splin.runner import Place, Position
 
 PLACE = Place('p/r', 'bad', Position(2, 3))
-CLEAN = FileEvent('a.py', 'x = 1\n', [], 0, 1, 0, 0)
-FIRST = FileEvent('a.py', 'x = 1\ny = (\n', [PLACE], 0, 2, 1, 1)
+FIRST = FileEvent('a.py', '', [PLACE], 0, 2, 1, 1)
 LAST = FileEvent('b.py', '', [], 1, 2, 1, 1)
+MEGABYTE = 1024 * 1024
+USAGE = (lambda: 65 * MEGABYTE, lambda: (10 * MEGABYTE, 20 * MEGABYTE))
 
 
-@test('memory: report prints the dump before the last file')
+def _formatter(stream=None, colors=False):
+    return MemoryFormatter(stream or io.StringIO(), colors=colors, usage=USAGE)
+
+
+@test('memory: format_size gives bytes')
 def _(t):
-    t.match(create_formatter().report(FIRST), r'^a.py')
+    t.equal(format_size(12), '12b')
     t.end()
 
 
-@test('memory: report prints the memory on the last file')
+@test('memory: format_size gives megabytes with two digits')
 def _(t):
-    t.match(create_formatter().report(CLEAN), r'^memory: \d+ blocks\n$')
+    t.equal(format_size(65 * MEGABYTE + 300000), '65.29mb')
     t.end()
 
 
-@test('memory: report returns nothing for a clean file before the last')
+@test('memory: format_time pads the minutes and the seconds')
 def _(t):
-    create_formatter().report(FileEvent('a.py', '', [], 0, 2, 0, 0))
-    t.not_ok(create_formatter().report(FileEvent('a.py', '', [], 0, 2, 0, 0)))
+    t.equal(format_time(65), '01:05')
+    t.end()
+
+
+@test('memory: report returns nothing before the last file')
+def _(t):
+    formatter = _formatter()
+    result = formatter.report(FIRST)
+    formatter.report(LAST)
+    t.not_ok(result)
+    t.end()
+
+
+@test('memory: the bar shows the rss')
+def _(t):
+    stream = io.StringIO()
+    _formatter(stream).report(FIRST)
+    t.match(stream.getvalue(), r'50% \| 1 \| 1/2 \| 65mb$')
+    t.end()
+
+
+@test('memory: report prints the dump, then the heap, the rss, and the time')
+def _(t):
+    formatter = _formatter()
+    formatter.report(FIRST)
+    result = formatter.report(LAST)
+    expected = (
+        '\ra.py\n  2:3  error   bad  p/r\n\n'
+        '✖ 1 error in 1 file\n  fixable with the `--fix` option\n'
+        '\nheap used: 10mb\nheap total: 20mb\nrss: 65mb\ntime: 00:00\n\n'
+    )
+    t.equal(result, expected)
+    t.end()
+
+
+@test('memory: report prints the info when there is no dump')
+def _(t):
+    result = _formatter().report(FileEvent('a.py', '', [], 0, 1, 0, 0))
+    t.match(result, r'^\r\nheap used: 10mb\n')
+    t.end()
+
+
+@test('memory: report paints the info')
+def _(t):
+    formatter = _formatter(colors=True)
+    result = formatter.report(FileEvent('a.py', '', [], 0, 1, 0, 0))
+    t.match(result, r'rss: \x1b\[31m65mb\x1b\[0m\n')
+    t.end()
+
+
+@test('memory: create_formatter reads the real memory')
+def _(t):
+    formatter = create_formatter(io.StringIO())
+    result = formatter.report(FileEvent('a.py', '', [], 0, 1, 0, 0))
+    t.match(result, r'heap used: [\d.]+(b|kb|mb)\n')
     t.end()

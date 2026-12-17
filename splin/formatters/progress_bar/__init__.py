@@ -42,8 +42,8 @@ def _truncate(text, limit):
     return text[: sum(1 for width in widths if width <= limit - 1)] + '…'
 
 
-def render(event, name, color, *, enabled):
-    width = shutil.get_terminal_size().columns
+def render(event, name, color, *, enabled, columns=None):
+    width = columns or shutil.get_terminal_size().columns
     errors = paint(str(event.errors_count), '31', enabled=enabled) if event.errors_count else OK
     done = event.index + 1
     prefix = f'{done * 100 // event.count}% | {errors} | {done}/{event.count} | '
@@ -58,10 +58,11 @@ def render(event, name, color, *, enabled):
 
 
 class ProgressBarFormatter:
-    def __init__(self, stream, color=BLUE, min_count=0, colors=False):
+    def __init__(self, stream, color=BLUE, min_count=0, colors=False, columns=None):
         self.stream = stream
         self.color = color
         self.min_count = min_count
+        self.columns = columns
         self.dump = create_dump(colors)
         self.texts = []
         self.is_started = False
@@ -89,7 +90,9 @@ class ProgressBarFormatter:
         enabled = _is_tty(self.stream)
         erase = '\x1b[K' if enabled else ''
         self.stream.write(
-            '\r' + render(event, self._name(event), self.color, enabled=enabled) + erase
+            '\r'
+            + render(event, self._name(event), self.color, enabled=enabled, columns=self.columns)
+            + erase
         )
         if event.index + 1 < event.count:
             return None

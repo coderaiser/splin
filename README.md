@@ -185,6 +185,31 @@ def match():
     }
 ```
 
+A template can be a statement. `__body` in the place of a statement matches any count of statements and gives the list of them. A template with `async def` does not match a `def`:
+
+```py
+TEMPLATE = "@test(__args)\ndef __name(t):\n    __body"
+```
+
+A replacement can be a function. It gets the values and the path. It changes the path in place, or it returns a node that replaces the path. This keeps the blank lines and the comments around the node:
+
+```py
+from splin import template
+
+
+def match():
+    return {TEMPLATE: lambda variables, path: not any(map(is_t_end, variables["__body"]))}
+
+
+def replace():
+    return {TEMPLATE: transform}
+
+
+def transform(variables, path):
+    block = path.get("body")
+    block.node.body = [*block.node.body, template("t.end()", statement=True)]
+```
+
 An Includer exports `report()`, `include()`, optional `filter(path)` and `fix(path)`, as in putout. `include()` gives node names or templates. `filter(path)` keeps the nodes that the rule reports. `fix(path)` changes the node in fix mode:
 
 ```py

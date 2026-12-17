@@ -306,3 +306,45 @@ def _(t):
     expected = ["func", "args"]
     t.deep_equal(result, expected)
     t.end()
+
+
+@test("babel: parse_statement gives a node of a statement")
+def _(t):
+    result = babel.type_of(babel.parse_statement("@a\ndef f(t):\n    pass\n"))
+    t.equal(result, "FunctionDef")
+    t.end()
+
+
+@test("babel: keys skips the lines, the header, and the indent of a statement")
+def _(t):
+    result = babel.keys(babel.parse_statement("@a\ndef f(t):\n    pass\n"))
+    expected = [
+        "name",
+        "params",
+        "body",
+        "decorators",
+        "returns",
+        "asynchronous",
+        "type_parameters",
+    ]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test("babel: keys skips the trailing whitespace of a line")
+def _(t):
+    result = babel.keys(babel.parse_statement("f(a)\n"))
+    expected = ["body"]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test("babel: is_lambda checks the kind of a node")
+def _(t):
+    result = [
+        babel.is_lambda(babel.parse_expression("lambda: 1")),
+        babel.is_lambda(babel.parse_expression("f")),
+    ]
+    expected = [True, False]
+    t.deep_equal(result, expected)
+    t.end()

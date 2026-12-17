@@ -26,3 +26,57 @@ def _(t):
 def _(t):
     t.no_transform("no_add_t_end")
     t.end()
+
+
+@test("tapify/add-t-end: transform async_test")
+def _(t):
+    t.transform("async_test")
+    t.end()
+
+
+@test("tapify/add-t-end: report async_test")
+def _(t):
+    t.report("async_test", [rule.report()])
+    t.end()
+
+
+@test("tapify/add-t-end: transform comments")
+def _(t):
+    t.transform("comments")
+    t.end()
+
+
+@test("tapify/add-t-end: no report async_operator")
+def _(t):
+    t.no_report("async_operator")
+    t.end()
+
+
+@test("tapify/add-t-end: no transform async_operator")
+def _(t):
+    t.no_transform("async_operator")
+    t.end()
+
+
+@test("tapify/add-t-end: no report callback")
+def _(t):
+    t.no_report("callback")
+    t.end()
+
+
+@test("tapify/add-t-end: no report assign")
+def _(t):
+    t.no_report("assign")
+    t.end()
+
+
+@test("tapify/add-t-end: no report contains")
+def _(t):
+    t.no_report("contains")
+    t.end()
+
+
+@test("tapify/add-t-end: no report exists")
+def _(t):
+    t.no_report("exists")
+    t.end()

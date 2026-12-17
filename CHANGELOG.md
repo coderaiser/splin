@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.1.6 - 2026-12-17
+
+### Features
+
+- splint: plugins: reports: align to 🐊
+- plugins: tapify: remove-only: report
+- splin: test: report: string
+
+### Bug Fixes
+
+- splin: plugins: tapify: remove-default-messages: report
+- splin: plugins: tapify: remove-default-messages: simplify
+
+### Maintenance
+
+- splin: actions: lint ☘️
+- splin: actions: lint ☘️
+- splin: quotes: double -> single
+- poe: update
+
 ## 0.1.5 - 2026-12-17
 
 ### Bug Fixes

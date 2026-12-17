@@ -107,6 +107,12 @@ Environment:
 | `SPLIN_FORMATTER_MEMORY_HEAP` | `1` adds `heap used` and `heap total` to `memory`, it slows the run down |
 | `CI` | the default formatter is `stream`, and the cache is off |
 
+## Plugins
+
+- 🌱[tapify](https://github.com/coderaiser/splin/tree/master/splin/plugins/tapify#readme)
+- 🌱[splin](https://github.com/coderaiser/splin/tree/master/splin/plugins/splin#readme)
+
+
 ## Formatters
 
 The order is: `--format`, then `SPLIN_FORMATTER`, then the CI rule, then `progress_bar`. A dash maps to an underscore, so `progress-bar` works.
@@ -127,38 +133,6 @@ The order is: `--format`, then `SPLIN_FORMATTER`, then the CI rule, then `progre
 ## Cache
 
 The cache is the file `.splin-cache.json`. It holds the places of each file. A file is not linted again when its size, its time, and the options are the same. `--no-cache`, `--rulesdir`, `--transform` and `CI` turn it off. `--fresh` writes it again.
-
-## Plugins
-
-### tapify
-
-| Rule | README | Description |
-|------|--------|-------------|
-| `tapify/add-t-end` | [📖](splin/plugins/tapify/add_t_end/README.md) | Add the missing `t.end()` to a test |
-| `tapify/apply-assertions-order` | [📖](splin/plugins/tapify/apply_assertions_order/README.md) | Move a statement after the last assertion before `t.end()` |
-| `tapify/convert-deep-equal-to-equal` | [📖](splin/plugins/tapify/convert_deep_equal_to_equal/README.md) | `t.deep_equal(a, 5)` becomes `t.equal(a, 5)` |
-| `tapify/convert-equal-to-deep-equal` | [📖](splin/plugins/tapify/convert_equal_to_deep_equal/README.md) | `t.equal(a, [1])` becomes `t.deep_equal(a, [1])` |
-| `tapify/convert-equal-to-not-ok` | [📖](splin/plugins/tapify/convert_equal_to_not_ok/README.md) | `t.equal(a, None)` becomes `t.not_ok(a)` |
-| `tapify/convert-equal-to-ok` | [📖](splin/plugins/tapify/convert_equal_to_ok/README.md) | `t.equal(a, True)` becomes `t.ok(a)` |
-| `tapify/convert-ok-to-not-ok` | [📖](splin/plugins/tapify/convert_ok_to_not_ok/README.md) | `t.ok(not a)` becomes `t.not_ok(a)` |
-| `tapify/extract-result-from-assertion` | [📖](splin/plugins/tapify/extract_result_from_assertion/README.md) | `t.equal(f(1), 2)` becomes `result = f(1)` and `t.equal(result, 2)` |
-| `tapify/remove-default-messages` | [📖](splin/plugins/tapify/remove_default_messages/README.md) | `t.ok(a, 'should be truthy')` becomes `t.ok(a)` |
-| `tapify/remove-only` | [📖](splin/plugins/tapify/remove_only/README.md) | `@test.only('a: b')` becomes `@test('a: b')` |
-| `tapify/remove-skip` | [📖](splin/plugins/tapify/remove_skip/README.md) | `@test.skip('a: b')` becomes `@test('a: b')` |
-| `tapify/remove-useless-condition` | [📖](splin/plugins/tapify/remove_useless_condition/README.md) | `t.ok(a != None)` becomes `t.ok(a)` |
-| `tapify/remove-useless-prefix` | [📖](splin/plugins/tapify/remove_useless_prefix/README.md) | `tapify.test(...)` becomes `test(...)` |
-| `tapify/remove-useless-t-end` | [📖](splin/plugins/tapify/remove_useless_t_end/README.md) | Remove the second `t.end()` of a test |
-| `tapify/switch-expected-with-result` | [📖](splin/plugins/tapify/switch_expected_with_result/README.md) | `t.equal(expected, a)` becomes `t.equal(a, expected)` |
-
-### splin
-
-The rules of this plugin are off by default.
-
-| Rule | README | Default | Description |
-|------|--------|---------|-------------|
-| `splin/remove-comments` | [📖](splin/plugins/splin/remove_comments/README.md) | off | Delete every comment |
-
-splin lints itself. The `.splin.toml` of this repository turns the `splin` plugin on, and the default config turns `tapify` on for `*.spec.py`. `poe lint` runs `python -m splin .` before `ruff`. `poe fix:lint` runs `python -m splin --fix .` first.
 
 ## Write a rule
 

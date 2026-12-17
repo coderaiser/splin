@@ -17,7 +17,7 @@ class Place:
 def splin(
     source: str,
     *,
-    fix: bool = False,
+    fix: bool = True,
     plugins: Sequence[Any] = (),
     fix_count: int = 4,
 ) -> tuple[str, list[Place]]: ...

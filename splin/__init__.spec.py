@@ -10,13 +10,13 @@ SOURCE = "t.equal(expected, a)\nt.equal(expected, f(1))\n"
 
 @test("splin: check mode returns the input source")
 def _(t):
-    t.equal(splin(SOURCE, plugins=[tapify_plugin])[0], SOURCE)
+    t.equal(splin(SOURCE, fix=False, plugins=[tapify_plugin])[0], SOURCE)
     t.end()
 
 
 @test("splin: check mode returns places")
 def _(t):
-    result = len(splin(SOURCE, plugins=[tapify_plugin])[1])
+    result = len(splin(SOURCE, fix=False, plugins=[tapify_plugin])[1])
     t.equal(result, 2)
     t.end()
 
@@ -24,7 +24,7 @@ def _(t):
 @test("splin: with no plugin there is no place")
 def _(t):
     expected = []
-    t.deep_equal(splin(SOURCE)[1], expected)
+    t.deep_equal(splin(SOURCE, fix=False)[1], expected)
     t.end()
 
 

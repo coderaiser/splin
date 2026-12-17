@@ -21,10 +21,10 @@ pip install splin
 from splin import splin
 from splin.plugins import tapify
 
-code, places = splin(source, fix=True, plugins=[tapify])
+code, places = splin(source, plugins=[tapify])
 ```
 
-- `fix` is off by default. In check mode, `code` is the input source.
+- `fix` is on by default. Pass `fix=False` for check mode, where `code` is the input source.
 - `fix_count` is the count of fix rounds. The default is 4.
 - A place is `Place(rule, message, position)`. `position` has `line` and `column`.
 

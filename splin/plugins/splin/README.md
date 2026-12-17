@@ -115,36 +115,7 @@ Rules for the code of splin.
 - ❌ [convert-replace-to-function](#convert-replace-to-function)
 - ❌ [convert-report-to-function](#convert-report-to-function)
 - ❌ [includer](#includer)
-- ❌ [remove-comments](#remove-comments)
 - ❌ [shorten-path-get](#shorten-path-get)
-
-## Configuration
-
-The rules of this plugin are off by default. Turn one on:
-
-```toml
-plugins = ["splin"]
-
-[rules]
-"splin/remove-comments" = "on"
-```
-
-## remove-comments
-
-> Remove every comment
-
-### ❌ Incorrect
-
-```py
-# header
-x = 1  # trailing
-```
-
-### ✅ Correct
-
-```py
-x = 1
-```
 
 ## convert-report-to-function
 

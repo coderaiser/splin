@@ -1,4 +1,5 @@
 from splin.plugins.tapify import (
+    add_args,
     add_t_end,
     apply_assertions_order,
     convert_deep_equal_to_equal,
@@ -22,6 +23,7 @@ from splin.plugins.tapify import (
 name = 'tapify'
 
 rules = {
+    'add-args': add_args,
     'add-t-end': add_t_end,
     'apply-assertions-order': apply_assertions_order,
     'convert-deep-equal-to-equal': convert_deep_equal_to_equal,

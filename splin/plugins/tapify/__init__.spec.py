@@ -110,3 +110,9 @@ def _(t):
 def _(t):
     t.transform('convert_match_regexp_to_string')
     t.end()
+
+
+@test('tapify: transform: add-args')
+def _(t):
+    t.transform('add_args')
+    t.end()

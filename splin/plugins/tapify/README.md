@@ -4,6 +4,7 @@ Rules for tapify test files.
 
 ## Rules
 
+- ✅ [add-args](#add-args)
 - ✅ [add-t-end](#add-t-end)
 - ✅ [apply-assertions-order](#apply-assertions-order)
 - ✅ [convert-deep-equal-to-equal](#convert-deep-equal-to-equal)
@@ -30,6 +31,25 @@ The default config turns the plugin on for `*.spec.py` files:
 ```toml
 [match]
 "*.spec.py" = { "tapify" = "on" }
+```
+
+## add-args
+> Argument 't' is missing
+
+### ❌ Incorrect
+
+```py
+@test('a: b')
+def _():
+    t.end()
+```
+
+### ✅ Correct
+
+```py
+@test('a: b')
+def _(t):
+    t.end()
 ```
 
 ## add-t-end

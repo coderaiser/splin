@@ -17,6 +17,6 @@ def _(t):
 
 @test("stream: report prints nothing for a file with no place")
 def _(t):
-    result = create_formatter().report(FileEvent("a.py", "", [], 0, 1, 0, 0))
+    create_formatter().report(FileEvent("a.py", "", [], 0, 1, 0, 0))
     t.not_ok(create_formatter().report(FileEvent("a.py", "", [], 0, 1, 0, 0)))
     t.end()

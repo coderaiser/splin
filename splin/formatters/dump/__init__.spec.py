@@ -25,14 +25,14 @@ def _(t):
 
 @test("dump: report prints nothing when all is clean")
 def _(t):
-    result = create_formatter().report(FileEvent("a.py", "", [], 0, 1, 0, 0))
+    create_formatter().report(FileEvent("a.py", "", [], 0, 1, 0, 0))
     t.not_ok(create_formatter().report(FileEvent("a.py", "", [], 0, 1, 0, 0)))
     t.end()
 
 
 @test("dump: summary is empty before the last file")
 def _(t):
-    result = summary(FileEvent("a.py", "", [], 0, 2, 1, 1))
+    summary(FileEvent("a.py", "", [], 0, 2, 1, 1))
     t.not_ok(summary(FileEvent("a.py", "", [], 0, 2, 1, 1)))
     t.end()
 

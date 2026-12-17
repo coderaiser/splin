@@ -24,7 +24,7 @@ def _(t):
 
 @test("time: report returns nothing for a clean file before the last")
 def _(t):
-    result = create_formatter().report(FileEvent("a.py", "", [], 0, 2, 0, 0))
+    create_formatter().report(FileEvent("a.py", "", [], 0, 2, 0, 0))
     t.not_ok(create_formatter().report(FileEvent("a.py", "", [], 0, 2, 0, 0)))
     t.end()
 

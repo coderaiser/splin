@@ -1,6 +1,6 @@
 # remove-only
 
-> Remove test.only
+> Remove 'test.only'
 
 ## Example
 

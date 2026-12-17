@@ -6,7 +6,7 @@ test = create_test(__file__, rule)
 
 @test('tapify/remove-useless-condition: report')
 def _(t):
-    t.report('remove_useless_condition', [rule.report()] * 4)
+    t.report('remove_useless_condition', 'Remove a useless condition')
     t.end()
 
 

@@ -6,7 +6,9 @@ test = create_test(__file__, rule)
 
 @test('tapify/apply-assertions-order: report')
 def _(t):
-    t.report('apply_assertions_order', [rule.report()])
+    t.report(
+        'apply_assertions_order', "Use the assertion before the other statements and 't.end()'"
+    )
     t.end()
 
 

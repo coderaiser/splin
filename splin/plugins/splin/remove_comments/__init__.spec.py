@@ -6,7 +6,7 @@ test = create_test(__file__, rule)
 
 @test('splin/remove-comments: report')
 def _(t):
-    t.report('remove_comments', [rule.report()] * 6)
+    t.report('remove_comments', 'Remove the comment')
     t.end()
 
 

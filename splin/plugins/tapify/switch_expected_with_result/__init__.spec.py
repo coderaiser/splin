@@ -6,7 +6,7 @@ test = create_test(__file__, rule)
 
 @test('tapify/switch-expected-with-result: report')
 def _(t):
-    t.report('switch', ['"result" should be before "expected"'] * 2)
+    t.report('switch', '"result" should be before "expected"')
     t.end()
 
 

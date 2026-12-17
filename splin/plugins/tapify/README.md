@@ -30,7 +30,7 @@ The default config turns the plugin on for `*.spec.py` files:
 ```
 
 ## add-t-end
-> Add the missing 't.end()'
+> 't.end()' is missing at the end of the test
 
 ### ❌ Incorrect
 
@@ -101,7 +101,7 @@ t.equal(a, None)
 ```
 
 ## convert-equal-to-deep-equal
-> Use t.deep_equal for a list, a dict or a tuple
+> Use 't.deep_equal()' when comparing Objects an Arrays
 
 ### ❌ Incorrect
 
@@ -173,7 +173,7 @@ t.not_ok(a)
 ```
 
 ## extract-result-from-assertion
-> Extract the inline expression from the assertion
+> Extract result from assertion
 
 ### ❌ Incorrect
 
@@ -215,7 +215,7 @@ t.not_match(a, b)
 ```
 
 ## remove-only
-> Remove test.only
+> Remove 'test.only'
 
 ### ❌ Incorrect
 
@@ -234,7 +234,7 @@ def _(t):
 ```
 
 ## remove-skip
-> Remove test.skip
+> Remove "test.skip"
 
 ### ❌ Incorrect
 

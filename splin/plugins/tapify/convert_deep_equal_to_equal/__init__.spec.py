@@ -6,7 +6,7 @@ test = create_test(__file__, rule)
 
 @test('tapify/convert-deep-equal-to-equal: report')
 def _(t):
-    t.report('convert_deep_equal_to_equal', [rule.report()] * 3)
+    t.report('convert_deep_equal_to_equal', 'Use t.equal when you compare with a primitive')
     t.end()
 
 

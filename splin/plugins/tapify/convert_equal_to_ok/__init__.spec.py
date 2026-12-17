@@ -6,7 +6,7 @@ test = create_test(__file__, rule)
 
 @test('tapify/convert-equal-to-ok: report')
 def _(t):
-    t.report('convert_equal_to_ok', [rule.report()] * 1)
+    t.report('convert_equal_to_ok', 'Use t.ok when you compare with True')
     t.end()
 
 

@@ -1,6 +1,6 @@
 # convert-equal-to-deep-equal
 
-> Use t.deep_equal for a list, a dict or a tuple
+> Use 't.deep_equal()' when comparing Objects an Arrays
 
 ## Example
 

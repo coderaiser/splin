@@ -218,7 +218,7 @@ from splin.plugins.tapify._statements import is_t_end
 
 
 def report():
-    return "Add the missing 't.end()'"
+    return "'t.end()' is missing at the end of the test"
 
 
 def include():

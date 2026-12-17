@@ -1,6 +1,6 @@
 # extract-result-from-assertion
 
-> Extract the inline expression from the assertion
+> Extract result from assertion
 
 ## Example
 

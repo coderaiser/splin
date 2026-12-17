@@ -6,7 +6,7 @@ test = create_test(__file__, rule)
 
 @test('tapify/convert-ok-to-not-ok: report')
 def _(t):
-    t.report('convert_ok_to_not_ok', [rule.report()] * 2)
+    t.report('convert_ok_to_not_ok', 'Use t.not_ok when you check a negation')
     t.end()
 
 

@@ -1,5 +1,5 @@
 def report():
-    return "Avoid 'test.only'"
+    return "Remove 'test.only'"
 
 
 def replace():

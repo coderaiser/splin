@@ -6,7 +6,7 @@ test = create_test(__file__, rule)
 
 @test('tapify/remove-skip: report')
 def _(t):
-    t.report('remove_skip', [rule.report()] * 1)
+    t.report('remove_skip', 'Remove "test.skip"')
     t.end()
 
 

@@ -16,7 +16,7 @@ TEMPLATES = tuple(
 
 
 def report():
-    return "Add the missing 't.end()'"
+    return "'t.end()' is missing at the end of the test"
 
 
 def _is_missing(variables, _path):

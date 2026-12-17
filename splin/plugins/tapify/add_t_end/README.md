@@ -1,6 +1,6 @@
 # add-t-end
 
-> Add the missing 't.end()'
+> 't.end()' is missing at the end of the test
 
 ## Example
 

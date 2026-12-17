@@ -1,5 +1,5 @@
 def report():
-    return 'Remove test.skip'
+    return 'Remove "test.skip"'
 
 
 def replace():

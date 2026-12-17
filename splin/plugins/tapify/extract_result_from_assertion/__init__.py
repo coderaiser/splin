@@ -9,7 +9,7 @@ OPERATORS = ('equal', 'deep_equal')
 
 
 def report():
-    return 'Extract the inline expression from the assertion'
+    return 'Extract result from assertion'
 
 
 def _plan(statement, names):

@@ -1,6 +1,6 @@
 # remove-skip
 
-> Remove test.skip
+> Remove "test.skip"
 
 ## Example
 

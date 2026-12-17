@@ -6,7 +6,7 @@ test = create_test(__file__, rule)
 
 @test('tapify/remove-useless-t-end: report')
 def _(t):
-    t.report('remove_useless_t_end', [rule.report()])
+    t.report('remove_useless_t_end', "Avoid useless 't.end()'")
     t.end()
 
 

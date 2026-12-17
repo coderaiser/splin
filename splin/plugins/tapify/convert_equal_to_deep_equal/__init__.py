@@ -2,7 +2,7 @@ from splin.plugins.tapify._guards import is_collection
 
 
 def report():
-    return 'Use t.deep_equal for a list, a dict or a tuple'
+    return "Use 't.deep_equal()' when comparing Objects an Arrays"
 
 
 def replace():

@@ -6,7 +6,7 @@ test = create_test(__file__, rule)
 
 @test('tapify/remove-useless-prefix: report')
 def _(t):
-    t.report('remove_useless_prefix', [rule.report()])
+    t.report('remove_useless_prefix', "Remove the useless 'tapify.' prefix")
     t.end()
 
 

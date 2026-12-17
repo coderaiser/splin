@@ -6,7 +6,7 @@ test = create_test(__file__, rule)
 
 @test('tapify/extract-result-from-assertion: report')
 def _(t):
-    t.report('extract_result_from_assertion', [rule.report()] * 2)
+    t.report('extract_result_from_assertion', 'Extract result from assertion')
     t.end()
 
 

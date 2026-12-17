@@ -6,7 +6,10 @@ test = create_test(__file__, rule)
 
 @test('tapify/convert-equal-to-not-ok: report')
 def _(t):
-    t.report('convert_equal_to_not_ok', [rule.report()] * 4)
+    t.report(
+        'convert_equal_to_not_ok',
+        'Use t.not_ok when you compare with None, False or an empty string',
+    )
     t.end()
 
 

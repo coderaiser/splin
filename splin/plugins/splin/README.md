@@ -51,7 +51,7 @@ Rules for the code of splin.
 - [ ] apply-type-check
 - 🪨 apply-vars
 - [ ] check-declare
-- [ ] check-match
+- [x] check-match
 - [ ] check-replace-code
 - 🪨 convert-add-argument-to-add-args
 - [ ] convert-babel-types
@@ -109,6 +109,7 @@ Rules for the code of splin.
 ## Rules
 
 - ❌ [add-path-arg-to-match](#add-path-arg-to-match)
+- ❌ [check-match](#check-match)
 - ❌ [convert-match-to-function](#convert-match-to-function)
 - ❌ [convert-replace-to-function](#convert-replace-to-function)
 - ❌ [convert-report-to-function](#convert-report-to-function)
@@ -244,4 +245,30 @@ def match():
 ```py
 def match():
     return {'t.end()': lambda variables, path: True}
+```
+
+## check-match
+
+> Check that every template of `match()` is in `replace()`
+
+### ❌ Incorrect
+
+```py
+def match():
+    return {'t.end()': is_last}
+
+
+def replace():
+    return {'t.equal(__a)': transform}
+```
+
+### ✅ Correct
+
+```py
+def match():
+    return {'t.end()': is_last}
+
+
+def replace():
+    return {'t.end()': transform}
 ```

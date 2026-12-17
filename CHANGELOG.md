@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 - 2026-12-17
+
+### Features
+
+- splin: tapify: move to the test extra
+
 ## 0.2.0 - 2026-12-17
 
 ### Features

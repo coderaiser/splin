@@ -62,3 +62,15 @@ def _(t):
 def _(t):
     t.no_transform('positional')
     t.end()
+
+
+@test('splin/add-push-arg: no report attribute')
+def _(t):
+    t.no_report('attribute')
+    t.end()
+
+
+@test('splin/add-push-arg: no transform attribute')
+def _(t):
+    t.no_transform('attribute')
+    t.end()

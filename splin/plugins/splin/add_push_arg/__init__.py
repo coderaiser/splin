@@ -1,5 +1,4 @@
-from splin.operator import add_args
-from splin.operator import traverse as _traverse
+from splin.operator import add_args, uses_unbound
 from splin.plugins.splin._to_function import is_top_level
 
 
@@ -12,17 +11,15 @@ def _declares(function, name):
     return any(param.name.value == name for param in [*params.params, *params.kwonly_params])
 
 
-def _uses(path, name):
-    names = []
-    _traverse(path, {'Name': lambda found: names.append(found.node.value)})
-    return name in names
-
-
 def traverse(*, push):
     def visit(path):
         function = path.node
         is_traverse = is_top_level(path) and function.name.value == 'traverse'
-        if is_traverse and not _declares(function, 'push') and _uses(path.get('body'), 'push'):
+        if (
+            is_traverse
+            and not _declares(function, 'push')
+            and uses_unbound(path.get('body'), 'push')
+        ):
             push(path)
 
     return {'FunctionDef': visit}

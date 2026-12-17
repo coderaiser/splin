@@ -10,7 +10,9 @@ from splin.formatters.dump import create_formatter as create_dump
 
 OK = "👌"
 BLUE = "#6fbdf1"
+BAR_SIZE = 40
 MIN_BAR = 10
+MIN_NAME = 10
 MAX_BMP = 0xFFFF
 NAMED = {"red": "31", "green": "32", "yellow": "33", "blue": "34", "magenta": "35", "cyan": "36"}
 
@@ -45,10 +47,11 @@ def render(event, name, color, *, enabled):
     errors = paint(str(event.errors_count), "31", enabled=enabled) if event.errors_count else OK
     done = event.index + 1
     prefix = f"{done * 100 // event.count}% | {errors} | {done}/{event.count} | "
-    bar_width = max(width - _visible_len(prefix) - _visible_len(name) - 2, MIN_BAR)
-    if _visible_len(prefix) + _visible_len(name) + bar_width + 2 > width:
-        name = _truncate(name, width - _visible_len(prefix) - bar_width - 3)
-        bar_width = max(width - _visible_len(prefix) - _visible_len(name) - 2, MIN_BAR)
+    widest = f"100% | {OK} | {event.count}/{event.count} | "
+    bar_width = min(BAR_SIZE, max(width - _visible_len(widest) - MIN_NAME - 2, MIN_BAR))
+    room = width - bar_width - _visible_len(prefix) - 2
+    if _visible_len(name) > room:
+        name = _truncate(name, room)
     filled = bar_width * done // event.count
     bar = paint("█" * filled, *_color_codes(color), enabled=enabled) + "░" * (bar_width - filled)
     return f"{bar} {prefix}{name}"

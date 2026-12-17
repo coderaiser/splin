@@ -27,7 +27,10 @@ def _operators(directory, plugin):
     def report(ops):
         def operator(name, messages):
             _, places = splin(_read(directory, f'{name}.py'), fix=False, plugins=[plugin])
-            return ops['deep_equal']([place.message for place in places], messages)
+            result = [place.message for place in places]
+            if isinstance(messages, str):
+                return ops['equal'](result[0] if result else None, messages)
+            return ops['deep_equal'](result, messages)
 
         return operator
 

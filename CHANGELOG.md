@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.3 - 2026-12-17
+
+### Features
+
+- plugins: splin: add_path_arg_to_fix: add
+
 ## 0.3.2 - 2026-12-17
 
 ### Features

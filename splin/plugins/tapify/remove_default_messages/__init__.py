@@ -2,25 +2,14 @@ def report():
     return "Do not pass a default message to an operator"
 
 
-MESSAGES = {
-    "ok": ("should be truthy", 1),
-    "not_ok": ("should be falsy", 1),
-    "match": ("should match", 2),
-    "not_match": ("should not match", 2),
-    "equal": ("should equal", 2),
-    "not_equal": ("should not equal", 2),
-    "deep_equal": ("should deep equal", 2),
-    "not_deep_equal": ("should not deep equal", 2),
-}
-VARIABLES = ["__a", "__b"]
-
-
 def replace():
-    templates = {}
-    for operator, (message, count) in MESSAGES.items():
-        arguments = ", ".join(VARIABLES[:count])
-        for quote in ('"', "'"):
-            templates[f"t.{operator}({arguments}, {quote}{message}{quote})"] = (
-                f"t.{operator}({arguments})"
-            )
-    return templates
+    return {
+        't.ok(__a, "should be truthy")': "t.ok(__a)",
+        't.not_ok(__a, "should be falsy")': "t.not_ok(__a)",
+        't.match(__a, __b, "should match")': "t.match(__a, __b)",
+        't.not_match(__a, __b, "should not match")': "t.not_match(__a, __b)",
+        't.equal(__a, __b, "should equal")': "t.equal(__a, __b)",
+        't.not_equal(__a, __b, "should not equal")': "t.not_equal(__a, __b)",
+        't.deep_equal(__a, __b, "should deep equal")': "t.deep_equal(__a, __b)",
+        't.not_deep_equal(__a, __b, "should not deep equal")': "t.not_deep_equal(__a, __b)",
+    }

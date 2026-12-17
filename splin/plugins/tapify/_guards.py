@@ -16,3 +16,10 @@ def is_primitive(argument):
 def is_collection(argument):
     value = argument.value
     return is_list(value) or is_dict(value) or is_tuple(value)
+
+
+def is_not_ok_sentinel(argument):
+    value = argument.value
+    if is_name(value) and value.value in ("None", "False"):
+        return True
+    return is_simple_string(value) and value.value in ('""', "''")

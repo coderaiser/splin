@@ -19,7 +19,7 @@ def _setup(**options):
 @test("cache: get gives nothing for an unknown file")
 def _(t):
     _, path, cache = _setup()
-    result = cache.get(path)
+    cache.get(path)
     t.not_ok(cache.get(path))
     t.end()
 
@@ -39,7 +39,7 @@ def _(t):
     _, path, cache = _setup()
     cache.set(path, [PLACE])
     path.write_text("x = 22\n")
-    result = cache.get(path)
+    cache.get(path)
     t.not_ok(cache.get(path))
     t.end()
 
@@ -50,7 +50,7 @@ def _(t):
     cache.set(path, [PLACE])
     cache.save()
     other = FileCache(directory, "other", enabled=True, fresh=False)
-    result = other.get(path)
+    other.get(path)
     t.not_ok(other.get(path))
     t.end()
 
@@ -71,7 +71,7 @@ def _(t):
     directory, path, cache = _setup()
     cache.set(path, [PLACE])
     cache.save()
-    result = FileCache(directory, "k", enabled=True, fresh=True).get(path)
+    FileCache(directory, "k", enabled=True, fresh=True).get(path)
     t.not_ok(FileCache(directory, "k", enabled=True, fresh=True).get(path))
     t.end()
 

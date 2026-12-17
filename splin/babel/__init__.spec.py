@@ -144,7 +144,7 @@ def _(t):
 @test("babel: match gives None when the node differs")
 def _(t):
     _, calls = _calls(SOURCE)
-    result = babel.match("t.equal(expected, __a)", calls[0].node)
+    babel.match("t.equal(expected, __a)", calls[0].node)
     t.not_ok(babel.match("t.equal(expected, __a)", calls[0].node))
     t.end()
 

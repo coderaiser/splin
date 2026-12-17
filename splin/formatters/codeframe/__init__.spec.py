@@ -29,6 +29,6 @@ def _(t):
 
 @test("codeframe: report returns nothing for a clean file")
 def _(t):
-    result = create_formatter().report(CLEAN)
+    create_formatter().report(CLEAN)
     t.not_ok(create_formatter().report(CLEAN))
     t.end()

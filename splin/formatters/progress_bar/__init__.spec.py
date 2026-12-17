@@ -188,7 +188,7 @@ def _(t):
 
 @test("progress_bar: a clean run returns nothing")
 def _(t):
-    result = ProgressBarFormatter(io.StringIO()).report(FileEvent("a.py", "", [], 0, 1, 0, 0))
+    ProgressBarFormatter(io.StringIO()).report(FileEvent("a.py", "", [], 0, 1, 0, 0))
     t.not_ok(ProgressBarFormatter(io.StringIO()).report(FileEvent("a.py", "", [], 0, 1, 0, 0)))
     t.end()
 
@@ -197,7 +197,7 @@ def _(t):
 def _(t):
     stream = io.StringIO()
     ProgressBarFormatter(stream, min_count=5).report(FileEvent("a.py", "", [PLACE], 0, 1, 1, 1))
-    result = stream.getvalue()
+    stream.getvalue()
     t.not_ok(stream.getvalue())
     t.end()
 
@@ -217,7 +217,7 @@ def _(t):
         _run(create_formatter(stream=stream))
     finally:
         os.environ.pop("SPLIN_PROGRESS_BAR")
-    result = stream.getvalue()
+    stream.getvalue()
     t.not_ok(stream.getvalue())
     t.end()
 

@@ -14,7 +14,7 @@ LAST = FileEvent("b.py", "", [], 1, 2, 1, 1)
 
 @test("json: report returns nothing before the last file")
 def _(t):
-    result = create_formatter().report(FIRST)
+    create_formatter().report(FIRST)
     t.not_ok(create_formatter().report(FIRST))
     t.end()
 

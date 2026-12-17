@@ -19,7 +19,7 @@ def _(t):
 
 @test("compare: match gives None for another node")
 def _(t):
-    result = compare.match("g(__a)", _call("f(1)\n"))
+    compare.match("g(__a)", _call("f(1)\n"))
     t.not_ok(compare.match("g(__a)", _call("f(1)\n")))
     t.end()
 

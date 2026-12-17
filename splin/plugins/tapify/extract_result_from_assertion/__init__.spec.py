@@ -50,3 +50,15 @@ def _(t):
 def _(t):
     t.no_transform("expected")
     t.end()
+
+
+@test("tapify/extract-result-from-assertion: no report not_ok_sentinel")
+def _(t):
+    t.no_report("not_ok_sentinel")
+    t.end()
+
+
+@test("tapify/extract-result-from-assertion: no transform not_ok_sentinel")
+def _(t):
+    t.no_transform("not_ok_sentinel")
+    t.end()

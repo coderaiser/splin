@@ -79,7 +79,7 @@ def _(t):
 @test("babel: a replace changes the generated code")
 def _(t):
     root, calls = _calls(SOURCE)
-    calls[0].replace_with(babel.template("g(__a)", {"a": calls[1].node.args[1]}))
+    calls[0].replace_with(babel.template("g(__a)", {"__a": calls[1].node.args[1]}))
     result = babel.generate(root)
     t.equal(result, "x = g(a)  # c\ny = t.equal(expected, a)\n")
     t.end()
@@ -132,45 +132,45 @@ def _(t):
     t.end()
 
 
-@test("babel: match gives the variables of a template")
+@test("babel: get_template_values gives the variables of a template")
 def _(t):
     _, calls = _calls(SOURCE)
-    result = sorted(babel.match("t.equal(expected, __a)", calls[1].node))
-    expected = ["a"]
+    result = sorted(babel.get_template_values(calls[1].node, "t.equal(expected, __a)"))
+    expected = ["__a"]
     t.deep_equal(result, expected)
     t.end()
 
 
-@test("babel: match gives None when the node differs")
+@test("babel: get_template_values gives None when the node differs")
 def _(t):
     _, calls = _calls(SOURCE)
-    babel.match("t.equal(expected, __a)", calls[0].node)
-    t.not_ok(babel.match("t.equal(expected, __a)", calls[0].node))
+    babel.get_template_values(calls[0].node, "t.equal(expected, __a)")
+    t.not_ok(babel.get_template_values(calls[0].node, "t.equal(expected, __a)"))
     t.end()
 
 
-@test("babel: match uses a placeholder inside an expression")
+@test("babel: get_template_values uses a placeholder inside an expression")
 def _(t):
     _, calls = _calls("f(a.b)\n")
-    result = sorted(babel.match("f(__a.b)", calls[0].node))
-    expected = ["a"]
+    result = sorted(babel.get_template_values(calls[0].node, "f(__a.b)"))
+    expected = ["__a"]
     t.deep_equal(result, expected)
     t.end()
 
 
-@test("babel: match keeps the keyword of an argument")
+@test("babel: get_template_values keeps the keyword of an argument")
 def _(t):
     _, calls = _calls("f(x=a)\n")
-    result = sorted(babel.match("f(x=__a)", calls[0].node))
-    expected = ["a"]
+    result = sorted(babel.get_template_values(calls[0].node, "f(x=__a)"))
+    expected = ["__a"]
     t.deep_equal(result, expected)
     t.end()
 
 
-@test("babel: match ignores the spaces of the source")
+@test("babel: get_template_values ignores the spaces of the source")
 def _(t):
     _, calls = _calls("f( a,b )\n")
-    t.ok(babel.match("f(a, b)", calls[0].node) is not None)
+    t.ok(babel.get_template_values(calls[0].node, "f(a, b)") is not None)
     t.end()
 
 
@@ -184,7 +184,7 @@ def _(t):
 @test("babel: template puts the source of a variable in the text")
 def _(t):
     root, calls = _calls("t.equal(expected, a, 'm')\n")
-    variables = babel.match("t.equal(expected, __a, __b)", calls[0].node)
+    variables = babel.get_template_values(calls[0].node, "t.equal(expected, __a, __b)")
     calls[0].replace_with(babel.template("t.equal(__a, expected, __b)", variables))
     result = babel.generate(root)
     t.equal(result, "t.equal(a, expected, 'm')\n")
@@ -194,17 +194,17 @@ def _(t):
 @test("babel: template puts the source of an expression variable in the text")
 def _(t):
     root, calls = _calls("f(x.b)\n")
-    variables = babel.match("f(__a.b)", calls[0].node)
+    variables = babel.get_template_values(calls[0].node, "f(__a.b)")
     calls[0].replace_with(babel.template("g(__a)", variables))
     result = babel.generate(root)
     t.equal(result, "g(x)\n")
     t.end()
 
 
-@test("babel: match gives drafts")
+@test("babel: get_template_values gives drafts")
 def _(t):
     _, calls = _calls("f(1)\n")
-    t.equal(babel.match("f(__a)", calls[0].node)["a"].value.value, "1")
+    t.equal(babel.get_template_values(calls[0].node, "f(__a)")["__a"].value.value, "1")
     t.end()
 
 
@@ -269,11 +269,11 @@ def _(t):
     t.end()
 
 
-@test("babel: match uses __args for any arguments")
+@test("babel: get_template_values uses __args for any arguments")
 def _(t):
     _, calls = _calls("t.equal(1, 2, 3)\n")
-    result = babel.match("t.__a(__args)", calls[0].node).keys()
-    t.deep_equal(result, {"a": 1}.keys())
+    result = babel.get_template_values(calls[0].node, "t.__a(__args)").keys()
+    t.deep_equal(result, {"__a": 1}.keys())
     t.end()
 
 

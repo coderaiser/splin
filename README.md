@@ -172,7 +172,21 @@ def replace():
     return {"t.equal(expected, __a)": "t.equal(__a, expected)"}
 ```
 
-A name that starts with `__` is a placeholder. Test it with `splin.test`, which uses [tapify](https://github.com/coderaiser/tapify):
+A name that starts with `__` is a placeholder. `match()` gives a guard for a template. The guard gets the values of the placeholders and the path, as in putout:
+
+```py
+from splin.plugins.tapify._guards import is_collection
+
+
+def match():
+    return {
+        "t.equal(__a, __b)": lambda variables, path: is_collection(variables["__b"]),
+    }
+```
+
+`splin.operator` has the same functions as `putout.operator`: `compare(path, template)` gives `True` or `False`, and `get_template_values(path, template)` gives a dict with the nodes of the placeholders, or `None` when the template does not match.
+
+Test it with `splin.test`, which uses [tapify](https://github.com/coderaiser/tapify):
 
 ```py
 from splin.plugins.tapify import switch_expected_with_result as rule

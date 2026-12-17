@@ -15,7 +15,7 @@ _FORMAT_TYPES = (
     cst.BaseParenthesizableWhitespace,
 )
 _FORMAT_NAMES = ("lpar", "rpar")
-_PLACEHOLDER = re.compile(r"__([A-Za-z]\w*)")
+_PLACEHOLDER = re.compile(r"(__[A-Za-z]\w*)")
 
 
 def _placeholder(node):
@@ -43,7 +43,7 @@ def _compile(node):
         return _save(name)
     if isinstance(node, cst.Arg):
         name = _placeholder(node.value)
-        if name == "args":
+        if name == "__args":
             return m.ZeroOrMore()
         if name and not node.keyword and not node.star:
             return _save(name)
@@ -65,7 +65,8 @@ def root_name(template):
     return type(cst.parse_expression(template)).__name__
 
 
-def match(template, node):
+def get_template_values(node, template):
+    node = getattr(node, "node", node)
     found = m.extract(unwrap(node), compile_pattern(template))
     if found is None:
         return None

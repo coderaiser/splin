@@ -15,9 +15,9 @@ def replace():
 def match():
     return {
         "t.equal(__a, __b)": lambda variables, _: (
-            is_collection(variables["a"]) or is_collection(variables["b"])
+            is_collection(variables["__a"]) or is_collection(variables["__b"])
         ),
         "t.equal(__a, __b, __c)": lambda variables, _: (
-            is_collection(variables["a"]) or is_collection(variables["b"])
+            is_collection(variables["__a"]) or is_collection(variables["__b"])
         ),
     }

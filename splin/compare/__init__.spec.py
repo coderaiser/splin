@@ -9,18 +9,18 @@ def _call(source):
     return found[0].node
 
 
-@test("compare: match gives the variables of a template")
+@test("compare: get_template_values gives the variables of a template")
 def _(t):
-    result = sorted(compare.match("f(__a)", _call("f(1)\n")))
-    expected = ["a"]
+    result = sorted(compare.get_template_values(_call("f(1)\n"), "f(__a)"))
+    expected = ["__a"]
     t.deep_equal(result, expected)
     t.end()
 
 
-@test("compare: match gives None for another node")
+@test("compare: get_template_values gives None for another node")
 def _(t):
-    compare.match("g(__a)", _call("f(1)\n"))
-    t.not_ok(compare.match("g(__a)", _call("f(1)\n")))
+    compare.get_template_values(_call("f(1)\n"), "g(__a)")
+    t.not_ok(compare.get_template_values(_call("f(1)\n"), "g(__a)"))
     t.end()
 
 

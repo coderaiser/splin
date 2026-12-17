@@ -1,7 +1,7 @@
-from splin.babel import match, root_name
+from splin.babel import get_template_values, root_name
 
-__all__ = ["compare", "match", "root_name"]
+__all__ = ["compare", "get_template_values", "root_name"]
 
 
 def compare(node, template):
-    return match(template, getattr(node, "node", node)) is not None
+    return get_template_values(node, template) is not None

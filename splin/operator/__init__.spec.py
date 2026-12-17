@@ -14,12 +14,12 @@ def _(t):
     t.end()
 
 
-@test("operator: extract gives the variables of a template")
+@test("operator: get_template_values gives the variables of a template")
 def _(t):
     found = []
     babel.traverse(babel.parse("f(a)\n"), {"Call": found.append})
-    result = list(operator.extract(found[0], "f(__a)") or {})
-    expected = ["a"]
+    result = list(operator.get_template_values(found[0], "f(__a)") or {})
+    expected = ["__a"]
     t.deep_equal(result, expected)
     t.end()
 

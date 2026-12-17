@@ -1,5 +1,5 @@
 from splin import template
-from splin.operator import extract
+from splin.operator import get_template_values
 from splin.operator import traverse as _traverse
 from splin.plugins.tapify._guards import is_collection, is_not_ok_sentinel
 from splin.plugins.tapify._statements import expression_of
@@ -17,13 +17,13 @@ def _plan(statement, names):
     if expression is None:
         return None
     for name in OPERATORS:
-        found = extract(expression, f"t.{name}(__a, __b)")
-        if found and is_not_ok_sentinel(found["b"]):
+        found = get_template_values(expression, f"t.{name}(__a, __b)")
+        if found and is_not_ok_sentinel(found["__b"]):
             continue
-        if found and is_call(found["a"].value) and "result" not in names:
-            return "result", found["a"]
-        if found and is_collection(found["b"]) and "expected" not in names:
-            return "expected", found["b"]
+        if found and is_call(found["__a"].value) and "result" not in names:
+            return "result", found["__a"]
+        if found and is_collection(found["__b"]) and "expected" not in names:
+            return "expected", found["__b"]
     return None
 
 
@@ -46,7 +46,7 @@ def traverse(*, push):
 def fix(path):
     block = path.parent
     variable, argument = _plan(path.node, _names(block))
-    assignment = template(f"{variable} = __a", {"a": argument}, statement=True)
+    assignment = template(f"{variable} = __a", {"__a": argument}, statement=True)
     argument.value = template(variable)
     body = block.node.body
     index = body.index(path.node)

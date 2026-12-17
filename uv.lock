@@ -391,16 +391,16 @@ dev = [
 
 [[package]]
 name = "tapify"
-version = "0.2.0"
+version = "0.2.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "colorama", marker = "sys_platform == 'win32'" },
     { name = "deepdiff" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cc/16/acb4aec149dcf247e73c4999f30bcc671068e04cf6f18d1c40dde1e28740/tapify-0.2.0.tar.gz", hash = "sha256:b3b214639f5e42dbd61ee3985bef938dba7e9742e737a7af95b41ecd099ccaac", size = 49053, upload-time = "2026-12-17T11:30:51.919Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/63/0f/9521596ffd5332938e9d5270684ef347a920ed8f7e0aec7bdb0b1326d594/tapify-0.2.1.tar.gz", hash = "sha256:a4cdf925360abbfc1684083ad9685346d7d0cba17edf174e8fc37e28648a4502", size = 49178, upload-time = "2026-12-17T12:14:20.74Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/98/2b/331963de664f698725e86b7b1372d6f18a8e0a5c9ec869b2074f91ceec72/tapify-0.2.0-py3-none-any.whl", hash = "sha256:2a833c3c0dd090b918faed6d69b4d70dfc3f7720c4c86cd2ae7958ce3d0cddd4", size = 33411, upload-time = "2026-12-17T11:30:50.864Z" },
+    { url = "https://files.pythonhosted.org/packages/97/9d/beeb8226a453b3f3db65490c488087b7737c1b21316831eb86db0c84c5ba/tapify-0.2.1-py3-none-any.whl", hash = "sha256:0abcaea73d25ab1160f9ad0ee53d853ee9135936218065c7f92bcbebc2f5ded3", size = 33421, upload-time = "2026-12-17T12:14:19.689Z" },
 ]
 
 [[package]]

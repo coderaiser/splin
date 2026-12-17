@@ -11,6 +11,7 @@ Rules for tapify test files.
 - ✅ [convert-equal-to-not-ok](#convert-equal-to-not-ok)
 - ✅ [convert-equal-to-ok](#convert-equal-to-ok)
 - ✅ [convert-ok-to-not-ok](#convert-ok-to-not-ok)
+- ✅ [convert-ok-to-pass](#convert-ok-to-pass)
 - ✅ [extract-result-from-assertion](#extract-result-from-assertion)
 - ✅ [remove-default-messages](#remove-default-messages)
 - ✅ [remove-only](#remove-only)
@@ -170,6 +171,21 @@ t.ok(a == None)
 ```py
 t.not_ok(a)
 t.not_ok(a)
+```
+
+## convert-ok-to-pass
+> Use 't.pass_()' instead of 't.ok()'
+
+### ❌ Incorrect
+
+```py
+t.ok(True)
+```
+
+### ✅ Correct
+
+```py
+t.pass_()
 ```
 
 ## extract-result-from-assertion

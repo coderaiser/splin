@@ -13,7 +13,7 @@ Rules for the code of splin.
 - [ ] add-crawl-file
 - [ ] add-path-arg-to-filter
 - [ ] add-path-arg-to-fix
-- [ ] add-path-arg-to-match
+- [x] add-path-arg-to-match
 - [ ] add-path-arg-to-visitors
 - [ ] add-places-to-compare-places
 - [ ] add-push-arg
@@ -108,6 +108,7 @@ Rules for the code of splin.
 
 ## Rules
 
+- ❌ [add-path-arg-to-match](#add-path-arg-to-match)
 - ❌ [convert-match-to-function](#convert-match-to-function)
 - ❌ [convert-replace-to-function](#convert-replace-to-function)
 - ❌ [convert-report-to-function](#convert-report-to-function)
@@ -225,4 +226,22 @@ block = path.get('body').get('body')
 
 ```py
 block = path.get('body.body')
+```
+
+## add-path-arg-to-match
+
+> Add `variables` and `path` arguments to the functions of `match()` and `replace()`: the runner calls them with both
+
+### ❌ Incorrect
+
+```py
+def match():
+    return {'t.end()': lambda variables: True}
+```
+
+### ✅ Correct
+
+```py
+def match():
+    return {'t.end()': lambda variables, path: True}
 ```

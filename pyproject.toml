@@ -27,8 +27,10 @@ classifiers = [
 ]
 dependencies = [
     "libcst>=1.9",
-    "tapify>=0.2.0",
 ]
+
+[project.optional-dependencies]
+test = ["tapify>=0.2.0"]
 
 [project.urls]
 Homepage = "https://github.com/coderaiser/splin"
@@ -107,6 +109,7 @@ exclude = ["**/fixture/**"]
 
 [dependency-groups]
 dev = [
+    "tapify>=0.2.0",
     "ruff>=0.17.7",
     "coverage>=7.18.0",
     "ty>=1.5.0",

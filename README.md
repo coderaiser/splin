@@ -218,7 +218,7 @@ def fix(path):
 
 `splin.operator` has the same functions as `putout.operator`: `compare(path, template)` gives `True` or `False`, and `get_template_values(path, template)` gives a dict with the nodes of the placeholders, or `None` when the template does not match.
 
-Test it with `splin.test`, which uses [tapify](https://github.com/coderaiser/tapify):
+Test it with `splin.test`, which uses [tapify](https://github.com/coderaiser/tapify). Install it with the `test` extra: `pip install "splin[test]"`.
 
 ```py
 from splin.plugins.tapify import switch_expected_with_result as rule

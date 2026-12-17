@@ -2,11 +2,11 @@ import libcst as cst
 
 
 class Draft:
-    __slots__ = ("_node", "_table")
+    __slots__ = ('_node', '_table')
 
     def __init__(self, node, table):
-        object.__setattr__(self, "_node", node)
-        object.__setattr__(self, "_table", table)
+        object.__setattr__(self, '_node', node)
+        object.__setattr__(self, '_table', table)
 
     def __getattr__(self, name):
         found, value = self._table.pending(self._node, name)

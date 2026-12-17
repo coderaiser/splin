@@ -5,7 +5,7 @@ from pathlib import Path
 
 from splin.runner import Place, Position
 
-CACHE_FILE = ".splin-cache.json"
+CACHE_FILE = '.splin-cache.json'
 
 
 def _stamp(path):
@@ -33,17 +33,17 @@ class FileCache:
         entry = self.entries.get(str(path))
         if not self.enabled or entry is None:
             return None
-        if entry["key"] != self.key or entry["stamp"] != _stamp(path):
+        if entry['key'] != self.key or entry['stamp'] != _stamp(path):
             return None
-        return [Place(p["rule"], p["message"], Position(**p["position"])) for p in entry["places"]]
+        return [Place(p['rule'], p['message'], Position(**p['position'])) for p in entry['places']]
 
     def set(self, path, places):
         stamp = _stamp(path)
         if self.enabled and stamp is not None:
             self.entries[str(path)] = {
-                "key": self.key,
-                "stamp": stamp,
-                "places": [dataclasses.asdict(place) for place in places],
+                'key': self.key,
+                'stamp': stamp,
+                'places': [dataclasses.asdict(place) for place in places],
             }
 
     def save(self):

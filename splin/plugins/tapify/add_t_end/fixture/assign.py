@@ -1,3 +1,3 @@
-@test("a: b")
+@test('a: b')
 def _(t):
     expected = t.end()

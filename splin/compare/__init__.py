@@ -3,11 +3,11 @@ import re
 
 from splin import babel
 
-__all__ = ["compare", "get_template_values", "root_name"]
+__all__ = ['compare', 'get_template_values', 'root_name']
 
-_PLACEHOLDER = re.compile(r"__[A-Za-z]\w*")
-_ARGS = "__args"
-_BODY = "__body"
+_PLACEHOLDER = re.compile(r'__[A-Za-z]\w*')
+_ARGS = '__args'
+_BODY = '__body'
 _LISTS = (_ARGS, _BODY)
 
 
@@ -20,7 +20,7 @@ def _parse(template):
 
 
 def _name(node):
-    if babel.type_of(node) == "Name" and _PLACEHOLDER.fullmatch(node.value):
+    if babel.type_of(node) == 'Name' and _PLACEHOLDER.fullmatch(node.value):
         return node.value
     return None
 
@@ -30,9 +30,9 @@ def _slot(template):
     if name:
         return name
     kind = babel.type_of(template)
-    if kind == "SimpleStatementLine" and babel.type_of(template.body[0]) == "Expr":
+    if kind == 'SimpleStatementLine' and babel.type_of(template.body[0]) == 'Expr':
         return _name(template.body[0].value)
-    if kind != "Arg" or template.keyword or template.star:
+    if kind != 'Arg' or template.keyword or template.star:
         return None
     return _name(template.value)
 
@@ -67,6 +67,8 @@ def _match(node, template, values):
         return True
     if not babel.is_node(node) or babel.type_of(node) != babel.type_of(template):
         return False
+    if babel.is_simple_string(template):
+        return node.evaluated_value == template.evaluated_value
     return all(
         _match(getattr(node, key), getattr(template, key), values) for key in babel.keys(template)
     )
@@ -78,7 +80,7 @@ def root_name(template):
 
 def get_template_values(node, template):
     values = {}
-    if _match(getattr(node, "node", node), _parse(template), values):
+    if _match(getattr(node, 'node', node), _parse(template), values):
         return values
     return None
 

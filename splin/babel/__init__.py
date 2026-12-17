@@ -9,31 +9,31 @@ from splin.babel._table import Apply, Table
 from splin.babel._template import template
 
 __all__ = [
-    "ParseError",
-    "generate",
-    "is_call",
-    "is_dict",
-    "is_expr",
-    "is_float",
-    "is_import",
-    "is_indented_block",
-    "is_integer",
-    "is_lambda",
-    "is_list",
-    "is_name",
-    "is_node",
-    "is_simple_statement_line",
-    "is_simple_string",
-    "is_trailing_whitespace",
-    "is_tuple",
-    "keys",
-    "parse",
-    "parse_expression",
-    "parse_statement",
-    "simple_whitespace",
-    "template",
-    "traverse",
-    "type_of",
+    'ParseError',
+    'generate',
+    'is_call',
+    'is_dict',
+    'is_expr',
+    'is_float',
+    'is_import',
+    'is_indented_block',
+    'is_integer',
+    'is_lambda',
+    'is_list',
+    'is_name',
+    'is_node',
+    'is_simple_statement_line',
+    'is_simple_string',
+    'is_trailing_whitespace',
+    'is_tuple',
+    'keys',
+    'parse',
+    'parse_expression',
+    'parse_statement',
+    'simple_whitespace',
+    'template',
+    'traverse',
+    'type_of',
 ]
 
 ParseError = cst.ParserSyntaxError
@@ -52,14 +52,14 @@ _FORMAT_TYPES = (
     cst.BaseParenthesizableWhitespace,
 )
 _FORMAT_NAMES = (
-    "lpar",
-    "rpar",
-    "leading_lines",
-    "lines_after_decorators",
-    "trailing_whitespace",
-    "header",
-    "footer",
-    "indent",
+    'lpar',
+    'rpar',
+    'leading_lines',
+    'lines_after_decorators',
+    'trailing_whitespace',
+    'header',
+    'footer',
+    'indent',
 )
 
 
@@ -103,7 +103,7 @@ def traverse(root, visitors):
     visit(unwrap(root), None)
 
 
-def simple_whitespace(value=""):
+def simple_whitespace(value=''):
     return Draft(cst.SimpleWhitespace(value), Table(None))
 
 
@@ -120,17 +120,17 @@ def _predicate(class_name):
     return predicate
 
 
-is_call = _predicate("Call")
-is_dict = _predicate("Dict")
-is_expr = _predicate("Expr")
-is_float = _predicate("Float")
-is_import = _predicate("Import")
-is_indented_block = _predicate("IndentedBlock")
-is_integer = _predicate("Integer")
-is_lambda = _predicate("Lambda")
-is_list = _predicate("List")
-is_name = _predicate("Name")
-is_simple_statement_line = _predicate("SimpleStatementLine")
-is_simple_string = _predicate("SimpleString")
-is_trailing_whitespace = _predicate("TrailingWhitespace")
-is_tuple = _predicate("Tuple")
+is_call = _predicate('Call')
+is_dict = _predicate('Dict')
+is_expr = _predicate('Expr')
+is_float = _predicate('Float')
+is_import = _predicate('Import')
+is_indented_block = _predicate('IndentedBlock')
+is_integer = _predicate('Integer')
+is_lambda = _predicate('Lambda')
+is_list = _predicate('List')
+is_name = _predicate('Name')
+is_simple_statement_line = _predicate('SimpleStatementLine')
+is_simple_string = _predicate('SimpleString')
+is_trailing_whitespace = _predicate('TrailingWhitespace')
+is_tuple = _predicate('Tuple')

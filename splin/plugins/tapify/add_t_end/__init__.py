@@ -6,10 +6,10 @@ from splin.plugins.tapify._statements import (
     is_t_end_assign,
 )
 
-DECORATORS = ("test", "test.only", "test.skip")
-KEYWORDS = ("", "async ")
+DECORATORS = ('test', 'test.only', 'test.skip')
+KEYWORDS = ('', 'async ')
 TEMPLATES = tuple(
-    f"@{decorator}(__args)\n{keyword}def __name(t):\n    __body"
+    f'@{decorator}(__args)\n{keyword}def __name(t):\n    __body'
     for decorator in DECORATORS
     for keyword in KEYWORDS
 )
@@ -20,7 +20,7 @@ def report():
 
 
 def _is_missing(variables, _path):
-    body = variables["__body"]
+    body = variables['__body']
     last = body[-1]
     return not (
         any(is_t_end(statement) for statement in body)
@@ -31,8 +31,8 @@ def _is_missing(variables, _path):
 
 
 def _transform(_variables, path):
-    block = path.get("body")
-    block.node.body = [*block.node.body, template("t.end()", statement=True)]
+    block = path.get('body')
+    block.node.body = [*block.node.body, template('t.end()', statement=True)]
 
 
 def match():

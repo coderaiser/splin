@@ -6,11 +6,11 @@ from unittest import mock
 
 from splin.cli import main
 
-NAMES = ("CI", "SPLIN_FORMATTER", "SPLIN_FILES", "SPLIN_TIME")
+NAMES = ('CI', 'SPLIN_FORMATTER', 'SPLIN_FILES', 'SPLIN_TIME')
 
 
 def _is_text(path):
-    return path.is_file() and not {".git", "__pycache__"} & set(path.parts)
+    return path.is_file() and not {'.git', '__pycache__'} & set(path.parts)
 
 
 def _write(files):
@@ -31,7 +31,7 @@ def run(argv, files=None, env=None, setup=None):
             setup()
         try:
             code = main(argv, out=out, err=err)
-            paths = [path for path in Path().rglob("*") if _is_text(path)]
+            paths = [path for path in Path().rglob('*') if _is_text(path)]
             content = {path.as_posix(): path.read_text() for path in paths}
         finally:
             os.chdir(previous)

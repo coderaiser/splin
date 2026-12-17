@@ -5,41 +5,41 @@ from tapify import test
 from splin import splin
 from splin.plugins import tapify as tapify_plugin
 
-SOURCE = "t.equal(expected, a)\nt.equal(expected, f(1))\n"
+SOURCE = 't.equal(expected, a)\nt.equal(expected, f(1))\n'
 
 
-@test("splin: check mode returns the input source")
+@test('splin: check mode returns the input source')
 def _(t):
     t.equal(splin(SOURCE, fix=False, plugins=[tapify_plugin])[0], SOURCE)
     t.end()
 
 
-@test("splin: check mode returns places")
+@test('splin: check mode returns places')
 def _(t):
     result = len(splin(SOURCE, fix=False, plugins=[tapify_plugin])[1])
     t.equal(result, 2)
     t.end()
 
 
-@test("splin: with no plugin there is no place")
+@test('splin: with no plugin there is no place')
 def _(t):
     expected = []
     t.deep_equal(splin(SOURCE, fix=False)[1], expected)
     t.end()
 
 
-@test("splin: fix mode changes the code")
+@test('splin: fix mode changes the code')
 def _(t):
     t.equal(
         splin(SOURCE, fix=True, plugins=[tapify_plugin])[0],
-        "t.equal(a, expected)\nt.equal(f(1), expected)\n",
+        't.equal(a, expected)\nt.equal(f(1), expected)\n',
     )
     t.end()
 
 
-@test("splin: fix_count 4 is the same as the default")
+@test('splin: fix_count 4 is the same as the default')
 def _(t):
-    code = "t.equal(expected, t.equal(expected, a))\n"
+    code = 't.equal(expected, t.equal(expected, a))\n'
     result = splin(code, fix=True, plugins=[tapify_plugin], fix_count=4)
     t.equal(
         result,
@@ -48,40 +48,40 @@ def _(t):
     t.end()
 
 
-@test("splin: the default makes more than one pass")
+@test('splin: the default makes more than one pass')
 def _(t):
-    code = "t.equal(expected, t.equal(expected, a))\n"
+    code = 't.equal(expected, t.equal(expected, a))\n'
     t.equal(
         splin(code, fix=True, plugins=[tapify_plugin])[0],
-        "t.equal(t.equal(a, expected), expected)\n",
+        't.equal(t.equal(a, expected), expected)\n',
     )
     t.end()
 
 
-@test("splin: fix_count 2 makes two passes")
+@test('splin: fix_count 2 makes two passes')
 def _(t):
-    code = "t.equal(expected, t.equal(expected, a))\n"
+    code = 't.equal(expected, t.equal(expected, a))\n'
     t.equal(
         splin(code, fix=True, plugins=[tapify_plugin], fix_count=2)[0],
-        "t.equal(t.equal(a, expected), expected)\n",
+        't.equal(t.equal(a, expected), expected)\n',
     )
     t.end()
 
 
-@test("splin: the old name lint does not exist")
+@test('splin: the old name lint does not exist')
 def _(t):
-    t.not_ok(hasattr(importlib.import_module("splin"), "lint"))
+    t.not_ok(hasattr(importlib.import_module('splin'), 'lint'))
     t.end()
 
 
-@test("splin: the root has no type helper")
+@test('splin: the root has no type helper')
 def _(t):
-    t.not_ok(hasattr(importlib.import_module("splin"), "is_name"))
+    t.not_ok(hasattr(importlib.import_module('splin'), 'is_name'))
     t.end()
 
 
-@test("splin: the root exports operator and template")
+@test('splin: the root exports operator and template')
 def _(t):
-    root = importlib.import_module("splin")
-    t.ok(hasattr(root, "operator") and hasattr(root, "template"))
+    root = importlib.import_module('splin')
+    t.ok(hasattr(root, 'operator') and hasattr(root, 'template'))
     t.end()

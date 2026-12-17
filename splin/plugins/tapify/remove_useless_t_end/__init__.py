@@ -9,9 +9,9 @@ def traverse(*, push):
     def visit(block):
         ends = [index for index, statement in enumerate(block.node.body) if is_t_end(statement)]
         if len(ends) > 1:
-            push(block.get(f"body.{ends[-1]}"))
+            push(block.get(f'body.{ends[-1]}'))
 
-    return {"IndentedBlock": visit}
+    return {'IndentedBlock': visit}
 
 
 def fix(path):

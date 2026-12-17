@@ -6,7 +6,7 @@ from splin.babel._draft import Draft, unwrap
 from splin.babel._table import Table
 
 _MODULE = cst.Module(body=[])
-_PLACEHOLDER = re.compile(r"(__[A-Za-z]\w*)")
+_PLACEHOLDER = re.compile(r'(__[A-Za-z]\w*)')
 
 
 def _code(node):

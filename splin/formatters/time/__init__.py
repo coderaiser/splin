@@ -12,9 +12,9 @@ class TimeFormatter:
     def report(self, event: FileEvent):
         if self.start is None:
             self.start = time.perf_counter()
-        text = self.dump.report(event) or ""
+        text = self.dump.report(event) or ''
         if event.index + 1 == event.count:
-            text += f"time: {time.perf_counter() - self.start:.3f}s\n"
+            text += f'time: {time.perf_counter() - self.start:.3f}s\n'
         return text or None
 
 

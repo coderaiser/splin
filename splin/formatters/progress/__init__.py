@@ -8,13 +8,13 @@ class ProgressFormatter:
         self.texts = []
 
     def report(self, event: FileEvent):
-        mark = "x" if event.places else "."
+        mark = 'x' if event.places else '.'
         text = self.dump.report(event)
         if text:
             self.texts.append(text)
         if event.index + 1 < event.count:
             return mark
-        return mark + "\n" + "".join(self.texts)
+        return mark + '\n' + ''.join(self.texts)
 
 
 def create_formatter(colors=False, **_):

@@ -8,8 +8,8 @@ from splin import exit_codes
 from splin.cli import main
 from splin.cli._harness import run
 
-SOURCE = "t.equal(expected, a)\n"
-FIXED = "t.equal(a, expected)\n"
+SOURCE = 't.equal(expected, a)\n'
+FIXED = 't.equal(a, expected)\n'
 
 
 def _run(argv, files=None, env=None):
@@ -17,165 +17,165 @@ def _run(argv, files=None, env=None):
 
 
 def _spec(argv, **kwargs):
-    return _run([*argv, "a.spec.py"], {"a.spec.py": SOURCE}, **kwargs)
+    return _run([*argv, 'a.spec.py'], {'a.spec.py': SOURCE}, **kwargs)
 
 
-@test("cli: --help prints the usage")
+@test('cli: --help prints the usage')
 def _(t):
-    t.match(_run(["--help"])[1], "Usage: splin")
+    t.match(_run(['--help'])[1], 'Usage: splin')
     t.end()
 
 
-@test("cli: --version prints the version")
+@test('cli: --version prints the version')
 def _(t):
-    t.match(_run(["-v"])[1], r"^v\d+\.\d+\.\d+")
+    t.match(_run(['-v'])[1], r'^v\d+\.\d+\.\d+')
     t.end()
 
 
-@test("cli: an unknown flag gives INVALID_OPTION")
+@test('cli: an unknown flag gives INVALID_OPTION')
 def _(t):
-    t.equal(_run(["--unknown"])[0], exit_codes.INVALID_OPTION)
+    t.equal(_run(['--unknown'])[0], exit_codes.INVALID_OPTION)
     t.end()
 
 
-@test("cli: no path gives OK")
+@test('cli: no path gives OK')
 def _(t):
     t.equal(_run([])[0], exit_codes.OK)
     t.end()
 
 
-@test("cli: a place gives PLACE")
+@test('cli: a place gives PLACE')
 def _(t):
     t.equal(_spec([])[0], exit_codes.PLACE)
     t.end()
 
 
-@test("cli: the stream formatter prints the position")
+@test('cli: the stream formatter prints the position')
 def _(t):
     t.match(
-        _spec(["-f", "stream"])[1], r"^a\.spec\.py:1:0: .* \(tapify/switch-expected-with-result\)"
+        _spec(['-f', 'stream'])[1], r'^a\.spec\.py:1:0: .* \(tapify/switch-expected-with-result\)'
     )
     t.end()
 
 
-@test("cli: the default formatter is progress_bar")
+@test('cli: the default formatter is progress_bar')
 def _(t):
-    t.match(_spec([])[2], r"100% \| 1 \| 1/1 \| a\.spec\.py")
+    t.match(_spec([])[2], r'100% \| 1 \| 1/1 \| a\.spec\.py')
     t.end()
 
 
-@test("cli: SPLIN_FORMATTER chooses the formatter")
+@test('cli: SPLIN_FORMATTER chooses the formatter')
 def _(t):
-    t.match(_spec([], env={"SPLIN_FORMATTER": "dump"})[1], r"✖ 1 error in 1 file")
+    t.match(_spec([], env={'SPLIN_FORMATTER': 'dump'})[1], r'✖ 1 error in 1 file')
     t.end()
 
 
-@test("cli: --format wins over SPLIN_FORMATTER")
+@test('cli: --format wins over SPLIN_FORMATTER')
 def _(t):
-    t.match(_spec(["-f", "stream"], env={"SPLIN_FORMATTER": "dump"})[1], r"^a\.spec\.py:1:0")
+    t.match(_spec(['-f', 'stream'], env={'SPLIN_FORMATTER': 'dump'})[1], r'^a\.spec\.py:1:0')
     t.end()
 
 
-@test("cli: CI chooses the stream formatter")
+@test('cli: CI chooses the stream formatter')
 def _(t):
-    t.match(_spec([], env={"CI": "1"})[1], r"^a\.spec\.py:1:0")
+    t.match(_spec([], env={'CI': '1'})[1], r'^a\.spec\.py:1:0')
     t.end()
 
 
-@test("cli: --no-ci turns the CI rule off")
+@test('cli: --no-ci turns the CI rule off')
 def _(t):
-    t.match(_spec(["--no-ci"], env={"CI": "1"})[2], r"1/1")
+    t.match(_spec(['--no-ci'], env={'CI': '1'})[2], r'1/1')
     t.end()
 
 
-@test("cli: an unknown formatter gives NO_FORMATTER")
+@test('cli: an unknown formatter gives NO_FORMATTER')
 def _(t):
-    t.equal(_spec(["-f", "nope"])[0], exit_codes.NO_FORMATTER)
+    t.equal(_spec(['-f', 'nope'])[0], exit_codes.NO_FORMATTER)
     t.end()
 
 
-@test("cli: check mode does not change the file")
+@test('cli: check mode does not change the file')
 def _(t):
-    t.equal(_spec([])[3]["a.spec.py"], SOURCE)
+    t.equal(_spec([])[3]['a.spec.py'], SOURCE)
     t.end()
 
 
-@test("cli: --fix changes the file")
+@test('cli: --fix changes the file')
 def _(t):
-    t.equal(_spec(["--fix"])[3]["a.spec.py"], FIXED)
+    t.equal(_spec(['--fix'])[3]['a.spec.py'], FIXED)
     t.end()
 
 
-@test("cli: --fix gives OK when nothing stays")
+@test('cli: --fix gives OK when nothing stays')
 def _(t):
-    t.equal(_spec(["--fix"])[0], exit_codes.OK)
+    t.equal(_spec(['--fix'])[0], exit_codes.OK)
     t.end()
 
 
-@test("cli: a file that does not match the config has no place")
+@test('cli: a file that does not match the config has no place')
 def _(t):
-    t.equal(_run(["a.py"], {"a.py": SOURCE})[0], exit_codes.OK)
+    t.equal(_run(['a.py'], {'a.py': SOURCE})[0], exit_codes.OK)
     t.end()
 
 
-@test("cli: --no-config turns all rules on")
+@test('cli: --no-config turns all rules on')
 def _(t):
     t.equal(
-        _run(["--no-config", "--plugins", "tapify", "a.py"], {"a.py": SOURCE})[0], exit_codes.PLACE
+        _run(['--no-config', '--plugins', 'tapify', 'a.py'], {'a.py': SOURCE})[0], exit_codes.PLACE
     )
     t.end()
 
 
-@test("cli: --plugins does not repeat a plugin of the config")
+@test('cli: --plugins does not repeat a plugin of the config')
 def _(t):
-    result = _spec(["--plugins", "tapify", "-f", "stream"])[1].count("\n")
+    result = _spec(['--plugins', 'tapify', '-f', 'stream'])[1].count('\n')
     t.equal(result, 1)
     t.end()
 
 
-@test("cli: the config can turn a rule off")
+@test('cli: the config can turn a rule off')
 def _(t):
-    config = {".splin.toml": '[rules]\n"tapify/switch-expected-with-result" = "off"\n'}
-    t.equal(_run(["a.spec.py"], {"a.spec.py": SOURCE, **config})[0], exit_codes.OK)
+    config = {'.splin.toml': '[rules]\n"tapify/switch-expected-with-result" = "off"\n'}
+    t.equal(_run(['a.spec.py'], {'a.spec.py': SOURCE, **config})[0], exit_codes.OK)
     t.end()
 
 
-@test("cli: a bad config gives INVALID_CONFIG")
+@test('cli: a bad config gives INVALID_CONFIG')
 def _(t):
     t.equal(
-        _run(["a.py"], {"a.py": SOURCE, ".splin.toml": "plugins = ["})[0], exit_codes.INVALID_CONFIG
+        _run(['a.py'], {'a.py': SOURCE, '.splin.toml': 'plugins = ['})[0], exit_codes.INVALID_CONFIG
     )
     t.end()
 
 
-@test("cli: a missing plugin gives CANNOT_LOAD_PROCESSOR")
+@test('cli: a missing plugin gives CANNOT_LOAD_PROCESSOR')
 def _(t):
-    t.equal(_spec(["--plugins", "nope"])[0], exit_codes.CANNOT_LOAD_PROCESSOR)
+    t.equal(_spec(['--plugins', 'nope'])[0], exit_codes.CANNOT_LOAD_PROCESSOR)
     t.end()
 
 
-@test("cli: a syntax error gives UNHANDLED")
+@test('cli: a syntax error gives UNHANDLED')
 def _(t):
-    t.equal(_run(["a.py"], {"a.py": "x = (\n"})[0], exit_codes.UNHANDLED)
+    t.equal(_run(['a.py'], {'a.py': 'x = (\n'})[0], exit_codes.UNHANDLED)
     t.end()
 
 
-@test("cli: a file with no change is not written")
+@test('cli: a file with no change is not written')
 def _(t):
-    path = Path(tempfile.mkdtemp()) / "a.spec.py"
-    path.write_text("x = 1\n")
+    path = Path(tempfile.mkdtemp()) / 'a.spec.py'
+    path.write_text('x = 1\n')
     before = path.stat().st_mtime_ns
-    main(["--fix", str(path)], out=io.StringIO(), err=io.StringIO())
+    main(['--fix', str(path)], out=io.StringIO(), err=io.StringIO())
     t.equal(path.stat().st_mtime_ns, before)
     t.end()
 
 
-@test("cli: main reads sys.argv with no argument")
+@test('cli: main reads sys.argv with no argument')
 def _(t):
     import sys
 
     saved = sys.argv
-    sys.argv = ["splin", "--version"]
+    sys.argv = ['splin', '--version']
     try:
         code = main(out=io.StringIO())
     finally:
@@ -184,8 +184,8 @@ def _(t):
     t.end()
 
 
-@test("cli: a file that the config ignores is not linted")
+@test('cli: a file that the config ignores is not linted')
 def _(t):
-    files = {"a.spec.py": SOURCE, ".splin.toml": 'ignore = ["a.*"]'}
-    t.equal(_run(["a.spec.py"], files)[0], exit_codes.OK)
+    files = {'a.spec.py': SOURCE, '.splin.toml': 'ignore = ["a.*"]'}
+    t.equal(_run(['a.spec.py'], files)[0], exit_codes.OK)
     t.end()

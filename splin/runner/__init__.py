@@ -4,7 +4,7 @@ from splin.runner._place import Place, Position
 from splin.runner._replacer import replacer_visitors
 from splin.runner._traverser import traverser_visitors
 
-__all__ = ["Place", "Position", "run"]
+__all__ = ['Place', 'Position', 'run']
 
 
 def _visitor_maps(rules, places, fixers, fix):

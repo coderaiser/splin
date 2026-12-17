@@ -8,53 +8,53 @@ from pathlib import Path
 from splin.formatter import FileEvent, paint
 from splin.formatters.dump import create_formatter as create_dump
 
-OK = "👌"
-BLUE = "#6fbdf1"
+OK = '👌'
+BLUE = '#6fbdf1'
 BAR_SIZE = 40
 MIN_BAR = 10
 MIN_NAME = 10
 MAX_BMP = 0xFFFF
-NAMED = {"red": "31", "green": "32", "yellow": "33", "blue": "34", "magenta": "35", "cyan": "36"}
+NAMED = {'red': '31', 'green': '32', 'yellow': '33', 'blue': '34', 'magenta': '35', 'cyan': '36'}
 
 
 def _is_tty(stream):
-    return bool(getattr(stream, "isatty", lambda: False)())
+    return bool(getattr(stream, 'isatty', lambda: False)())
 
 
 def _color_codes(color):
-    if color.startswith("#"):
+    if color.startswith('#'):
         red, green, blue = (int(color[index : index + 2], 16) for index in (1, 3, 5))
-        return ("38", "2", str(red), str(green), str(blue))
-    return (NAMED.get(color, "39"),)
+        return ('38', '2', str(red), str(green), str(blue))
+    return (NAMED.get(color, '39'),)
 
 
 def _visible_len(text):
     return sum(
-        2 if unicodedata.east_asian_width(char) in "WF" or ord(char) > MAX_BMP else 1
+        2 if unicodedata.east_asian_width(char) in 'WF' or ord(char) > MAX_BMP else 1
         for char in text
     )
 
 
 def _truncate(text, limit):
     if limit <= 0:
-        return ""
+        return ''
     widths = itertools.accumulate(_visible_len(char) for char in text)
-    return text[: sum(1 for width in widths if width <= limit - 1)] + "…"
+    return text[: sum(1 for width in widths if width <= limit - 1)] + '…'
 
 
 def render(event, name, color, *, enabled):
     width = shutil.get_terminal_size().columns
-    errors = paint(str(event.errors_count), "31", enabled=enabled) if event.errors_count else OK
+    errors = paint(str(event.errors_count), '31', enabled=enabled) if event.errors_count else OK
     done = event.index + 1
-    prefix = f"{done * 100 // event.count}% | {errors} | {done}/{event.count} | "
-    widest = f"100% | {OK} | {event.count}/{event.count} | "
+    prefix = f'{done * 100 // event.count}% | {errors} | {done}/{event.count} | '
+    widest = f'100% | {OK} | {event.count}/{event.count} | '
     bar_width = min(BAR_SIZE, max(width - _visible_len(widest) - MIN_NAME - 2, MIN_BAR))
     room = width - bar_width - _visible_len(prefix) - 2
     if _visible_len(name) > room:
         name = _truncate(name, room)
     filled = bar_width * done // event.count
-    bar = paint("█" * filled, *_color_codes(color), enabled=enabled) + "░" * (bar_width - filled)
-    return f"{bar} {prefix}{name}"
+    bar = paint('█' * filled, *_color_codes(color), enabled=enabled) + '░' * (bar_width - filled)
+    return f'{bar} {prefix}{name}'
 
 
 class ProgressBarFormatter:
@@ -67,17 +67,17 @@ class ProgressBarFormatter:
         self.is_started = False
 
     def _name(self, event):
-        prefix = f"{Path.cwd()}{os.sep}"
+        prefix = f'{Path.cwd()}{os.sep}'
         return event.name.removeprefix(prefix)
 
     def _start(self):
         if not self.is_started and _is_tty(self.stream):
-            self.stream.write("\x1b[?25l")
+            self.stream.write('\x1b[?25l')
         self.is_started = True
 
     def _stop(self):
         if _is_tty(self.stream):
-            self.stream.write("\r\x1b[2K\x1b[?25h")
+            self.stream.write('\r\x1b[2K\x1b[?25h')
 
     def report(self, event: FileEvent):
         text = self.dump.report(event)
@@ -87,18 +87,18 @@ class ProgressBarFormatter:
             self.texts.append(text)
         self._start()
         enabled = _is_tty(self.stream)
-        erase = "\x1b[K" if enabled else ""
+        erase = '\x1b[K' if enabled else ''
         self.stream.write(
-            "\r" + render(event, self._name(event), self.color, enabled=enabled) + erase
+            '\r' + render(event, self._name(event), self.color, enabled=enabled) + erase
         )
         if event.index + 1 < event.count:
             return None
         self._stop()
-        return "\r" + "".join(self.texts) if self.texts else None
+        return '\r' + ''.join(self.texts) if self.texts else None
 
 
 def create_formatter(stream, colors=False, **_):
-    if os.environ.get("SPLIN_PROGRESS_BAR") == "0":
+    if os.environ.get('SPLIN_PROGRESS_BAR') == '0':
         stream = io.StringIO()
-    color = os.environ.get("SPLIN_PROGRESS_BAR_COLOR", BLUE)
+    color = os.environ.get('SPLIN_PROGRESS_BAR_COLOR', BLUE)
     return ProgressBarFormatter(stream, color, colors=colors)

@@ -28,7 +28,7 @@ def write(path, index, count, context):
     context.files_count += bool(places)
     event = FileEvent(
         name=str(path),
-        source=source or "",
+        source=source or '',
         places=places,
         index=index,
         count=count,

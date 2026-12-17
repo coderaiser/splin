@@ -1,3 +1,3 @@
-@test("a: b")
+@test('a: b')
 async def _(t):
-    await t.progress("x", {"i": 1})
+    await t.progress('x', {'i': 1})

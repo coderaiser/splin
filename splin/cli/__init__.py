@@ -58,21 +58,21 @@ class Session:
     context: Any = None
 
     def fail(self, message):
-        self.err.write(f"{message}\n" if self.args.raw else f"splin: {message}\n")
+        self.err.write(f'{message}\n' if self.args.raw else f'splin: {message}\n')
 
     @property
     def is_colored(self):
-        is_tty = getattr(self.out, "isatty", lambda: False)()
-        return is_tty and "NO_COLOR" not in os.environ
+        is_tty = getattr(self.out, 'isatty', lambda: False)()
+        return is_tty and 'NO_COLOR' not in os.environ
 
     @property
     def is_ci(self):
-        return bool(os.environ.get("CI")) and not self.args.no_ci
+        return bool(os.environ.get('CI')) and not self.args.no_ci
 
 
 def _version(session):
     if session.args.version:
-        session.out.write(f"v{__version__}\n")
+        session.out.write(f'v{__version__}\n')
         return exit_codes.OK
     return None
 
@@ -99,9 +99,9 @@ def _formatter_name(session):
     args = session.args
     if args.format:
         return args.format
-    if os.environ.get("SPLIN_FORMATTER"):
-        return os.environ["SPLIN_FORMATTER"]
-    return "stream" if session.is_ci else "progress_bar"
+    if os.environ.get('SPLIN_FORMATTER'):
+        return os.environ['SPLIN_FORMATTER']
+    return 'stream' if session.is_ci else 'progress_bar'
 
 
 def _formatter(session):
@@ -110,13 +110,13 @@ def _formatter(session):
             _formatter_name(session), stream=session.err, colors=session.is_colored
         )
     except UnknownFormatterError as error:
-        session.fail(f"Unknown formatter: {error}")
+        session.fail(f'Unknown formatter: {error}')
         return exit_codes.NO_FORMATTER
     return None
 
 
 def _paths(args):
-    extra = [path for path in os.environ.get("SPLIN_FILES", "").split(",") if path]
+    extra = [path for path in os.environ.get('SPLIN_FILES', '').split(',') if path]
     return [*args.paths, *extra]
 
 
@@ -145,7 +145,7 @@ def _files(session):
 
 
 def _plugin_names(session):
-    names = [] if session.config is None else list(session.config["plugins"])
+    names = [] if session.config is None else list(session.config['plugins'])
     return names + [name for name in session.args.plugins if name not in names]
 
 
@@ -153,14 +153,14 @@ def _plugins(session):
     args = session.args
     try:
         session.plugins = [
-            importlib.import_module(f"splin.plugins.{name}") for name in _plugin_names(session)
+            importlib.import_module(f'splin.plugins.{name}') for name in _plugin_names(session)
         ]
         if args.rulesdir:
             session.plugins.append(rules_dir_plugin(args.rulesdir))
         if args.transform:
             session.plugins.append(transform_plugin(args.transform))
     except InvalidTransformError as error:
-        session.fail(f"Invalid transform: {error}")
+        session.fail(f'Invalid transform: {error}')
         return exit_codes.INVALID_OPTION
     except ImportError as error:
         session.fail(str(error))
@@ -197,8 +197,8 @@ def _run(session):
     except KeyboardInterrupt:
         return exit_codes.WAS_STOP
     cache.save()
-    if os.environ.get("SPLIN_TIME", "0") != "0":
-        session.err.write(f"time: {time.perf_counter() - started:.3f}s\n")
+    if os.environ.get('SPLIN_TIME', '0') != '0':
+        session.err.write(f'time: {time.perf_counter() - started:.3f}s\n')
     return None
 
 
@@ -235,7 +235,7 @@ def main(argv=None, out=None, err=None):
     try:
         args = parse_args(sys.argv[1:] if argv is None else argv)
     except InvalidOptionError as error:
-        err.write(f"{error}\n")
+        err.write(f'{error}\n')
         return exit_codes.INVALID_OPTION
     session = Session(args, out or sys.stdout, err)
     for step in STEPS:

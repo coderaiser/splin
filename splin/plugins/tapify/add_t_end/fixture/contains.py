@@ -1,4 +1,4 @@
-@test("a: b")
+@test('a: b')
 def _(t):
     t.end()
     something()

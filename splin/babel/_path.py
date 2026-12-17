@@ -9,11 +9,11 @@ class NodePath:
     @property
     def position(self):
         line, column = self.node._table.position(unwrap(self.node))
-        return {"line": line, "column": column}
+        return {'line': line, 'column': column}
 
     def get(self, dotted):
         value = self.node
-        for part in dotted.split("."):
+        for part in dotted.split('.'):
             value = value[int(part)] if part.isdigit() else getattr(value, part)
         return NodePath(value, self)
 

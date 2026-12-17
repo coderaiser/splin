@@ -1,4 +1,4 @@
-__all__ = ["merge"]
+__all__ = ['merge']
 
 
 def _call_all(functions):

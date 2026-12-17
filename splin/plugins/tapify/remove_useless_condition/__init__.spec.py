@@ -4,25 +4,25 @@ from splin.test import create_test
 test = create_test(__file__, rule)
 
 
-@test("tapify/remove-useless-condition: report")
+@test('tapify/remove-useless-condition: report')
 def _(t):
-    t.report("remove_useless_condition", [rule.report()] * 4)
+    t.report('remove_useless_condition', [rule.report()] * 4)
     t.end()
 
 
-@test("tapify/remove-useless-condition: transform")
+@test('tapify/remove-useless-condition: transform')
 def _(t):
-    t.transform("remove_useless_condition")
+    t.transform('remove_useless_condition')
     t.end()
 
 
-@test("tapify/remove-useless-condition: no report")
+@test('tapify/remove-useless-condition: no report')
 def _(t):
-    t.no_report("no_remove_useless_condition")
+    t.no_report('no_remove_useless_condition')
     t.end()
 
 
-@test("tapify/remove-useless-condition: no transform")
+@test('tapify/remove-useless-condition: no transform')
 def _(t):
-    t.no_transform("no_remove_useless_condition")
+    t.no_transform('no_remove_useless_condition')
     t.end()

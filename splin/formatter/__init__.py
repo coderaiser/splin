@@ -5,12 +5,12 @@ from splin.formatter.event import FileEvent
 from splin.formatter.protocol import Formatter
 
 __all__ = [
-    "FileEvent",
-    "Formatter",
-    "UnknownFormatterError",
-    "create_formatter",
-    "paint",
-    "style",
+    'FileEvent',
+    'Formatter',
+    'UnknownFormatterError',
+    'create_formatter',
+    'paint',
+    'style',
 ]
 
 
@@ -19,7 +19,7 @@ class UnknownFormatterError(Exception):
 
 
 def create_formatter(name, **options):
-    module_name = f"splin.formatters.{name.replace('-', '_')}"
+    module_name = f'splin.formatters.{name.replace("-", "_")}'
     try:
         module = importlib.import_module(module_name)
     except ModuleNotFoundError as error:

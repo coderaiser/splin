@@ -1,6 +1,6 @@
 from splin.types import is_dict, is_float, is_integer, is_list, is_name, is_simple_string, is_tuple
 
-CONSTANTS = ("None", "True", "False")
+CONSTANTS = ('None', 'True', 'False')
 
 
 def is_primitive(argument):
@@ -20,6 +20,6 @@ def is_collection(argument):
 
 def is_not_ok_sentinel(argument):
     value = argument.value
-    if is_name(value) and value.value in ("None", "False"):
+    if is_name(value) and value.value in ('None', 'False'):
         return True
-    return is_simple_string(value) and value.value in ('""', "''")
+    return is_simple_string(value) and value.evaluated_value == ''

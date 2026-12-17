@@ -14,19 +14,19 @@ def _is(statement, template):
 
 
 def is_t_call(statement):
-    return _is(statement, "t.__a(__args)")
+    return _is(statement, 't.__a(__args)')
 
 
 def is_t_end(statement):
-    return _is(statement, "t.end()")
+    return _is(statement, 't.end()')
 
 
 def is_t_end_assign(statement):
-    return compare(statement, "__a = t.end()")
+    return compare(statement, '__a = t.end()')
 
 
 def is_awaited_t_call(statement):
-    return _is(statement, "await t.__a(__args)")
+    return _is(statement, 'await t.__a(__args)')
 
 
 def ends_with_callback(statement):

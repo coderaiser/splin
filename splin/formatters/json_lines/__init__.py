@@ -9,7 +9,7 @@ class JsonLinesFormatter:
         if not event.places:
             return None
         places = [dataclasses.asdict(place) for place in event.places]
-        return json.dumps({"name": event.name, "places": places}) + "\n"
+        return json.dumps({'name': event.name, 'places': places}) + '\n'
 
 
 def create_formatter(**_):

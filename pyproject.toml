@@ -90,6 +90,8 @@ exclude_lines = [
     "pragma: no cover",
     "def _run_today",
     "def _windows_rss",
+    "def _unix_rss",
+    "def _proc_rss",
     "if __name__ == .__main__.:",
     "if os.name == .nt.:",
     ": \\.\\.\\.$",

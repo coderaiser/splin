@@ -56,19 +56,24 @@ def _windows_rss():
     return memory.working_set
 
 
-def _peak_rss():
-    if os.name == 'nt':
-        return _windows_rss()
+def _unix_rss():
     peak = importlib.import_module('resource').getrusage(0).ru_maxrss
     return peak if sys.platform == 'darwin' else peak * KILOBYTE
 
 
+def _proc_rss(statm):
+    return int(Path(statm).read_text().split()[1]) * mmap.PAGESIZE
+
+
+def _peak_rss():
+    return _windows_rss() if os.name == 'nt' else _unix_rss()
+
+
 def read_rss(statm='/proc/self/statm'):
     try:
-        pages = int(Path(statm).read_text().split()[1])
+        return _proc_rss(statm)
     except (OSError, ValueError, IndexError):
         return _peak_rss()
-    return pages * mmap.PAGESIZE
 
 
 def read_heap():

@@ -23,164 +23,164 @@ def _error(files):
 
 
 def _plugin():
-    rule = SimpleNamespace(report=lambda: "m", replace=dict)
-    return SimpleNamespace(name="p", rules={"a": rule, "b": rule})
+    rule = SimpleNamespace(report=lambda: 'm', replace=dict)
+    return SimpleNamespace(name='p', rules={'a': rule, 'b': rule})
 
 
 def _names(config, filename):
     return sorted(select_plugins(config, [_plugin()], filename)[0].rules)
 
 
-@test("config: load gives the default with no file")
+@test('config: load gives the default with no file')
 def _(t):
     result = _load({})
     t.deep_equal(result, DEFAULT)
     t.end()
 
 
-@test("config: load reads .splin.toml")
+@test('config: load reads .splin.toml')
 def _(t):
-    expected = ["x"]
-    t.deep_equal(_load({".splin.toml": 'plugins = ["x"]'})["plugins"], expected)
+    expected = ['x']
+    t.deep_equal(_load({'.splin.toml': 'plugins = ["x"]'})['plugins'], expected)
     t.end()
 
 
-@test("config: load keeps the default rules")
+@test('config: load keeps the default rules')
 def _(t):
-    t.deep_equal(_load({".splin.toml": 'plugins = ["x"]'})["rules"], DEFAULT["rules"])
+    t.deep_equal(_load({'.splin.toml': 'plugins = ["x"]'})['rules'], DEFAULT['rules'])
     t.end()
 
 
-@test("config: load reads the tool.splin table of pyproject.toml")
+@test('config: load reads the tool.splin table of pyproject.toml')
 def _(t):
-    expected = ["y"]
-    t.deep_equal(_load({"pyproject.toml": '[tool.splin]\nplugins = ["y"]'})["plugins"], expected)
+    expected = ['y']
+    t.deep_equal(_load({'pyproject.toml': '[tool.splin]\nplugins = ["y"]'})['plugins'], expected)
     t.end()
 
 
-@test("config: load skips a pyproject.toml with no tool.splin")
+@test('config: load skips a pyproject.toml with no tool.splin')
 def _(t):
-    result = _load({"pyproject.toml": "[project]\nname = 'a'"})
+    result = _load({'pyproject.toml': "[project]\nname = 'a'"})
     t.deep_equal(result, DEFAULT)
     t.end()
 
 
-@test("config: load does not change the default")
+@test('config: load does not change the default')
 def _(t):
-    _load({".splin.toml": 'plugins = ["x"]'})
-    expected = ["tapify", "splin"]
-    t.deep_equal(DEFAULT["plugins"], expected)
+    _load({'.splin.toml': 'plugins = ["x"]'})
+    expected = ['tapify', 'splin']
+    t.deep_equal(DEFAULT['plugins'], expected)
     t.end()
 
 
-@test("config: a TOML error gives ConfigError")
+@test('config: a TOML error gives ConfigError')
 def _(t):
-    t.match(_error({".splin.toml": "plugins = ["}), r"\.splin\.toml")
+    t.match(_error({'.splin.toml': 'plugins = ['}), r'\.splin\.toml')
     t.end()
 
 
-@test("config: plugins that is not a list gives ConfigError")
+@test('config: plugins that is not a list gives ConfigError')
 def _(t):
-    t.match(_error({".splin.toml": "plugins = 1"}), "plugins")
+    t.match(_error({'.splin.toml': 'plugins = 1'}), 'plugins')
     t.end()
 
 
-@test("config: plugins with a number inside gives ConfigError")
+@test('config: plugins with a number inside gives ConfigError')
 def _(t):
-    t.match(_error({".splin.toml": "plugins = [1]"}), "plugins")
+    t.match(_error({'.splin.toml': 'plugins = [1]'}), 'plugins')
     t.end()
 
 
-@test("config: rules that is not a table gives ConfigError")
+@test('config: rules that is not a table gives ConfigError')
 def _(t):
-    t.match(_error({".splin.toml": "rules = 1"}), "tables")
+    t.match(_error({'.splin.toml': 'rules = 1'}), 'tables')
     t.end()
 
 
-@test("config: match that is not a table gives ConfigError")
+@test('config: match that is not a table gives ConfigError')
 def _(t):
-    t.match(_error({".splin.toml": "match = 1"}), "tables")
+    t.match(_error({'.splin.toml': 'match = 1'}), 'tables')
     t.end()
 
 
-@test("config: a match entry that is not a table gives ConfigError")
+@test('config: a match entry that is not a table gives ConfigError')
 def _(t):
-    t.match(_error({".splin.toml": "[match]\n'*.py' = 1"}), "match")
+    t.match(_error({'.splin.toml': "[match]\n'*.py' = 1"}), 'match')
     t.end()
 
 
-@test("config: select_plugins keeps all rules with an empty config")
+@test('config: select_plugins keeps all rules with an empty config')
 def _(t):
-    result = _names({"rules": {}, "match": {}}, "x.py")
-    expected = ["a", "b"]
+    result = _names({'rules': {}, 'match': {}}, 'x.py')
+    expected = ['a', 'b']
     t.deep_equal(result, expected)
     t.end()
 
 
-@test("config: select_plugins drops a rule that is off")
+@test('config: select_plugins drops a rule that is off')
 def _(t):
-    result = _names({"rules": {"p/a": "off"}, "match": {}}, "x.py")
-    expected = ["b"]
+    result = _names({'rules': {'p/a': 'off'}, 'match': {}}, 'x.py')
+    expected = ['b']
     t.deep_equal(result, expected)
     t.end()
 
 
-@test("config: select_plugins drops a plugin that is off")
+@test('config: select_plugins drops a plugin that is off')
 def _(t):
-    result = _names({"rules": {"p": "off"}, "match": {}}, "x.py")
+    result = _names({'rules': {'p': 'off'}, 'match': {}}, 'x.py')
     expected = []
     t.deep_equal(result, expected)
     t.end()
 
 
-@test("config: a rule with options is on")
+@test('config: a rule with options is on')
 def _(t):
-    result = _names({"rules": {"p/a": {"x": 1}}, "match": {}}, "x.py")
-    expected = ["a", "b"]
+    result = _names({'rules': {'p/a': {'x': 1}}, 'match': {}}, 'x.py')
+    expected = ['a', 'b']
     t.deep_equal(result, expected)
     t.end()
 
 
-@test("config: match turns a plugin on for a file")
+@test('config: match turns a plugin on for a file')
 def _(t):
-    config = {"rules": {"p": "off"}, "match": {"*.spec.py": {"p": "on"}}}
-    result = _names(config, "dir/x.spec.py")
-    expected = ["a", "b"]
+    config = {'rules': {'p': 'off'}, 'match': {'*.spec.py': {'p': 'on'}}}
+    result = _names(config, 'dir/x.spec.py')
+    expected = ['a', 'b']
     t.deep_equal(result, expected)
     t.end()
 
 
-@test("config: match does not touch another file")
+@test('config: match does not touch another file')
 def _(t):
-    config = {"rules": {"p": "off"}, "match": {"*.spec.py": {"p": "on"}}}
-    result = _names(config, "dir/x.py")
+    config = {'rules': {'p': 'off'}, 'match': {'*.spec.py': {'p': 'on'}}}
+    result = _names(config, 'dir/x.py')
     expected = []
     t.deep_equal(result, expected)
     t.end()
 
 
-@test("config: match with a path glob works")
+@test('config: match with a path glob works')
 def _(t):
-    config = {"rules": {"p": "off"}, "match": {"dir/*": {"p": "on"}}}
-    result = _names(config, "dir/x.py")
-    expected = ["a", "b"]
+    config = {'rules': {'p': 'off'}, 'match': {'dir/*': {'p': 'on'}}}
+    result = _names(config, 'dir/x.py')
+    expected = ['a', 'b']
     t.deep_equal(result, expected)
     t.end()
 
 
-@test("config: ignore that is not a list gives ConfigError")
+@test('config: ignore that is not a list gives ConfigError')
 def _(t):
-    t.match(_error({".splin.toml": "ignore = 1"}), "ignore")
+    t.match(_error({'.splin.toml': 'ignore = 1'}), 'ignore')
     t.end()
 
 
-@test("config: is_ignored matches a glob")
+@test('config: is_ignored matches a glob')
 def _(t):
-    t.ok(is_ignored({"ignore": ["**/fixture/**"]}, "a/fixture/b.py"))
+    t.ok(is_ignored({'ignore': ['**/fixture/**']}, 'a/fixture/b.py'))
     t.end()
 
 
-@test("config: is_ignored does not match another path")
+@test('config: is_ignored does not match another path')
 def _(t):
-    t.not_ok(is_ignored({"ignore": ["**/fixture/**"]}, "a/b.py"))
+    t.not_ok(is_ignored({'ignore': ['**/fixture/**']}, 'a/b.py'))
     t.end()

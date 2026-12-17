@@ -4,19 +4,19 @@ from splin.formatter import FileEvent
 from splin.formatters.stream import create_formatter
 from splin.runner import Place, Position
 
-PLACE = Place("p/r", "bad", Position(2, 3))
+PLACE = Place('p/r', 'bad', Position(2, 3))
 
 
-@test("stream: report prints a line for a place")
+@test('stream: report prints a line for a place')
 def _(t):
-    event = FileEvent("a.py", "", [PLACE], 0, 1, 1, 1)
+    event = FileEvent('a.py', '', [PLACE], 0, 1, 1, 1)
     result = create_formatter().report(event)
-    t.equal(result, "a.py:2:3: bad (p/r)\n")
+    t.equal(result, 'a.py:2:3: bad (p/r)\n')
     t.end()
 
 
-@test("stream: report prints nothing for a file with no place")
+@test('stream: report prints nothing for a file with no place')
 def _(t):
-    create_formatter().report(FileEvent("a.py", "", [], 0, 1, 0, 0))
-    t.not_ok(create_formatter().report(FileEvent("a.py", "", [], 0, 1, 0, 0)))
+    create_formatter().report(FileEvent('a.py', '', [], 0, 1, 0, 0))
+    t.not_ok(create_formatter().report(FileEvent('a.py', '', [], 0, 1, 0, 0)))
     t.end()

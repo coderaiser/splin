@@ -9,9 +9,9 @@ class MemoryFormatter:
         self.dump = create_dump(colors)
 
     def report(self, event: FileEvent):
-        text = self.dump.report(event) or ""
+        text = self.dump.report(event) or ''
         if event.index + 1 == event.count:
-            text += f"memory: {sys.getallocatedblocks()} blocks\n"
+            text += f'memory: {sys.getallocatedblocks()} blocks\n'
         return text or None
 
 

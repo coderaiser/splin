@@ -19,9 +19,9 @@ def traverse(*, push):
         body = block.node.body
         for index, statement in enumerate(body):
             if is_t_end(statement) and _find(body, index) is not None:
-                push(block.get(f"body.{index}"))
+                push(block.get(f'body.{index}'))
 
-    return {"IndentedBlock": visit}
+    return {'IndentedBlock': visit}
 
 
 def fix(path):

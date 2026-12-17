@@ -15,5 +15,5 @@ def traverser_visitors(rule, places, fixers, fix):
         if fix:
             fixers.append(lambda: rule.fix(path))
 
-    visitors = rule.traverse(**_accepted(rule.traverse, {"push": push}))
+    visitors = rule.traverse(**_accepted(rule.traverse, {'push': push}))
     return operator.bind(visitors)

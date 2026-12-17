@@ -1,7 +1,7 @@
 from splin.plugins.splin import remove_comments
 
-name = "splin"
+name = 'splin'
 
 rules = {
-    "remove-comments": remove_comments,
+    'remove-comments': remove_comments,
 }

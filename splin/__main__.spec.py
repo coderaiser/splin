@@ -10,11 +10,11 @@ from splin import __version__
 
 def _run_main():
     saved = sys.argv
-    sys.argv = ["splin", "--version"]
+    sys.argv = ['splin', '--version']
     out = io.StringIO()
     try:
         with contextlib.redirect_stdout(out):
-            runpy.run_module("splin", run_name="__main__")
+            runpy.run_module('splin', run_name='__main__')
     except SystemExit as error:
         return error.code, out.getvalue()
     finally:
@@ -22,13 +22,13 @@ def _run_main():
     return None, out.getvalue()
 
 
-@test("__main__: runs the CLI and exits")
+@test('__main__: runs the CLI and exits')
 def _(t):
     t.equal(_run_main()[0], 0)
     t.end()
 
 
-@test("__main__: prints the version to stdout")
+@test('__main__: prints the version to stdout')
 def _(t):
-    t.equal(_run_main()[1], f"v{__version__}\n")
+    t.equal(_run_main()[1], f'v{__version__}\n')
     t.end()

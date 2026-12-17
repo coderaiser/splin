@@ -1,3 +1,3 @@
-@test("a: b")
+@test('a: b')
 def _(t):
-    connect("/", {"prefix": "hello"}, lambda socket, callback: t.end())
+    connect('/', {'prefix': 'hello'}, lambda socket, callback: t.end())

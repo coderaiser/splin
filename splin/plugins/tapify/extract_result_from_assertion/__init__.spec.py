@@ -4,61 +4,61 @@ from splin.test import create_test
 test = create_test(__file__, rule)
 
 
-@test("tapify/extract-result-from-assertion: report")
+@test('tapify/extract-result-from-assertion: report')
 def _(t):
-    t.report("extract_result_from_assertion", [rule.report()] * 2)
+    t.report('extract_result_from_assertion', [rule.report()] * 2)
     t.end()
 
 
-@test("tapify/extract-result-from-assertion: transform")
+@test('tapify/extract-result-from-assertion: transform')
 def _(t):
-    t.transform("extract_result_from_assertion")
+    t.transform('extract_result_from_assertion')
     t.end()
 
 
-@test("tapify/extract-result-from-assertion: no report no_extract_result_from_assertion")
+@test('tapify/extract-result-from-assertion: no report no_extract_result_from_assertion')
 def _(t):
-    t.no_report("no_extract_result_from_assertion")
+    t.no_report('no_extract_result_from_assertion')
     t.end()
 
 
-@test("tapify/extract-result-from-assertion: no transform no_extract_result_from_assertion")
+@test('tapify/extract-result-from-assertion: no transform no_extract_result_from_assertion')
 def _(t):
-    t.no_transform("no_extract_result_from_assertion")
+    t.no_transform('no_extract_result_from_assertion')
     t.end()
 
 
-@test("tapify/extract-result-from-assertion: no report result")
+@test('tapify/extract-result-from-assertion: no report result')
 def _(t):
-    t.no_report("result")
+    t.no_report('result')
     t.end()
 
 
-@test("tapify/extract-result-from-assertion: no transform result")
+@test('tapify/extract-result-from-assertion: no transform result')
 def _(t):
-    t.no_transform("result")
+    t.no_transform('result')
     t.end()
 
 
-@test("tapify/extract-result-from-assertion: no report expected")
+@test('tapify/extract-result-from-assertion: no report expected')
 def _(t):
-    t.no_report("expected")
+    t.no_report('expected')
     t.end()
 
 
-@test("tapify/extract-result-from-assertion: no transform expected")
+@test('tapify/extract-result-from-assertion: no transform expected')
 def _(t):
-    t.no_transform("expected")
+    t.no_transform('expected')
     t.end()
 
 
-@test("tapify/extract-result-from-assertion: no report not_ok_sentinel")
+@test('tapify/extract-result-from-assertion: no report not_ok_sentinel')
 def _(t):
-    t.no_report("not_ok_sentinel")
+    t.no_report('not_ok_sentinel')
     t.end()
 
 
-@test("tapify/extract-result-from-assertion: no transform not_ok_sentinel")
+@test('tapify/extract-result-from-assertion: no transform not_ok_sentinel')
 def _(t):
-    t.no_transform("not_ok_sentinel")
+    t.no_transform('not_ok_sentinel')
     t.end()

@@ -51,11 +51,17 @@ line-length = 100
 target-version = "py311"
 extend-exclude = ["README.md", "**/fixture/**"]
 
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
+
 [tool.ruff.lint]
 select = [
     "TID", "E", "F", "I", "UP", "B", "SIM",
     "RET", "RUF", "PTH", "ARG", "BLE", "C90", "PERF", "PIE", "PL",
-    "TRY", "ERA", "T20", "A", "C4", "FURB", "SLF", "TC",
+    "TRY", "ERA", "T20", "A", "C4", "FURB", "SLF", "TC", "Q",
 ]
 ignore = ["B006"]
 

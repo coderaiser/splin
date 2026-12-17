@@ -4,25 +4,25 @@ from splin.test import create_test
 test = create_test(__file__, rule)
 
 
-@test("tapify/convert-ok-to-not-ok: report")
+@test('tapify/convert-ok-to-not-ok: report')
 def _(t):
-    t.report("convert_ok_to_not_ok", [rule.report()] * 2)
+    t.report('convert_ok_to_not_ok', [rule.report()] * 2)
     t.end()
 
 
-@test("tapify/convert-ok-to-not-ok: transform")
+@test('tapify/convert-ok-to-not-ok: transform')
 def _(t):
-    t.transform("convert_ok_to_not_ok")
+    t.transform('convert_ok_to_not_ok')
     t.end()
 
 
-@test("tapify/convert-ok-to-not-ok: no report")
+@test('tapify/convert-ok-to-not-ok: no report')
 def _(t):
-    t.no_report("no_convert_ok_to_not_ok")
+    t.no_report('no_convert_ok_to_not_ok')
     t.end()
 
 
-@test("tapify/convert-ok-to-not-ok: no transform")
+@test('tapify/convert-ok-to-not-ok: no transform')
 def _(t):
-    t.no_transform("no_convert_ok_to_not_ok")
+    t.no_transform('no_convert_ok_to_not_ok')
     t.end()

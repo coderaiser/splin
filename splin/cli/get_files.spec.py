@@ -17,71 +17,71 @@ def _project():
     previous = Path.cwd()
     with tempfile.TemporaryDirectory() as directory:
         os.chdir(directory)
-        (Path(directory) / "pkg").mkdir()
-        (Path(directory) / "pkg" / "a.py").write_text("")
-        (Path(directory) / "b.py").write_text("")
-        (Path(directory) / "b.txt").write_text("")
-        (Path(directory) / "pkg" / "__pycache__").mkdir()
-        (Path(directory) / "pkg" / "__pycache__" / "c.py").write_text("")
-        (Path(directory) / ".hidden").mkdir()
-        (Path(directory) / ".hidden" / "d.py").write_text("")
+        (Path(directory) / 'pkg').mkdir()
+        (Path(directory) / 'pkg' / 'a.py').write_text('')
+        (Path(directory) / 'b.py').write_text('')
+        (Path(directory) / 'b.txt').write_text('')
+        (Path(directory) / 'pkg' / '__pycache__').mkdir()
+        (Path(directory) / 'pkg' / '__pycache__' / 'c.py').write_text('')
+        (Path(directory) / '.hidden').mkdir()
+        (Path(directory) / '.hidden' / 'd.py').write_text('')
         try:
             yield
         finally:
             os.chdir(previous)
 
 
-@test("get_files: a directory gives its python files")
+@test('get_files: a directory gives its python files')
 def _(t):
     with _project():
-        result = _names(["pkg"])
-        expected = ["pkg/a.py"]
+        result = _names(['pkg'])
+        expected = ['pkg/a.py']
         t.deep_equal(result, expected)
     t.end()
 
 
-@test("get_files: a file gives itself")
+@test('get_files: a file gives itself')
 def _(t):
     with _project():
-        result = _names(["b.txt"])
-        expected = ["b.txt"]
+        result = _names(['b.txt'])
+        expected = ['b.txt']
         t.deep_equal(result, expected)
     t.end()
 
 
-@test("get_files: a glob gives the matches")
+@test('get_files: a glob gives the matches')
 def _(t):
     with _project():
-        result = _names(["*.py"])
-        expected = ["b.py"]
+        result = _names(['*.py'])
+        expected = ['b.py']
         t.deep_equal(result, expected)
     t.end()
 
 
-@test("get_files: a path is not repeated")
+@test('get_files: a path is not repeated')
 def _(t):
     with _project():
-        result = _names(["b.py", "*.py"])
-        expected = ["b.py"]
+        result = _names(['b.py', '*.py'])
+        expected = ['b.py']
         t.deep_equal(result, expected)
     t.end()
 
 
-@test("get_files: no match raises NoFilesError")
+@test('get_files: no match raises NoFilesError')
 def _(t):
     with _project():
         try:
-            get_files(["nothing"])
+            get_files(['nothing'])
         except NoFilesError as error:
             result = str(error)
-    t.equal(result, "nothing")
+    t.equal(result, 'nothing')
     t.end()
 
 
-@test("get_files: a directory skips hidden directories and __pycache__")
+@test('get_files: a directory skips hidden directories and __pycache__')
 def _(t):
     with _project():
-        result = _names(["."])
-        expected = ["b.py", "pkg/a.py"]
+        result = _names(['.'])
+        expected = ['b.py', 'pkg/a.py']
         t.deep_equal(result, expected)
     t.end()

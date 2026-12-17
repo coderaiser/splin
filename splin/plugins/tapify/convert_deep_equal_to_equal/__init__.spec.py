@@ -4,25 +4,25 @@ from splin.test import create_test
 test = create_test(__file__, rule)
 
 
-@test("tapify/convert-deep-equal-to-equal: report")
+@test('tapify/convert-deep-equal-to-equal: report')
 def _(t):
-    t.report("convert_deep_equal_to_equal", [rule.report()] * 3)
+    t.report('convert_deep_equal_to_equal', [rule.report()] * 3)
     t.end()
 
 
-@test("tapify/convert-deep-equal-to-equal: transform")
+@test('tapify/convert-deep-equal-to-equal: transform')
 def _(t):
-    t.transform("convert_deep_equal_to_equal")
+    t.transform('convert_deep_equal_to_equal')
     t.end()
 
 
-@test("tapify/convert-deep-equal-to-equal: no report")
+@test('tapify/convert-deep-equal-to-equal: no report')
 def _(t):
-    t.no_report("no_convert_deep_equal_to_equal")
+    t.no_report('no_convert_deep_equal_to_equal')
     t.end()
 
 
-@test("tapify/convert-deep-equal-to-equal: no transform")
+@test('tapify/convert-deep-equal-to-equal: no transform')
 def _(t):
-    t.no_transform("no_convert_deep_equal_to_equal")
+    t.no_transform('no_convert_deep_equal_to_equal')
     t.end()

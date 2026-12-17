@@ -9,12 +9,12 @@ from splin.cli.runner.writer import write
 from splin.formatters.stream import create_formatter
 
 
-@test("writer: write reports a system place for a missing file")
+@test('writer: write reports a system place for a missing file')
 def _(t):
     out = io.StringIO()
     context = Context(
-        False, 1, [], None, create_formatter(), out, FileCache(".", "k", enabled=False, fresh=False)
+        False, 1, [], None, create_formatter(), out, FileCache('.', 'k', enabled=False, fresh=False)
     )
-    write(Path("missing-file.py"), 0, 1, context)
-    t.match(out.getvalue(), r"missing-file\.py:1:1: .* \(system\)")
+    write(Path('missing-file.py'), 0, 1, context)
+    t.match(out.getvalue(), r'missing-file\.py:1:1: .* \(system\)')
     t.end()

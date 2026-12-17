@@ -3,7 +3,7 @@ from splin.types import is_trailing_whitespace, simple_whitespace
 
 
 def report():
-    return "Remove the comment"
+    return 'Remove the comment'
 
 
 def traverse(*, push):
@@ -11,7 +11,7 @@ def traverse(*, push):
         if path.node.comment is not None:
             push(path)
 
-    return {"TrailingWhitespace": visit, "EmptyLine": visit}
+    return {'TrailingWhitespace': visit, 'EmptyLine': visit}
 
 
 def fix(path):

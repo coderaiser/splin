@@ -4,91 +4,91 @@ from splin.test import create_test
 test = create_test(__file__, plugin)
 
 
-@test("tapify: transform: add-t-end")
+@test('tapify: transform: add-t-end')
 def _(t):
-    t.transform("add_t_end")
+    t.transform('add_t_end')
     t.end()
 
 
-@test("tapify: transform: apply-assertions-order")
+@test('tapify: transform: apply-assertions-order')
 def _(t):
-    t.transform("apply_assertions_order")
+    t.transform('apply_assertions_order')
     t.end()
 
 
-@test("tapify: transform: convert-deep-equal-to-equal")
+@test('tapify: transform: convert-deep-equal-to-equal')
 def _(t):
-    t.transform("convert_deep_equal_to_equal")
+    t.transform('convert_deep_equal_to_equal')
     t.end()
 
 
-@test("tapify: transform: convert-equal-to-deep-equal")
+@test('tapify: transform: convert-equal-to-deep-equal')
 def _(t):
-    t.transform("convert_equal_to_deep_equal")
+    t.transform('convert_equal_to_deep_equal')
     t.end()
 
 
-@test("tapify: transform: convert-equal-to-not-ok")
+@test('tapify: transform: convert-equal-to-not-ok')
 def _(t):
-    t.transform("convert_equal_to_not_ok")
+    t.transform('convert_equal_to_not_ok')
     t.end()
 
 
-@test("tapify: transform: convert-equal-to-ok")
+@test('tapify: transform: convert-equal-to-ok')
 def _(t):
-    t.transform("convert_equal_to_ok")
+    t.transform('convert_equal_to_ok')
     t.end()
 
 
-@test("tapify: transform: convert-ok-to-not-ok")
+@test('tapify: transform: convert-ok-to-not-ok')
 def _(t):
-    t.transform("convert_ok_to_not_ok")
+    t.transform('convert_ok_to_not_ok')
     t.end()
 
 
-@test("tapify: transform: extract-result-from-assertion")
+@test('tapify: transform: extract-result-from-assertion')
 def _(t):
-    t.transform("extract_result_from_assertion")
+    t.transform('extract_result_from_assertion')
     t.end()
 
 
-@test("tapify: transform: remove-default-messages")
+@test('tapify: transform: remove-default-messages')
 def _(t):
-    t.transform("remove_default_messages")
+    t.transform('remove_default_messages')
     t.end()
 
 
-@test("tapify: transform: remove-only")
+@test('tapify: transform: remove-only')
 def _(t):
-    t.transform("remove_only")
+    t.transform('remove_only')
     t.end()
 
 
-@test("tapify: transform: remove-skip")
+@test('tapify: transform: remove-skip')
 def _(t):
-    t.transform("remove_skip")
+    t.transform('remove_skip')
     t.end()
 
 
-@test("tapify: transform: remove-useless-condition")
+@test('tapify: transform: remove-useless-condition')
 def _(t):
-    t.transform("remove_useless_condition")
+    t.transform('remove_useless_condition')
     t.end()
 
 
-@test("tapify: transform: remove-useless-prefix")
+@test('tapify: transform: remove-useless-prefix')
 def _(t):
-    t.transform("remove_useless_prefix")
+    t.transform('remove_useless_prefix')
     t.end()
 
 
-@test("tapify: transform: remove-useless-t-end")
+@test('tapify: transform: remove-useless-t-end')
 def _(t):
-    t.transform("remove_useless_t_end")
+    t.transform('remove_useless_t_end')
     t.end()
 
 
-@test("tapify: transform: switch-expected-with-result")
+@test('tapify: transform: switch-expected-with-result')
 def _(t):
-    t.transform("switch_expected_with_result")
+    t.transform('switch_expected_with_result')
     t.end()

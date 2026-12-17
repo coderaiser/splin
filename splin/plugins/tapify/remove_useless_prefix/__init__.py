@@ -5,7 +5,7 @@ from splin.operator import replace_with
 from splin.operator import traverse as _traverse
 from splin.types import is_import, is_name, is_simple_statement_line
 
-MODULE = "tapify"
+MODULE = 'tapify'
 
 
 @dataclass
@@ -33,8 +33,8 @@ def _scan(module):
     _traverse(
         module,
         {
-            f"{MODULE}.__a": uses.append,
-            "Name": lambda path: all_names.append(path.node.value),
+            f'{MODULE}.__a': uses.append,
+            'Name': lambda path: all_names.append(path.node.value),
         },
     )
     names = {use.node.attr.value for use in uses}
@@ -49,13 +49,13 @@ def traverse(*, push):
     def visit(module):
         scan = _scan(module)
         if scan and not scan.has_collision:
-            push(module.get(f"body.{scan.index}"))
+            push(module.get(f'body.{scan.index}'))
 
-    return {"Module": visit}
+    return {'Module': visit}
 
 
 def fix(path):
     scan = _scan(path.parent)
     for use in scan.uses:
         replace_with(use, template(use.node.attr.value))
-    replace_with(path, template(f"from {MODULE} import {', '.join(sorted(scan.names))}"))
+    replace_with(path, template(f'from {MODULE} import {", ".join(sorted(scan.names))}'))

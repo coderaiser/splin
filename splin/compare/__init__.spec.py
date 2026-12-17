@@ -94,7 +94,21 @@ def _(t):
 @test('compare: get_template_values uses __args for any arguments')
 def _(t):
     result = _values('t.equal(1, 2, 3)\n', 't.__a(__args)').keys()
-    t.deep_equal(result, {'__a': 1}.keys())
+    t.deep_equal(result, {'__a': 1, '__args': 1}.keys())
+    t.end()
+
+
+@test('compare: get_template_values gives the arguments for __args')
+def _(t):
+    result = len(_values('f(1, 2, 3)\n', 'f(__args)')['__args'])
+    t.equal(result, 3)
+    t.end()
+
+
+@test('compare: get_template_values gives the arguments before the end for __args')
+def _(t):
+    result = len(_values('f(1, 2, 3)\n', 'f(__args, __a)')['__args'])
+    t.equal(result, 2)
     t.end()
 
 
@@ -167,7 +181,7 @@ def _(t):
 @test('compare: get_template_values matches a statement template')
 def _(t):
     result = sorted(_def_values(SOURCE))
-    expected = ['__body', '__name']
+    expected = ['__args', '__body', '__name']
     t.deep_equal(result, expected)
     t.end()
 

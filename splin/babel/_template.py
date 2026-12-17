@@ -10,6 +10,8 @@ _PLACEHOLDER = re.compile(r'(__[A-Za-z]\w*)')
 
 
 def _code(node):
+    if isinstance(node, list):
+        return ', '.join(_code(item) for item in node)
     node = unwrap(node)
     if isinstance(node, cst.Arg):
         node = node.with_changes(comma=cst.MaybeSentinel.DEFAULT)

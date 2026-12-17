@@ -152,6 +152,25 @@ def _(t):
     t.end()
 
 
+@test('babel: template puts the list of arguments in the text')
+def _(t):
+    root, calls = _calls('f(1, b=2)\n')
+    variables = {'__args': calls[0].node.args}
+    calls[0].replace_with(babel.template('g(0, __args)', variables))
+    result = babel.generate(root)
+    t.equal(result, 'g(0, 1, b=2)\n')
+    t.end()
+
+
+@test('babel: template puts the empty list of arguments in the text')
+def _(t):
+    root, calls = _calls('f()\n')
+    calls[0].replace_with(babel.template('g(__args)', {'__args': calls[0].node.args}))
+    result = babel.generate(root)
+    t.equal(result, 'g()\n')
+    t.end()
+
+
 @test('babel: predicates check the kind of a node')
 def _(t):
     _, calls = _calls("f([1], {}, (1,), 'a', 1.5, 2)\n")

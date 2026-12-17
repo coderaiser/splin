@@ -160,6 +160,13 @@ def match():
     }
 ```
 
+`__args` in the place of call arguments matches any count of them and gives the list of them. A replacement string can use it again, and it puts the arguments back, with the keywords:
+
+```py
+def replace():
+    return {"t.equal(__args, None)": "t.not_ok(__args)"}
+```
+
 A template can be a statement. `__body` in the place of a statement matches any count of statements and gives the list of them. A template with `async def` does not match a `def`:
 
 ```py

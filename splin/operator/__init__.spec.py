@@ -105,3 +105,93 @@ def _(t):
     expected = ('def f(*args, push):\n    pass\n', True)
     t.deep_equal(result, expected)
     t.end()
+
+
+def _uses_unbound(source, name):
+    root = babel.parse(source)
+    found = []
+    babel.traverse(root, {'FunctionDef': found.append})
+    return operator.uses_unbound(found[0], name)
+
+
+@test('operator: uses_unbound finds a name that the code reads')
+def _(t):
+    result = _uses_unbound('def f():\n    path.remove()\n', 'path')
+    t.ok(result)
+    t.end()
+
+
+@test('operator: uses_unbound finds nothing when the name is absent')
+def _(t):
+    result = _uses_unbound('def f():\n    other.remove()\n', 'path')
+    t.not_ok(result)
+    t.end()
+
+
+@test('operator: uses_unbound skips the attribute of an object')
+def _(t):
+    result = _uses_unbound('def f():\n    return os.path.join(self.path)\n', 'path')
+    t.not_ok(result)
+    t.end()
+
+
+@test('operator: uses_unbound finds a name before the dot of an attribute')
+def _(t):
+    result = _uses_unbound('def f():\n    return path.path\n', 'path')
+    t.ok(result)
+    t.end()
+
+
+@test('operator: uses_unbound skips the name of a keyword argument')
+def _(t):
+    result = _uses_unbound('def f():\n    return g(path=1)\n', 'path')
+    t.not_ok(result)
+    t.end()
+
+
+@test('operator: uses_unbound finds a name in the value of a keyword argument')
+def _(t):
+    result = _uses_unbound('def f():\n    return g(a=path)\n', 'path')
+    t.ok(result)
+    t.end()
+
+
+@test('operator: uses_unbound finds a name in a positional argument')
+def _(t):
+    result = _uses_unbound('def f():\n    return g(path)\n', 'path')
+    t.ok(result)
+    t.end()
+
+
+@test('operator: uses_unbound finds a name that a for loop reads')
+def _(t):
+    result = _uses_unbound('def f():\n    for a in path:\n        pass\n', 'path')
+    t.ok(result)
+    t.end()
+
+
+@test('operator: uses_unbound skips a name that the code binds')
+def _(t):
+    binders = [
+        'path = 1',
+        'path: int = 1',
+        'path += 1',
+        'for path in a:\n        pass',
+        'with a as path:\n        pass',
+        'import path',
+        'import a as path',
+        'from a import path',
+        'x = [1 for path in a]',
+        'x = (path := 1)',
+        'x = lambda path: 0',
+        'def path():\n        pass',
+        'class path:\n        pass',
+    ]
+    result = [
+        source
+        for source in binders
+        if _uses_unbound(f'def f():\n    {source}\n    path()\n', 'path')
+    ]
+    expected = []
+    t.deep_equal(result, expected)
+    t.end()

@@ -1,0 +1,2 @@
+def fix():
+    path.remove()

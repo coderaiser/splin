@@ -1,0 +1,1 @@
+fix = lambda: remove(path)

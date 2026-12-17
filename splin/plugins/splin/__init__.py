@@ -1,5 +1,6 @@
 from splin.plugins.splin import (
     add_path_arg_to_filter,
+    add_path_arg_to_fix,
     add_path_arg_to_match,
     add_push_arg,
     check_match,
@@ -14,6 +15,7 @@ name = 'splin'
 
 rules = {
     'add-path-arg-to-filter': add_path_arg_to_filter,
+    'add-path-arg-to-fix': add_path_arg_to_fix,
     'add-path-arg-to-match': add_path_arg_to_match,
     'add-push-arg': add_push_arg,
     'check-match': check_match,

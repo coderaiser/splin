@@ -5,6 +5,7 @@ Rules for the code of splin.
 ## Rules
 
 - ✅ [add-path-arg-to-filter](#add-path-arg-to-filter)
+- ✅ [add-path-arg-to-fix](#add-path-arg-to-fix)
 - ✅ [add-path-arg-to-match](#add-path-arg-to-match)
 - ✅ [add-push-arg](#add-push-arg)
 - ✅ [check-match](#check-match)
@@ -24,7 +25,7 @@ Rules for the code of splin.
 - 🪨 add-await-to-progress
 - 🪨 add-crawl-file
 - [x] add-path-arg-to-filter
-- [ ] add-path-arg-to-fix
+- [x] add-path-arg-to-fix
 - [x] add-path-arg-to-match
 - [ ] add-path-arg-to-visitors
 - [ ] add-places-to-compare-places
@@ -218,6 +219,24 @@ def filter():
 ```py
 def filter(path):
     return True
+```
+
+## add-path-arg-to-fix
+
+> Add the `path` argument to `fix()` when it uses `path`: the runner calls it with the path of the node
+
+### ❌ Incorrect
+
+```py
+def fix():
+    path.remove()
+```
+
+### ✅ Correct
+
+```py
+def fix(path):
+    path.remove()
 ```
 
 ## add-path-arg-to-match

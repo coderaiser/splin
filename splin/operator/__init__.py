@@ -9,6 +9,7 @@ __all__ = [
     'remove',
     'replace_with',
     'traverse',
+    'uses_unbound',
 ]
 
 
@@ -66,3 +67,41 @@ def add_args(path, names, *, keyword_only=False):
     if keyword_only:
         return _add_keyword_only(params, names)
     return _add_positional(params, names)
+
+
+_BINDERS = {
+    'AnnAssign': 'target',
+    'AsName': 'name',
+    'AssignTarget': 'target',
+    'AugAssign': 'target',
+    'ClassDef': 'name',
+    'CompFor': 'target',
+    'For': 'target',
+    'FunctionDef': 'name',
+    'ImportAlias': 'name',
+    'NamedExpr': 'target',
+    'Param': 'name',
+}
+_NOT_READS = {'Arg': 'keyword', 'Attribute': 'attr'}
+
+
+def _is_field(found, field):
+    child = found.parent.get(field)
+    return babel.is_node(child.node) and found.position == child.position
+
+
+def _role(found, name):
+    if found.node.value != name:
+        return ''
+    kind = babel.type_of(found.parent.node)
+    if kind in _NOT_READS and _is_field(found, _NOT_READS[kind]):
+        return ''
+    if kind in _BINDERS and _is_field(found, _BINDERS[kind]):
+        return 'bind'
+    return 'read'
+
+
+def uses_unbound(path, name):
+    roles = []
+    traverse(path, {'Name': lambda found: roles.append(_role(found, name))})
+    return 'read' in roles and 'bind' not in roles

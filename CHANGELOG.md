@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.1 - 2026-12-17
+
+### Features
+
+- plugins: remove_useless_comments: exclude technical
+
+### Bug Fixes
+
+- formatters: progress_bar
+
 ## 0.3.0 - 2026-12-17
 
 ### Features

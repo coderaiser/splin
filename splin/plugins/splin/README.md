@@ -2,8 +2,115 @@
 
 Rules for the code of splin.
 
+## Port of putout/plugin-putout
+
+- [x] ported
+- [ ] to port
+- 🪨 cannot be ported: it has no shape in Python
+
+<!-- progress:start -->
+- [ ] add-await-to-progress
+- [ ] add-crawl-file
+- [ ] add-path-arg-to-filter
+- [ ] add-path-arg-to-fix
+- [ ] add-path-arg-to-match
+- [ ] add-path-arg-to-visitors
+- [ ] add-places-to-compare-places
+- [ ] add-push-arg
+- [ ] add-test-args
+- [ ] add-track-file
+- [ ] add-traverse-args
+- [ ] apply-async-formatter
+- 🪨 apply-create-nested-directory
+- 🪨 apply-create-test
+- [ ] apply-declare
+- 🪨 apply-destructuring-to-options
+- 🪨 apply-desturcturing
+- 🪨 apply-engine-node-version
+- 🪨 apply-exports
+- 🪨 apply-exports-to-add-args
+- 🪨 apply-exports-to-match-files
+- 🪨 apply-exports-to-rename-files
+- [ ] apply-fixture-name-to-message
+- [ ] apply-for-of-to-track-file
+- [ ] apply-get-binding
+- [ ] apply-insert-after
+- [ ] apply-insert-before
+- [ ] apply-lowercase-to-node-builders
+- [ ] apply-name-to-is-identifier
+- 🪨 apply-namespace-specifier
+- [ ] apply-parens
+- [ ] apply-processors-destructuring
+- [ ] apply-remove
+- [ ] apply-rename
+- [ ] apply-report
+- 🪨 apply-short-processors
+- 🪨 apply-string-to-property-key
+- [ ] apply-transform-with-options
+- 🪨 apply-traverser-to-ignore
+- [ ] apply-type-check
+- 🪨 apply-vars
+- [ ] check-declare
+- [ ] check-match
+- [ ] check-replace-code
+- 🪨 convert-add-argument-to-add-args
+- [ ] convert-babel-types
+- 🪨 convert-destructuring-to-identifier
+- 🪨 convert-dirname-to-url
+- [ ] convert-find-to-traverse
+- 🪨 convert-get-file-content-to-read-file-content
+- 🪨 convert-get-rule-to-require
+- [ ] convert-include-to-traverse
+- [x] convert-match-to-function
+- 🪨 convert-method-to-property
+- [ ] convert-node-to-path-in-get-template-values
+- [ ] convert-number-to-numeric
+- 🪨 convert-plugins-element-to-tuple
+- [ ] convert-process-to-find
+- [ ] convert-progress-to-track-file
+- [ ] convert-push-object-to-push-path
+- 🪨 convert-putout-test-to-create-test
+- [x] convert-replace-to-function
+- [ ] convert-replace-to-traverse
+- [ ] convert-replace-with
+- [ ] convert-replace-with-multiple
+- [ ] convert-replacer-to-includer
+- [x] convert-report-to-function
+- [ ] convert-to-no-transform-code
+- [ ] convert-traverse-to-include
+- [ ] convert-traverse-to-replace
+- [ ] convert-traverse-to-scan
+- [ ] convert-traverse-to-super-traverse
+- 🪨 convert-url-to-dirname
+- [ ] create-test
+- [ ] declare
+- [ ] declare-path-variable
+- [ ] declare-template-variables
+- [ ] includer
+- 🪨 move-require-on-top-level
+- [ ] remove-empty-array-from-process
+- [ ] remove-empty-object-from-transform
+- [ ] remove-message-from-no-report-after-transform
+- [ ] remove-unused-get-properties-argument
+- [ ] remove-useless-match
+- [ ] remove-useless-method-call-declaration
+- 🪨 remove-useless-printer-option
+- 🪨 remove-useless-source-argument
+- [ ] remove-useless-type-check-declaration
+- 🪨 rename-operate-to-operator
+- 🪨 replace-operate-with-operator
+- [ ] replace-test-message
+- 🪨 shorten-imports
+- [ ] shorten-path-get
+- [ ] simplify-replace-template
+- 🪨 sort-readme-file
+<!-- progress:end -->
+
 ## Rules
 
+- ❌ [convert-match-to-function](#convert-match-to-function)
+- ❌ [convert-replace-to-function](#convert-replace-to-function)
+- ❌ [convert-report-to-function](#convert-report-to-function)
 - ❌ [remove-comments](#remove-comments)
 
 ## Configuration
@@ -32,4 +139,55 @@ x = 1  # trailing
 
 ```py
 x = 1
+```
+
+## convert-report-to-function
+
+> 'report' should be a function
+
+### ❌ Incorrect
+
+```py
+report = 'Remove the comment'
+```
+
+### ✅ Correct
+
+```py
+def report():
+    return 'Remove the comment'
+```
+
+## convert-match-to-function
+
+> 'match' should be a function
+
+### ❌ Incorrect
+
+```py
+match = {'t.end()': is_last}
+```
+
+### ✅ Correct
+
+```py
+def match():
+    return {'t.end()': is_last}
+```
+
+## convert-replace-to-function
+
+> 'replace' should be a function
+
+### ❌ Incorrect
+
+```py
+replace = {'t.end()': 'x'}
+```
+
+### ✅ Correct
+
+```py
+def replace():
+    return {'t.end()': 'x'}
 ```

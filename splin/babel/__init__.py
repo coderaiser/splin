@@ -1,7 +1,8 @@
 import dataclasses
+import functools
+import importlib
 
 import libcst as cst
-import libcst.matchers as m
 
 from splin.babel._draft import Draft, unwrap
 from splin.babel._path import NodePath
@@ -111,11 +112,15 @@ def generate(root):
     return unwrap(root).visit(Apply(root._table.changes)).code
 
 
-def _predicate(class_name):
-    matcher = getattr(m, class_name)
+@functools.cache
+def _matchers():
+    return importlib.import_module('libcst.matchers')
 
+
+def _predicate(class_name):
     def predicate(node, **fields):
-        return m.matches(unwrap(node), matcher(**fields))
+        matchers = _matchers()
+        return matchers.matches(unwrap(node), getattr(matchers, class_name)(**fields))
 
     return predicate
 

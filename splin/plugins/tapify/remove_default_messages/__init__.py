@@ -1,5 +1,5 @@
 def report():
-    return 'Do not pass a default message to an operator'
+    return 'Avoid passing default messages to operators'
 
 
 def replace():

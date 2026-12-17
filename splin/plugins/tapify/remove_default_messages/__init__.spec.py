@@ -6,7 +6,7 @@ test = create_test(__file__, rule)
 
 @test('tapify/remove-default-messages: report')
 def _(t):
-    t.report('remove_default_messages', [rule.report()] * 3)
+    t.report("remove_default_messages", "Avoid passing default messages to operators");
     t.end()
 
 

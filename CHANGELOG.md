@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0 - 2026-12-17
+
+### Features
+
+- splin: compare: __args: give the list of arguments to the replacement
+- plugins: tapify: add-args
+- plugins: tapify: convert-match-regexp-to-string
+- plugins: tapify: convert-ok-to-match
+- plugins: tapify: convert-ok-to-pass
+
+### Bug Fixes
+
+- formatters: memory: coverage: split rss by platform
+- formatters: memory: windows: rss without the resource module
+
 ## 0.1.7 - 2026-12-17
 
 ### Bug Fixes

@@ -68,7 +68,7 @@ def _(t):
 @test('config: load does not change the default')
 def _(t):
     _load({'.splin.toml': 'plugins = ["x"]'})
-    expected = ['tapify', 'splin']
+    expected = ['tapify', 'splin', 'remove_useless_comments']
     t.deep_equal(DEFAULT['plugins'], expected)
     t.end()
 

@@ -14,7 +14,7 @@ __all__ = [
 ]
 
 DEFAULT: dict[str, Any] = {
-    'plugins': ['tapify', 'splin'],
+    'plugins': ['tapify', 'splin', 'remove_useless_comments'],
     'ignore': ['**/fixture/**'],
     'rules': {'tapify': 'off', 'splin': 'off'},
     'match': {'*.spec.py': {'tapify': 'on'}},

@@ -79,7 +79,7 @@ The table of all codes is in `splin/exit_codes.py`.
 Put the config in `.splin.toml`, or in `[tool.splin]` of `pyproject.toml`. The default turns `tapify` on for `*.spec.py`:
 
 ```toml
-plugins = ["tapify", "splin"]
+plugins = ["tapify", "splin", "remove_useless_comments"]
 ignore = ["**/fixture/**"]
 
 [rules]
@@ -111,7 +111,7 @@ Environment:
 
 - 🌱[tapify](https://github.com/coderaiser/splin/tree/master/splin/plugins/tapify#readme)
 - 🌱[splin](https://github.com/coderaiser/splin/tree/master/splin/plugins/splin#readme)
-
+- 🌱[remove_useless_comments](https://github.com/coderaiser/splin/tree/master/splin/plugins/remove_useless_comments#readme)
 
 ## Formatters
 

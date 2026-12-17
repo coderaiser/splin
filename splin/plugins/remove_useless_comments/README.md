@@ -1,6 +1,6 @@
-# remove-comments
+# remove-useless-comments
 
-> Remove every comment. The rule is off by default.
+> Remove every comment
 
 ## Example
 
@@ -22,7 +22,9 @@ y = 2
 
 ## Configuration
 
+The plugin is on by default. Turn it off:
+
 ```toml
 [rules]
-"splin/remove-comments" = "on"
+"remove-useless-comments" = "off"
 ```

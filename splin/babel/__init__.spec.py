@@ -251,6 +251,28 @@ def _(t):
     t.end()
 
 
+@test('babel: a replaced statement keeps the blank lines before it')
+def _(t):
+    root = babel.parse('import os\n\n\nx = 1\n')
+    found = []
+    babel.traverse(root, {'SimpleStatementLine': found.append})
+    found[1].replace_with(babel.template('def f():\n    pass', statement=True))
+    result = babel.generate(root)
+    t.equal(result, 'import os\n\n\ndef f():\n    pass\n')
+    t.end()
+
+
+@test('babel: a replaced statement keeps its own blank lines when it has them')
+def _(t):
+    root = babel.parse('import os\n\n\nx = 1\n')
+    found = []
+    babel.traverse(root, {'SimpleStatementLine': found.append})
+    found[1].replace_with(babel.template('\ndef f():\n    pass', statement=True))
+    result = babel.generate(root)
+    t.equal(result, 'import os\n\ndef f():\n    pass\n')
+    t.end()
+
+
 @test('babel: a nested change survives a moved node')
 def _(t):
     root, calls = _calls('f(a)\ng(b)\n')

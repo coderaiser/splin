@@ -41,6 +41,13 @@ class Table:
         return start.line, start.column
 
 
+def _keep_lines(change, updated_node):
+    lines = getattr(updated_node, 'leading_lines', None)
+    if lines and hasattr(change, 'leading_lines') and not change.leading_lines:
+        return change.with_changes(leading_lines=lines)
+    return change
+
+
 class Apply(cst.CSTTransformer):
     def __init__(self, changes):
         super().__init__()
@@ -61,6 +68,6 @@ class Apply(cst.CSTTransformer):
             fields = {name: self._resolve(value) for name, value in change.items()}
             result = updated_node.with_changes(**fields)
         elif change is not None:
-            result = change
+            result = _keep_lines(change, updated_node)
         self.updated[id(original_node)] = result
         return result

@@ -1,4 +1,5 @@
 import io
+import os
 
 from tapify import test
 
@@ -18,8 +19,8 @@ MEGABYTE = 1024 * 1024
 USAGE = (lambda: 65 * MEGABYTE, lambda: (10 * MEGABYTE, 20 * MEGABYTE))
 
 
-def _formatter(stream=None, colors=False):
-    return MemoryFormatter(stream or io.StringIO(), colors=colors, usage=USAGE)
+def _formatter(stream=None, colors=False, *, heap=True):
+    return MemoryFormatter(stream or io.StringIO(), colors=colors, usage=USAGE, heap=heap)
 
 
 @test('memory: format_size gives bytes')
@@ -74,6 +75,25 @@ def _(t):
     t.end()
 
 
+@test('memory: report skips the heap by default')
+def _(t):
+    result = _formatter(heap=False).report(FileEvent('a.py', '', [], 0, 1, 0, 0))
+    t.equal(result, '\r\nrss: 65mb\ntime: 00:00\n\n')
+    t.end()
+
+
+@test('memory: create_formatter turns the heap on with the env')
+def _(t):
+    os.environ['SPLIN_FORMATTER_MEMORY_HEAP'] = '1'
+    try:
+        formatter = create_formatter(io.StringIO())
+        result = formatter.report(FileEvent('a.py', '', [], 0, 1, 0, 0))
+    finally:
+        os.environ.pop('SPLIN_FORMATTER_MEMORY_HEAP')
+    t.match(result, r'heap used: [\d.]+(b|kb|mb)\n')
+    t.end()
+
+
 @test('memory: report prints the info when there is no dump')
 def _(t):
     result = _formatter().report(FileEvent('a.py', '', [], 0, 1, 0, 0))
@@ -93,5 +113,5 @@ def _(t):
 def _(t):
     formatter = create_formatter(io.StringIO())
     result = formatter.report(FileEvent('a.py', '', [], 0, 1, 0, 0))
-    t.match(result, r'heap used: [\d.]+(b|kb|mb)\n')
+    t.match(result, r'^\r\nrss: [\d.]+(b|kb|mb|gb)\n')
     t.end()

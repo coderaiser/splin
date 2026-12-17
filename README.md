@@ -139,7 +139,6 @@ The cache is the file `.splin-cache.json`. It holds the places of each file. A f
 | `tapify/convert-equal-to-deep-equal` | [📖](splin/plugins/tapify/convert_equal_to_deep_equal/README.md) | `t.equal(a, [1])` becomes `t.deep_equal(a, [1])` |
 | `tapify/convert-equal-to-not-ok` | [📖](splin/plugins/tapify/convert_equal_to_not_ok/README.md) | `t.equal(a, None)` becomes `t.not_ok(a)` |
 | `tapify/convert-equal-to-ok` | [📖](splin/plugins/tapify/convert_equal_to_ok/README.md) | `t.equal(a, True)` becomes `t.ok(a)` |
-| `tapify/convert-no-error-to-not-ok` | [📖](splin/plugins/tapify/convert_no_error_to_not_ok/README.md) | `t.no_error(error)` becomes `t.not_ok(error)` |
 | `tapify/convert-ok-to-not-ok` | [📖](splin/plugins/tapify/convert_ok_to_not_ok/README.md) | `t.ok(not a)` becomes `t.not_ok(a)` |
 | `tapify/extract-result-from-assertion` | [📖](splin/plugins/tapify/extract_result_from_assertion/README.md) | `t.equal(f(1), 2)` becomes `result = f(1)` and `t.equal(result, 2)` |
 | `tapify/remove-default-messages` | [📖](splin/plugins/tapify/remove_default_messages/README.md) | `t.ok(a, 'should be truthy')` becomes `t.ok(a)` |

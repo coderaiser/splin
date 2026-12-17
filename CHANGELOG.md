@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.2 - 2026-12-17
+
+### Features
+
+- plugins: tapify: add-t-end: Includer -> Replacer
+- plugins: tapify: add-t-end: Traverser -> Includer
+- plugins: tapify: convert_no_error_to_not_ok: remove
+
+### Maintenance
+
+- configs
+
 ## 0.1.1 - 2026-12-17
 
 ### Features

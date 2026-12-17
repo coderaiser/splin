@@ -131,6 +131,8 @@ def root_name(template):
 
 def get_template_values(node, template):
     values = {}
+    if isinstance(node, str):
+        node = _parse(node)
     if _matcher(template)(getattr(node, 'node', node), values):
         return values
     return None

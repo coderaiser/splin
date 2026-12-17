@@ -5,7 +5,7 @@ from tapify import test
 
 from splin._sources import ROOT, sources
 
-MODULES = ['babel', 'types']
+MODULES = ['babel', 'operator', 'types']
 
 
 def _unused(module):
@@ -44,4 +44,12 @@ def _(t):
     ]
     expected = []
     t.deep_equal([n for n in names if not any(re.search(rf'\b{n}\b', x) for x in texts)], expected)
+    t.end()
+
+
+@test('used: every export of operator is used outside operator')
+def _(t):
+    result = _unused('operator')
+    expected = []
+    t.deep_equal(result, expected)
     t.end()

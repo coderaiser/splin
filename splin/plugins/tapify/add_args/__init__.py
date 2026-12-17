@@ -1,4 +1,4 @@
-from splin import template
+from splin.operator import add_args as _add_args
 from splin.operator import traverse as _traverse
 
 DECORATORS = ('test', 'test.only', 'test.skip')
@@ -21,7 +21,7 @@ def _uses_t(_variables, path):
 
 
 def _transform(_variables, path):
-    path.node.params = template('def _(t):\n    pass', statement=True).params
+    _add_args(path, ['t'])
 
 
 def match():

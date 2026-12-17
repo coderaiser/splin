@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.4 - 2026-12-17
+
+### Features
+
+- splin: fix: enable by default in library mode
+
+### Bug Fixes
+
+- __main__: capture stdout of the version spec
+- formatters: progress_bar: erase the rest of the line on redraw
+- formatters: progress_bar: erase the rest of the line on redraw
+
+### Maintenance
+
+- uv.lock: remove, always install latest deps
+- update deps
+- update deps
+
 ## 0.1.3 - 2026-12-17
 
 ### Features

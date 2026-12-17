@@ -10,6 +10,7 @@ Rules for tapify test files.
 - ✅ [convert-equal-to-deep-equal](#convert-equal-to-deep-equal)
 - ✅ [convert-equal-to-not-ok](#convert-equal-to-not-ok)
 - ✅ [convert-equal-to-ok](#convert-equal-to-ok)
+- ✅ [convert-match-regexp-to-string](#convert-match-regexp-to-string)
 - ✅ [convert-ok-to-match](#convert-ok-to-match)
 - ✅ [convert-ok-to-not-ok](#convert-ok-to-not-ok)
 - ✅ [convert-ok-to-pass](#convert-ok-to-pass)
@@ -155,6 +156,27 @@ t.equal(a, True)
 
 ```py
 t.ok(a)
+```
+
+## convert-match-regexp-to-string
+> t.match should be used with string pattern
+
+### ❌ Incorrect
+
+```py
+t.match(result, re.compile('hello'))
+t.match(result, re.compile('hello'), 'world')
+t.match(result, re.compile(r'hello'))
+t.match(result, re.compile("hello world"), 'world')
+```
+
+### ✅ Correct
+
+```py
+t.match(result, 'hello')
+t.match(result, 'hello', 'world')
+t.match(result, r'hello')
+t.match(result, "hello world", 'world')
 ```
 
 ## convert-ok-to-match

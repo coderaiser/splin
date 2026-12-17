@@ -1,2 +1,2 @@
-plugins = ["tapify", "splin"]
-ignore = ["**/fixture/**", "scripts/**"]
+[rules]
+"splin" = "on"

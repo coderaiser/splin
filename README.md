@@ -79,19 +79,21 @@ The table of all codes is in `splin/exit_codes.py`.
 Put the config in `.splin.toml`, or in `[tool.splin]` of `pyproject.toml`. The default turns `tapify` on for `*.spec.py`:
 
 ```toml
-plugins = ["tapify"]
+plugins = ["tapify", "splin"]
+ignore = ["**/fixture/**"]
 
 [rules]
 "tapify" = "off"
+"splin" = "off"
 
 [match]
 "*.spec.py" = { "tapify" = "on" }
 ```
 
-`ignore` is a list of globs. A file that matches is not linted:
+`ignore` is a list of globs. A file that matches is not linted. The default ignores the fixtures. Your list replaces it:
 
 ```toml
-ignore = ["**/fixture/**"]
+ignore = ["**/fixture/**", "build/**"]
 ```
 
 Environment:
@@ -156,7 +158,7 @@ The rules of this plugin are off by default.
 |------|--------|---------|-------------|
 | `splin/remove-comments` | [📖](splin/plugins/splin/remove_comments/README.md) | off | Delete every comment |
 
-splin lints itself. The `.splin.toml` of this repository turns `splin/remove-comments` on. `poe lint` runs `python -m splin .` before `ruff`. `poe fix:lint` runs `python -m splin --fix .` first.
+splin lints itself. The `.splin.toml` of this repository turns the `splin` plugin on, and the default config turns `tapify` on for `*.spec.py`. `poe lint` runs `python -m splin .` before `ruff`. `poe fix:lint` runs `python -m splin --fix .` first.
 
 ## Write a rule
 

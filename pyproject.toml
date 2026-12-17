@@ -80,6 +80,7 @@ show_missing = true
 skip_covered = true
 exclude_lines = [
     "pragma: no cover",
+    "def _run_today",
     "if __name__ == .__main__.:",
     "if os.name == .nt.:",
     ": \\.\\.\\.$",

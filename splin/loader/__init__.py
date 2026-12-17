@@ -11,6 +11,7 @@ class Rule:
     match: object
     traverse: object
     include: object
+    exclude: object
     filter: object
     fix: object
 
@@ -28,6 +29,7 @@ def load(plugins):
             match=getattr(module, 'match', _no_guards),
             traverse=getattr(module, 'traverse', None),
             include=getattr(module, 'include', None),
+            exclude=getattr(module, 'exclude', None),
             filter=getattr(module, 'filter', None),
             fix=getattr(module, 'fix', None),
         )

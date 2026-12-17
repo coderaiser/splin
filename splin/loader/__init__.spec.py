@@ -64,3 +64,19 @@ def _(t):
     expected = [['Call'], True]
     t.deep_equal([rule.include(), rule.filter(None)], expected)
     t.end()
+
+
+@test('loader: load gives a rule with no exclude a default')
+def _(t):
+    plugin = SimpleNamespace(name='p', rules={'r': _rule()})
+    t.not_ok(loader.load([plugin])[0].exclude)
+    t.end()
+
+
+@test('loader: load keeps the exclude of a rule')
+def _(t):
+    plugin = SimpleNamespace(name='p', rules={'r': _rule(exclude=lambda: ['f(__a)'])})
+    result = loader.load([plugin])[0].exclude()
+    expected = ['f(__a)']
+    t.deep_equal(result, expected)
+    t.end()

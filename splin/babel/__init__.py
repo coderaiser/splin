@@ -27,7 +27,6 @@ __all__ = [
     'is_simple_string',
     'is_trailing_whitespace',
     'is_tuple',
-    'is_without_params',
     'keys',
     'parse',
     'parse_expression',
@@ -140,11 +139,3 @@ is_simple_statement_line = _predicate('SimpleStatementLine')
 is_simple_string = _predicate('SimpleString')
 is_trailing_whitespace = _predicate('TrailingWhitespace')
 is_tuple = _predicate('Tuple')
-
-
-def is_without_params(node):
-    params = unwrap(node).params
-    return (
-        not (params.params or params.posonly_params or params.kwonly_params or params.star_kwarg)
-        and params.star_arg is cst.MaybeSentinel.DEFAULT
-    )

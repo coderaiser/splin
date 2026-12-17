@@ -117,6 +117,39 @@ def _(t):
     t.end()
 
 
+@test('runner: an Includer does not report the nodes that match an exclude template')
+def _(t):
+    plugin = _includer(exclude=lambda: ['f(2)'])
+    _, places = runner.run('f(1)\nf(2)\n', [plugin], fix=False, fix_count=1)
+    expected = [1]
+    t.deep_equal([place.position.line for place in places], expected)
+    t.end()
+
+
+@test('runner: an Includer does not report the nodes that match an exclude node name')
+def _(t):
+    plugin = _includer(exclude=lambda: ['Call'])
+    expected = []
+    t.deep_equal(runner.run('f(1)\n', [plugin], fix=False, fix_count=1)[1], expected)
+    t.end()
+
+
+@test('runner: an Includer keeps the nodes that match no exclude template')
+def _(t):
+    plugin = _includer(exclude=lambda: ['g(__a)'])
+    _, places = runner.run('f(1)\n', [plugin], fix=False, fix_count=1)
+    result = len(places)
+    t.equal(result, 1)
+    t.end()
+
+
+@test('runner: an Includer does not fix the nodes that match an exclude template')
+def _(t):
+    plugin = _includer(exclude=lambda: ['f(__a)'])
+    t.equal(runner.run('f(1)\n', [plugin], fix=True, fix_count=1)[0], 'f(1)\n')
+    t.end()
+
+
 @test('runner: an Includer with a filter that says no does not report')
 def _(t):
     plugin = _includer(filter=lambda path: False)

@@ -43,3 +43,24 @@ def _(t):
     expected = ["p/r", "p/s", "q/r"]
     t.deep_equal([rule.name for rule in loader.load(plugins)], expected)
     t.end()
+
+
+@test("loader: load gives a rule with no include and no filter a default")
+def _(t):
+    plugin = SimpleNamespace(name="p", rules={"r": _rule()})
+    rule = loader.load([plugin])[0]
+    expected = [None, None]
+    t.deep_equal([rule.include, rule.filter], expected)
+    t.end()
+
+
+@test("loader: load keeps the include and the filter of a rule")
+def _(t):
+    plugin = SimpleNamespace(
+        name="p",
+        rules={"r": _rule(include=lambda: ["Call"], filter=lambda path: True)},
+    )
+    rule = loader.load([plugin])[0]
+    expected = [["Call"], True]
+    t.deep_equal([rule.include(), rule.filter(None)], expected)
+    t.end()

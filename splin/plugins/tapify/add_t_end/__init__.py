@@ -26,12 +26,12 @@ def _is_missing(function):
     )
 
 
-def traverse(*, push):
-    def visit(path):
-        if _is_missing(path.node):
-            push(path)
+def include():
+    return ["FunctionDef"]
 
-    return {"FunctionDef": visit}
+
+def filter(path):
+    return _is_missing(path.node)
 
 
 def fix(path):

@@ -10,6 +10,8 @@ class Rule:
     replace: object
     match: object
     traverse: object
+    include: object
+    filter: object
     fix: object
 
 
@@ -25,6 +27,8 @@ def load(plugins):
             replace=getattr(module, "replace", None),
             match=getattr(module, "match", _no_guards),
             traverse=getattr(module, "traverse", None),
+            include=getattr(module, "include", None),
+            filter=getattr(module, "filter", None),
             fix=getattr(module, "fix", None),
         )
         for plugin in plugins

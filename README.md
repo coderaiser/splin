@@ -185,6 +185,30 @@ def match():
     }
 ```
 
+An Includer exports `report()`, `include()`, optional `filter(path)` and `fix(path)`, as in putout. `include()` gives node names or templates. `filter(path)` keeps the nodes that the rule reports. `fix(path)` changes the node in fix mode:
+
+```py
+from splin import template
+from splin.plugins.tapify._statements import is_t_end
+
+
+def report():
+    return "Add the missing 't.end()'"
+
+
+def include():
+    return ["FunctionDef"]
+
+
+def filter(path):
+    return not any(is_t_end(statement) for statement in path.node.body.body)
+
+
+def fix(path):
+    block = path.get("body")
+    block.node.body = [*block.node.body, template("t.end()", statement=True)]
+```
+
 `splin.operator` has the same functions as `putout.operator`: `compare(path, template)` gives `True` or `False`, and `get_template_values(path, template)` gives a dict with the nodes of the placeholders, or `None` when the template does not match.
 
 Test it with `splin.test`, which uses [tapify](https://github.com/coderaiser/tapify):

@@ -1,10 +1,12 @@
+import re
+
 import libcst as cst
 
 from splin.babel._draft import Draft, unwrap
-from splin.babel._pattern import _PLACEHOLDER
 from splin.babel._table import Table
 
 _MODULE = cst.Module(body=[])
+_PLACEHOLDER = re.compile(r"(__[A-Za-z]\w*)")
 
 
 def _code(node):

@@ -9,9 +9,13 @@ def _call(source):
     return found[0].node
 
 
+def _values(source, template):
+    return compare.get_template_values(_call(source), template)
+
+
 @test("compare: get_template_values gives the variables of a template")
 def _(t):
-    result = sorted(compare.get_template_values(_call("f(1)\n"), "f(__a)"))
+    result = sorted(_values("f(1)\n", "f(__a)"))
     expected = ["__a"]
     t.deep_equal(result, expected)
     t.end()
@@ -19,8 +23,104 @@ def _(t):
 
 @test("compare: get_template_values gives None for another node")
 def _(t):
-    compare.get_template_values(_call("f(1)\n"), "g(__a)")
-    t.not_ok(compare.get_template_values(_call("f(1)\n"), "g(__a)"))
+    t.not_ok(_values("f(1)\n", "g(__a)"))
+    t.end()
+
+
+@test("compare: get_template_values gives None for another kind of node")
+def _(t):
+    t.not_ok(_values("f(1)\n", "f(__a.b)"))
+    t.end()
+
+
+@test("compare: get_template_values gives None for a plain value in place of a node")
+def _(t):
+    t.not_ok(_values("f(1)\n", "f(x=__a)"))
+    t.end()
+
+
+@test("compare: get_template_values gives None when a value differs")
+def _(t):
+    t.not_ok(_values("f(1)\n", "f(2)"))
+    t.end()
+
+
+@test("compare: get_template_values gives None when the template has more arguments")
+def _(t):
+    t.not_ok(_values("f(1)\n", "f(__a, __b)"))
+    t.end()
+
+
+@test("compare: get_template_values gives None when the node has more arguments")
+def _(t):
+    t.not_ok(_values("f(1, 2)\n", "f(__a)"))
+    t.end()
+
+
+@test("compare: get_template_values uses a placeholder inside an expression")
+def _(t):
+    result = sorted(_values("f(a.b)\n", "f(__a.b)"))
+    expected = ["__a"]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test("compare: get_template_values keeps the keyword of an argument")
+def _(t):
+    result = sorted(_values("f(x=a)\n", "f(x=__a)"))
+    expected = ["__a"]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test("compare: get_template_values ignores the spaces of the source")
+def _(t):
+    t.ok(_values("f( a,b )\n", "f(a, b)") is not None)
+    t.end()
+
+
+@test("compare: get_template_values gives the argument for a placeholder")
+def _(t):
+    t.equal(_values("f(1)\n", "f(__a)")["__a"].value.value, "1")
+    t.end()
+
+
+@test("compare: get_template_values gives the name for a placeholder in an expression")
+def _(t):
+    t.equal(_values("t.equal(1)\n", "t.__a(1)")["__a"].value, "equal")
+    t.end()
+
+
+@test("compare: get_template_values uses __args for any arguments")
+def _(t):
+    result = _values("t.equal(1, 2, 3)\n", "t.__a(__args)").keys()
+    t.deep_equal(result, {"__a": 1}.keys())
+    t.end()
+
+
+@test("compare: get_template_values uses __args with no arguments")
+def _(t):
+    t.ok(_values("f()\n", "f(__args)") is not None)
+    t.end()
+
+
+@test("compare: get_template_values finds the end after __args")
+def _(t):
+    t.equal(_values("f(1, 2, 3)\n", "f(__args, __a)")["__a"].value.value, "3")
+    t.end()
+
+
+@test("compare: get_template_values gives None when nothing is left after __args")
+def _(t):
+    t.not_ok(_values("f(1, 2)\n", "f(__args, x)"))
+    t.end()
+
+
+@test("compare: get_template_values takes a path")
+def _(t):
+    found = []
+    babel.traverse(babel.parse("f(1)\n"), {"Call": found.append})
+    t.ok(compare.get_template_values(found[0], "f(__a)") is not None)
     t.end()
 
 

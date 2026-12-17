@@ -241,3 +241,19 @@ def _(t):
     _run(create_formatter(stream=stream))
     t.match(stream.getvalue(), "100%")
     t.end()
+
+
+@test("progress_bar: a redraw erases the rest of the line in a tty")
+def _(t):
+    stream = Tty()
+    ProgressBarFormatter(stream).report(_events()[0])
+    t.match(stream.getvalue(), r"a\.py\x1b\[K$")
+    t.end()
+
+
+@test("progress_bar: a redraw has no escape code out of a tty")
+def _(t):
+    stream = io.StringIO()
+    ProgressBarFormatter(stream).report(_events()[0])
+    t.not_match(stream.getvalue(), r"\x1b")
+    t.end()

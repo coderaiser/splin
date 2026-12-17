@@ -1,7 +1,7 @@
 from tapify import test
 
 from splin import babel
-from splin.types import is_call, is_lambda, is_name
+from splin.types import is_call, is_lambda, is_name, is_without_params
 
 
 def _call():
@@ -27,4 +27,14 @@ def _(t):
     found = []
     babel.traverse(babel.parse('f(lambda: 1)\n'), {'Lambda': found.append})
     t.ok(is_lambda(found[0].node))
+    t.end()
+
+
+@test('types: is_without_params checks that a function has no parameters')
+def _(t):
+    found = []
+    babel.traverse(babel.parse('f(lambda: 1, lambda a: 1)\n'), {'Lambda': found.append})
+    result = [is_without_params(path.node) for path in found]
+    expected = [True, False]
+    t.deep_equal(result, expected)
     t.end()

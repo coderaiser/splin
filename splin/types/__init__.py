@@ -13,6 +13,7 @@ from splin.babel import (
     is_simple_string,
     is_trailing_whitespace,
     is_tuple,
+    is_without_params,
     simple_whitespace,
 )
 
@@ -31,5 +32,6 @@ __all__ = [
     'is_simple_string',
     'is_trailing_whitespace',
     'is_tuple',
+    'is_without_params',
     'simple_whitespace',
 ]

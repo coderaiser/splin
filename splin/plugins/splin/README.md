@@ -2,6 +2,18 @@
 
 Rules for the code of splin.
 
+## Rules
+
+- ✅ [add-path-arg-to-filter](#add-path-arg-to-filter)
+- ✅ [add-path-arg-to-match](#add-path-arg-to-match)
+- ✅ [add-push-arg](#add-push-arg)
+- ✅ [check-match](#check-match)
+- ✅ [convert-match-to-function](#convert-match-to-function)
+- ✅ [convert-replace-to-function](#convert-replace-to-function)
+- ✅ [convert-report-to-function](#convert-report-to-function)
+- ✅ [includer](#includer)
+- ✅ [shorten-path-get](#shorten-path-get)
+
 ## Port of putout/plugin-putout
 
 - [x] ported
@@ -9,9 +21,9 @@ Rules for the code of splin.
 - 🪨 cannot be ported: it has no shape in Python
 
 <!-- progress:start -->
-- [ ] add-await-to-progress
-- [ ] add-crawl-file
-- [ ] add-path-arg-to-filter
+- 🪨 add-await-to-progress
+- 🪨 add-crawl-file
+- [x] add-path-arg-to-filter
 - [ ] add-path-arg-to-fix
 - [x] add-path-arg-to-match
 - [ ] add-path-arg-to-visitors
@@ -106,17 +118,6 @@ Rules for the code of splin.
 - 🪨 sort-readme-file
 <!-- progress:end -->
 
-## Rules
-
-- ❌ [add-path-arg-to-match](#add-path-arg-to-match)
-- ❌ [add-push-arg](#add-push-arg)
-- ❌ [check-match](#check-match)
-- ❌ [convert-match-to-function](#convert-match-to-function)
-- ❌ [convert-replace-to-function](#convert-replace-to-function)
-- ❌ [convert-report-to-function](#convert-report-to-function)
-- ❌ [includer](#includer)
-- ❌ [shorten-path-get](#shorten-path-get)
-
 ## convert-report-to-function
 
 > 'report' should be a function
@@ -199,6 +200,24 @@ block = path.get('body').get('body')
 
 ```py
 block = path.get('body.body')
+```
+
+## add-path-arg-to-filter
+
+> Add the `path` argument to `filter()`: the runner calls it with the path of the node
+
+### ❌ Incorrect
+
+```py
+def filter():
+    return True
+```
+
+### ✅ Correct
+
+```py
+def filter(path):
+    return True
 ```
 
 ## add-path-arg-to-match

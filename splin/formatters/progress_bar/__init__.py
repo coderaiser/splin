@@ -84,7 +84,10 @@ class ProgressBarFormatter:
             self.texts.append(text)
         self._start()
         enabled = _is_tty(self.stream)
-        self.stream.write("\r" + render(event, self._name(event), self.color, enabled=enabled))
+        erase = "\x1b[K" if enabled else ""
+        self.stream.write(
+            "\r" + render(event, self._name(event), self.color, enabled=enabled) + erase
+        )
         if event.index + 1 < event.count:
             return None
         self._stop()

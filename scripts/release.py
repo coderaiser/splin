@@ -168,7 +168,7 @@ def main(argv, *, write=sys.stdout.write, run=None, changelog="CHANGELOG.md"):
     return 2
 
 
-def _run_today(kind):  # pragma: no cover
+def _run_today(kind):
     return run_release(kind, today=date.today().isoformat())
 
 

@@ -132,59 +132,10 @@ def _(t):
     t.end()
 
 
-@test("babel: get_template_values gives the variables of a template")
-def _(t):
-    _, calls = _calls(SOURCE)
-    result = sorted(babel.get_template_values(calls[1].node, "t.equal(expected, __a)"))
-    expected = ["__a"]
-    t.deep_equal(result, expected)
-    t.end()
-
-
-@test("babel: get_template_values gives None when the node differs")
-def _(t):
-    _, calls = _calls(SOURCE)
-    babel.get_template_values(calls[0].node, "t.equal(expected, __a)")
-    t.not_ok(babel.get_template_values(calls[0].node, "t.equal(expected, __a)"))
-    t.end()
-
-
-@test("babel: get_template_values uses a placeholder inside an expression")
-def _(t):
-    _, calls = _calls("f(a.b)\n")
-    result = sorted(babel.get_template_values(calls[0].node, "f(__a.b)"))
-    expected = ["__a"]
-    t.deep_equal(result, expected)
-    t.end()
-
-
-@test("babel: get_template_values keeps the keyword of an argument")
-def _(t):
-    _, calls = _calls("f(x=a)\n")
-    result = sorted(babel.get_template_values(calls[0].node, "f(x=__a)"))
-    expected = ["__a"]
-    t.deep_equal(result, expected)
-    t.end()
-
-
-@test("babel: get_template_values ignores the spaces of the source")
-def _(t):
-    _, calls = _calls("f( a,b )\n")
-    t.ok(babel.get_template_values(calls[0].node, "f(a, b)") is not None)
-    t.end()
-
-
-@test("babel: root_name gives the node name of a template")
-def _(t):
-    result = babel.root_name("t.equal(expected, __a)")
-    t.equal(result, "Call")
-    t.end()
-
-
 @test("babel: template puts the source of a variable in the text")
 def _(t):
     root, calls = _calls("t.equal(expected, a, 'm')\n")
-    variables = babel.get_template_values(calls[0].node, "t.equal(expected, __a, __b)")
+    variables = {"__a": calls[0].node.args[1], "__b": calls[0].node.args[2]}
     calls[0].replace_with(babel.template("t.equal(__a, expected, __b)", variables))
     result = babel.generate(root)
     t.equal(result, "t.equal(a, expected, 'm')\n")
@@ -194,17 +145,10 @@ def _(t):
 @test("babel: template puts the source of an expression variable in the text")
 def _(t):
     root, calls = _calls("f(x.b)\n")
-    variables = babel.get_template_values(calls[0].node, "f(__a.b)")
+    variables = {"__a": calls[0].node.args[0].value.value}
     calls[0].replace_with(babel.template("g(__a)", variables))
     result = babel.generate(root)
     t.equal(result, "g(x)\n")
-    t.end()
-
-
-@test("babel: get_template_values gives drafts")
-def _(t):
-    _, calls = _calls("f(1)\n")
-    t.equal(babel.get_template_values(calls[0].node, "f(__a)")["__a"].value.value, "1")
     t.end()
 
 
@@ -266,14 +210,6 @@ def _(t):
     found[0].replace_with(babel.template("import y"))
     result = babel.generate(root)
     t.equal(result, "import y\n")
-    t.end()
-
-
-@test("babel: get_template_values uses __args for any arguments")
-def _(t):
-    _, calls = _calls("t.equal(1, 2, 3)\n")
-    result = babel.get_template_values(calls[0].node, "t.__a(__args)").keys()
-    t.deep_equal(result, {"__a": 1}.keys())
     t.end()
 
 
@@ -346,4 +282,27 @@ def _(t):
     found[0].node.whitespace = babel.simple_whitespace()
     result = babel.generate(root)
     t.equal(result, "x = 1\n")
+    t.end()
+
+
+@test("babel: parse_expression gives a node")
+def _(t):
+    result = babel.type_of(babel.parse_expression("f(a)"))
+    t.equal(result, "Call")
+    t.end()
+
+
+@test("babel: is_node tells a node from a plain value")
+def _(t):
+    result = [babel.is_node(babel.parse_expression("f")), babel.is_node("f"), babel.is_node(None)]
+    expected = [True, False, False]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test("babel: keys skips the fields of the format")
+def _(t):
+    result = babel.keys(babel.parse_expression("(f)(a)"))
+    expected = ["func", "args"]
+    t.deep_equal(result, expected)
     t.end()

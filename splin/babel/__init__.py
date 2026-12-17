@@ -1,16 +1,16 @@
+import dataclasses
+
 import libcst as cst
 import libcst.matchers as m
 
 from splin.babel._draft import Draft, unwrap
 from splin.babel._path import NodePath
-from splin.babel._pattern import get_template_values, root_name
 from splin.babel._table import Apply, Table
 from splin.babel._template import template
 
 __all__ = [
     "ParseError",
     "generate",
-    "get_template_values",
     "is_call",
     "is_dict",
     "is_expr",
@@ -20,15 +20,18 @@ __all__ = [
     "is_integer",
     "is_list",
     "is_name",
+    "is_node",
     "is_simple_statement_line",
     "is_simple_string",
     "is_trailing_whitespace",
     "is_tuple",
+    "keys",
     "parse",
-    "root_name",
+    "parse_expression",
     "simple_whitespace",
     "template",
     "traverse",
+    "type_of",
 ]
 
 ParseError = cst.ParserSyntaxError
@@ -37,6 +40,38 @@ ParseError = cst.ParserSyntaxError
 def parse(source):
     module = cst.parse_module(source)
     return Draft(module, Table(module))
+
+
+_FORMAT_TYPES = (
+    cst.MaybeSentinel,
+    cst.Comma,
+    cst.Dot,
+    cst.AssignEqual,
+    cst.BaseParenthesizableWhitespace,
+)
+_FORMAT_NAMES = ("lpar", "rpar")
+
+
+def parse_expression(source):
+    return Draft(cst.parse_expression(source), Table(None))
+
+
+def is_node(value):
+    return isinstance(value, Draft)
+
+
+def type_of(node):
+    return type(unwrap(node)).__name__
+
+
+def keys(node):
+    node = unwrap(node)
+    return [
+        field.name
+        for field in dataclasses.fields(node)
+        if field.name not in _FORMAT_NAMES
+        and not isinstance(getattr(node, field.name), _FORMAT_TYPES)
+    ]
 
 
 def traverse(root, visitors):

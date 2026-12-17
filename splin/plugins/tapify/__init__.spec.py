@@ -40,12 +40,6 @@ def _(t):
     t.end()
 
 
-@test("tapify: transform: convert-no-error-to-not-ok")
-def _(t):
-    t.transform("convert_no_error_to_not_ok")
-    t.end()
-
-
 @test("tapify: transform: convert-ok-to-not-ok")
 def _(t):
     t.transform("convert_ok_to_not_ok")

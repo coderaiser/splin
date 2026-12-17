@@ -10,7 +10,6 @@ Rules for tapify test files.
 - ✅ [convert-equal-to-deep-equal](#convert-equal-to-deep-equal)
 - ✅ [convert-equal-to-not-ok](#convert-equal-to-not-ok)
 - ✅ [convert-equal-to-ok](#convert-equal-to-ok)
-- ✅ [convert-no-error-to-not-ok](#convert-no-error-to-not-ok)
 - ✅ [convert-ok-to-not-ok](#convert-ok-to-not-ok)
 - ✅ [extract-result-from-assertion](#extract-result-from-assertion)
 - ✅ [remove-default-messages](#remove-default-messages)
@@ -154,21 +153,6 @@ t.equal(a, True)
 
 ```py
 t.ok(a)
-```
-
-## convert-no-error-to-not-ok
-> Use t.not_ok instead of t.no_error
-
-### ❌ Incorrect
-
-```py
-t.no_error(error)
-```
-
-### ✅ Correct
-
-```py
-t.not_ok(error)
 ```
 
 ## convert-ok-to-not-ok

@@ -24,9 +24,9 @@ def format_size(size):
     return f'{value:.2f}'.removesuffix('.00') + UNITS[unit]
 
 
-def read_rss():
+def read_rss(statm='/proc/self/statm'):
     try:
-        pages = int(Path('/proc/self/statm').read_text().split()[1])
+        pages = int(Path(statm).read_text().split()[1])
     except (OSError, ValueError, IndexError):
         return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * KILOBYTE
     return pages * resource.getpagesize()

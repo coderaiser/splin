@@ -9,6 +9,7 @@ from splin.formatters.memory import (
     create_formatter,
     format_size,
     format_time,
+    read_rss,
 )
 from splin.runner import Place, Position
 
@@ -114,4 +115,22 @@ def _(t):
     formatter = create_formatter(io.StringIO())
     result = formatter.report(FileEvent('a.py', '', [], 0, 1, 0, 0))
     t.match(result, r'^\r\nrss: [\d.]+(b|kb|mb|gb)\n')
+    t.end()
+
+
+@test('memory: read_rss falls back to the peak when there is no statm')
+def _(t):
+    t.ok(read_rss('/no/such/statm') > 0)
+    t.end()
+
+
+@test('memory: create_formatter hides the bar with SPLIN_PROGRESS_BAR=0')
+def _(t):
+    stream = io.StringIO()
+    os.environ['SPLIN_PROGRESS_BAR'] = '0'
+    try:
+        create_formatter(stream).report(FileEvent('a.py', '', [], 0, 1, 0, 0))
+    finally:
+        os.environ.pop('SPLIN_PROGRESS_BAR')
+    t.not_ok(stream.getvalue())
     t.end()

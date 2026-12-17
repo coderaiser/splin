@@ -79,3 +79,68 @@ def _(t):
 def _(t):
     t.equal(runner.run("x = 1\n", [_plugin()], fix=True, fix_count=9)[0], "x = 1\n")
     t.end()
+
+
+def _includer(**extra):
+    return SimpleNamespace(
+        name="p",
+        rules={
+            "r": SimpleNamespace(
+                report=lambda: "use g",
+                include=lambda: ["Call"],
+                fix=lambda path: setattr(path.node.func, "value", "g"),
+                **extra,
+            )
+        },
+    )
+
+
+def _second_call(path):
+    return path.node.args[0].value.value == "2"
+
+
+@test("runner: an Includer reports each node of its include list")
+def _(t):
+    _, places = runner.run("f(1)\nf(2)\n", [_includer()], fix=False, fix_count=1)
+    expected = [1, 2]
+    t.deep_equal([place.position.line for place in places], expected)
+    t.end()
+
+
+@test("runner: an Includer includes the nodes that match a template")
+def _(t):
+    plugin = _includer()
+    plugin.rules["r"].include = lambda: ["f(__a)"]
+    _, places = runner.run("f(1)\ng(2)\n", [plugin], fix=False, fix_count=1)
+    expected = [1]
+    t.deep_equal([place.position.line for place in places], expected)
+    t.end()
+
+
+@test("runner: an Includer with a filter that says no does not report")
+def _(t):
+    plugin = _includer(filter=lambda path: False)
+    expected = []
+    t.deep_equal(runner.run("f(1)\n", [plugin], fix=False, fix_count=1)[1], expected)
+    t.end()
+
+
+@test("runner: an Includer reports only the nodes its filter accepts")
+def _(t):
+    plugin = _includer(filter=_second_call)
+    _, places = runner.run("f(1)\nf(2)\n", [plugin], fix=False, fix_count=1)
+    expected = [2]
+    t.deep_equal([place.position.line for place in places], expected)
+    t.end()
+
+
+@test("runner: an Includer in check mode does not call fix")
+def _(t):
+    t.equal(runner.run("f(1)\n", [_includer()], fix=False, fix_count=1)[0], "f(1)\n")
+    t.end()
+
+
+@test("runner: an Includer in fix mode calls fix")
+def _(t):
+    t.equal(runner.run("f(1)  # c\n", [_includer()], fix=True, fix_count=1)[0], "g(1)  # c\n")
+    t.end()

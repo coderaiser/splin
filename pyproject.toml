@@ -118,6 +118,7 @@ dev = [
 "types:project" = "ty check"
 "types:api" = "ty check --error all splin/__init__.pyi splin/types/__init__.pyi"
 "lint:splin" = "python -m splin ."
+"lint:memory" = "python -m splin . -f memory"
 "lint:check" = "ruff check ."
 "lint:format" = "ruff format --check ."
 "fix:lint:splin" = "python -m splin --fix ."
@@ -140,12 +141,16 @@ sequence = ["types:project", "types:api"]
 
 [tool.poe.tasks.lint]
 help = "Check code style and errors, do not change files"
-sequence = ["lint:splin", "lint:check", "lint:format"]
+cmd = "sh -c 'python -m splin . \"$@\" && ruff check . && ruff format --check .' sh"
 
 [tool.poe.tasks."fix:lint"]
 help = "Fix code style and errors, format the code"
-sequence = ["fix:lint:splin", "fix:lint:check", "fix:lint:format"]
-ignore_fail = "return_non_zero"
+cmd = """sh -c '
+status=0
+python -m splin --fix . "$@" || status=1
+ruff check --fix . || status=1
+ruff format . || status=1
+exit $status' sh"""
 
 [tool.poe.tasks.patch]
 help = "Release a patch version"

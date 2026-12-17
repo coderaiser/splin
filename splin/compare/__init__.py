@@ -46,32 +46,70 @@ def _match_slot(nodes, slot, rest, values):
     return False
 
 
-def _match_list(nodes, templates, values):
-    if not templates:
+def _match_list(nodes, compiled, values):
+    if not compiled:
         return not nodes
-    head, *rest = templates
-    slot = _slot(head)
+    (slot, matcher), *rest = compiled
     if slot in _LISTS:
         return _match_slot(nodes, slot, rest, values)
-    return bool(nodes) and _match(nodes[0], head, values) and _match_list(nodes[1:], rest, values)
+    return bool(nodes) and matcher(nodes[0], values) and _match_list(nodes[1:], rest, values)
 
 
-def _match(node, template, values):
+def _compile_list(templates):
+    compiled = [(_slot(template), _compile(template)) for template in templates]
+
+    def match(node, values):
+        return isinstance(node, list) and _match_list(node, compiled, values)
+
+    return match
+
+
+def _compile_slot(name):
+    def match(node, values):
+        values[name] = node
+        return True
+
+    return match
+
+
+def _compile_string(template):
+    kind = babel.type_of(template)
+    value = template.evaluated_value
+
+    def match(node, _values):
+        return babel.is_node(node) and babel.type_of(node) == kind and node.evaluated_value == value
+
+    return match
+
+
+def _compile_node(template):
+    kind = babel.type_of(template)
+    children = [(key, _compile(getattr(template, key))) for key in babel.keys(template)]
+
+    def match(node, values):
+        if not babel.is_node(node) or babel.type_of(node) != kind:
+            return False
+        return all(matcher(getattr(node, key), values) for key, matcher in children)
+
+    return match
+
+
+def _compile(template):
     if isinstance(template, list):
-        return isinstance(node, list) and _match_list(node, template, values)
+        return _compile_list(template)
     if not babel.is_node(template):
-        return node == template
+        return lambda node, _values: node == template
     slot = _slot(template)
     if slot:
-        values[slot] = node
-        return True
-    if not babel.is_node(node) or babel.type_of(node) != babel.type_of(template):
-        return False
+        return _compile_slot(slot)
     if babel.is_simple_string(template):
-        return node.evaluated_value == template.evaluated_value
-    return all(
-        _match(getattr(node, key), getattr(template, key), values) for key in babel.keys(template)
-    )
+        return _compile_string(template)
+    return _compile_node(template)
+
+
+@functools.cache
+def _matcher(template):
+    return _compile(_parse(template))
 
 
 def root_name(template):
@@ -80,7 +118,7 @@ def root_name(template):
 
 def get_template_values(node, template):
     values = {}
-    if _match(getattr(node, 'node', node), _parse(template), values):
+    if _matcher(template)(getattr(node, 'node', node), values):
         return values
     return None
 

@@ -2,7 +2,7 @@ from splin import operator
 from splin.babel import template
 from splin.runner import run
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 __all__ = ["__version__", "operator", "splin", "template"]
 

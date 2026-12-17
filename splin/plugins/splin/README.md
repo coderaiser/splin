@@ -86,7 +86,7 @@ Rules for the code of splin.
 - [ ] declare
 - [ ] declare-path-variable
 - [ ] declare-template-variables
-- [ ] includer
+- [x] includer
 - 🪨 move-require-on-top-level
 - [ ] remove-empty-array-from-process
 - [ ] remove-empty-object-from-transform
@@ -111,6 +111,7 @@ Rules for the code of splin.
 - ❌ [convert-match-to-function](#convert-match-to-function)
 - ❌ [convert-replace-to-function](#convert-replace-to-function)
 - ❌ [convert-report-to-function](#convert-report-to-function)
+- ❌ [includer](#includer)
 - ❌ [remove-comments](#remove-comments)
 
 ## Configuration
@@ -190,4 +191,21 @@ replace = {'t.end()': 'x'}
 ```py
 def replace():
     return {'t.end()': 'x'}
+```
+
+## includer
+
+> Includer functions should return an array
+
+### ❌ Incorrect
+
+```py
+include = ['FunctionDef']
+```
+
+### ✅ Correct
+
+```py
+def include():
+    return ['FunctionDef']
 ```

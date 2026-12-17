@@ -36,7 +36,8 @@ def _operator(directory, name):
 @test("test_module: the plugin takes its names from the rule module")
 def _(t):
     plugin = _plugin_of(_rule())
-    t.deep_equal((plugin.name, sorted(plugin.rules)), ("demo", ["swap-f"]))
+    expected = ("demo", ["swap-f"])
+    t.deep_equal((plugin.name, sorted(plugin.rules)), expected)
     t.end()
 
 
@@ -50,30 +51,38 @@ def _(t):
 @test("test_module: transform makes more than one pass")
 def _(t):
     directory = _fixture("f(f(1))\n", "g(g(1))\n")
+    result = _operator(directory, "transform")("a")
+    expected = ("g(g(1))\n", "g(g(1))\n")
     t.deep_equal(
-        _operator(directory, "transform")("a"),
-        ("g(g(1))\n", "g(g(1))\n"),
+        result,
+        expected,
     )
     t.end()
 
 
 @test("test_module: report gives the messages")
 def _(t):
-    t.deep_equal(_operator(_fixture("f(1)\n"), "report")("a", ["use g"]), (["use g"], ["use g"]))
+    result = _operator(_fixture("f(1)\n"), "report")("a", ["use g"])
+    expected = (["use g"], ["use g"])
+    t.deep_equal(result, expected)
     t.end()
 
 
 @test("test_module: no_report expects no message")
 def _(t):
-    t.deep_equal(_operator(_fixture("g(1)\n"), "no_report")("a"), ([], []))
+    result = _operator(_fixture("g(1)\n"), "no_report")("a")
+    expected = ([], [])
+    t.deep_equal(result, expected)
     t.end()
 
 
 @test("test_module: transform gives the fixed code and the fixture")
 def _(t):
+    result = _operator(_fixture("f(1)\n", "g(1)\n"), "transform")("a")
+    expected = ("g(1)\n", "g(1)\n")
     t.deep_equal(
-        _operator(_fixture("f(1)\n", "g(1)\n"), "transform")("a"),
-        ("g(1)\n", "g(1)\n"),
+        result,
+        expected,
     )
     t.end()
 
@@ -86,13 +95,16 @@ def _(t):
         _operator(directory, "transform")("a")
     finally:
         os.environ.pop("UPDATE")
-    t.equal((directory / "fixture" / "a-fix.py").read_text(), "g(1)\n")
+    result = (directory / "fixture" / "a-fix.py").read_text()
+    t.equal(result, "g(1)\n")
     t.end()
 
 
 @test("test_module: no_transform expects the same code")
 def _(t):
-    t.deep_equal(_operator(_fixture("g(1)\n"), "no_transform")("a"), ("g(1)\n", "g(1)\n"))
+    result = _operator(_fixture("g(1)\n"), "no_transform")("a")
+    expected = ("g(1)\n", "g(1)\n")
+    t.deep_equal(result, expected)
     t.end()
 
 

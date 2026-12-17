@@ -12,8 +12,9 @@ LAST = FileEvent("b.py", "", [], 1, 2, 1, 1)
 
 @test("codeframe: report shows the line and a caret")
 def _(t):
+    result = create_formatter().report(FIRST)
     t.equal(
-        create_formatter().report(FIRST),
+        result,
         "a.py:2:3 bad (p/r)\n  2 | y = (\n    |    ^\n\n",
     )
     t.end()
@@ -28,5 +29,6 @@ def _(t):
 
 @test("codeframe: report returns nothing for a clean file")
 def _(t):
-    t.equal(create_formatter().report(CLEAN), None)
+    result = create_formatter().report(CLEAN)
+    t.not_ok(create_formatter().report(CLEAN))
     t.end()

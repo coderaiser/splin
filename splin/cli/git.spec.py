@@ -23,7 +23,8 @@ def _(t):
     subprocess.run(["git", "add", "a.py", "b.txt"], check=True)
     result = [str(path) for path in staged_files()]
     os.chdir(previous)
-    t.deep_equal(result, ["a.py"])
+    expected = ["a.py"]
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -34,5 +35,6 @@ def _(t):
     stage([Path("a.py")])
     result = [str(path) for path in staged_files()]
     os.chdir(previous)
-    t.deep_equal(result, ["a.py"])
+    expected = ["a.py"]
+    t.deep_equal(result, expected)
     t.end()

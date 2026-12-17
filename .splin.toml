@@ -1,7 +1,2 @@
 plugins = ["tapify", "splin"]
 ignore = ["**/fixture/**", "scripts/**"]
-
-[rules]
-"splin/remove-comments" = "on"
-"tapify/extract-result-from-assertion" = "off"
-"tapify/convert-equal-to-not-ok" = "off"

@@ -29,26 +29,30 @@ def _(t):
 
 @test("parse_args: --plugins is a list")
 def _(t):
-    t.deep_equal(parse_args(["--plugins", "a,b"]).plugins, ["a", "b"])
+    expected = ["a", "b"]
+    t.deep_equal(parse_args(["--plugins", "a,b"]).plugins, expected)
     t.end()
 
 
 @test("parse_args: --plugins is empty by default")
 def _(t):
-    t.deep_equal(parse_args([]).plugins, [])
+    expected = []
+    t.deep_equal(parse_args([]).plugins, expected)
     t.end()
 
 
 @test("parse_args: -h and -v are flags")
 def _(t):
     args = parse_args(["-h", "-v"])
-    t.deep_equal((args.help, args.version), (True, True))
+    expected = (True, True)
+    t.deep_equal((args.help, args.version), expected)
     t.end()
 
 
 @test("parse_args: the paths are the rest")
 def _(t):
-    t.deep_equal(parse_args(["a.py", "--fix", "b.py"]).paths, ["a.py", "b.py"])
+    expected = ["a.py", "b.py"]
+    t.deep_equal(parse_args(["a.py", "--fix", "b.py"]).paths, expected)
     t.end()
 
 
@@ -72,5 +76,6 @@ def _(t):
 @test("parse_args: --no-config and --no-ci are flags")
 def _(t):
     args = parse_args(["--no-config", "--no-ci"])
-    t.deep_equal((args.no_config, args.no_ci), (True, True))
+    expected = (True, True)
+    t.deep_equal((args.no_config, args.no_ci), expected)
     t.end()

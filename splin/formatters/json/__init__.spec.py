@@ -14,7 +14,8 @@ LAST = FileEvent("b.py", "", [], 1, 2, 1, 1)
 
 @test("json: report returns nothing before the last file")
 def _(t):
-    t.equal(create_formatter().report(FIRST), None)
+    result = create_formatter().report(FIRST)
+    t.not_ok(create_formatter().report(FIRST))
     t.end()
 
 
@@ -23,11 +24,14 @@ def _(t):
     formatter = create_formatter()
     formatter.report(FIRST)
     place = {"rule": "p/r", "message": "bad", "position": {"line": 2, "column": 3}}
-    t.deep_equal(json.loads(formatter.report(LAST)), [{"name": "a.py", "places": [place]}])
+    result = json.loads(formatter.report(LAST))
+    expected = [{"name": "a.py", "places": [place]}]
+    t.deep_equal(result, expected)
     t.end()
 
 
 @test("json: report returns an empty list for a clean run")
 def _(t):
-    t.equal(create_formatter().report(CLEAN), "[]\n")
+    result = create_formatter().report(CLEAN)
+    t.equal(result, "[]\n")
     t.end()

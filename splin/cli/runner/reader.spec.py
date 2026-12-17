@@ -14,5 +14,6 @@ def _(t):
 @test("reader: read of a missing file gives a system place")
 def _(t):
     source, places = read(Path("missing-file.py"))
-    t.deep_equal((source, places[0].rule, places[0].position.line), (None, "system", 1))
+    expected = (None, "system", 1)
+    t.deep_equal((source, places[0].rule, places[0].position.line), expected)
     t.end()

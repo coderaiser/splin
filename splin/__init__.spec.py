@@ -16,13 +16,15 @@ def _(t):
 
 @test("splin: check mode returns places")
 def _(t):
-    t.equal(len(splin(SOURCE, plugins=[tapify_plugin])[1]), 2)
+    result = len(splin(SOURCE, plugins=[tapify_plugin])[1])
+    t.equal(result, 2)
     t.end()
 
 
 @test("splin: with no plugin there is no place")
 def _(t):
-    t.deep_equal(splin(SOURCE)[1], [])
+    expected = []
+    t.deep_equal(splin(SOURCE)[1], expected)
     t.end()
 
 
@@ -38,8 +40,9 @@ def _(t):
 @test("splin: fix_count 4 is the same as the default")
 def _(t):
     code = "t.equal(expected, t.equal(expected, a))\n"
+    result = splin(code, fix=True, plugins=[tapify_plugin], fix_count=4)
     t.equal(
-        splin(code, fix=True, plugins=[tapify_plugin], fix_count=4),
+        result,
         splin(code, fix=True, plugins=[tapify_plugin]),
     )
     t.end()

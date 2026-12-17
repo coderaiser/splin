@@ -21,7 +21,8 @@ def _(t):
     try:
         create_formatter("nope")
     except UnknownFormatterError as error:
-        t.equal(str(error), "nope")
+        result = str(error)
+        t.equal(result, "nope")
     t.end()
 
 

@@ -64,7 +64,9 @@ def _problems():
 
 @test("boundaries: every import follows the table of layers")
 def _(t):
-    t.deep_equal(_problems(), [])
+    result = _problems()
+    expected = []
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -77,7 +79,9 @@ def _(t):
         if isinstance(node, ast.ImportFrom)
         for alias in node.names
     }
-    t.deep_equal(sorted(n for n in names if n.startswith("is_") or n == "types"), [])
+    result = sorted(n for n in names if n.startswith("is_") or n == "types")
+    expected = []
+    t.deep_equal(result, expected)
     t.end()
 
 

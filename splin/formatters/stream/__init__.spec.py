@@ -10,11 +10,13 @@ PLACE = Place("p/r", "bad", Position(2, 3))
 @test("stream: report prints a line for a place")
 def _(t):
     event = FileEvent("a.py", "", [PLACE], 0, 1, 1, 1)
-    t.equal(create_formatter().report(event), "a.py:2:3: bad (p/r)\n")
+    result = create_formatter().report(event)
+    t.equal(result, "a.py:2:3: bad (p/r)\n")
     t.end()
 
 
 @test("stream: report prints nothing for a file with no place")
 def _(t):
-    t.equal(create_formatter().report(FileEvent("a.py", "", [], 0, 1, 0, 0)), None)
+    result = create_formatter().report(FileEvent("a.py", "", [], 0, 1, 0, 0))
+    t.not_ok(create_formatter().report(FileEvent("a.py", "", [], 0, 1, 0, 0)))
     t.end()

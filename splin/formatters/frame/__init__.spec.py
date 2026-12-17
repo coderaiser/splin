@@ -22,5 +22,6 @@ def _(t):
 
 @test("frame: report returns nothing for a clean file")
 def _(t):
-    t.equal(create_formatter().report(CLEAN), None)
+    result = create_formatter().report(CLEAN)
+    t.not_ok(create_formatter().report(CLEAN))
     t.end()

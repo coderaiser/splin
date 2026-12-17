@@ -14,19 +14,22 @@ def _calls(source):
 
 @test("babel: generate returns the source of a parsed tree")
 def _(t):
-    t.equal(babel.generate(babel.parse(SOURCE)), SOURCE)
+    result = babel.generate(babel.parse(SOURCE))
+    t.equal(result, SOURCE)
     t.end()
 
 
 @test("babel: traverse calls the visitor of each node with that name")
 def _(t):
-    t.equal(len(_calls(SOURCE)[1]), 2)
+    result = len(_calls(SOURCE)[1])
+    t.equal(result, 2)
     t.end()
 
 
 @test("babel: traverse skips a node with no visitor")
 def _(t):
-    t.equal(len(_calls("x = 1\n")[1]), 0)
+    result = len(_calls("x = 1\n")[1])
+    t.equal(result, 0)
     t.end()
 
 
@@ -46,7 +49,8 @@ def _(t):
 def _(t):
     root, calls = _calls(SOURCE)
     calls[0].node.func.value = "g"
-    t.equal(babel.generate(root), "x = g(a, b)  # c\ny = t.equal(expected, a)\n")
+    result = babel.generate(root)
+    t.equal(result, "x = g(a, b)  # c\ny = t.equal(expected, a)\n")
     t.end()
 
 
@@ -76,7 +80,8 @@ def _(t):
 def _(t):
     root, calls = _calls(SOURCE)
     calls[0].replace_with(babel.template("g(__a)", {"a": calls[1].node.args[1]}))
-    t.equal(babel.generate(root), "x = g(a)  # c\ny = t.equal(expected, a)\n")
+    result = babel.generate(root)
+    t.equal(result, "x = g(a)  # c\ny = t.equal(expected, a)\n")
     t.end()
 
 
@@ -101,7 +106,8 @@ def _(t):
     root, calls = _calls(SOURCE)
     calls[0].replace_with(babel.template("g()"))
     calls[0].node.func = babel.template("h")
-    t.equal(babel.generate(root), "x = g()  # c\ny = t.equal(expected, a)\n")
+    result = babel.generate(root)
+    t.equal(result, "x = g()  # c\ny = t.equal(expected, a)\n")
     t.end()
 
 
@@ -129,28 +135,35 @@ def _(t):
 @test("babel: match gives the variables of a template")
 def _(t):
     _, calls = _calls(SOURCE)
-    t.deep_equal(sorted(babel.match("t.equal(expected, __a)", calls[1].node)), ["a"])
+    result = sorted(babel.match("t.equal(expected, __a)", calls[1].node))
+    expected = ["a"]
+    t.deep_equal(result, expected)
     t.end()
 
 
 @test("babel: match gives None when the node differs")
 def _(t):
     _, calls = _calls(SOURCE)
-    t.equal(babel.match("t.equal(expected, __a)", calls[0].node), None)
+    result = babel.match("t.equal(expected, __a)", calls[0].node)
+    t.not_ok(babel.match("t.equal(expected, __a)", calls[0].node))
     t.end()
 
 
 @test("babel: match uses a placeholder inside an expression")
 def _(t):
     _, calls = _calls("f(a.b)\n")
-    t.deep_equal(sorted(babel.match("f(__a.b)", calls[0].node)), ["a"])
+    result = sorted(babel.match("f(__a.b)", calls[0].node))
+    expected = ["a"]
+    t.deep_equal(result, expected)
     t.end()
 
 
 @test("babel: match keeps the keyword of an argument")
 def _(t):
     _, calls = _calls("f(x=a)\n")
-    t.deep_equal(sorted(babel.match("f(x=__a)", calls[0].node)), ["a"])
+    result = sorted(babel.match("f(x=__a)", calls[0].node))
+    expected = ["a"]
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -163,7 +176,8 @@ def _(t):
 
 @test("babel: root_name gives the node name of a template")
 def _(t):
-    t.equal(babel.root_name("t.equal(expected, __a)"), "Call")
+    result = babel.root_name("t.equal(expected, __a)")
+    t.equal(result, "Call")
     t.end()
 
 
@@ -172,7 +186,8 @@ def _(t):
     root, calls = _calls("t.equal(expected, a, 'm')\n")
     variables = babel.match("t.equal(expected, __a, __b)", calls[0].node)
     calls[0].replace_with(babel.template("t.equal(__a, expected, __b)", variables))
-    t.equal(babel.generate(root), "t.equal(a, expected, 'm')\n")
+    result = babel.generate(root)
+    t.equal(result, "t.equal(a, expected, 'm')\n")
     t.end()
 
 
@@ -181,7 +196,8 @@ def _(t):
     root, calls = _calls("f(x.b)\n")
     variables = babel.match("f(__a.b)", calls[0].node)
     calls[0].replace_with(babel.template("g(__a)", variables))
-    t.equal(babel.generate(root), "g(x)\n")
+    result = babel.generate(root)
+    t.equal(result, "g(x)\n")
     t.end()
 
 
@@ -248,21 +264,24 @@ def _(t):
     found = []
     babel.traverse(root, {"SimpleStatementLine": found.append})
     found[0].replace_with(babel.template("import y"))
-    t.equal(babel.generate(root), "import y\n")
+    result = babel.generate(root)
+    t.equal(result, "import y\n")
     t.end()
 
 
 @test("babel: match uses __args for any arguments")
 def _(t):
     _, calls = _calls("t.equal(1, 2, 3)\n")
-    t.deep_equal(babel.match("t.__a(__args)", calls[0].node).keys(), {"a": 1}.keys())
+    result = babel.match("t.__a(__args)", calls[0].node).keys()
+    t.deep_equal(result, {"a": 1}.keys())
     t.end()
 
 
 @test("babel: two drafts of one node have one hash")
 def _(t):
     _, calls = _calls("f(a)\n")
-    t.equal(hash(calls[0].node.args[0]), hash(calls[0].node.args[0]))
+    result = hash(calls[0].node.args[0])
+    t.equal(result, hash(calls[0].node.args[0]))
     t.end()
 
 
@@ -272,7 +291,8 @@ def _(t):
     found = []
     babel.traverse(root, {"SimpleStatementLine": found.append})
     found[0].replace_with(babel.template("t.end()", statement=True))
-    t.equal(babel.generate(root), "t.end()\n")
+    result = babel.generate(root)
+    t.equal(result, "t.end()\n")
     t.end()
 
 
@@ -282,7 +302,8 @@ def _(t):
     block = root.body
     calls[0].node.args[0].value.value = "z"
     root.body = [block[1], block[0]]
-    t.equal(babel.generate(root), "g(b)\nf(z)\n")
+    result = babel.generate(root)
+    t.equal(result, "g(b)\nf(z)\n")
     t.end()
 
 
@@ -301,7 +322,8 @@ def _(t):
     found = []
     babel.traverse(root, {"SimpleStatementLine": found.append})
     found[0].remove()
-    t.equal(babel.generate(root), "y = 2\n")
+    result = babel.generate(root)
+    t.equal(result, "y = 2\n")
     t.end()
 
 
@@ -322,5 +344,6 @@ def _(t):
     babel.traverse(root, {"TrailingWhitespace": found.append})
     found[0].node.comment = None
     found[0].node.whitespace = babel.simple_whitespace()
-    t.equal(babel.generate(root), "x = 1\n")
+    result = babel.generate(root)
+    t.equal(result, "x = 1\n")
     t.end()

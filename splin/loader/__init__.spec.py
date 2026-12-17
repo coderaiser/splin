@@ -19,14 +19,18 @@ def _(t):
 @test("loader: load gives a rule with no guards a default")
 def _(t):
     plugin = SimpleNamespace(name="p", rules={"r": _rule()})
-    t.deep_equal(loader.load([plugin])[0].match(), {})
+    result = loader.load([plugin])[0].match()
+    expected = {}
+    t.deep_equal(result, expected)
     t.end()
 
 
 @test("loader: load keeps the guards of a rule")
 def _(t):
     plugin = SimpleNamespace(name="p", rules={"r": _rule(match=lambda: {"a": 1})})
-    t.deep_equal(loader.load([plugin])[0].match(), {"a": 1})
+    result = loader.load([plugin])[0].match()
+    expected = {"a": 1}
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -36,5 +40,6 @@ def _(t):
         SimpleNamespace(name="p", rules={"r": _rule(), "s": _rule()}),
         SimpleNamespace(name="q", rules={"r": _rule()}),
     ]
-    t.deep_equal([rule.name for rule in loader.load(plugins)], ["p/r", "p/s", "q/r"])
+    expected = ["p/r", "p/s", "q/r"]
+    t.deep_equal([rule.name for rule in loader.load(plugins)], expected)
     t.end()

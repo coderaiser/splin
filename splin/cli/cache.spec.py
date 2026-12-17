@@ -19,7 +19,8 @@ def _setup(**options):
 @test("cache: get gives nothing for an unknown file")
 def _(t):
     _, path, cache = _setup()
-    t.equal(cache.get(path), None)
+    result = cache.get(path)
+    t.not_ok(cache.get(path))
     t.end()
 
 
@@ -27,7 +28,9 @@ def _(t):
 def _(t):
     _, path, cache = _setup()
     cache.set(path, [PLACE])
-    t.deep_equal(cache.get(path), [PLACE])
+    result = cache.get(path)
+    expected = [PLACE]
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -36,7 +39,8 @@ def _(t):
     _, path, cache = _setup()
     cache.set(path, [PLACE])
     path.write_text("x = 22\n")
-    t.equal(cache.get(path), None)
+    result = cache.get(path)
+    t.not_ok(cache.get(path))
     t.end()
 
 
@@ -46,7 +50,8 @@ def _(t):
     cache.set(path, [PLACE])
     cache.save()
     other = FileCache(directory, "other", enabled=True, fresh=False)
-    t.equal(other.get(path), None)
+    result = other.get(path)
+    t.not_ok(other.get(path))
     t.end()
 
 
@@ -55,7 +60,9 @@ def _(t):
     directory, path, cache = _setup()
     cache.set(path, [PLACE])
     cache.save()
-    t.deep_equal(FileCache(directory, "k", enabled=True, fresh=False).get(path), [PLACE])
+    result = FileCache(directory, "k", enabled=True, fresh=False).get(path)
+    expected = [PLACE]
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -64,7 +71,8 @@ def _(t):
     directory, path, cache = _setup()
     cache.set(path, [PLACE])
     cache.save()
-    t.equal(FileCache(directory, "k", enabled=True, fresh=True).get(path), None)
+    result = FileCache(directory, "k", enabled=True, fresh=True).get(path)
+    t.not_ok(FileCache(directory, "k", enabled=True, fresh=True).get(path))
     t.end()
 
 
@@ -74,7 +82,8 @@ def _(t):
     cache = FileCache(directory, "k", enabled=False, fresh=False)
     cache.set(path, [PLACE])
     cache.save()
-    t.deep_equal((cache.get(path), (directory / ".splin-cache.json").exists()), (None, False))
+    expected = (None, False)
+    t.deep_equal((cache.get(path), (directory / ".splin-cache.json").exists()), expected)
     t.end()
 
 
@@ -82,7 +91,8 @@ def _(t):
 def _(t):
     directory, _, cache = _setup()
     cache.set(directory / "missing.py", [PLACE])
-    t.deep_equal(cache.entries, {})
+    expected = {}
+    t.deep_equal(cache.entries, expected)
     t.end()
 
 

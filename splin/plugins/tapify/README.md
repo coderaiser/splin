@@ -10,6 +10,7 @@ Rules for tapify test files.
 - ✅ [convert-equal-to-deep-equal](#convert-equal-to-deep-equal)
 - ✅ [convert-equal-to-not-ok](#convert-equal-to-not-ok)
 - ✅ [convert-equal-to-ok](#convert-equal-to-ok)
+- ✅ [convert-ok-to-match](#convert-ok-to-match)
 - ✅ [convert-ok-to-not-ok](#convert-ok-to-not-ok)
 - ✅ [convert-ok-to-pass](#convert-ok-to-pass)
 - ✅ [extract-result-from-assertion](#extract-result-from-assertion)
@@ -154,6 +155,23 @@ t.equal(a, True)
 
 ```py
 t.ok(a)
+```
+
+## convert-ok-to-match
+> Use 't.match()' instead of 't.ok()'
+
+### ❌ Incorrect
+
+```py
+t.ok(re.search('^Cannot read config file', message))
+t.ok(re.search('^ENOENT: no such file or directory', body), 'should return error')
+```
+
+### ✅ Correct
+
+```py
+t.match(message, '^Cannot read config file')
+t.match(body, '^ENOENT: no such file or directory', 'should return error')
 ```
 
 ## convert-ok-to-not-ok

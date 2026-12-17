@@ -98,3 +98,9 @@ def _(t):
 def _(t):
     t.transform('convert_ok_to_pass')
     t.end()
+
+
+@test('tapify: transform: convert-ok-to-match')
+def _(t):
+    t.transform('convert_ok_to_match')
+    t.end()

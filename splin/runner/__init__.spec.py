@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 from tapify import test
 
-from splin import runner
+from splin import runner, template
 
 
 def _rule(match=None, **extra):
@@ -144,3 +144,36 @@ def _(t):
 def _(t):
     t.equal(runner.run("f(1)  # c\n", [_includer()], fix=True, fix_count=1)[0], "g(1)  # c\n")
     t.end()
+
+
+def _rename(variables, path):
+    path.node.func.value = "g"
+
+
+def _build(variables, path):
+    return template("h(1)")
+
+
+@test("runner: run calls a replacement function with the values and the path")
+def _(t):
+    plugin = _plugin_of(replace=lambda: {"f(__a)": _rename})
+    t.equal(runner.run("f(1)  # c\n", [plugin], fix=True, fix_count=1)[0], "g(1)  # c\n")
+    t.end()
+
+
+@test("runner: run replaces the node with the node a replacement function gives")
+def _(t):
+    plugin = _plugin_of(replace=lambda: {"f(__a)": _build})
+    t.equal(runner.run("f(1)\n", [plugin], fix=True, fix_count=1)[0], "h(1)\n")
+    t.end()
+
+
+@test("runner: run does not call a replacement function in check mode")
+def _(t):
+    plugin = _plugin_of(replace=lambda: {"f(__a)": _rename})
+    t.equal(runner.run("f(1)\n", [plugin], fix=False, fix_count=1)[0], "f(1)\n")
+    t.end()
+
+
+def _plugin_of(**extra):
+    return SimpleNamespace(name="p", rules={"r": SimpleNamespace(report=lambda: "use g", **extra)})

@@ -2,6 +2,15 @@ from splin import babel, compare, operator
 from splin.runner._place import Place, Position
 
 
+def _apply(replacement, variables, path):
+    if not callable(replacement):
+        return operator.replace_with(path, babel.template(replacement, variables))
+    result = replacement(variables, path)
+    if babel.is_node(result):
+        return operator.replace_with(path, result)
+    return None
+
+
 def replacer_visitors(rule, places, fix):
     guards = rule.match()
     visitors = []
@@ -16,7 +25,7 @@ def replacer_visitors(rule, places, fix):
                 return
             places.append(Place(rule.name, rule.report(), Position(**path.position)))
             if fix:
-                operator.replace_with(path, babel.template(replacement, variables))
+                _apply(replacement, variables, path)
 
         visitors.append({compare.root_name(template): visit})
     return visitors

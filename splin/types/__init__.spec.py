@@ -1,7 +1,7 @@
 from tapify import test
 
 from splin import babel
-from splin.types import is_call, is_name
+from splin.types import is_call, is_lambda, is_name
 
 
 def _call():
@@ -19,4 +19,12 @@ def _(t):
 @test("types: is_call checks the kind")
 def _(t):
     t.ok(is_call(_call()))
+    t.end()
+
+
+@test("types: is_lambda checks the kind")
+def _(t):
+    found = []
+    babel.traverse(babel.parse("f(lambda: 1)\n"), {"Lambda": found.append})
+    t.ok(is_lambda(found[0].node))
     t.end()

@@ -1,39 +1,43 @@
 from splin import template
-from splin.operator import compare
-from splin.plugins.tapify._statements import is_t_end
-from splin.types import is_indented_block
+from splin.plugins.tapify._statements import (
+    ends_with_callback,
+    is_awaited_t_call,
+    is_t_end,
+    is_t_end_assign,
+)
 
-TEMPLATES = ("test(__args)", "test.only(__args)", "test.skip(__args)")
+DECORATORS = ("test", "test.only", "test.skip")
+KEYWORDS = ("", "async ")
+TEMPLATES = tuple(
+    f"@{decorator}(__args)\n{keyword}def __name(t):\n    __body"
+    for decorator in DECORATORS
+    for keyword in KEYWORDS
+)
 
 
 def report():
     return "Add the missing 't.end()'"
 
 
-def _is_test(function):
-    return any(
-        compare(decorator.decorator, text)
-        for decorator in function.decorators
-        for text in TEMPLATES
+def _is_missing(variables, _path):
+    body = variables["__body"]
+    last = body[-1]
+    return not (
+        any(is_t_end(statement) for statement in body)
+        or is_t_end_assign(last)
+        or is_awaited_t_call(last)
+        or ends_with_callback(last)
     )
 
 
-def _is_missing(function):
-    return (
-        _is_test(function)
-        and is_indented_block(function.body)
-        and not any(is_t_end(statement) for statement in function.body.body)
-    )
-
-
-def include():
-    return ["FunctionDef"]
-
-
-def filter(path):
-    return _is_missing(path.node)
-
-
-def fix(path):
+def _transform(_variables, path):
     block = path.get("body")
     block.node.body = [*block.node.body, template("t.end()", statement=True)]
+
+
+def match():
+    return dict.fromkeys(TEMPLATES, _is_missing)
+
+
+def replace():
+    return dict.fromkeys(TEMPLATES, _transform)

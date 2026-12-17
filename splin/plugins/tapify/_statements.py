@@ -1,5 +1,5 @@
 from splin.operator import compare
-from splin.types import is_expr, is_simple_statement_line
+from splin.types import is_call, is_expr, is_lambda, is_simple_statement_line
 
 
 def expression_of(statement):
@@ -19,3 +19,21 @@ def is_t_call(statement):
 
 def is_t_end(statement):
     return _is(statement, "t.end()")
+
+
+def is_t_end_assign(statement):
+    return compare(statement, "__a = t.end()")
+
+
+def is_awaited_t_call(statement):
+    return _is(statement, "await t.__a(__args)")
+
+
+def ends_with_callback(statement):
+    expression = expression_of(statement)
+    return (
+        expression is not None
+        and is_call(expression)
+        and bool(expression.args)
+        and is_lambda(expression.args[-1].value)
+    )

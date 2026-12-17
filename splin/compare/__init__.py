@@ -7,11 +7,16 @@ __all__ = ["compare", "get_template_values", "root_name"]
 
 _PLACEHOLDER = re.compile(r"__[A-Za-z]\w*")
 _ARGS = "__args"
+_BODY = "__body"
+_LISTS = (_ARGS, _BODY)
 
 
 @functools.cache
 def _parse(template):
-    return babel.parse_expression(template)
+    try:
+        return babel.parse_expression(template)
+    except babel.ParseError:
+        return babel.parse_statement(template)
 
 
 def _name(node):
@@ -22,19 +27,32 @@ def _name(node):
 
 def _slot(template):
     name = _name(template)
-    if name or babel.type_of(template) != "Arg":
+    if name:
         return name
-    if template.keyword or template.star:
+    kind = babel.type_of(template)
+    if kind == "SimpleStatementLine" and babel.type_of(template.body[0]) == "Expr":
+        return _name(template.body[0].value)
+    if kind != "Arg" or template.keyword or template.star:
         return None
     return _name(template.value)
+
+
+def _match_slot(nodes, slot, rest, values):
+    for index in range(len(nodes) + 1):
+        if _match_list(nodes[index:], rest, values):
+            if slot == _BODY:
+                values[slot] = nodes[:index]
+            return True
+    return False
 
 
 def _match_list(nodes, templates, values):
     if not templates:
         return not nodes
     head, *rest = templates
-    if _slot(head) == _ARGS:
-        return any(_match_list(nodes[index:], rest, values) for index in range(len(nodes) + 1))
+    slot = _slot(head)
+    if slot in _LISTS:
+        return _match_slot(nodes, slot, rest, values)
     return bool(nodes) and _match(nodes[0], head, values) and _match_list(nodes[1:], rest, values)
 
 

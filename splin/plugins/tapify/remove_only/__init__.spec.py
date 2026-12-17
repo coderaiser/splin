@@ -6,7 +6,7 @@ test = create_test(__file__, rule)
 
 @test('tapify/remove-only: report')
 def _(t):
-    t.report('remove_only', [rule.report()] * 1)
+    t.report('remove_only', 'Avoid \'test.only\'')
     t.end()
 
 

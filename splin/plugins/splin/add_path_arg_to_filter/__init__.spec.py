@@ -38,3 +38,27 @@ def _(t):
 def _(t):
     t.no_transform('no_add_path_arg_to_filter')
     t.end()
+
+
+@test('splin/add-path-arg-to-filter: report async')
+def _(t):
+    t.report('async', "Add 'path' argument to 'filter'")
+    t.end()
+
+
+@test('splin/add-path-arg-to-filter: transform async')
+def _(t):
+    t.transform('async')
+    t.end()
+
+
+@test('splin/add-path-arg-to-filter: no report no_star')
+def _(t):
+    t.no_report('no_star')
+    t.end()
+
+
+@test('splin/add-path-arg-to-filter: no transform no_star')
+def _(t):
+    t.no_transform('no_star')
+    t.end()

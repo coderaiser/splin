@@ -19,13 +19,29 @@ def _visitor_maps(rules, places, fixers, fix):
     return maps
 
 
-def _pass(source, rules, fix):
+def _check(source, rules):
     places, fixers = [], []
     root = babel.parse(source)
-    babel.traverse(root, traverser.merge(_visitor_maps(rules, places, fixers, fix)))
+    babel.traverse(root, traverser.merge(_visitor_maps(rules, places, fixers, False)))
+    return places
+
+
+def _fix_rule(source, rule):
+    places, fixers = [], []
+    root = babel.parse(source)
+    babel.traverse(root, traverser.merge(_visitor_maps([rule], places, fixers, True)))
     for fixer in fixers:
         fixer()
-    return (babel.generate(root) if fix else source), places
+    return babel.generate(root)
+
+
+def _pass(source, rules, fix):
+    if not fix:
+        return source, _check(source, rules)
+    code = source
+    for rule in rules:
+        code = _fix_rule(code, rule)
+    return code, []
 
 
 def run(source, plugins, *, fix, fix_count):

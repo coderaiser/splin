@@ -177,3 +177,27 @@ def _(t):
 
 def _plugin_of(**extra):
     return SimpleNamespace(name="p", rules={"r": SimpleNamespace(report=lambda: "use g", **extra)})
+
+
+@test("runner: a rule sees the tree fixed by the rule before it in the same pass")
+def _(t):
+    first = _includer().rules["r"]
+    second = SimpleNamespace(report=lambda: "use h", replace=lambda: {"g(__a)": "h(__a)"})
+    plugin = SimpleNamespace(name="p", rules={"first": first, "second": second})
+    t.equal(runner.run("f(1)\n", [plugin], fix=True, fix_count=1)[0], "h(1)\n")
+    t.end()
+
+
+@test("runner: run in fix mode does not apply a fix to a node replaced in the same pass")
+def _(t):
+    from splin.plugins import tapify
+
+    source = "def f(t):\n    t.equal(g(1), (1, 2))\n    t.end()\n"
+    code, places = runner.run(source, [tapify], fix=True, fix_count=4)
+    expected = (
+        "def f(t):\n    result = g(1)\n    expected = (1, 2)\n"
+        "    t.deep_equal(result, expected)\n    t.end()\n",
+        [],
+    )
+    t.deep_equal((code, places), expected)
+    t.end()

@@ -1,0 +1,6 @@
+t.match(result, re.compile('[hello]'))
+t.match(result, re.compile('hello', re.I))
+t.match(result, re.compile(pattern))
+t.match(result, re.compile(f'hello{name}'))
+t.not_match(result, re.compile('^hello$'))
+t.match(result, 'hello')

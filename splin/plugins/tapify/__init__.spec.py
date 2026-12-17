@@ -104,3 +104,9 @@ def _(t):
 def _(t):
     t.transform('convert_ok_to_match')
     t.end()
+
+
+@test('tapify: transform: convert-match-regexp-to-string')
+def _(t):
+    t.transform('convert_match_regexp_to_string')
+    t.end()

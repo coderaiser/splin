@@ -389,3 +389,23 @@ def _(t):
     expected = [True, False]
     t.deep_equal(result, expected)
     t.end()
+
+
+@test('babel: is_without_params is true for a function with no parameters')
+def _(t):
+    result = [
+        babel.is_without_params(babel.parse_expression('lambda: 1')),
+        babel.is_without_params(babel.parse_statement('def f():\n    pass')),
+    ]
+    expected = [True, True]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('babel: is_without_params is false for any kind of parameter')
+def _(t):
+    sources = ['lambda a: 1', 'lambda *a: 1', 'lambda **a: 1', 'lambda *, a: 1', 'lambda a, /: 1']
+    result = [babel.is_without_params(babel.parse_expression(source)) for source in sources]
+    expected = [False, False, False, False, False]
+    t.deep_equal(result, expected)
+    t.end()

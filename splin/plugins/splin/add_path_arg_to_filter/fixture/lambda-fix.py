@@ -1,0 +1,1 @@
+filter = lambda path: True

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 - 2026-12-17
+
+### Features
+
+- runner: apply fix just after plugins fix, so next plugin work with updated ast
+
 ## 0.1.2 - 2026-12-17
 
 ### Features

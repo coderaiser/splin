@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.1 - 2026-12-18
+
+### Features
+
+- plugins: splin: move-t-end-inside-with
+
+### Maintenance
+
+- splin: actions: lint ☘️
+
 ## 0.4.0 - 2026-12-18
 
 ### Features

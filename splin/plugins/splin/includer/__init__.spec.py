@@ -4,49 +4,49 @@ from splin.test import create_test
 test = create_test(__file__, rule)
 
 
-@test('splin/includer: report includer')
+@test('splin/includer: report: includer')
 def _(t):
     t.report('includer', 'Includer functions should return array')
     t.end()
 
 
-@test('splin/includer: transform includer')
+@test('splin/includer: transform: includer')
 def _(t):
     t.transform('includer')
     t.end()
 
 
-@test('splin/includer: report string')
+@test('splin/includer: report: string')
 def _(t):
     t.report('string', 'Includer functions should return array')
     t.end()
 
 
-@test('splin/includer: transform string')
+@test('splin/includer: transform: string')
 def _(t):
     t.transform('string')
     t.end()
 
 
-@test('splin/includer: report return_string')
+@test('splin/includer: report: return_string')
 def _(t):
     t.report('return_string', 'Includer functions should return array')
     t.end()
 
 
-@test('splin/includer: transform return_string')
+@test('splin/includer: transform: return_string')
 def _(t):
     t.transform('return_string')
     t.end()
 
 
-@test('splin/includer: no report no_includer')
+@test('splin/includer: no report: no_includer')
 def _(t):
     t.no_report('no_includer')
     t.end()
 
 
-@test('splin/includer: no transform no_includer')
+@test('splin/includer: no transform: no_includer')
 def _(t):
     t.no_transform('no_includer')
     t.end()

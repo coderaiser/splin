@@ -9,6 +9,7 @@ Rules for the code of splin.
 - ✅ [add-path-arg-to-match](#add-path-arg-to-match)
 - ✅ [add-path-arg-to-visitors](#add-path-arg-to-visitors)
 - ✅ [add-push-arg](#add-push-arg)
+- ✅ [apply-fixture-name-to-message](#apply-fixture-name-to-message)
 - ✅ [check-match](#check-match)
 - ✅ [convert-match-to-function](#convert-match-to-function)
 - ✅ [convert-replace-to-function](#convert-replace-to-function)
@@ -29,12 +30,12 @@ Rules for the code of splin.
 - [x] add-path-arg-to-fix
 - [x] add-path-arg-to-match
 - [x] add-path-arg-to-visitors
-- [ ] add-places-to-compare-places
+- 🪨 add-places-to-compare-places
 - [x] add-push-arg
-- [ ] add-test-args
-- [ ] add-track-file
+- 🪨 add-test-args
+- 🪨 add-track-file
 - [ ] add-traverse-args
-- [ ] apply-async-formatter
+- 🪨 apply-async-formatter
 - 🪨 apply-create-nested-directory
 - 🪨 apply-create-test
 - [ ] apply-declare
@@ -45,7 +46,7 @@ Rules for the code of splin.
 - 🪨 apply-exports-to-add-args
 - 🪨 apply-exports-to-match-files
 - 🪨 apply-exports-to-rename-files
-- [ ] apply-fixture-name-to-message
+- [x] apply-fixture-name-to-message
 - [ ] apply-for-of-to-track-file
 - [ ] apply-get-binding
 - [ ] apply-insert-after
@@ -274,6 +275,28 @@ def traverse(*, push):
 ```py
 def traverse(*, push):
     return {'Call': lambda path: print(path)}
+```
+
+## apply-fixture-name-to-message
+
+> Apply the name of the fixture to the title of the test: the title ends with `: <fixture>`
+
+### ❌ Incorrect
+
+```py
+@test('flatlint: convert-comma-to-semicolon: no report: xxx')
+def _(t):
+    t.no_report('array')
+    t.end()
+```
+
+### ✅ Correct
+
+```py
+@test('flatlint: convert-comma-to-semicolon: no report: array')
+def _(t):
+    t.no_report('array')
+    t.end()
 ```
 
 ## check-match

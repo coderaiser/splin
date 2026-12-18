@@ -234,3 +234,121 @@ def _(t):
     )
     t.deep_equal((code, places), expected)
     t.end()
+
+
+def _options_plugin(**kwargs):
+    parts = {'report': lambda: 'm', 'traverse': lambda *, push: {'Name': push}, **kwargs}
+    return SimpleNamespace(name='p', rules={'r': SimpleNamespace(**parts)})
+
+
+@test('runner: run gives options to traverse')
+def _(t):
+    seen = []
+
+    def traverse(*, push, options):
+        seen.append(options)
+        return {'Name': push}
+
+    plugin = _options_plugin(traverse=traverse)
+    runner.run('a\n', [plugin], fix=False, fix_count=1, rules={'p/r': ['on', {'a': 1}]})
+    expected = [{'a': 1}]
+    t.deep_equal(seen, expected)
+    t.end()
+
+
+@test('runner: run gives empty options to traverse when no config')
+def _(t):
+    seen = []
+
+    def traverse(*, push, options):
+        seen.append(options)
+        return {'Name': push}
+
+    runner.run('a\n', [_options_plugin(traverse=traverse)], fix=False, fix_count=1)
+    expected = [{}]
+    t.deep_equal(seen, expected)
+    t.end()
+
+
+@test('runner: run gives the path and the options to report')
+def _(t):
+    def report(path, options):
+        return f'{path.node.value} {options["word"]}'
+
+    plugin = _options_plugin(report=report)
+    rules = {'p/r': ['on', {'word': 'bad'}]}
+    _, places = runner.run('a\n', [plugin], fix=False, fix_count=1, rules=rules)
+    expected = ['a bad']
+    t.deep_equal([place.message for place in places], expected)
+    t.end()
+
+
+@test('runner: run gives only the options to report when it asks for no path')
+def _(t):
+    def report(options):
+        return options['word']
+
+    plugin = _options_plugin(report=report)
+    rules = {'p/r': ['on', {'word': 'bad'}]}
+    _, places = runner.run('a\n', [plugin], fix=False, fix_count=1, rules=rules)
+    expected = ['bad']
+    t.deep_equal([place.message for place in places], expected)
+    t.end()
+
+
+@test('runner: run gives the options to report of a replacement')
+def _(t):
+    plugin = _plugin()
+    plugin.rules['r'].report = lambda options: options['word']
+    rules = {'p/r': ['on', {'word': 'use g'}]}
+    _, places = runner.run('f(1)\n', [plugin], fix=False, fix_count=1, rules=rules)
+    expected = ['use g']
+    t.deep_equal([place.message for place in places], expected)
+    t.end()
+
+
+@test('runner: run gives the options to fix')
+def _(t):
+    def fix(path, options):
+        path.node.value = options['name']
+
+    plugin = _options_plugin(fix=fix)
+    rules = {'p/r': ['on', {'name': 'b'}]}
+    t.equal(runner.run('a\n', [plugin], fix=True, fix_count=1, rules=rules)[0], 'b\n')
+    t.end()
+
+
+@test('runner: run keeps the call of fix with the path only')
+def _(t):
+    def fix(path):
+        path.node.value = 'c'
+
+    t.equal(runner.run('a\n', [_options_plugin(fix=fix)], fix=True, fix_count=1)[0], 'c\n')
+    t.end()
+
+
+@test('runner: run in fix mode reports a rule that has no fix')
+def _(t):
+    code, places = runner.run('a\n', [_options_plugin()], fix=True, fix_count=1)
+    expected = ('a\n', 1)
+    t.deep_equal((code, len(places)), expected)
+    t.end()
+
+
+@test('runner: run does not run a rule with the state off')
+def _(t):
+    _, places = runner.run('a\n', [_options_plugin()], fix=False, fix_count=1, rules={'p/r': 'off'})
+    expected = []
+    t.deep_equal(places, expected)
+    t.end()
+
+
+@test('runner: an Includer gets the options in its report')
+def _(t):
+    plugin = _includer()
+    plugin.rules['r'].report = lambda options: options['word']
+    rules = {'p/r': ['on', {'word': 'use g'}]}
+    _, places = runner.run('f(1)\n', [plugin], fix=False, fix_count=1, rules=rules)
+    expected = ['use g']
+    t.deep_equal([place.message for place in places], expected)
+    t.end()

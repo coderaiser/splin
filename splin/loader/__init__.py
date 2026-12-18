@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 __all__ = ['Rule', 'load']
 
@@ -14,25 +14,54 @@ class Rule:
     exclude: object
     filter: object
     fix: object
+    options: dict = field(default_factory=dict)
 
 
 def _no_guards():
     return {}
 
 
-def load(plugins):
-    return [
-        Rule(
-            name=f'{plugin.name}/{rule_name}',
-            report=module.report,
-            replace=getattr(module, 'replace', None),
-            match=getattr(module, 'match', _no_guards),
-            traverse=getattr(module, 'traverse', None),
-            include=getattr(module, 'include', None),
-            exclude=getattr(module, 'exclude', None),
-            filter=getattr(module, 'filter', None),
-            fix=getattr(module, 'fix', None),
-        )
-        for plugin in plugins
-        for rule_name, module in plugin.rules.items()
-    ]
+def _is_on(state):
+    return state not in ('off', False)
+
+
+def _parse(value):
+    if isinstance(value, list):
+        state, *rest = value
+        return _is_on(state), rest[0] if rest else {}
+    return _is_on(value), {}
+
+
+def _settings(rules, plugin_name, rule_name):
+    enabled, options = True, {}
+    for key in (plugin_name, f'{plugin_name}/{rule_name}'):
+        if key in rules:
+            enabled, found = _parse(rules[key])
+            options = {**options, **found}
+    return enabled, options
+
+
+def _rule(plugin, rule_name, module, options):
+    return Rule(
+        name=f'{plugin.name}/{rule_name}',
+        report=module.report,
+        replace=getattr(module, 'replace', None),
+        match=getattr(module, 'match', _no_guards),
+        traverse=getattr(module, 'traverse', None),
+        include=getattr(module, 'include', None),
+        exclude=getattr(module, 'exclude', None),
+        filter=getattr(module, 'filter', None),
+        fix=getattr(module, 'fix', None),
+        options=options,
+    )
+
+
+def load(plugins, rules=None):
+    config = rules or {}
+    loaded = []
+    for plugin in plugins:
+        for rule_name, module in plugin.rules.items():
+            enabled, options = _settings(config, plugin.name, rule_name)
+            if enabled:
+                loaded.append(_rule(plugin, rule_name, module, options))
+    return loaded

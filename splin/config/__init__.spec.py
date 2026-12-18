@@ -184,3 +184,9 @@ def _(t):
 def _(t):
     t.not_ok(is_ignored({'ignore': ['**/fixture/**']}, 'a/b.py'))
     t.end()
+
+
+@test('config: the boundaries plugin is not a default plugin')
+def _(t):
+    t.not_ok('boundaries' in DEFAULT['plugins'])
+    t.end()

@@ -1,0 +1,205 @@
+from splin import splin
+from splin.plugins import boundaries as plugin
+from splin.test import create_test
+
+test = create_test(__file__, plugin)
+
+
+CONFIG = {
+    'package': 'splin',
+    'external': {'libcst': ['babel']},
+    'allowed': {
+        '': set(),
+        'babel': set(),
+        'cli': {''},
+        'compare': set(),
+        'config': set(),
+        'operator': set(),
+        'plugins': set(),
+        'runner': {'babel', 'compare', 'operator'},
+        'types': {'babel'},
+    },
+}
+
+
+def _options(layer):
+    return {**CONFIG, 'layer': layer}
+
+
+@test('boundaries: report: a layer that is not allowed')
+def _(t):
+    t.report_with_options(
+        'forbidden',
+        ['Layer "runner" must not import layer "plugins"'],
+        _options('runner'),
+    )
+    t.end()
+
+
+@test('boundaries: report: a layer that is not allowed, with a message string')
+def _(t):
+    t.report_with_options(
+        'forbidden',
+        'Layer "runner" must not import layer "plugins"',
+        _options('runner'),
+    )
+    t.end()
+
+
+@test('boundaries: no report: layers that are allowed')
+def _(t):
+    t.no_report_with_options('allowed', _options('runner'))
+    t.end()
+
+
+@test('boundaries: no report: the same layer, and its private files')
+def _(t):
+    t.no_report_with_options('same_layer', _options('runner'))
+    t.end()
+
+
+@test('boundaries: report: a private file of an allowed layer')
+def _(t):
+    t.report_with_options(
+        'private',
+        ['Do not import a private file of "compare"'],
+        _options('runner'),
+    )
+    t.end()
+
+
+@test('boundaries: report: a private file of a layer that is not allowed gives both')
+def _(t):
+    t.report_with_options(
+        'forbidden_private',
+        [
+            'Layer "babel" must not import layer "cli"; Do not import a private file of "cli"',
+        ],
+        _options('babel'),
+    )
+    t.end()
+
+
+@test('boundaries: report: a library outside its layer')
+def _(t):
+    t.report_with_options(
+        'external',
+        ['Import "libcst" only inside: babel'] * 3,
+        _options('cli'),
+    )
+    t.end()
+
+
+@test('boundaries: no report: a library inside its layer')
+def _(t):
+    t.no_report_with_options('external', _options('babel'))
+    t.end()
+
+
+@test('boundaries: report: the root is a layer of its own')
+def _(t):
+    t.report_with_options(
+        'root',
+        ['Layer "babel" must not import layer "root"'] * 2,
+        _options('babel'),
+    )
+    t.end()
+
+
+@test('boundaries: no report: the root when the layer is allowed to import it')
+def _(t):
+    t.no_report_with_options('root', _options('cli'))
+    t.end()
+
+
+@test('boundaries: report: an import of everything')
+def _(t):
+    t.report_with_options(
+        'star',
+        ['Layer "runner" must not import layer "plugins"'],
+        _options('runner'),
+    )
+    t.end()
+
+
+@test('boundaries: no report: relative imports')
+def _(t):
+    t.no_report_with_options('relative', _options('babel'))
+    t.end()
+
+
+@test('boundaries: no report: imports of other packages')
+def _(t):
+    t.no_report_with_options('third_party', _options('babel'))
+    t.end()
+
+
+@test('boundaries: report: many names of one statement give one place with all problems')
+def _(t):
+    t.report_with_options(
+        'many',
+        [
+            'Layer "types" must not import layer "runner"; '
+            'Layer "types" must not import layer "config"',
+        ],
+        _options('types'),
+    )
+    t.end()
+
+
+@test('boundaries: report: a layer that is not in the table imports nothing')
+def _(t):
+    t.report_with_options(
+        'allowed',
+        [
+            'Layer "nope" must not import layer "babel"',
+            'Layer "nope" must not import layer "compare"',
+            'Layer "nope" must not import layer "operator"',
+        ],
+        _options('nope'),
+    )
+    t.end()
+
+
+@test('boundaries: report: options replace the table, the package and the libraries')
+def _(t):
+    options = {'package': 'pkg', 'layer': 'a', 'allowed': {'a': ['b']}, 'external': {}}
+    t.report_with_options('custom', ['Layer "a" must not import layer "c"'], options)
+    t.end()
+
+
+@test('boundaries: no report: with no layer in the options')
+def _(t):
+    t.no_report_with_options('forbidden', {})
+    t.end()
+
+
+@test('boundaries: a layer with a missing option is an error that names the option')
+def _(t):
+    found = []
+    for name in ('package', 'allowed', 'external'):
+        options = {key: value for key, value in _options('runner').items() if key != name}
+        try:
+            splin(
+                'from splin.plugins import tapify\n',
+                fix=False,
+                plugins=[plugin],
+                rules={plugin.name: ['on', options]},
+            )
+        except KeyError as error:
+            found.append(error.args[0])
+    expected = ['package', 'allowed', 'external']
+    t.deep_equal(found, expected)
+    t.end()
+
+
+@test('boundaries: with no options at all: no report: forbidden')
+def _(t):
+    t.no_report('forbidden')
+    t.end()
+
+
+@test('boundaries: no transform: a report in fix mode keeps the code')
+def _(t):
+    t.no_transform_with_options('forbidden', _options('runner'))
+    t.end()

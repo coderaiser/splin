@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.4 - 2026-12-18
+
+### Bug Fixes
+
+- d78b682 pyproject: exclude fixture
+
+### Maintenance
+
+- 6e6e87a scripts: release: commit hash
+
 ## 0.4.3 - 2026-12-18
 
 ### Features

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1 - 2026-12-18
+
+### Features
+
+- 769da39 plugins: boundaries: public
+
 ## 0.5.0 - 2026-12-18
 
 ### Features

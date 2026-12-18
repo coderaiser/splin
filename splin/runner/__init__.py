@@ -48,13 +48,13 @@ def _fix_round(code, rules):
     return code
 
 
-def run(source, plugins, *, fix, fix_count):
-    rules = loader.load(plugins)
+def run(source, plugins, *, fix, fix_count, rules=None):
+    loaded = loader.load(plugins, rules)
     code = source
     if fix:
         for _ in range(fix_count):
-            fixed = _fix_round(code, rules)
+            fixed = _fix_round(code, loaded)
             if fixed == code:
                 break
             code = fixed
-    return code, _check(code, rules)
+    return code, _check(code, loaded)

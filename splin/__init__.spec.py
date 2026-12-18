@@ -1,4 +1,5 @@
 import importlib
+from types import SimpleNamespace
 
 from tapify import test
 
@@ -84,4 +85,29 @@ def _(t):
 def _(t):
     root = importlib.import_module('splin')
     t.ok(hasattr(root, 'operator') and hasattr(root, 'template'))
+    t.end()
+
+
+def _word_plugin():
+    def report(options):
+        return options['word']
+
+    rule = SimpleNamespace(report=report, traverse=lambda *, push: {'Name': push})
+    return SimpleNamespace(name='p', rules={'r': rule})
+
+
+@test('splin: rules give options to a rule')
+def _(t):
+    rules = {'p/r': ['on', {'word': 'bad'}]}
+    _, places = splin('a\n', fix=False, plugins=[_word_plugin()], rules=rules)
+    expected = ['bad']
+    t.deep_equal([place.message for place in places], expected)
+    t.end()
+
+
+@test('splin: rules turn a rule off')
+def _(t):
+    _, places = splin('a\n', fix=False, plugins=[_word_plugin()], rules={'p/r': 'off'})
+    expected = []
+    t.deep_equal(places, expected)
     t.end()

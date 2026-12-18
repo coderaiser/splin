@@ -26,12 +26,23 @@ code, places = splin(source, plugins=[tapify])
 
 - `fix` is on by default. Pass `fix=False` for check mode, where `code` is the input source.
 - `fix_count` is the count of fix rounds. The default is 4.
+- `rules` turns a rule on or off and gives it options, as in putout. A key is a plugin name or `plugin/rule`. A value is `'on'`, `'off'`, `True`, `False` or `['on', {options}]`. The config of a rule wins over the config of its plugin, and their options merge.
 - A place is `Place(rule, message, position)`. `position` has `line` and `column`.
 
 Type helpers live in `splin.types`. The root does not export them:
 
 ```py
 from splin.types import is_call, is_name
+```
+
+Rules take options:
+
+```py
+from splin import splin
+from splin.plugins import boundaries
+
+rules = {"boundaries": ["on", {"layer": "cli"}]}
+code, places = splin(source, fix=False, plugins=[boundaries], rules=rules)
 ```
 
 ## CLI
@@ -112,6 +123,10 @@ Environment:
 - 🌱[tapify](https://github.com/coderaiser/splin/tree/master/splin/plugins/tapify#readme)
 - 🌱[splin](https://github.com/coderaiser/splin/tree/master/splin/plugins/splin#readme)
 - 🌱[remove_useless_comments](https://github.com/coderaiser/splin/tree/master/splin/plugins/remove_useless_comments#readme)
+
+Not default. Import it and pass it to `splin(source, plugins=[...])`:
+
+- 🌱[boundaries](https://github.com/coderaiser/splin/tree/master/splin/plugins/boundaries#readme)
 
 ## Formatters
 
@@ -235,9 +250,34 @@ def _(t):
 
 Operators: `report`, `no_report`, `transform`, `no_transform`. A fixture pair is `fixture/<name>.py` and `fixture/<name>-fix.py`. `UPDATE=1` writes the `-fix` files again.
 
+Operators for options, as in `@putout/test`: `report_with_options(name, message, options)`, `no_report_with_options(name, options)`, `transform_with_options(name, options)`, `no_transform_with_options(name, options)`. `options` is what the rule gets in `options`. The helper sets it with `{plugin.name: ["on", options]}`, so every rule of the plugin gets it.
+
+### Options
+
+`traverse`, `report` and `fix` get `options` when they name it as a parameter. `report` can also name `path`:
+
+```py
+def report(path, options):
+    return options["message"]
+
+
+def traverse(*, push, options):
+    def visit(path):
+        if path.node.func.value == options["name"]:
+            push(path)
+
+    return {"Call": visit}
+
+
+def fix(path, options):
+    path.node.func.value = options["rename"]
+```
+
+A rule that names no `options` works as before. A rule with no `fix` reports in fix mode and keeps the code.
+
 ## Rules for the code of splin
 
-- Only `splin.babel` imports `libcst`. The spec `boundaries.spec.py` and the ruff rule `TID251` enforce this.
+- Only `splin.babel` imports `libcst`. The spec `boundaries.spec.py` runs the [boundaries](splin/plugins/boundaries#readme) plugin over the source with the table of layers of splin, and the ruff rule `TID251` enforces this too.
 - The source has no comments. The spec `no_comments.spec.py` enforces this.
 - Every export of `babel` and `types` has a user. The spec `used.spec.py` enforces this.
 - Coverage is 100% for lines and branches.

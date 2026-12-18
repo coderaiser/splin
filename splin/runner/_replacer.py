@@ -1,5 +1,6 @@
 from splin import babel, compare, operator
 from splin.runner._place import Place, Position
+from splin.runner._traverser import message_of
 
 
 def _apply(replacement, variables, path):
@@ -23,7 +24,7 @@ def replacer_visitors(rule, places, fix):
             guard = guards.get(template)
             if guard and not guard(variables, path):
                 return
-            places.append(Place(rule.name, rule.report(), Position(**path.position)))
+            places.append(Place(rule.name, message_of(rule, path), Position(**path.position)))
             if fix:
                 _apply(replacement, variables, path)
 

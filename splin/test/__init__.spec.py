@@ -129,3 +129,100 @@ def _(t):
     extended = create_test(__file__, _rule())
     t.ok(isinstance(extended, type(tapify.test)))
     t.end()
+
+
+def _options_rule():
+    rule = ModuleType('splin.plugins.demo.rename_f')
+
+    def traverse(*, push, options):
+        def visit(path):
+            if path.node.func.value == options['target']:
+                push(path)
+
+        return {'Call': visit}
+
+    def fix(path, options):
+        path.node.func.value = options['name']
+
+    vars(rule).update(report=lambda options: options['word'], traverse=traverse, fix=fix)
+    return rule
+
+
+def _options_operator(directory, name):
+    return _operators(directory, _plugin_of(_options_rule()))[name](OPS)
+
+
+HIT = {'target': 'f', 'word': 'bad', 'name': 'h'}
+MISS = {'target': 'g', 'word': 'bad', 'name': 'h'}
+
+
+@test('test_module: report_with_options gives the messages of a rule with options')
+def _(t):
+    result = _options_operator(_fixture('f(1)\n'), 'report_with_options')('a', ['bad'], HIT)
+    expected = (['bad'], ['bad'])
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('test_module: report_with_options with a string checks only the first message')
+def _(t):
+    result = _options_operator(_fixture('f(1)\nf(2)\n'), 'report_with_options')('a', 'bad', HIT)
+    expected = ('bad', 'bad')
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('test_module: report_with_options gives no message when the options skip the code')
+def _(t):
+    result = _options_operator(_fixture('f(1)\n'), 'report_with_options')('a', [], MISS)
+    expected = ([], [])
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('test_module: no_report_with_options expects no message')
+def _(t):
+    result = _options_operator(_fixture('f(1)\n'), 'no_report_with_options')('a', MISS)
+    expected = ([], [])
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('test_module: transform_with_options gives the fixed code and the fixture')
+def _(t):
+    directory = _fixture('f(1)\n', 'h(1)\n')
+    result = _options_operator(directory, 'transform_with_options')('a', HIT)
+    expected = ('h(1)\n', 'h(1)\n')
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('test_module: transform_with_options writes the fixture when UPDATE is 1')
+def _(t):
+    directory = _fixture('f(1)\n', 'old\n')
+    os.environ['UPDATE'] = '1'
+    try:
+        _options_operator(directory, 'transform_with_options')('a', HIT)
+    finally:
+        os.environ.pop('UPDATE')
+    result = (directory / 'fixture' / 'a-fix.py').read_text()
+    t.equal(result, 'h(1)\n')
+    t.end()
+
+
+@test('test_module: no_transform_with_options expects the same code')
+def _(t):
+    result = _options_operator(_fixture('f(1)\n'), 'no_transform_with_options')('a', MISS)
+    expected = ('f(1)\n', 'f(1)\n')
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('test_module: a plugin with many rules gets the options of its name for every rule')
+def _(t):
+    plugin = SimpleNamespace(name='many', rules={'one': _options_rule(), 'two': _options_rule()})
+    ops = _operators(_fixture('f(1)\n'), plugin)
+    result = ops['report_with_options'](OPS)('a', ['bad', 'bad'], HIT)
+    expected = (['bad', 'bad'], ['bad', 'bad'])
+    t.deep_equal(result, expected)
+    t.end()

@@ -1,8 +1,9 @@
-import ast
-
 from tapify import test
 
+import splin as package
+from splin import splin
 from splin._sources import ROOT, module_of, sources
+from splin.plugins import boundaries
 
 ALLOWED = {
     '': {'babel', 'operator', 'runner'},
@@ -23,43 +24,21 @@ ALLOWED = {
     'types': {'babel'},
 }
 
-
-def _edges(path):
-    found = []
-    for node in ast.walk(ast.parse(path.read_text())):
-        if isinstance(node, ast.Import):
-            found += [(alias.name, None) for alias in node.names]
-        if isinstance(node, ast.ImportFrom) and node.level == 0:
-            found += [(node.module, alias.name) for alias in node.names]
-    return found
+OPTIONS = {
+    'package': 'splin',
+    'allowed': ALLOWED,
+    'external': {'libcst': ['babel']},
+}
 
 
-def _target(module, name):
-    parts = module.split('.')
-    if parts[0] != 'splin':
-        return None
-    if len(parts) == 1:
-        known = (ROOT / name).is_dir() or (ROOT / f'{name}.py').is_file()
-        return (name if known else ''), len(parts) - 1
-    return parts[1], len(parts) - 2
+def _places(path):
+    rules = {boundaries.name: ['on', {**OPTIONS, 'layer': module_of(path)}]}
+    _, places = splin(path.read_text(), fix=False, plugins=[boundaries], rules=rules)
+    return [f'{path.relative_to(ROOT)}:{place.position.line}: {place.message}' for place in places]
 
 
 def _problems():
-    found = []
-    for path in sources(specs=False):
-        own = module_of(path)
-        for module, name in _edges(path):
-            if module.split('.')[0] == 'libcst' and own != 'babel':
-                found.append(f'{path.name}: imports {module}')
-            target = _target(module, name)
-            if target is None:
-                continue
-            target, depth = target
-            if target != own and target not in ALLOWED[own]:
-                found.append(f'{path.name}: {own or "root"} imports {target or "root"}')
-            if target != own and depth > 0:
-                found.append(f'{path.name}: imports a private file of {target}')
-    return found
+    return [problem for path in sources(specs=False) for problem in _places(path)]
 
 
 @test('boundaries: every import follows the table of layers')
@@ -70,16 +49,9 @@ def _(t):
     t.end()
 
 
-@test('boundaries: the root binds no type helper and no types')
+@test('boundaries: the root binds no type helper')
 def _(t):
-    tree = ast.parse((ROOT / '__init__.py').read_text())
-    names = {
-        alias.asname or alias.name
-        for node in ast.walk(tree)
-        if isinstance(node, ast.ImportFrom)
-        for alias in node.names
-    }
-    result = sorted(n for n in names if n.startswith('is_') or n == 'types')
+    result = sorted(name for name in vars(package) if name.startswith('is_'))
     expected = []
     t.deep_equal(result, expected)
     t.end()

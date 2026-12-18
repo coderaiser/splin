@@ -1,6 +1,7 @@
 from splin import template
 from splin.plugins.tapify._statements import (
     ends_with_callback,
+    has_t_end_inside_with,
     is_awaited_t_call,
     is_t_end,
     is_t_end_assign,
@@ -27,6 +28,7 @@ def _is_missing(variables, _path):
         or is_t_end_assign(last)
         or is_awaited_t_call(last)
         or ends_with_callback(last)
+        or has_t_end_inside_with(last)
     )
 
 

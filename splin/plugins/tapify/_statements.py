@@ -1,5 +1,5 @@
 from splin.operator import compare
-from splin.types import is_call, is_expr, is_lambda, is_simple_statement_line
+from splin.types import is_call, is_expr, is_lambda, is_simple_statement_line, is_with
 
 
 def expression_of(statement):
@@ -36,4 +36,10 @@ def ends_with_callback(statement):
         and is_call(expression)
         and bool(expression.args)
         and is_lambda(expression.args[-1].value)
+    )
+
+
+def has_t_end_inside_with(statement):
+    return is_with(statement) and any(
+        is_t_end(child) or has_t_end_inside_with(child) for child in statement.body.body
     )

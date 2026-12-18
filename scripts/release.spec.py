@@ -51,7 +51,7 @@ def _release(kind, outputs, old_changelog=None):
 
 PATCH = {
     'git describe --tags --abbrev=0': 'v0.1.0\n',
-    'git log v0.1.0..HEAD --format=%s': 'fix: parser: empty input\n',
+    'git log v0.1.0..HEAD --format=%h %s': 'ff774bd86 fix: parser: empty input\n',
 }
 
 
@@ -126,28 +126,36 @@ def _(t):
 
 @test('release: render_changelog: groups by type')
 def _(t):
-    subjects = [
-        'chore: release: v0.1.0',
-        'fix: parser: handle empty input',
-        'feature: api: add user authentication',
-        'chore: deps: update dependencies',
-        'unknown subject',
+    commits = [
+        ('1111111', 'chore: release: v0.1.0'),
+        ('2222222', 'fix: parser: handle empty input'),
+        ('3333333', 'feature: api: add user authentication'),
+        ('4444444', 'chore: deps: update dependencies'),
+        ('5555555', 'unknown subject'),
     ]
     expected = (
         '## 0.2.0 - 2026-12-16\n\n'
-        '### Features\n\n- api: add user authentication\n\n'
-        '### Bug Fixes\n\n- parser: handle empty input\n\n'
-        '### Maintenance\n\n- deps: update dependencies\n'
+        '### Features\n\n- 3333333 api: add user authentication\n\n'
+        '### Bug Fixes\n\n- 2222222 parser: handle empty input\n\n'
+        '### Maintenance\n\n- 4444444 deps: update dependencies\n'
     )
-    result = release.render_changelog('0.2.0', '2026-12-16', subjects)
+    result = release.render_changelog('0.2.0', '2026-12-16', commits)
     t.equal(result, expected)
     t.end()
 
 
 @test('release: render_changelog: no scope')
 def _(t):
-    result = release.render_changelog('0.1.1', '2026-12-16', ['fix: parse_args'])
-    t.match(result, '- parse_args')
+    result = release.render_changelog('0.1.1', '2026-12-16', [('ff774bd86', 'fix: parse_args')])
+    t.match(result, '- ff774bd86 parse_args')
+    t.end()
+
+
+@test('release: render_changelog: includes the commit hash')
+def _(t):
+    commits = [('ff774bd86', 'fix: putout: help: dump -> stream')]
+    result = release.render_changelog('0.1.1', '2026-12-16', commits)
+    t.match(result, '- ff774bd86 putout: help: dump -> stream')
     t.end()
 
 
@@ -267,21 +275,36 @@ def _(t):
     t.end()
 
 
+@test('release: run: patch writes the commit hash to the changelog')
+def _(t):
+    t.match(_release('patch', PATCH)['changelog'], '- ff774bd86 parser: empty input')
+    t.end()
+
+
 @test('release: run: patch runs commands in order')
 def _(t):
     expected = [
         ['git', 'status', '--porcelain'],
         ['git', 'describe', '--tags', '--abbrev=0'],
-        ['git', 'log', 'v0.1.0..HEAD', '--format=%s'],
+        ['git', 'log', 'v0.1.0..HEAD', '--format=%h %s'],
         ['uv', 'lock'],
         ['uv', 'build'],
         ['git', 'add', '-A'],
         ['git', 'commit', '-m', 'chore: release: v0.1.1'],
+        ['git', 'pull', '--rebase'],
+        ['git', 'push'],
         ['git', 'tag', 'v0.1.1'],
         ['git', 'push'],
         ['git', 'push', 'origin', 'v0.1.1'],
     ]
     t.deep_equal(_release('patch', PATCH)['calls'], expected)
+    t.end()
+
+
+@test('release: run: pulls and pushes before tagging, not after')
+def _(t):
+    calls = _release('patch', PATCH)['calls']
+    t.ok(calls.index(['git', 'pull', '--rebase']) < calls.index(['git', 'tag', 'v0.1.1']))
     t.end()
 
 
@@ -299,7 +322,7 @@ def _no_tag_release():
         (root / 'pyproject.toml').write_text('version = "0.1.0"\n')
         (root / 'splin/__init__.py').write_text('__version__ = "0.1.0"\n')
         (root / 'CHANGELOG.md').write_text('# Changelog\n\n## 0.1.0 - 2026-12-01\n')
-        runner = NoTag({'git log --format=%s': 'feature: api: add\n'})
+        runner = NoTag({'git log --format=%h %s': 'abc1234 feature: api: add\n'})
         version = release.run_release('minor', runner=runner, root=root, today='2026-12-16')
 
         return version, runner.calls, (root / 'CHANGELOG.md').read_text()
@@ -313,7 +336,7 @@ def _(t):
 
 @test('release: run: first release reads the whole history')
 def _(t):
-    t.ok(['git', 'log', '--format=%s'] in _no_tag_release()[1])
+    t.ok(['git', 'log', '--format=%h %s'] in _no_tag_release()[1])
     t.end()
 
 

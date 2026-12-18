@@ -43,10 +43,11 @@ splin = "splin.__main__:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["splin"]
-exclude = ["**/*.spec.py"]
+exclude = ["**/*.spec.py", "**/fixture/**"]
 
 [tool.hatch.build.targets.sdist]
 include = ["splin", "README.md", "LICENSE"]
+exclude = ["**/fixture/**"]
 
 [tool.ruff]
 line-length = 100

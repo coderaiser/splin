@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.3 - 2026-12-18
+
+### Features
+
+- splin: plugins: tapify: remove-useless-t-end: nested-with
+
 ## 0.4.2 - 2026-12-18
 
 ### Bug Fixes

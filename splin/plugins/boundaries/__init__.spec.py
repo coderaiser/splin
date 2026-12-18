@@ -8,6 +8,7 @@ test = create_test(__file__, plugin)
 CONFIG = {
     'package': 'splin',
     'external': {'libcst': ['babel']},
+    'public': {},
     'allowed': {
         '': set(),
         'babel': set(),
@@ -65,6 +66,27 @@ def _(t):
         ['Do not import a private file of "compare"'],
         _options('runner'),
     )
+    t.end()
+
+
+@test('boundaries: no report: a file that the layer lists as public')
+def _(t):
+    options = {**_options('runner'), 'public': {'compare': ['_table']}}
+    t.no_report_with_options('private', options)
+    t.end()
+
+
+@test('boundaries: report: a file that the layer does not list as public')
+def _(t):
+    options = {**_options('runner'), 'public': {'compare': ['other']}}
+    t.report_with_options('private', ['Do not import a private file of "compare"'], options)
+    t.end()
+
+
+@test('boundaries: report: a public file of another layer does not count')
+def _(t):
+    options = {**_options('runner'), 'public': {'babel': ['_table']}}
+    t.report_with_options('private', ['Do not import a private file of "compare"'], options)
     t.end()
 
 
@@ -163,7 +185,13 @@ def _(t):
 
 @test('boundaries: report: options replace the table, the package and the libraries')
 def _(t):
-    options = {'package': 'pkg', 'layer': 'a', 'allowed': {'a': ['b']}, 'external': {}}
+    options = {
+        'package': 'pkg',
+        'layer': 'a',
+        'allowed': {'a': ['b']},
+        'external': {},
+        'public': {},
+    }
     t.report_with_options('custom', ['Layer "a" must not import layer "c"'], options)
     t.end()
 
@@ -177,12 +205,11 @@ def _(t):
 @test('boundaries: a layer with a missing option is an error that names the option')
 def _(t):
     found = []
-    for name in ('package', 'allowed', 'external'):
+    for name in ('package', 'allowed', 'external', 'public'):
         options = {key: value for key, value in _options('runner').items() if key != name}
         try:
             splin(
                 'from splin.plugins import tapify\n',
-                fix=False,
                 plugins=[plugin],
                 rules={plugin.name: ['on', options]},
             )

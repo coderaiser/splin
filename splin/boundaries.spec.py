@@ -33,7 +33,7 @@ OPTIONS = {
 
 def _places(path):
     rules = {boundaries.name: ['on', {**OPTIONS, 'layer': module_of(path)}]}
-    _, places = splin(path.read_text(), fix=False, plugins=[boundaries], rules=rules)
+    _, places = splin(path.read_text(), plugins=[boundaries], rules=rules)
     return [f'{path.relative_to(ROOT)}:{place.position.line}: {place.message}' for place in places]
 
 

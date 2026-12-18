@@ -134,6 +134,7 @@ dev = [
 "fix:lint:format" = "ruff format ."
 "release:check" = ["lint", "coverage", "types"]
 "release:run" = "python scripts/release.py"
+"fresh" = ["lint", "coverage"]
 
 [tool.poe.tasks.test]
 help = "Run all specs once"

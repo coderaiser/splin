@@ -9,6 +9,7 @@ Rules for the code of splin.
 - ✅ [add-path-arg-to-match](#add-path-arg-to-match)
 - ✅ [add-path-arg-to-visitors](#add-path-arg-to-visitors)
 - ✅ [add-push-arg](#add-push-arg)
+- ✅ [add-traverse-args](#add-traverse-args)
 - ✅ [apply-fixture-name-to-message](#apply-fixture-name-to-message)
 - ✅ [apply-remove](#apply-remove)
 - ✅ [check-match](#check-match)
@@ -35,7 +36,7 @@ Rules for the code of splin.
 - [x] add-push-arg
 - 🪨 add-test-args
 - 🪨 add-track-file
-- [ ] add-traverse-args
+- [x] add-traverse-args
 - 🪨 apply-async-formatter
 - 🪨 apply-create-nested-directory
 - 🪨 apply-create-test
@@ -360,4 +361,28 @@ def traverse():
 ```py
 def traverse(*, push):
     return {'Call': lambda path: push(path)}
+```
+
+## add-traverse-args
+
+> Add `push`, `store`, `list_store`, `path_store` or `options` to `traverse()` when it uses one of them without declaring it
+
+### ❌ Incorrect
+
+```py
+def traverse():
+    def visit(path):
+        push(path)
+
+    return {'Call': visit}
+```
+
+### ✅ Correct
+
+```py
+def traverse(*, push):
+    def visit(path):
+        push(path)
+
+    return {'Call': visit}
 ```

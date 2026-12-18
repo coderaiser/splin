@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2 - 2026-12-18
+
+### Bug Fixes
+
+- splin: plugins: tapify: add-t-end: report
+
 ## 0.4.1 - 2026-12-18
 
 ### Features

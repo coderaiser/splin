@@ -7,6 +7,7 @@ Rules for the code of splin.
 - ✅ [add-path-arg-to-filter](#add-path-arg-to-filter)
 - ✅ [add-path-arg-to-fix](#add-path-arg-to-fix)
 - ✅ [add-path-arg-to-match](#add-path-arg-to-match)
+- ✅ [add-path-arg-to-visitors](#add-path-arg-to-visitors)
 - ✅ [add-push-arg](#add-push-arg)
 - ✅ [check-match](#check-match)
 - ✅ [convert-match-to-function](#convert-match-to-function)
@@ -27,7 +28,7 @@ Rules for the code of splin.
 - [x] add-path-arg-to-filter
 - [x] add-path-arg-to-fix
 - [x] add-path-arg-to-match
-- [ ] add-path-arg-to-visitors
+- [x] add-path-arg-to-visitors
 - [ ] add-places-to-compare-places
 - [x] add-push-arg
 - [ ] add-test-args
@@ -255,6 +256,24 @@ def match():
 ```py
 def match():
     return {'t.end()': lambda variables, path: True}
+```
+
+## add-path-arg-to-visitors
+
+> Add the `path` argument to the visitors of `traverse()` when they use `path`: the runner calls them with the path of the node
+
+### ❌ Incorrect
+
+```py
+def traverse(*, push):
+    return {'Call': lambda: print(path)}
+```
+
+### ✅ Correct
+
+```py
+def traverse(*, push):
+    return {'Call': lambda path: print(path)}
 ```
 
 ## check-match

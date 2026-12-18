@@ -6,7 +6,7 @@
 
 - plugins: splin: add-traverse-args: add
 - plugins: splin: apply-remove: add
-- plugins: apply-fixture-name-to-mesage
+- plugins: apply-fixture-name-to-message
 - plugins: add-path-arg-to-visitors
 
 ## 0.3.3 - 2026-12-17

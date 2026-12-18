@@ -6,7 +6,7 @@ test = create_test(__file__, rule)
 
 @test('tapify/add-t-end: report: add_t_end')
 def _(t):
-    t.report('add_t_end', "'t.end()' is missing at the end of the test")
+    t.report('add_t_end', "Add missing 't.end()' at the end of the test")
     t.end()
 
 
@@ -36,7 +36,7 @@ def _(t):
 
 @test('tapify/add-t-end: report: async_test')
 def _(t):
-    t.report('async_test', "'t.end()' is missing at the end of the test")
+    t.report('async_test', "Add missing 't.end()' at the end of the test")
     t.end()
 
 

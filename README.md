@@ -41,7 +41,8 @@ Rules take options:
 from splin import splin
 from splin.plugins import boundaries
 
-rules = {"boundaries": ["on", {"layer": "cli"}]}
+options = {"package": "splin", "layer": "cli", "allowed": {"cli": {""}}, "external": {}, "public": {}}
+rules = {"boundaries": ["on", options]}
 code, places = splin(source, fix=False, plugins=[boundaries], rules=rules)
 ```
 

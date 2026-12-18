@@ -23,8 +23,9 @@ def _target(module, name, settings):
     if parts[0] != settings['package']:
         return None
     if len(parts) == 1:
-        return (name if name in settings['allowed'] else ''), 0
-    return parts[1], len(parts) - 2
+        return (name if name in settings['allowed'] else ''), None
+    layer, *files = parts[1:]
+    return layer, (files[0] if files else None)
 
 
 def _label(layer):
@@ -41,10 +42,11 @@ def _problems_of(module, name, settings):
     target = _target(module, name, settings)
     if target is None:
         return found
-    target, depth = target
+    target, file = target
+    public = settings.get('public', {}).get(target, ())
     if target != layer and target not in settings['allowed'].get(layer, ()):
         found.append(f'Layer "{_label(layer)}" must not import layer "{_label(target)}"')
-    if target != layer and depth > 0:
+    if target != layer and file is not None and file not in public:
         found.append(f'Do not import a private file of "{_label(target)}"')
     return found
 

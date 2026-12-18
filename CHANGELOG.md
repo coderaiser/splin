@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 - 2026-12-18
+
+### Features
+
+- plugins: splin: add-traverse-args: add
+- plugins: splin: apply-remove: add
+- plugins: apply-fixture-name-to-mesage
+- plugins: add-path-arg-to-visitors
+
 ## 0.3.3 - 2026-12-17
 
 ### Features

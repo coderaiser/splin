@@ -116,3 +116,9 @@ def _(t):
 def _(t):
     t.transform('add_args')
     t.end()
+
+
+@test('tapify: transform: move_t_end_inside_with')
+def _(t):
+    t.transform('move_t_end_inside_with')
+    t.end()

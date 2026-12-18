@@ -27,6 +27,7 @@ __all__ = [
     'is_simple_string',
     'is_trailing_whitespace',
     'is_tuple',
+    'is_with',
     'keys',
     'parse',
     'parse_expression',
@@ -139,3 +140,4 @@ is_simple_statement_line = _predicate('SimpleStatementLine')
 is_simple_string = _predicate('SimpleString')
 is_trailing_whitespace = _predicate('TrailingWhitespace')
 is_tuple = _predicate('Tuple')
+is_with = _predicate('With')

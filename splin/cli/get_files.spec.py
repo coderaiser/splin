@@ -37,7 +37,7 @@ def _(t):
         result = _names(['pkg'])
         expected = ['pkg/a.py']
         t.deep_equal(result, expected)
-    t.end()
+        t.end()
 
 
 @test('get_files: a file gives itself')
@@ -46,7 +46,7 @@ def _(t):
         result = _names(['b.txt'])
         expected = ['b.txt']
         t.deep_equal(result, expected)
-    t.end()
+        t.end()
 
 
 @test('get_files: a glob gives the matches')
@@ -55,7 +55,7 @@ def _(t):
         result = _names(['*.py'])
         expected = ['b.py']
         t.deep_equal(result, expected)
-    t.end()
+        t.end()
 
 
 @test('get_files: a path is not repeated')
@@ -64,7 +64,7 @@ def _(t):
         result = _names(['b.py', '*.py'])
         expected = ['b.py']
         t.deep_equal(result, expected)
-    t.end()
+        t.end()
 
 
 @test('get_files: no match raises NoFilesError')
@@ -84,4 +84,4 @@ def _(t):
         result = _names(['.'])
         expected = ['b.py', 'pkg/a.py']
         t.deep_equal(result, expected)
-    t.end()
+        t.end()

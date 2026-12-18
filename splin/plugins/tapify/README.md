@@ -16,6 +16,7 @@ Rules for tapify test files.
 - ✅ [convert-ok-to-not-ok](#convert-ok-to-not-ok)
 - ✅ [convert-ok-to-pass](#convert-ok-to-pass)
 - ✅ [extract-result-from-assertion](#extract-result-from-assertion)
+- ✅ [move-t-end-inside-with](#move-t-end-inside-with)
 - ✅ [remove-default-messages](#remove-default-messages)
 - ✅ [remove-only](#remove-only)
 - ✅ [remove-skip](#remove-skip)
@@ -269,6 +270,29 @@ def f(t):
     expected = [1, 2]
     t.deep_equal(a, expected)
     t.end()
+```
+
+## move-t-end-inside-with
+> Move 't.end()' inside the 'with' block
+
+### ❌ Incorrect
+
+```py
+@test('a: b')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        t.ok(name)
+    t.end()
+```
+
+### ✅ Correct
+
+```py
+@test('a: b')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        t.ok(name)
+        t.end()
 ```
 
 ## remove-default-messages

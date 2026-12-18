@@ -80,3 +80,27 @@ def _(t):
 def _(t):
     t.no_report('exists')
     t.end()
+
+
+@test('tapify/add-t-end: no report: inside_with')
+def _(t):
+    t.no_report('inside_with')
+    t.end()
+
+
+@test('tapify/add-t-end: no transform: inside_with')
+def _(t):
+    t.no_transform('inside_with')
+    t.end()
+
+
+@test('tapify/add-t-end: no report: inside_nested_with')
+def _(t):
+    t.no_report('inside_nested_with')
+    t.end()
+
+
+@test('tapify/add-t-end: no transform: inside_nested_with')
+def _(t):
+    t.no_transform('inside_nested_with')
+    t.end()

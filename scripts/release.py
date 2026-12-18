@@ -55,15 +55,16 @@ def parse_commit(subject):
     return commit_type, scope, message
 
 
-def render_changelog(version, date, subjects):
+def render_changelog(version, date, commits):
+    """commits: iterable of (commit_hash, subject) pairs."""
     lines = [f'## {version} - {date}', '']
-    commits = [parse_commit(subject) for subject in subjects]
-    commits = [commit for commit in commits if commit]
+    parsed = [(commit_hash, parse_commit(subject)) for commit_hash, subject in commits]
+    parsed = [(commit_hash, commit) for commit_hash, commit in parsed if commit]
 
     for commit_type, title in SECTIONS:
         items = [
-            f'- {scope}: {message}' if scope else f'- {message}'
-            for kind, scope, message in commits
+            f'- {commit_hash} {scope}: {message}' if scope else f'- {commit_hash} {message}'
+            for commit_hash, (kind, scope, message) in parsed
             if kind == commit_type and scope != 'release'
         ]
 
@@ -124,11 +125,12 @@ def run_release(kind, *, runner=shell, root=Path(), today=''):
 
     try:
         tag = runner(['git', 'describe', '--tags', '--abbrev=0']).strip()
-        log = ['git', 'log', f'{tag}..HEAD', '--format=%s']
+        log = ['git', 'log', f'{tag}..HEAD', '--format=%h %s']
     except (RuntimeError, subprocess.CalledProcessError):
-        log = ['git', 'log', '--format=%s']
+        log = ['git', 'log', '--format=%h %s']
 
-    subjects = [line for line in runner(log).splitlines() if line]
+    lines = [line for line in runner(log).splitlines() if line]
+    commits = [line.split(' ', 1) for line in lines]
     main_file = root / 'pyproject.toml'
     version = bump(read_version(main_file.read_text()), kind)
 
@@ -137,13 +139,15 @@ def run_release(kind, *, runner=shell, root=Path(), today=''):
 
     changelog = root / 'CHANGELOG.md'
     old = changelog.read_text() if changelog.exists() else ''
-    section = render_changelog(version, today, subjects)
+    section = render_changelog(version, today, commits)
     changelog.write_text(add_to_changelog(old, section))
 
     runner(['uv', 'lock'])
     runner(['uv', 'build'])
     runner(['git', 'add', '-A'])
     runner(['git', 'commit', '-m', f'chore: release: v{version}'])
+    runner(['git', 'pull', '--rebase'])
+    runner(['git', 'push'])
     runner(['git', 'tag', f'v{version}'])
     runner(['git', 'push'])
     runner(['git', 'push', 'origin', f'v{version}'])

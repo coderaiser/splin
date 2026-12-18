@@ -105,9 +105,9 @@ Rules for the code of splin.
 - [ ] declare-template-variables
 - [x] includer
 - 🪨 move-require-on-top-level
-- [ ] remove-empty-array-from-process
 - [ ] remove-empty-object-from-transform
 - [ ] remove-message-from-no-report-after-transform
+- 🪨 remove-empty-array-from-process
 - [ ] remove-unused-get-properties-argument
 - [ ] remove-useless-match
 - [ ] remove-useless-method-call-declaration

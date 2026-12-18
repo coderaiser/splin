@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 - 2026-12-18
+
+### Features
+
+- bc25e81 splin: plugins: boundaries
+
 ## 0.4.4 - 2026-12-18
 
 ### Bug Fixes

@@ -1,2 +1,6 @@
 [rules]
 "splin" = "on"
+
+[match]
+"splin/operator/__init__.py" = { "splin/apply-remove" = "off" }
+"splin/babel/__init__.spec.py" = { "splin/apply-remove" = "off" }

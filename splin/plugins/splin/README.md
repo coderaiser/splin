@@ -10,6 +10,7 @@ Rules for the code of splin.
 - ✅ [add-path-arg-to-visitors](#add-path-arg-to-visitors)
 - ✅ [add-push-arg](#add-push-arg)
 - ✅ [apply-fixture-name-to-message](#apply-fixture-name-to-message)
+- ✅ [apply-remove](#apply-remove)
 - ✅ [check-match](#check-match)
 - ✅ [convert-match-to-function](#convert-match-to-function)
 - ✅ [convert-replace-to-function](#convert-replace-to-function)
@@ -47,18 +48,18 @@ Rules for the code of splin.
 - 🪨 apply-exports-to-match-files
 - 🪨 apply-exports-to-rename-files
 - [x] apply-fixture-name-to-message
-- [ ] apply-for-of-to-track-file
-- [ ] apply-get-binding
-- [ ] apply-insert-after
-- [ ] apply-insert-before
-- [ ] apply-lowercase-to-node-builders
-- [ ] apply-name-to-is-identifier
+- 🪨 apply-for-of-to-track-file
+- 🪨 apply-get-binding
+- 🪨 apply-insert-after
+- 🪨 apply-insert-before
+- 🪨 apply-lowercase-to-node-builders
+- 🪨 apply-name-to-is-identifier
 - 🪨 apply-namespace-specifier
-- [ ] apply-parens
-- [ ] apply-processors-destructuring
-- [ ] apply-remove
-- [ ] apply-rename
-- [ ] apply-report
+- 🪨 apply-parens
+- 🪨 apply-processors-destructuring
+- [x] apply-remove
+- 🪨 apply-rename
+- 🪨 apply-report
 - 🪨 apply-short-processors
 - 🪨 apply-string-to-property-key
 - [ ] apply-transform-with-options
@@ -297,6 +298,24 @@ def _(t):
 def _(t):
     t.no_report('array')
     t.end()
+```
+
+## apply-remove
+
+> Use `remove(path)` instead of `path.remove()`: the function from `splin.operator` works in the same way for all plugins
+
+### ❌ Incorrect
+
+```py
+def fix(path):
+    path.remove()
+```
+
+### ✅ Correct
+
+```py
+def fix(path):
+    remove(path)
 ```
 
 ## check-match

@@ -33,6 +33,7 @@ __all__ = [
     'parse_expression',
     'parse_statement',
     'simple_whitespace',
+    'table_of',
     'template',
     'traverse',
     'type_of',
@@ -75,6 +76,10 @@ def parse_statement(source):
 
 def is_node(value):
     return isinstance(value, Draft)
+
+
+def table_of(node):
+    return node._table
 
 
 def type_of(node):

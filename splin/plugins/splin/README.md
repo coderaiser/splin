@@ -16,6 +16,7 @@ Rules for the code of splin.
 - ✅ [convert-match-to-function](#convert-match-to-function)
 - ✅ [convert-replace-to-function](#convert-replace-to-function)
 - ✅ [convert-report-to-function](#convert-report-to-function)
+- ✅ [declare](#declare)
 - ✅ [includer](#includer)
 - ✅ [shorten-path-get](#shorten-path-get)
 
@@ -100,7 +101,7 @@ Rules for the code of splin.
 - [ ] convert-traverse-to-super-traverse
 - 🪨 convert-url-to-dirname
 - [ ] create-test
-- [ ] declare
+- [x] declare
 - [ ] declare-path-variable
 - [ ] declare-template-variables
 - [x] includer
@@ -189,6 +190,25 @@ include = ['FunctionDef']
 ```py
 def include():
     return ['FunctionDef']
+```
+
+## declare
+
+> Declare a name the code references but never defines: insert the import for it
+
+### ❌ Incorrect
+
+```py
+def match():
+    return {'x': lambda path: compare(path.node, 'y')}
+```
+
+### ✅ Correct
+
+```py
+from splin.operator import compare
+def match():
+    return {'x': lambda path: compare(path.node, 'y')}
 ```
 
 ## shorten-path-get

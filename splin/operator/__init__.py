@@ -1,3 +1,6 @@
+from types import SimpleNamespace
+from weakref import WeakKeyDictionary
+
 from splin import babel
 from splin.compare import compare, get_template_values, root_name
 
@@ -5,6 +8,7 @@ __all__ = [
     'add_args',
     'bind',
     'compare',
+    'declare',
     'get_template_values',
     'remove',
     'replace_with',
@@ -105,3 +109,58 @@ def uses_unbound(path, name):
     roles = []
     traverse(path, {'Name': lambda found: roles.append(_role(found, name))})
     return 'read' in roles and 'bind' not in roles
+
+
+def _root(path):
+    found = path
+    while babel.type_of(found.node) != 'Module':
+        found = found.parent
+    return found
+
+
+def _is_bound(module, name):
+    roles = []
+    babel.traverse(module.node, {'Name': lambda found: roles.append(_role(found, name))})
+    return 'bind' in roles
+
+
+def _declare_report(path):
+    return f"Declare '{path.node.value}', it referenced but not defined"
+
+
+def _declare_traverse(declarations):
+    def traverse(*, push):
+        def visit(path):
+            name = path.node.value
+            is_reference = name in declarations and _role(path, name) == 'read'
+            if is_reference and not _is_bound(_root(path), name):
+                push(path)
+
+        return {'Name': visit}
+
+    return traverse
+
+
+_DECLARED = WeakKeyDictionary()
+
+
+def _declare_fix(declarations):
+    def fix(path):
+        name = path.node.value
+        module = _root(path)
+        seen = _DECLARED.setdefault(babel.table_of(module.node), set())
+        if name in seen:
+            return
+        seen.add(name)
+        statement = babel.template(declarations[name], statement=True)
+        module.node.body = [statement, *module.node.body]
+
+    return fix
+
+
+def declare(declarations):
+    return SimpleNamespace(
+        report=_declare_report,
+        traverse=_declare_traverse(declarations),
+        fix=_declare_fix(declarations),
+    )

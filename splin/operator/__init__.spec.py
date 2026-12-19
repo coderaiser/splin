@@ -1,6 +1,8 @@
+from types import SimpleNamespace
+
 from tapify import test
 
-from splin import babel, operator
+from splin import babel, operator, splin
 
 
 @test('operator: replace_with changes the code')
@@ -194,4 +196,77 @@ def _(t):
     ]
     expected = []
     t.deep_equal(result, expected)
+    t.end()
+
+
+def _declare_plugin(declarations):
+    return SimpleNamespace(name='declare', rules={'declare': operator.declare(declarations)})
+
+
+_COMPARE = {'compare': 'from splin.compare import compare'}
+
+
+@test('operator: declare reports a name the code references but never defines')
+def _(t):
+    _, places = splin('compare(a, b)\n', fix=False, plugins=[_declare_plugin(_COMPARE)])
+    result = [place.message for place in places]
+    expected = ["Declare 'compare', it referenced but not defined"]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('operator: declare inserts the declaration once')
+def _(t):
+    code, _ = splin('compare(a, b)\n', plugins=[_declare_plugin(_COMPARE)])
+    expected = 'from splin.compare import compare\ncompare(a, b)\n'
+    t.equal(code, expected)
+    t.end()
+
+
+@test('operator: declare reports nothing for a name the code ignores')
+def _(t):
+    _, places = splin('other(a, b)\n', fix=False, plugins=[_declare_plugin(_COMPARE)])
+    expected = []
+    t.deep_equal(places, expected)
+    t.end()
+
+
+@test('operator: declare keeps the code as is when it already binds the name')
+def _(t):
+    source = 'compare = 1\ncompare(a, b)\n'
+    code, _ = splin(source, plugins=[_declare_plugin(_COMPARE)])
+    t.equal(code, source)
+    t.end()
+
+
+@test('operator: declare reports nothing when the code already binds the name')
+def _(t):
+    source = 'compare = 1\ncompare(a, b)\n'
+    _, places = splin(source, fix=False, plugins=[_declare_plugin(_COMPARE)])
+    expected = []
+    t.deep_equal(places, expected)
+    t.end()
+
+
+@test('operator: declare inserts a single declaration for repeated uses')
+def _(t):
+    code, _ = splin('compare(a)\ncompare(b)\n', plugins=[_declare_plugin(_COMPARE)])
+    expected = 'from splin.compare import compare\ncompare(a)\ncompare(b)\n'
+    t.equal(code, expected)
+    t.end()
+
+
+@test('operator: declare inserts a declaration for every missing name')
+def _(t):
+    declarations = {
+        **_COMPARE,
+        'remove': 'from splin.operator import remove',
+    }
+    code, _ = splin('compare(a)\nremove(b)\n', plugins=[_declare_plugin(declarations)])
+    expected = (
+        'from splin.operator import remove\n'
+        'from splin.compare import compare\n'
+        'compare(a)\nremove(b)\n'
+    )
+    t.equal(code, expected)
     t.end()

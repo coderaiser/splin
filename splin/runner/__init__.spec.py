@@ -352,3 +352,43 @@ def _(t):
     expected = ['use g']
     t.deep_equal([place.message for place in places], expected)
     t.end()
+
+
+def _declarator():
+    def declare():
+        return {'compare': 'from splin.operator import compare'}
+
+    return SimpleNamespace(name='p', rules={'r': SimpleNamespace(declare=declare)})
+
+
+@test('runner: a Declarator reports a name that is referenced but not defined')
+def _(t):
+    _, places = runner.run('compare(1)\n', [_declarator()], fix=False, fix_count=1)
+    expected = ["Declare 'compare', it referenced but not defined"]
+    t.deep_equal([place.message for place in places], expected)
+    t.end()
+
+
+@test('runner: a Declarator does not report a name that is defined')
+def _(t):
+    code = 'from splin.operator import compare\ncompare(1)\n'
+    _, places = runner.run(code, [_declarator()], fix=False, fix_count=1)
+    expected = []
+    t.deep_equal(places, expected)
+    t.end()
+
+
+@test('runner: a Declarator does not report a name it does not declare')
+def _(t):
+    _, places = runner.run('other(1)\n', [_declarator()], fix=False, fix_count=1)
+    expected = []
+    t.deep_equal(places, expected)
+    t.end()
+
+
+@test('runner: a Declarator in fix mode adds the declaration')
+def _(t):
+    code, _ = runner.run('compare(1)\n', [_declarator()], fix=True, fix_count=1)
+    expected = 'from splin.operator import compare\ncompare(1)\n'
+    t.equal(code, expected)
+    t.end()

@@ -232,6 +232,16 @@ def fix(path):
     block.node.body = [*block.node.body, template("t.end()", statement=True)]
 ```
 
+A Declarator exports only `declare()`, as in putout. `declare()` gives a dict: the key is a name, the value is the code that declares it. The runner reports a name that the code uses but does not define: `Declare 'compare', it referenced but not defined`. In fix mode the runner puts the declaration at the top of the module, one time for each name:
+
+```py
+def declare():
+    return {
+        "compare": "from splin.operator import compare",
+        "remove": "from splin.operator import remove",
+    }
+```
+
 `splin.operator` has the same functions as `putout.operator`: `compare(path, template)` gives `True` or `False`, and `get_template_values(path, template)` gives a dict with the nodes of the placeholders, or `None` when the template does not match.
 
 Test it with `splin.test`, which uses [tapify](https://github.com/coderaiser/tapify). Install it with the `test` extra: `pip install "splin[test]"`.

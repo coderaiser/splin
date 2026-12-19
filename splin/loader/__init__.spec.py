@@ -188,3 +188,26 @@ def _(t):
     expected = {}
     t.deep_equal(result, expected)
     t.end()
+
+
+@test('loader: load gives a rule with no declare a default')
+def _(t):
+    plugin = SimpleNamespace(name='p', rules={'r': _rule()})
+    t.not_ok(loader.load([plugin])[0].declare)
+    t.end()
+
+
+@test('loader: load keeps the declare of a rule')
+def _(t):
+    plugin = SimpleNamespace(name='p', rules={'r': _rule(declare=lambda: {'a': 'import a'})})
+    result = loader.load([plugin])[0].declare()
+    expected = {'a': 'import a'}
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('loader: load accepts a Declarator that has no report')
+def _(t):
+    plugin = SimpleNamespace(name='p', rules={'r': SimpleNamespace(declare=dict)})
+    t.not_ok(loader.load([plugin])[0].report)
+    t.end()

@@ -1,5 +1,3 @@
-from splin.operator import declare
-
 DECLARATIONS = {
     'babel': 'from splin import babel',
     'operator': 'from splin import operator',
@@ -13,8 +11,6 @@ DECLARATIONS = {
     'bind': 'from splin.operator import bind',
 }
 
-_rule = declare(DECLARATIONS)
 
-report = _rule.report
-traverse = _rule.traverse
-fix = _rule.fix
+def declare():
+    return DECLARATIONS

@@ -1,4 +1,5 @@
 from splin import babel, loader, traverser
+from splin.runner._declarator import declarator_visitors
 from splin.runner._includer import includer_visitors
 from splin.runner._place import Place, Position
 from splin.runner._replacer import replacer_visitors
@@ -16,6 +17,8 @@ def _visitor_maps(rules, places, fixers, fix):
             maps += traverser_visitors(rule, places, fixers, fix)
         if rule.include:
             maps += includer_visitors(rule, places, fixers, fix)
+        if rule.declare:
+            maps += declarator_visitors(rule, places, fixers, fix)
     return maps
 
 

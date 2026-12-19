@@ -15,6 +15,7 @@ class Rule:
     filter: object
     fix: object
     options: dict = field(default_factory=dict)
+    declare: object = None
 
 
 def _no_guards():
@@ -44,7 +45,7 @@ def _settings(rules, plugin_name, rule_name):
 def _rule(plugin, rule_name, module, options):
     return Rule(
         name=f'{plugin.name}/{rule_name}',
-        report=module.report,
+        report=getattr(module, 'report', None),
         replace=getattr(module, 'replace', None),
         match=getattr(module, 'match', _no_guards),
         traverse=getattr(module, 'traverse', None),
@@ -53,6 +54,7 @@ def _rule(plugin, rule_name, module, options):
         filter=getattr(module, 'filter', None),
         fix=getattr(module, 'fix', None),
         options=options,
+        declare=getattr(module, 'declare', None),
     )
 
 

@@ -10,6 +10,7 @@ Rules for the code of splin.
 - ✅ [add-path-arg-to-visitors](#add-path-arg-to-visitors)
 - ✅ [add-push-arg](#add-push-arg)
 - ✅ [add-traverse-args](#add-traverse-args)
+- ✅ [apply-declare](#apply-declare)
 - ✅ [apply-fixture-name-to-message](#apply-fixture-name-to-message)
 - ✅ [apply-remove](#apply-remove)
 - ✅ [check-match](#check-match)
@@ -42,7 +43,7 @@ Rules for the code of splin.
 - 🪨 apply-async-formatter
 - 🪨 apply-create-nested-directory
 - 🪨 apply-create-test
-- [ ] apply-declare
+- [x] apply-declare
 - 🪨 apply-destructuring-to-options
 - 🪨 apply-desturcturing
 - 🪨 apply-engine-node-version
@@ -432,4 +433,34 @@ def traverse():
 
 def fix(path):
     path.remove()
+```
+
+## apply-declare
+
+> Use `Declarator` instead of `operator.declare()`
+
+The rule works when the module imports `declare` with `from splin.operator import declare`, and the module assigns `report`, `traverse` and `fix` from the same rule. It removes the import and the assignments.
+
+### ❌ Incorrect
+
+```py
+from splin.operator import declare
+
+DECLARATIONS = {'compare': 'from splin.operator import compare'}
+
+_rule = declare(DECLARATIONS)
+
+report = _rule.report
+traverse = _rule.traverse
+fix = _rule.fix
+```
+
+### ✅ Correct
+
+```py
+DECLARATIONS = {'compare': 'from splin.operator import compare'}
+
+
+def declare():
+    return DECLARATIONS
 ```

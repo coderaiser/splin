@@ -15,6 +15,7 @@ Rules for tapify test files.
 - ✅ [convert-ok-to-match](#convert-ok-to-match)
 - ✅ [convert-ok-to-not-ok](#convert-ok-to-not-ok)
 - ✅ [convert-ok-to-pass](#convert-ok-to-pass)
+- ✅ [declare](#declare)
 - ✅ [extract-result-from-assertion](#extract-result-from-assertion)
 - ✅ [move-t-end-inside-with](#move-t-end-inside-with)
 - ✅ [remove-default-messages](#remove-default-messages)
@@ -247,6 +248,26 @@ t.ok(True)
 
 ```py
 t.pass_()
+```
+
+## declare
+> Declare 'test' and 'stub', it referenced but not defined: insert the import for it
+
+### ❌ Incorrect
+
+```py
+@test('a: b')
+def _(t):
+    t.end()
+```
+
+### ✅ Correct
+
+```py
+from tapify import test
+@test('a: b')
+def _(t):
+    t.end()
 ```
 
 ## extract-result-from-assertion

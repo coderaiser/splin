@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "splin"
-version = "0.5.1"
+version = "0.5.2"
 description = "Code transformer for Python, ported from putout"
 readme = "README.md"
 requires-python = ">=3.11"

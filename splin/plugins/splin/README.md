@@ -15,6 +15,7 @@ Rules for the code of splin.
 - ✅ [check-match](#check-match)
 - ✅ [convert-match-to-function](#convert-match-to-function)
 - ✅ [convert-replace-to-function](#convert-replace-to-function)
+- ✅ [convert-replace-to-traverse](#convert-replace-to-traverse)
 - ✅ [convert-report-to-function](#convert-report-to-function)
 - ✅ [declare](#declare)
 - ✅ [includer](#includer)
@@ -89,7 +90,7 @@ Rules for the code of splin.
 - [ ] convert-push-object-to-push-path
 - 🪨 convert-putout-test-to-create-test
 - [x] convert-replace-to-function
-- [ ] convert-replace-to-traverse
+- [x] convert-replace-to-traverse
 - [ ] convert-replace-with
 - [ ] convert-replace-with-multiple
 - [ ] convert-replacer-to-includer
@@ -405,4 +406,30 @@ def traverse(*, push):
         push(path)
 
     return {'Call': visit}
+```
+
+## convert-replace-to-traverse
+
+> Use `traverse` instead of `replace` when using `fix`
+
+### ❌ Incorrect
+
+```py
+def replace():
+    return {'t.end()': 'x'}
+
+
+def fix(path):
+    path.remove()
+```
+
+### ✅ Correct
+
+```py
+def traverse():
+    return {'t.end()': 'x'}
+
+
+def fix(path):
+    path.remove()
 ```

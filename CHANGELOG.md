@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2 - 2026-12-19
+
+### Features
+
+- aa6dba8 splin: plugins: splin: declare: add
+
 ## 0.5.1 - 2026-12-18
 
 ### Features

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.3 - 2026-12-19
+
+### Features
+
+- e596bad splin: plugins: tapify: declare: add
+
 ## 0.5.2 - 2026-12-19
 
 ### Features

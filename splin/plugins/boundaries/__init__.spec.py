@@ -230,3 +230,94 @@ def _(t):
 def _(t):
     t.no_transform_with_options('forbidden', _options('runner'))
     t.end()
+
+
+@test('boundaries: report: an empty list of layers for a library is no layer at all')
+def _(t):
+    options = {**_options('cli'), 'external': {'libcst': []}}
+    t.report_with_options('external', ['Do not import "libcst"'] * 3, options)
+    t.end()
+
+
+CALLS = {**CONFIG, 'calls': {'core': ['print', 'input']}}
+
+
+@test('boundaries: report: a call that the layer must not make')
+def _(t):
+    t.report_with_options(
+        'calls',
+        ['Layer "core" must not call "print"', 'Layer "core" must not call "input"'],
+        {**CALLS, 'layer': 'core'},
+    )
+    t.end()
+
+
+@test('boundaries: no report: a call in a layer that has no list')
+def _(t):
+    t.no_report_with_options('calls', {**CALLS, 'layer': 'cli'})
+    t.end()
+
+
+@test('boundaries: no report: calls with no calls option')
+def _(t):
+    t.no_report_with_options('calls', _options('core'))
+    t.end()
+
+
+@test('boundaries: no report: calls with no layer in the options')
+def _(t):
+    t.no_report_with_options('calls', {'calls': CALLS['calls']})
+    t.end()
+
+
+PURE = {
+    'package': 'pkg',
+    'layer': 'tui',
+    'file': 'state',
+    'allowed': {'tui': ['core']},
+    'external': {},
+    'public': {},
+    'forbidden': {'tui.state': ['textual', 'rich', 'pkg.tui.app']},
+}
+
+
+@test('boundaries: report: a file must not import what is forbidden for it')
+def _(t):
+    t.report_with_options(
+        'files',
+        [
+            'File "tui.state" must not import "textual"',
+            'File "tui.state" must not import "rich"',
+            'File "tui.state" must not import "pkg.tui.app"',
+            'File "tui.state" must not import "pkg.tui.app"',
+        ],
+        PURE,
+    )
+    t.end()
+
+
+@test('boundaries: no report: another file of the layer may import it')
+def _(t):
+    t.no_report_with_options('files', {**PURE, 'file': 'app'})
+    t.end()
+
+
+@test('boundaries: no report: forbidden with no file in the options')
+def _(t):
+    options = {key: value for key, value in PURE.items() if key != 'file'}
+    t.no_report_with_options('files', options)
+    t.end()
+
+
+@test('boundaries: no report: no forbidden option')
+def _(t):
+    options = {key: value for key, value in PURE.items() if key != 'forbidden'}
+    t.no_report_with_options('files', options)
+    t.end()
+
+
+@test('boundaries: report: forbidden does not match a name that only starts alike')
+def _(t):
+    options = {**PURE, 'forbidden': {'tui.state': ['tex', 'pkg.tui.ap']}}
+    t.no_report_with_options('files', options)
+    t.end()

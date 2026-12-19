@@ -16,6 +16,9 @@ options = {
     "allowed": {"cli": {"", "runner"}, "runner": {"babel"}, "babel": set()},
     "external": {"libcst": ["babel"]},
     "public": {"runner": ["context"]},
+    "calls": {"babel": ["print"]},
+    "file": "state",
+    "forbidden": {"cli.state": ["textual"]},
 }
 rules = {"boundaries": ["on", options]}
 code, places = splin(source, fix=False, plugins=[boundaries], rules=rules)
@@ -34,8 +37,11 @@ The CLI loads it with `--plugins boundaries`, but the config has no options for 
 | `allowed` | layer → the layers it may import |
 | `external` | library → the layers that may import it; `{}` for none |
 | `public` | layer → the files of the layer that other layers may import; `{}` for none |
+| `calls` | layer → the names the layer must not call, like `print`; only plain calls by name count |
+| `file` | the name of the checked file below its layer, like `state`; the root has none |
+| `forbidden` | `layer.file` → the modules that this file must not import, even from its own layer |
 
-The plugin has no defaults. With no `layer`, it reports nothing. With a `layer`, a missing `package`, `allowed`, `external` or `public` is an error that names the option.
+The plugin has no defaults. With no `layer`, it reports nothing. With a `layer`, a missing `package`, `allowed` or `external` is an error that names the option. `public`, `calls`, `file` and `forbidden` are optional. `forbidden` applies only when `file` is given. A module in `forbidden` or `external` stops its children too: `rich` stops `rich.text`.
 
 ## Example
 
@@ -62,5 +68,8 @@ A place has one message for the whole statement. Many problems join with `; `:
 - `Layer "runner" must not import layer "plugins"`
 - `Do not import a private file of "compare"`
 - `Import "libcst" only inside: babel`
+- `Do not import "curses"`, when `external` gives no layer for it
+- `Layer "core" must not call "print"`
+- `File "tui.state" must not import "textual"`
 
 Relative imports and imports of other packages are not checked.

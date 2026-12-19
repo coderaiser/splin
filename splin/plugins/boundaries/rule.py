@@ -1,4 +1,4 @@
-from splin.types import is_import, is_name
+from splin.types import is_call, is_import, is_name
 
 
 def _dotted(node):
@@ -32,13 +32,36 @@ def _label(layer):
     return layer or 'root'
 
 
+def _is_inside(module, name):
+    return module == name or module.startswith(f'{name}.')
+
+
+def _forbidden_of(module, name, settings):
+    file = settings.get('file')
+    if file is None:
+        return []
+    key = f'{settings["layer"]}.{file}'
+    imported = [module, f'{module}.{name}'] if name else [module]
+    return [
+        f'File "{key}" must not import "{rule}"'
+        for rule in settings.get('forbidden', {}).get(key, ())
+        if any(_is_inside(item, rule) for item in imported)
+    ]
+
+
+def _external_of(top, settings):
+    inside = settings['external'].get(top)
+    if inside is None or settings['layer'] in inside:
+        return []
+    if not inside:
+        return [f'Do not import "{top}"']
+    return [f'Import "{top}" only inside: {", ".join(inside)}']
+
+
 def _problems_of(module, name, settings):
     layer = settings['layer']
-    found = []
-    top = module.split('.')[0]
-    inside = settings['external'].get(top)
-    if inside is not None and layer not in inside:
-        found.append(f'Import "{top}" only inside: {", ".join(inside)}')
+    found = _external_of(module.split('.')[0], settings)
+    found += _forbidden_of(module, name, settings)
     target = _target(module, name, settings)
     if target is None:
         return found
@@ -51,9 +74,20 @@ def _problems_of(module, name, settings):
     return found
 
 
+def _calls(node, options):
+    if not is_name(node.func):
+        return []
+    layer = options['layer']
+    if node.func.value not in options.get('calls', {}).get(layer, ()):
+        return []
+    return [f'Layer "{_label(layer)}" must not call "{node.func.value}"']
+
+
 def _problems(node, options):
     if options.get('layer') is None:
         return []
+    if is_call(node):
+        return _calls(node, options)
     return [
         problem for module, name in _edges(node) for problem in _problems_of(module, name, options)
     ]
@@ -68,4 +102,4 @@ def traverse(*, push, options):
         if _problems(path.node, options):
             push(path)
 
-    return {'Import': visit, 'ImportFrom': visit}
+    return {'Import': visit, 'ImportFrom': visit, 'Call': visit}

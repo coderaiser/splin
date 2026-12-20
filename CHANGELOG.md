@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.5 - 2026-12-20
+
+### Features
+
+- 4f7e625 splin: plugins: splin: remove-useless-match: add
+- 9a665b0 splin: plugins: splin: apply-declare: add
+- af9472a splin: plugins: splin: convert-replace-to-traverse: add
+
+### Bug Fixes
+
+- 947be19 splin: babel: remove: keep blank lines and trailing comma
+
 ## 0.5.4 - 2026-12-19
 
 ### Features

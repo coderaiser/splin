@@ -189,7 +189,7 @@ A template can be a statement. `__body` in the place of a statement matches any 
 TEMPLATE = "@test(__args)\ndef __name(t):\n    __body"
 ```
 
-A replacement can be a function. It gets the values and the path. It changes the path in place, or it returns a node that replaces the path. This keeps the blank lines and the comments around the node:
+A replacement can be a function. It gets the values and the path. It changes the path in place, or it returns a node or a template string that replaces the path. This keeps the blank lines and the comments around the node:
 
 ```py
 from splin import template

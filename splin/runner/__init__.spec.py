@@ -201,6 +201,26 @@ def _(t):
     t.end()
 
 
+def _template_of(variables, path):
+    return 'g(__a)'
+
+
+@test('runner: run replaces the node with the template a replacement function gives')
+def _(t):
+    plugin = _plugin_of(replace=lambda: {'f(__a)': _template_of})
+    t.equal(runner.run('f(1)  # c\n', [plugin], fix=True, fix_count=1)[0], 'g(1)  # c\n')
+    t.end()
+
+
+@test('runner: run reports a replacement function that gives a template in check mode')
+def _(t):
+    plugin = _plugin_of(replace=lambda: {'f(__a)': _template_of})
+    _, places = runner.run('f(1)\n', [plugin], fix=False, fix_count=1)
+    result = len(places)
+    t.equal(result, 1)
+    t.end()
+
+
 @test('runner: run does not call a replacement function in check mode')
 def _(t):
     plugin = _plugin_of(replace=lambda: {'f(__a)': _rename})

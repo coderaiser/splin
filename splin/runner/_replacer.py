@@ -7,6 +7,8 @@ def _apply(replacement, variables, path):
     if not callable(replacement):
         return operator.replace_with(path, babel.template(replacement, variables))
     result = replacement(variables, path)
+    if isinstance(result, str):
+        result = babel.template(result, variables)
     if babel.is_node(result):
         return operator.replace_with(path, result)
     return None

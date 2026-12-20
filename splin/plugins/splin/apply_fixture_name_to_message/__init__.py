@@ -1,5 +1,6 @@
 from splin import template
-from splin.operator import compare, replace_with
+from splin.operator import replace_with
+from splin.plugins.splin._test_title import test_title
 from splin.types import is_simple_string
 
 CALLS = [
@@ -8,31 +9,12 @@ CALLS = [
     't.transform(__a)',
     't.no_transform(__a)',
 ]
-TESTS = ['test(__a)', 'test.only(__a)', 'test.skip(__a)']
 FIXTURE = ['report', 'transform']
 NAMES = [*FIXTURE, 'no report', 'no transform']
 
 
 def report():
     return "Apply 'fixture' name to 'message'"
-
-
-def _decorated_title(path):
-    for index, decorator in enumerate(getattr(path.node, 'decorators', [])):
-        if any(compare(decorator.decorator, found) for found in TESTS):
-            title = path.get(f'decorators.{index}.decorator.args.0.value')
-            if is_simple_string(title.node):
-                return title
-    return None
-
-
-def _test_title(path):
-    while path is not None:
-        title = _decorated_title(path)
-        if title is not None:
-            return title
-        path = path.parent
-    return None
 
 
 def _fixture_name(argument):
@@ -46,7 +28,7 @@ def _is_changed(variables, path):
     name = _fixture_name(variables['__a'])
     if not name or name in FIXTURE or ')' in name:
         return False
-    title = _test_title(path)
+    title = test_title(path)
     if title is None or not title.node.evaluated_value:
         return False
     value = title.node.evaluated_value
@@ -74,7 +56,7 @@ def _rename(title, name):
 
 
 def _transform(variables, path):
-    title = _test_title(path)
+    title = test_title(path)
     name = _fixture_name(variables['__a'])
     replace_with(title, template(repr(_rename(title.node.evaluated_value, name))))
 

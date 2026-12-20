@@ -20,6 +20,7 @@ from splin.plugins.splin import (
     declare,
     includer,
     remove_useless_match,
+    replace_test_message,
     shorten_path_get,
     simplify_replace_template,
 )
@@ -48,6 +49,7 @@ rules = {
     'declare': declare,
     'includer': includer,
     'remove-useless-match': remove_useless_match,
+    'replace-test-message': replace_test_message,
     'shorten-path-get': shorten_path_get,
     'simplify-replace-template': simplify_replace_template,
 }

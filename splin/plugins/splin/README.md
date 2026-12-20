@@ -25,6 +25,7 @@ Rules for the code of splin.
 - ✅ [declare](#declare)
 - ✅ [includer](#includer)
 - ✅ [remove-useless-match](#remove-useless-match)
+- ✅ [replace-test-message](#replace-test-message)
 - ✅ [shorten-path-get](#shorten-path-get)
 - ✅ [simplify-replace-template](#simplify-replace-template)
 
@@ -125,7 +126,7 @@ Rules for the code of splin.
 - [ ] remove-useless-type-check-declaration
 - 🪨 rename-operate-to-operator
 - 🪨 replace-operate-with-operator
-- [ ] replace-test-message
+- [x] replace-test-message
 - 🪨 shorten-imports
 - [x] shorten-path-get
 - [x] simplify-replace-template
@@ -623,4 +624,28 @@ def fix(path):
 ```py
 def fix(path):
     replace_with(path, node)
+```
+
+## replace-test-message
+
+> Use the kind of the call in the title of the test: `: report`, `: no transform with options` and so on
+
+The rule looks at the title of the test, the segments split by `: `. When a segment names another kind than the call of the test, the rule replaces it.
+
+### ❌ Incorrect
+
+```py
+@test('splin/convert-report-to-function: transform: xxx')
+def _(t):
+    t.report('xxx', 'message')
+    t.end()
+```
+
+### ✅ Correct
+
+```py
+@test('splin/convert-report-to-function: report: xxx')
+def _(t):
+    t.report('xxx', 'message')
+    t.end()
 ```

@@ -27,7 +27,7 @@ def _options(layer):
     return {**CONFIG, 'layer': layer}
 
 
-@test('boundaries: report: a layer that is not allowed')
+@test('boundaries: report with options: a layer that is not allowed')
 def _(t):
     t.report_with_options(
         'forbidden',
@@ -37,7 +37,7 @@ def _(t):
     t.end()
 
 
-@test('boundaries: report: a layer that is not allowed, with a message string')
+@test('boundaries: report with options: a layer that is not allowed, with a message string')
 def _(t):
     t.report_with_options(
         'forbidden',
@@ -47,19 +47,19 @@ def _(t):
     t.end()
 
 
-@test('boundaries: no report: layers that are allowed')
+@test('boundaries: no report with options: layers that are allowed')
 def _(t):
     t.no_report_with_options('allowed', _options('runner'))
     t.end()
 
 
-@test('boundaries: no report: the same layer, and its private files')
+@test('boundaries: no report with options: the same layer, and its private files')
 def _(t):
     t.no_report_with_options('same_layer', _options('runner'))
     t.end()
 
 
-@test('boundaries: report: a private file of an allowed layer')
+@test('boundaries: report with options: a private file of an allowed layer')
 def _(t):
     t.report_with_options(
         'private',
@@ -69,28 +69,28 @@ def _(t):
     t.end()
 
 
-@test('boundaries: no report: a file that the layer lists as public')
+@test('boundaries: no report with options: a file that the layer lists as public')
 def _(t):
     options = {**_options('runner'), 'public': {'compare': ['_table']}}
     t.no_report_with_options('private', options)
     t.end()
 
 
-@test('boundaries: report: a file that the layer does not list as public')
+@test('boundaries: report with options: a file that the layer does not list as public')
 def _(t):
     options = {**_options('runner'), 'public': {'compare': ['other']}}
     t.report_with_options('private', ['Do not import a private file of "compare"'], options)
     t.end()
 
 
-@test('boundaries: report: a public file of another layer does not count')
+@test('boundaries: report with options: a public file of another layer does not count')
 def _(t):
     options = {**_options('runner'), 'public': {'babel': ['_table']}}
     t.report_with_options('private', ['Do not import a private file of "compare"'], options)
     t.end()
 
 
-@test('boundaries: report: a private file of a layer that is not allowed gives both')
+@test('boundaries: report with options: a private file of a layer that is not allowed gives both')
 def _(t):
     t.report_with_options(
         'forbidden_private',
@@ -102,7 +102,7 @@ def _(t):
     t.end()
 
 
-@test('boundaries: report: a library outside its layer')
+@test('boundaries: report with options: a library outside its layer')
 def _(t):
     t.report_with_options(
         'external',
@@ -112,13 +112,13 @@ def _(t):
     t.end()
 
 
-@test('boundaries: no report: a library inside its layer')
+@test('boundaries: no report with options: a library inside its layer')
 def _(t):
     t.no_report_with_options('external', _options('babel'))
     t.end()
 
 
-@test('boundaries: report: the root is a layer of its own')
+@test('boundaries: report with options: the root is a layer of its own')
 def _(t):
     t.report_with_options(
         'root',
@@ -128,13 +128,13 @@ def _(t):
     t.end()
 
 
-@test('boundaries: no report: the root when the layer is allowed to import it')
+@test('boundaries: no report with options: the root when the layer is allowed to import it')
 def _(t):
     t.no_report_with_options('root', _options('cli'))
     t.end()
 
 
-@test('boundaries: report: an import of everything')
+@test('boundaries: report with options: an import of everything')
 def _(t):
     t.report_with_options(
         'star',
@@ -144,19 +144,21 @@ def _(t):
     t.end()
 
 
-@test('boundaries: no report: relative imports')
+@test('boundaries: no report with options: relative imports')
 def _(t):
     t.no_report_with_options('relative', _options('babel'))
     t.end()
 
 
-@test('boundaries: no report: imports of other packages')
+@test('boundaries: no report with options: imports of other packages')
 def _(t):
     t.no_report_with_options('third_party', _options('babel'))
     t.end()
 
 
-@test('boundaries: report: many names of one statement give one place with all problems')
+@test(
+    'boundaries: report with options: many names of one statement give one place with all problems'
+)
 def _(t):
     t.report_with_options(
         'many',
@@ -169,7 +171,7 @@ def _(t):
     t.end()
 
 
-@test('boundaries: report: a layer that is not in the table imports nothing')
+@test('boundaries: report with options: a layer that is not in the table imports nothing')
 def _(t):
     t.report_with_options(
         'allowed',
@@ -183,7 +185,7 @@ def _(t):
     t.end()
 
 
-@test('boundaries: report: options replace the table, the package and the libraries')
+@test('boundaries: report with options: options replace the table, the package and the libraries')
 def _(t):
     options = {
         'package': 'pkg',
@@ -196,7 +198,7 @@ def _(t):
     t.end()
 
 
-@test('boundaries: no report: with no layer in the options')
+@test('boundaries: no report with options: with no layer in the options')
 def _(t):
     t.no_report_with_options('forbidden', {})
     t.end()
@@ -226,13 +228,13 @@ def _(t):
     t.end()
 
 
-@test('boundaries: no transform: a report in fix mode keeps the code')
+@test('boundaries: no transform with options: a report in fix mode keeps the code')
 def _(t):
     t.no_transform_with_options('forbidden', _options('runner'))
     t.end()
 
 
-@test('boundaries: report: an empty list of layers for a library is no layer at all')
+@test('boundaries: report with options: an empty list of layers for a library is no layer at all')
 def _(t):
     options = {**_options('cli'), 'external': {'libcst': []}}
     t.report_with_options('external', ['Do not import "libcst"'] * 3, options)
@@ -242,7 +244,7 @@ def _(t):
 CALLS = {**CONFIG, 'calls': {'core': ['print', 'input']}}
 
 
-@test('boundaries: report: a call that the layer must not make')
+@test('boundaries: report with options: a call that the layer must not make')
 def _(t):
     t.report_with_options(
         'calls',
@@ -252,19 +254,19 @@ def _(t):
     t.end()
 
 
-@test('boundaries: no report: a call in a layer that has no list')
+@test('boundaries: no report with options: a call in a layer that has no list')
 def _(t):
     t.no_report_with_options('calls', {**CALLS, 'layer': 'cli'})
     t.end()
 
 
-@test('boundaries: no report: calls with no calls option')
+@test('boundaries: no report with options: calls with no calls option')
 def _(t):
     t.no_report_with_options('calls', _options('core'))
     t.end()
 
 
-@test('boundaries: no report: calls with no layer in the options')
+@test('boundaries: no report with options: calls with no layer in the options')
 def _(t):
     t.no_report_with_options('calls', {'calls': CALLS['calls']})
     t.end()
@@ -281,7 +283,7 @@ PURE = {
 }
 
 
-@test('boundaries: report: a file must not import what is forbidden for it')
+@test('boundaries: report with options: a file must not import what is forbidden for it')
 def _(t):
     t.report_with_options(
         'files',
@@ -296,27 +298,27 @@ def _(t):
     t.end()
 
 
-@test('boundaries: no report: another file of the layer may import it')
+@test('boundaries: no report with options: another file of the layer may import it')
 def _(t):
     t.no_report_with_options('files', {**PURE, 'file': 'app'})
     t.end()
 
 
-@test('boundaries: no report: forbidden with no file in the options')
+@test('boundaries: no report with options: forbidden with no file in the options')
 def _(t):
     options = {key: value for key, value in PURE.items() if key != 'file'}
     t.no_report_with_options('files', options)
     t.end()
 
 
-@test('boundaries: no report: no forbidden option')
+@test('boundaries: no report with options: no forbidden option')
 def _(t):
     options = {key: value for key, value in PURE.items() if key != 'forbidden'}
     t.no_report_with_options('files', options)
     t.end()
 
 
-@test('boundaries: report: forbidden does not match a name that only starts alike')
+@test('boundaries: no report with options: forbidden does not match a name that only starts alike')
 def _(t):
     options = {**PURE, 'forbidden': {'tui.state': ['tex', 'pkg.tui.ap']}}
     t.no_report_with_options('files', options)

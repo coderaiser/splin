@@ -18,6 +18,7 @@ Rules for the code of splin.
 - ✅ [convert-match-to-function](#convert-match-to-function)
 - ✅ [convert-replace-to-function](#convert-replace-to-function)
 - ✅ [convert-replace-to-traverse](#convert-replace-to-traverse)
+- ✅ [convert-replace-with](#convert-replace-with)
 - ✅ [convert-replacer-to-includer](#convert-replacer-to-includer)
 - ✅ [convert-report-to-function](#convert-report-to-function)
 - ✅ [convert-traverse-to-replace](#convert-traverse-to-replace)
@@ -97,7 +98,7 @@ Rules for the code of splin.
 - 🪨 convert-putout-test-to-create-test
 - [x] convert-replace-to-function
 - [x] convert-replace-to-traverse
-- [ ] convert-replace-with
+- [x] convert-replace-with
 - [ ] convert-replace-with-multiple
 - [x] convert-replacer-to-includer
 - [x] convert-report-to-function
@@ -604,4 +605,22 @@ def replace():
     return {
         'x = __a': 'y = __a',
     }
+```
+
+## convert-replace-with
+
+> Use `replace_with(path, node)` instead of `path.replace_with(node)`: the function from `splin.operator` works in the same way for all plugins
+
+### ❌ Incorrect
+
+```py
+def fix(path):
+    path.replace_with(node)
+```
+
+### ✅ Correct
+
+```py
+def fix(path):
+    replace_with(path, node)
 ```

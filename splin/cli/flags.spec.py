@@ -12,6 +12,13 @@ from splin.cli._harness import run
 SOURCE = 't.equal(expected, a)\n'
 FIXED = 't.equal(a, expected)\n'
 RULE = "def report():\n    return 'use g'\n\n\ndef replace():\n    return {'f(__a)': 'g(__a)'}\n"
+LATE = (
+    'from pathlib import Path\n\n\n'
+    "def report():\n    return 'x'\n\n\n"
+    'def replace():\n'
+    "    if Path('seen').exists():\n        raise KeyboardInterrupt\n"
+    "    Path('seen').write_text('')\n    return {}\n"
+)
 STOP = "def report():\n    return 'x'\n\n\ndef replace():\n    raise KeyboardInterrupt\n"
 
 
@@ -86,6 +93,36 @@ def _(t):
 def _(t):
     files = {'rules/stop.py': STOP, 'a.py': 'f(1)\n'}
     t.equal(run(['--rulesdir', 'rules', 'a.py'], files)[0], exit_codes.WAS_STOP)
+    t.end()
+
+
+@test('flags: a stop of the user erases the progress bar')
+def _(t):
+    err = _Tty()
+    with tempfile.TemporaryDirectory() as directory:
+        previous = Path.cwd()
+        os.chdir(directory)
+        Path('rules').mkdir()
+        Path('rules/stop.py').write_text(LATE)
+        Path('a.py').write_text('f(1)\n')
+        Path('b.py').write_text('f(1)\n')
+        try:
+            cli.main(
+                ['--rulesdir', 'rules', '-f', 'progress_bar', 'a.py', 'b.py'],
+                out=io.StringIO(),
+                err=err,
+            )
+        finally:
+            os.chdir(previous)
+    t.ok(err.getvalue().endswith('\r\x1b[2K\x1b[?25h'))
+    t.end()
+
+
+@test('flags: a stop of the user works with a formatter without stop')
+def _(t):
+    files = {'rules/stop.py': STOP, 'a.py': 'f(1)\n'}
+    code = run(['--rulesdir', 'rules', '-f', 'stream', 'a.py'], files)[0]
+    t.equal(code, exit_codes.WAS_STOP)
     t.end()
 
 

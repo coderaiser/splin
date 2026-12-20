@@ -76,9 +76,10 @@ class ProgressBarFormatter:
             self.stream.write('\x1b[?25l')
         self.is_started = True
 
-    def _stop(self):
-        if _is_tty(self.stream):
+    def stop(self):
+        if self.is_started and _is_tty(self.stream):
             self.stream.write('\r\x1b[2K\x1b[?25h')
+        self.is_started = False
 
     def report(self, event: FileEvent):
         text = self.dump.report(event)
@@ -96,7 +97,7 @@ class ProgressBarFormatter:
         )
         if event.index + 1 < event.count:
             return None
-        self._stop()
+        self.stop()
         return '\r' + ''.join(self.texts) if self.texts else None
 
 

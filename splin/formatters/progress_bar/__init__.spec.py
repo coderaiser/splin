@@ -302,3 +302,33 @@ def _(t):
     result = dict(os.environ)
     t.equal(result, expected)
     t.end()
+
+
+@test('progress_bar: stop erases the bar and shows the cursor in a tty')
+def _(t):
+    stream = Tty()
+    formatter = ProgressBarFormatter(stream)
+    formatter.report(_events()[0])
+    formatter.stop()
+    t.ok(stream.getvalue().endswith('\r\x1b[2K\x1b[?25h'))
+    t.end()
+
+
+@test('progress_bar: stop writes nothing before the first file')
+def _(t):
+    stream = Tty()
+    ProgressBarFormatter(stream).stop()
+    t.not_ok(stream.getvalue())
+    t.end()
+
+
+@test('progress_bar: stop writes nothing after the last file')
+def _(t):
+    stream = Tty()
+    formatter = ProgressBarFormatter(stream)
+    _run(formatter)
+    before = stream.getvalue()
+    formatter.stop()
+    result = stream.getvalue()
+    t.equal(result, before)
+    t.end()

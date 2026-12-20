@@ -39,6 +39,10 @@ def _parse(code, statement):
         return cst.parse_statement(code)
 
 
+def variables_of(text):
+    return list(dict.fromkeys(_PLACEHOLDER.findall(text)))
+
+
 def template(text, variables=None, *, statement=False):
     variables = variables or {}
 

@@ -1,3 +1,4 @@
+import re
 from types import SimpleNamespace
 from weakref import WeakKeyDictionary
 
@@ -13,6 +14,8 @@ __all__ = [
     'insert_after',
     'remove',
     'replace_with',
+    'syntax_error',
+    'template_variables',
     'traverse',
     'uses_unbound',
 ]
@@ -24,6 +27,22 @@ def remove(path):
 
 def replace_with(path, node):
     return path.replace_with(node)
+
+
+_DETAILS = re.compile(r' at byte range .*$')
+
+
+def syntax_error(source):
+    try:
+        babel.parse(source)
+    except babel.ParseError as error:
+        message = _DETAILS.sub('', error.message.removeprefix('parser error: '))
+        return f'{message} ({error.raw_line}:{error.raw_column})'
+    return None
+
+
+def template_variables(text):
+    return babel.variables_of(text)
 
 
 def _blank_lines(count):

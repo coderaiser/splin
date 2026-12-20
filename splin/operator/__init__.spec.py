@@ -317,3 +317,32 @@ def _(t):
     result = babel.generate(root)
     t.equal(result, 'def f():\n    x = 1\n    y = 2\n')
     t.end()
+
+
+@test('operator: syntax_error gives nothing for valid code')
+def _(t):
+    t.not_ok(operator.syntax_error('import x\n'))
+    t.end()
+
+
+@test('operator: syntax_error gives the message and the position')
+def _(t):
+    result = operator.syntax_error('x = 1\nfrom a import\n')
+    t.equal(result, 'Expected one or more symbol names after import (2:13)')
+    t.end()
+
+
+@test('operator: template_variables gives the variables of a template once, in order')
+def _(t):
+    result = operator.template_variables('f(__b, __a, __b, __args__c)')
+    expected = ['__b', '__a', '__args__c']
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('operator: template_variables gives nothing for a template without variables')
+def _(t):
+    result = operator.template_variables('f(a)')
+    expected = []
+    t.deep_equal(result, expected)
+    t.end()

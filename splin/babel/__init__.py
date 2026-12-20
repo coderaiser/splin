@@ -7,7 +7,7 @@ import libcst as cst
 from splin.babel._draft import Draft, unwrap
 from splin.babel._path import NodePath
 from splin.babel._table import Apply, Table
-from splin.babel._template import template
+from splin.babel._template import template, variables_of
 
 __all__ = [
     'ParseError',
@@ -37,6 +37,7 @@ __all__ = [
     'template',
     'traverse',
     'type_of',
+    'variables_of',
 ]
 
 ParseError = cst.ParserSyntaxError

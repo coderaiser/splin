@@ -14,6 +14,7 @@ Rules for the code of splin.
 - ✅ [apply-fixture-name-to-message](#apply-fixture-name-to-message)
 - ✅ [apply-remove](#apply-remove)
 - ✅ [check-match](#check-match)
+- ✅ [check-replace-code](#check-replace-code)
 - ✅ [convert-match-to-function](#convert-match-to-function)
 - ✅ [convert-replace-to-function](#convert-replace-to-function)
 - ✅ [convert-replace-to-traverse](#convert-replace-to-traverse)
@@ -74,9 +75,9 @@ Rules for the code of splin.
 - 🪨 apply-traverser-to-ignore
 - [ ] apply-type-check
 - 🪨 apply-vars
-- [ ] check-declare
+- 🪨 check-declare
 - [x] check-match
-- [ ] check-replace-code
+- [x] check-replace-code
 - 🪨 convert-add-argument-to-add-args
 - [ ] convert-babel-types
 - 🪨 convert-destructuring-to-identifier
@@ -558,4 +559,49 @@ def fix(path):
 
 def include():
     return ['f(__a)']
+```
+
+## ❌ Incorrect
+
+```py
+DECLARATIONS = {
+    'compare': 'from splin.operator import',
+}
+```
+
+### ✅ Correct
+
+```py
+DECLARATIONS = {
+    'compare': 'from splin.operator import compare',
+}
+```
+
+## check-replace-code
+
+> Check that the templates of `replace()` are valid
+
+The rule checks every entry of `replace()` where the key and the value are strings. It reports:
+
+- a key or a value that is not valid Python, with the position of the error;
+- a variable of the value that the key does not have: `__b` in `'x = __a': 'y = __b'`. The replacer fails on it when it fixes.
+
+The variables are valid names, so a template parses as code. That is why the rule does not run the transform to compare the result, as putout does. It skips a module with `match()`, a value that is a function, and a key that is not a string.
+
+### ❌ Incorrect
+
+```py
+def replace():
+    return {
+        'x = __a': 'y = __b',
+    }
+```
+
+### ✅ Correct
+
+```py
+def replace():
+    return {
+        'x = __a': 'y = __a',
+    }
 ```

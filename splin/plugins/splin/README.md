@@ -21,6 +21,7 @@ Rules for the code of splin.
 - ✅ [convert-replace-with](#convert-replace-with)
 - ✅ [convert-replacer-to-includer](#convert-replacer-to-includer)
 - ✅ [convert-report-to-function](#convert-report-to-function)
+- ✅ [convert-traverse-to-include](#convert-traverse-to-include)
 - ✅ [convert-traverse-to-replace](#convert-traverse-to-replace)
 - ✅ [declare](#declare)
 - ✅ [includer](#includer)
@@ -104,7 +105,7 @@ Rules for the code of splin.
 - [x] convert-replacer-to-includer
 - [x] convert-report-to-function
 - [ ] convert-to-no-transform-code
-- [ ] convert-traverse-to-include
+- [x] convert-traverse-to-include
 - [x] convert-traverse-to-replace
 - [ ] convert-traverse-to-scan
 - [ ] convert-traverse-to-super-traverse
@@ -648,4 +649,39 @@ def _(t):
 def _(t):
     t.report('xxx', 'message')
     t.end()
+```
+
+## convert-traverse-to-include
+
+> Use `include` instead of `traverse`
+
+The rule works on `def traverse(*, push)` in two cases.
+
+When every entry of the dict is `push` or `lambda path: push(path)`, `include()` returns the keys.
+
+When there is one visitor function with a guard, `include()` returns its key and the body of the visitor becomes `filter(path)`. The rule needs the call `push(path)` as the last statement and no other `push`. It changes `return` to `return False`, and the last `push(path)` to `return True`. It skips a visitor with `return value`, because `filter()` can not give a value back.
+
+### ❌ Incorrect
+
+```py
+def traverse(*, push):
+    def visit(path):
+        if not is_name(path.node.left):
+            return
+        push(path)
+
+    return {'Assign': visit}
+```
+
+### ✅ Correct
+
+```py
+def include():
+    return ['Assign']
+
+
+def filter(path):
+    if not is_name(path.node.left):
+        return False
+    return True
 ```

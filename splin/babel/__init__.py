@@ -16,6 +16,7 @@ __all__ = [
     'is_dict',
     'is_expr',
     'is_float',
+    'is_function_def',
     'is_import',
     'is_indented_block',
     'is_integer',
@@ -139,6 +140,7 @@ is_float = _predicate('Float')
 is_import = _predicate('Import')
 is_indented_block = _predicate('IndentedBlock')
 is_integer = _predicate('Integer')
+is_function_def = _predicate('FunctionDef')
 is_lambda = _predicate('Lambda')
 is_list = _predicate('List')
 is_name = _predicate('Name')

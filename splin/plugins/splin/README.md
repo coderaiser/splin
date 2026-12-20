@@ -20,6 +20,7 @@ Rules for the code of splin.
 - ✅ [convert-report-to-function](#convert-report-to-function)
 - ✅ [declare](#declare)
 - ✅ [includer](#includer)
+- ✅ [remove-useless-match](#remove-useless-match)
 - ✅ [shorten-path-get](#shorten-path-get)
 
 ## Port of putout/plugin-putout
@@ -112,7 +113,7 @@ Rules for the code of splin.
 - [ ] remove-message-from-no-report-after-transform
 - 🪨 remove-empty-array-from-process
 - [ ] remove-unused-get-properties-argument
-- [ ] remove-useless-match
+- [x] remove-useless-match
 - [ ] remove-useless-method-call-declaration
 - 🪨 remove-useless-printer-option
 - 🪨 remove-useless-source-argument
@@ -463,4 +464,27 @@ DECLARATIONS = {'compare': 'from splin.operator import compare'}
 
 def declare():
     return DECLARATIONS
+```
+
+## remove-useless-match
+
+> Avoid useless `match()`
+
+### ❌ Incorrect
+
+```py
+def match():
+    return {
+        't.end()': lambda variables, path: True,
+        't.ok(__a)': is_ok,
+    }
+```
+
+### ✅ Correct
+
+```py
+def match():
+    return {
+        't.ok(__a)': is_ok,
+    }
 ```

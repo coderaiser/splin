@@ -15,6 +15,7 @@ from splin.plugins.splin import (
     convert_report_to_function,
     declare,
     includer,
+    remove_useless_match,
     shorten_path_get,
 )
 
@@ -37,5 +38,6 @@ rules = {
     'convert-report-to-function': convert_report_to_function,
     'declare': declare,
     'includer': includer,
+    'remove-useless-match': remove_useless_match,
     'shorten-path-get': shorten_path_get,
 }

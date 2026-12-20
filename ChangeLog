@@ -1,0 +1,6 @@
+2026.12.20, v0.6.0
+
+feature:
+- bb51a67 splin: release: migrate to wisdom, read version from metadata
+- c26e79e splin: plugins: splin: simplify-replace-template: add
+- 475efbe splin: runner: replace: apply a template string a function gives

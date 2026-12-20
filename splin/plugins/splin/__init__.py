@@ -17,6 +17,7 @@ from splin.plugins.splin import (
     includer,
     remove_useless_match,
     shorten_path_get,
+    simplify_replace_template,
 )
 
 name = 'splin'
@@ -40,4 +41,5 @@ rules = {
     'includer': includer,
     'remove-useless-match': remove_useless_match,
     'shorten-path-get': shorten_path_get,
+    'simplify-replace-template': simplify_replace_template,
 }

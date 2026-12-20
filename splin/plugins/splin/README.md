@@ -22,6 +22,7 @@ Rules for the code of splin.
 - ✅ [includer](#includer)
 - ✅ [remove-useless-match](#remove-useless-match)
 - ✅ [shorten-path-get](#shorten-path-get)
+- ✅ [simplify-replace-template](#simplify-replace-template)
 
 ## Port of putout/plugin-putout
 
@@ -123,7 +124,7 @@ Rules for the code of splin.
 - [ ] replace-test-message
 - 🪨 shorten-imports
 - [x] shorten-path-get
-- [ ] simplify-replace-template
+- [x] simplify-replace-template
 - 🪨 sort-readme-file
 <!-- progress:end -->
 
@@ -486,5 +487,27 @@ def match():
 def match():
     return {
         't.ok(__a)': is_ok,
+    }
+```
+
+## simplify-replace-template
+
+> Simplify replace template
+
+### ❌ Incorrect
+
+```py
+def replace():
+    return {
+        't.end()': lambda variables, path: 'x()',
+    }
+```
+
+### ✅ Correct
+
+```py
+def replace():
+    return {
+        't.end()': 'x()',
     }
 ```

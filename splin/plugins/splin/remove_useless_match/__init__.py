@@ -1,5 +1,6 @@
-from splin.operator import get_template_values, remove
-from splin.types import is_dict, is_lambda, is_name
+from splin.operator import remove
+from splin.plugins.splin._returned_dict import returned_dict
+from splin.types import is_lambda, is_name
 
 
 def report():
@@ -13,21 +14,10 @@ def _is_useless(element):
     return is_name(value.body) and value.body.value == 'True'
 
 
-def _match_dict(statement):
-    function = get_template_values(statement, 'def match():\n    __body')
-    if function is None:
-        return None
-    last = len(function['__body']) - 1
-    returned = get_template_values(function['__body'][last], 'return __a')
-    if returned is None or not is_dict(returned['__a']):
-        return None
-    return last, returned['__a']
-
-
 def traverse(*, push):
     def visit(module):
         for index, statement in enumerate(module.node.body):
-            found = _match_dict(statement)
+            found = returned_dict(statement, 'match')
             if found is None:
                 continue
             last, node = found

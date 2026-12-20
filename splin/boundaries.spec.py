@@ -6,7 +6,7 @@ from splin._sources import ROOT, module_of, sources
 from splin.plugins import boundaries
 
 ALLOWED = {
-    '': {'babel', 'operator', 'runner'},
+    '': {'_version', 'babel', 'operator', 'runner'},
     '__main__': {'cli'},
     'babel': set(),
     'cli': {'', 'babel', 'config', 'exit_codes', 'formatter', 'runner'},
@@ -22,6 +22,7 @@ ALLOWED = {
     'test': {''},
     'traverser': set(),
     'types': {'babel'},
+    '_version': set(),
 }
 
 OPTIONS = {

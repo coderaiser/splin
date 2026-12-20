@@ -1,8 +1,9 @@
 from splin import operator
+from splin._version import read_version
 from splin.babel import template
 from splin.runner import run
 
-__version__ = '0.1.5'
+__version__ = read_version('splin')
 
 __all__ = ['__version__', 'operator', 'splin', 'template']
 

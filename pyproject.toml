@@ -78,10 +78,9 @@ ignore = ["B006"]
 "splin/babel/*" = ["TID251", "SLF001"]
 "splin/plugins/**/__init__.py" = ["A001"]
 "splin/formatters/memory/__init__.py" = ["ARG002"]
-"scripts/*.py" = ["TRY003"]
 
 [tool.coverage.run]
-source = ["splin", "scripts"]
+source = ["splin"]
 branch = true
 omit = ["**/*spec.py", "**/fixture/*"]
 
@@ -115,8 +114,8 @@ dev = [
 
 [tool.poe.tasks]
 "update"=  "uv sync --upgrade"
-"test:no-worker" = "python -m tapify 'splin/**/*.spec.py' 'scripts/**/*.spec.py' --no-worker"
-"coverage:run" = "coverage run -m tapify 'splin/**/*.spec.py' 'scripts/**/*.spec.py'"
+"test:no-worker" = "python -m tapify 'splin/**/*.spec.py' --no-worker"
+"coverage:run" = "coverage run -m tapify 'splin/**/*.spec.py'"
 "coverage:report" = "coverage report"
 "coverage:lcov" = "coverage lcov -o coverage.lcov"
 "types:api" = "ty check --error all splin/__init__.pyi splin/types/__init__.pyi splin/operator/__init__.pyi"
@@ -127,13 +126,13 @@ dev = [
 "fix:lint:splin" = "python -m splin --fix ."
 "fix:lint:check" = "ruff check --fix ."
 "fix:lint:format" = "ruff format ."
-"release:check" = ["lint", "coverage", "types"]
-"release:run" = "python scripts/release.py"
+"wisdom" = ["lint", "coverage", "types"]
+"wisdom:build" = "uv lock && uv build"
 "fresh" = ["lint", "coverage"]
 
 [tool.poe.tasks.test]
 help = "Run all specs once"
-cmd = "python -m tapify 'splin/**/*.spec.py' 'scripts/**/*.spec.py'"
+cmd = "python -m tapify 'splin/**/*.spec.py'"
 
 [tool.poe.tasks.coverage]
 help = "Run specs with coverage, print the report, fail below the limit"
@@ -158,12 +157,12 @@ exit $status' sh"""
 
 [tool.poe.tasks.patch]
 help = "Release a patch version"
-sequence = ["release:check", { ref = "release:run patch" }]
+cmd = "wisdom patch"
 
 [tool.poe.tasks.minor]
 help = "Release a minor version"
-sequence = ["release:check", { ref = "release:run minor" }]
+cmd = "wisdom minor"
 
 [tool.poe.tasks.major]
 help = "Release a major version"
-sequence = ["release:check", { ref = "release:run major" }]
+cmd = "wisdom major"

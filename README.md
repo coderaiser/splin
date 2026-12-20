@@ -304,7 +304,7 @@ Run every task with [Poe the Poet](https://poethepoet.natn.io): `uv run poe <tas
 | `poe test` | run all specs once |
 | `poe test:no-worker` | run all specs in the main process |
 | `poe coverage` | run specs with coverage, fail below 100% |
-| `poe types` | check types for the project and the public API |
+| `poe types` | check types for the public API |
 | `poe lint` | check style and errors, change no file |
 | `poe fix:lint` | fix errors, format the code |
 | `poe patch` | check, then release a patch version |

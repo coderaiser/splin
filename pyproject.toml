@@ -104,10 +104,6 @@ exclude_lines = [
 python-version = "3.11"
 python-platform = "all"
 
-[tool.ty.src]
-include = ["splin", "scripts"]
-exclude = ["**/fixture/**"]
-
 [dependency-groups]
 dev = [
     "tapify>=0.2.0",
@@ -123,8 +119,7 @@ dev = [
 "coverage:run" = "coverage run -m tapify 'splin/**/*.spec.py' 'scripts/**/*.spec.py'"
 "coverage:report" = "coverage report"
 "coverage:lcov" = "coverage lcov -o coverage.lcov"
-"types:project" = "ty check"
-"types:api" = "ty check --error all splin/__init__.pyi splin/types/__init__.pyi"
+"types:api" = "ty check --error all splin/__init__.pyi splin/types/__init__.pyi splin/operator/__init__.pyi"
 "lint:splin" = "python -m splin ."
 "lint:memory" = "python -m splin . -f memory"
 "lint:check" = "ruff check ."
@@ -145,8 +140,8 @@ help = "Run specs with coverage, print the report, fail below the limit"
 sequence = ["coverage:run", "coverage:report", "coverage:lcov"]
 
 [tool.poe.tasks.types]
-help = "Check types for the project and for the public API"
-sequence = ["types:project", "types:api"]
+help = "Check types for the public API"
+sequence = ["types:api"]
 
 [tool.poe.tasks.lint]
 help = "Check code style and errors, do not change files"

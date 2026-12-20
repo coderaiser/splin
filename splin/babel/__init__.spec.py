@@ -460,3 +460,15 @@ def _(t):
     expected = [True, False]
     t.deep_equal(result, expected)
     t.end()
+
+
+@test('babel: template keeps the indent of a multiline body')
+def _(t):
+    root = babel.parse('def f():\n    if x:\n        y = 1\n    return y\n')
+    found = []
+    babel.traverse(root, {'FunctionDef': found.append})
+    body = found[0].node.body.body
+    found[0].replace_with(babel.template('def g():\n    __body', {'__body': body}, statement=True))
+    result = babel.generate(root)
+    t.equal(result, 'def g():\n    if x:\n        y = 1\n    return y\n')
+    t.end()

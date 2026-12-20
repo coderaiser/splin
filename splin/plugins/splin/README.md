@@ -18,6 +18,7 @@ Rules for the code of splin.
 - ✅ [convert-replace-to-function](#convert-replace-to-function)
 - ✅ [convert-replace-to-traverse](#convert-replace-to-traverse)
 - ✅ [convert-report-to-function](#convert-report-to-function)
+- ✅ [convert-traverse-to-replace](#convert-traverse-to-replace)
 - ✅ [declare](#declare)
 - ✅ [includer](#includer)
 - ✅ [remove-useless-match](#remove-useless-match)
@@ -100,7 +101,7 @@ Rules for the code of splin.
 - [x] convert-report-to-function
 - [ ] convert-to-no-transform-code
 - [ ] convert-traverse-to-include
-- [ ] convert-traverse-to-replace
+- [x] convert-traverse-to-replace
 - [ ] convert-traverse-to-scan
 - [ ] convert-traverse-to-super-traverse
 - 🪨 convert-url-to-dirname
@@ -510,4 +511,24 @@ def replace():
     return {
         't.end()': 'x()',
     }
+```
+
+## convert-traverse-to-replace
+
+> Use `replace` instead of `traverse` when it only replaces templates
+
+The rule works when every entry of `traverse()` is a template with a string for the replacement, and the module has no `fix`. A visitor function takes `path`, but a replacer function takes `variables` and `path`, so the rule leaves the functions as they are.
+
+### ❌ Incorrect
+
+```py
+def traverse():
+    return {'f(__a)': 'g(__a)'}
+```
+
+### ✅ Correct
+
+```py
+def replace():
+    return {'f(__a)': 'g(__a)'}
 ```

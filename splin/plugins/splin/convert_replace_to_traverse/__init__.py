@@ -1,18 +1,12 @@
-from splin.operator import compare
-from splin.plugins.splin._to_function import is_top_level
+from splin.plugins.splin._has_fix import has_fix
 
 
 def report():
     return "Use 'traverse' instead of 'replace' when using 'fix'"
 
 
-def _is_fix(statement):
-    name = getattr(statement, 'name', None)
-    return getattr(name, 'value', None) == 'fix' or compare(statement, 'fix = __a')
-
-
 def _has_fix(_variables, path):
-    return is_top_level(path) and any(_is_fix(statement) for statement in path.parent.node.body)
+    return has_fix(path)
 
 
 def match():

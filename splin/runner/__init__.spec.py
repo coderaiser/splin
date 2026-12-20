@@ -412,3 +412,23 @@ def _(t):
     expected = 'from splin.operator import compare\ncompare(1)\n'
     t.equal(code, expected)
     t.end()
+
+
+@test('runner: run gives options to replace and match')
+def _(t):
+    seen = []
+
+    def replace(*, options):
+        seen.append(('replace', options))
+        return {'f(__a)': 'g(__a)'}
+
+    def match(*, options):
+        seen.append(('match', options))
+        return {}
+
+    plugin = _options_plugin(replace=replace, match=match, traverse=None)
+    runner.run('f(1)\n', [plugin], fix=False, fix_count=1, rules={'p/r': ['on', {'a': 1}]})
+    expected = [('match', {'a': 1}), ('replace', {'a': 1})]
+    result = sorted(seen)
+    t.deep_equal(result, expected)
+    t.end()

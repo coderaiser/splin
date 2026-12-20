@@ -1,6 +1,6 @@
 from splin import babel, compare, operator
 from splin.runner._place import Place, Position
-from splin.runner._traverser import message_of
+from splin.runner._traverser import accepted, message_of
 
 
 def _apply(replacement, variables, path):
@@ -15,9 +15,12 @@ def _apply(replacement, variables, path):
 
 
 def replacer_visitors(rule, places, fix):
-    guards = rule.match()
+    given = {'options': rule.options}
+    guards = rule.match(**accepted(rule.match, given))
     visitors = []
-    for template, replacement in rule.replace().items():
+    for template, replacement in rule.replace(
+        **accepted(rule.replace, {'options': rule.options})
+    ).items():
 
         def visit(path, template=template, replacement=replacement):
             variables = compare.get_template_values(path.node, template)

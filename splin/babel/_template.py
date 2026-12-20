@@ -18,6 +18,18 @@ def _code(node):
     return _MODULE.code_for_node(node)
 
 
+def _is_block(value):
+    return (
+        isinstance(value, list) and bool(value) and isinstance(unwrap(value[0]), cst.BaseStatement)
+    )
+
+
+def _block(items, indent):
+    code = ''.join(_MODULE.code_for_node(item) for item in unwrap(items))
+    lines = code.rstrip('\n').split('\n')
+    return ('\n' + indent).join(lines)
+
+
 def _parse(code, statement):
     if statement:
         return cst.parse_statement(code)
@@ -31,7 +43,11 @@ def template(text, variables=None, *, statement=False):
     variables = variables or {}
 
     def substitute(found):
-        return _code(variables[found.group(1)])
+        value = variables[found.group(1)]
+        line = text[text.rfind('\n', 0, found.start()) + 1 : found.start()]
+        if _is_block(value) and not line.strip():
+            return _block(value, line)
+        return _code(value)
 
     node = _parse(_PLACEHOLDER.sub(substitute, text), statement)
     return Draft(node, Table(None))

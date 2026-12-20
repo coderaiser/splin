@@ -156,19 +156,25 @@ def _(t):
 
 @test('flags: a run outside CI writes the cache')
 def _(t):
-    t.ok('.splin-cache.json' in _spec(['-f', 'stream'])[3])
+    t.ok('.splin_cache/cache.json' in _spec(['-f', 'stream'])[3])
     t.end()
 
 
 @test('flags: --no-cache writes no cache')
 def _(t):
-    t.not_ok('.splin-cache.json' in _spec(['--no-cache', '-f', 'stream'])[3])
+    t.not_ok('.splin_cache/cache.json' in _spec(['--no-cache', '-f', 'stream'])[3])
     t.end()
 
 
 @test('flags: CI writes no cache')
 def _(t):
-    t.not_ok('.splin-cache.json' in _spec(['-f', 'stream'], env={'CI': '1'})[3])
+    t.not_ok('.splin_cache/cache.json' in _spec(['-f', 'stream'], env={'CI': '1'})[3])
+    t.end()
+
+
+@test('flags: the cache is a directory, not a file in the root')
+def _(t):
+    t.not_ok('.splin-cache.json' in _spec(['-f', 'stream'])[3])
     t.end()
 
 
@@ -185,7 +191,7 @@ def _(t):
 
 @test('flags: --fresh writes a fresh cache')
 def _(t):
-    t.ok('.splin-cache.json' in _spec(['--fresh', '-f', 'stream'])[3])
+    t.ok('.splin_cache/cache.json' in _spec(['--fresh', '-f', 'stream'])[3])
     t.end()
 
 

@@ -83,7 +83,7 @@ def _(t):
     cache.set(path, [PLACE])
     cache.save()
     expected = (None, False)
-    t.deep_equal((cache.get(path), (directory / '.splin-cache.json').exists()), expected)
+    t.deep_equal((cache.get(path), (directory / '.splin_cache').exists()), expected)
     t.end()
 
 
@@ -99,4 +99,40 @@ def _(t):
 @test('cache: options_key changes with the options')
 def _(t):
     t.not_equal(options_key(1), options_key(2))
+    t.end()
+
+
+@test('cache: save writes the entries into the cache directory')
+def _(t):
+    directory, path, cache = _setup()
+    cache.set(path, [PLACE])
+    cache.save()
+    t.ok((directory / '.splin_cache' / 'cache.json').is_file())
+    t.end()
+
+
+@test('cache: save ignores the cache directory for git')
+def _(t):
+    directory, _, cache = _setup()
+    cache.save()
+    result = (directory / '.splin_cache' / '.gitignore').read_text()
+    t.equal(result, '*\n')
+    t.end()
+
+
+@test('cache: save tags the directory as a cache')
+def _(t):
+    directory, _, cache = _setup()
+    cache.save()
+    result = (directory / '.splin_cache' / 'CACHEDIR.TAG').read_text()
+    t.ok(result.startswith('Signature: 8a477f597d28d172789f06886806bc55'))
+    t.end()
+
+
+@test('cache: save works when the cache directory exists')
+def _(t):
+    _, _, cache = _setup()
+    cache.save()
+    cache.save()
+    t.ok(cache.path.is_file())
     t.end()

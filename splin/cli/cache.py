@@ -5,7 +5,13 @@ from pathlib import Path
 
 from splin.runner import Place, Position
 
-CACHE_FILE = '.splin-cache.json'
+CACHE_DIR = '.splin_cache'
+CACHE_FILE = 'cache.json'
+CACHE_TAG = (
+    'Signature: 8a477f597d28d172789f06886806bc55\n'
+    '# This file is a cache directory tag created by splin.\n'
+    '# For information about cache directory tags see https://bford.info/cachedir/\n'
+)
 
 
 def _stamp(path):
@@ -22,7 +28,8 @@ def options_key(*parts):
 
 class FileCache:
     def __init__(self, directory, key, *, enabled, fresh):
-        self.path = Path(directory) / CACHE_FILE
+        self.directory = Path(directory) / CACHE_DIR
+        self.path = self.directory / CACHE_FILE
         self.key = key
         self.enabled = enabled
         self.entries = {}
@@ -48,4 +55,7 @@ class FileCache:
 
     def save(self):
         if self.enabled:
+            self.directory.mkdir(exist_ok=True)
+            (self.directory / '.gitignore').write_text('*\n')
+            (self.directory / 'CACHEDIR.TAG').write_text(CACHE_TAG)
             self.path.write_text(json.dumps(self.entries))

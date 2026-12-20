@@ -114,16 +114,16 @@ dev = [
 
 [tool.poe.tasks]
 "update"=  "uv sync --upgrade"
-"test:no-worker" = "python -m tapify 'splin/**/*.spec.py' --no-worker"
+"test:no-worker" = "tapify 'splin/**/*.spec.py' --no-worker"
 "coverage:run" = "coverage run -m tapify 'splin/**/*.spec.py'"
 "coverage:report" = "coverage report"
 "coverage:lcov" = "coverage lcov -o coverage.lcov"
 "types:api" = "ty check --error all splin/__init__.pyi splin/types/__init__.pyi splin/operator/__init__.pyi"
-"lint:splin" = "python -m splin ."
-"lint:memory" = "python -m splin . -f memory"
+"lint:splin" = "splin ."
+"lint:memory" = "splin . -f memory"
 "lint:check" = "ruff check ."
 "lint:format" = "ruff format --check ."
-"fix:lint:splin" = "python -m splin --fix ."
+"fix:lint:splin" = "splin --fix ."
 "fix:lint:check" = "ruff check --fix ."
 "fix:lint:format" = "ruff format ."
 "wisdom" = ["lint", "coverage", "types"]
@@ -132,7 +132,7 @@ dev = [
 
 [tool.poe.tasks.test]
 help = "Run all specs once"
-cmd = "python -m tapify 'splin/**/*.spec.py'"
+cmd = "tapify 'splin/**/*.spec.py'"
 
 [tool.poe.tasks.coverage]
 help = "Run specs with coverage, print the report, fail below the limit"
@@ -144,13 +144,13 @@ sequence = ["types:api"]
 
 [tool.poe.tasks.lint]
 help = "Check code style and errors, do not change files"
-cmd = "sh -c 'python -m splin . \"$@\" && ruff check . && ruff format --check .' sh"
+cmd = "sh -c 'splin . \"$@\" && ruff check . && ruff format --check .' sh"
 
 [tool.poe.tasks."fix:lint"]
 help = "Fix code style and errors, format the code"
 cmd = """sh -c '
 status=0
-python -m splin --fix . "$@" || status=1
+splin --fix . "$@" || status=1
 ruff check --fix . || status=1
 ruff format . || status=1
 exit $status' sh"""

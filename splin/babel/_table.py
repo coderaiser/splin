@@ -59,14 +59,41 @@ class Apply(cst.CSTTransformer):
             return [self._resolve(item) for item in value]
         return self.updated.get(id(value), value)
 
+    def _removed(self, node):
+        return self.changes.get(id(node)) is REMOVE
+
+    def _tidy_body(self, original, updated):
+        if not updated.body or not self._removed(original.body[0]):
+            return updated
+        first = updated.body[0]
+        lines = list(first.leading_lines)
+        while lines and lines[0].comment is None:
+            lines.pop(0)
+        return updated.with_changes(
+            body=[first.with_changes(leading_lines=lines), *updated.body[1:]]
+        )
+
+    def _tidy_elements(self, original, updated):
+        if not updated.elements or not self._removed(original.elements[-1]):
+            return updated
+        last = updated.elements[-1].with_changes(comma=original.elements[-1].comma)
+        return updated.with_changes(elements=[*updated.elements[:-1], last])
+
+    def _tidy(self, original, updated):
+        if isinstance(original, cst.Module | cst.IndentedBlock):
+            return self._tidy_body(original, updated)
+        if isinstance(original, cst.Dict):
+            return self._tidy_elements(original, updated)
+        return updated
+
     def on_leave(self, original_node, updated_node):
         change = self.changes.get(id(original_node))
         if change is REMOVE:
             return cst.RemoveFromParent()
-        result = updated_node
+        result = self._tidy(original_node, updated_node)
         if isinstance(change, dict):
             fields = {name: self._resolve(value) for name, value in change.items()}
-            result = updated_node.with_changes(**fields)
+            result = result.with_changes(**fields)
         elif change is not None:
             result = _keep_lines(change, updated_node)
         self.updated[id(original_node)] = result

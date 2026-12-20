@@ -304,6 +304,77 @@ def _(t):
     t.end()
 
 
+def _removed(source, node_type, index=0):
+    root = babel.parse(source)
+    found = []
+    babel.traverse(root, {node_type: found.append})
+    found[index].remove()
+    return babel.generate(root)
+
+
+@test('babel: remove drops blank lines before the new first statement')
+def _(t):
+    result = _removed('x = 1\n\n\ndef f():\n    pass\n', 'SimpleStatementLine')
+    t.equal(result, 'def f():\n    pass\n')
+    t.end()
+
+
+@test('babel: remove keeps a comment before the new first statement')
+def _(t):
+    result = _removed('x = 1\n\n# keep\ny = 2\n', 'SimpleStatementLine')
+    t.equal(result, '# keep\ny = 2\n')
+    t.end()
+
+
+@test('babel: remove drops blank lines before the new first statement of a block')
+def _(t):
+    result = _removed('def f():\n    a()\n\n    b()\n', 'SimpleStatementLine')
+    t.equal(result, 'def f():\n    b()\n')
+    t.end()
+
+
+@test('babel: remove of the only statement leaves an empty module')
+def _(t):
+    result = _removed('x = 1\n', 'SimpleStatementLine')
+    t.equal(result, '\n')
+    t.end()
+
+
+@test('babel: remove of a not first statement keeps the blank lines')
+def _(t):
+    result = _removed('x = 1\n\n\ny = 2\n\n\nz = 3\n', 'SimpleStatementLine', 1)
+    t.equal(result, 'x = 1\n\n\nz = 3\n')
+    t.end()
+
+
+@test('babel: remove of the last dict element moves the closing whitespace')
+def _(t):
+    result = _removed('x = {\n    1: 2,\n    3: 4,\n}\n', 'DictElement', 1)
+    t.equal(result, 'x = {\n    1: 2,\n}\n')
+    t.end()
+
+
+@test('babel: remove of the last dict element keeps no trailing comma if it had none')
+def _(t):
+    result = _removed('x = {1: 2, 3: 4}\n', 'DictElement', 1)
+    t.equal(result, 'x = {1: 2}\n')
+    t.end()
+
+
+@test('babel: remove of a not last dict element keeps the commas')
+def _(t):
+    result = _removed('x = {\n    1: 2,\n    3: 4,\n}\n', 'DictElement', 0)
+    t.equal(result, 'x = {\n    3: 4,\n}\n')
+    t.end()
+
+
+@test('babel: remove of the only dict element leaves an empty dict')
+def _(t):
+    result = _removed('x = {1: 2}\n', 'DictElement')
+    t.equal(result, 'x = {}\n')
+    t.end()
+
+
 @test('babel: a second remove of one node does not win')
 def _(t):
     root = babel.parse('x = 1\n')

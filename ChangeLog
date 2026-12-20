@@ -1,3 +1,13 @@
+2026.12.20, v0.7.1
+
+feature:
+- b69f23a splin: plugins: splin: convert-traverse-to-include: add
+- 446d861 splin: plugins: splin: replace-test-message: add
+- c4988de splin: plugins: splin: convert-replace-with: add
+- cc5f574 splin: plugins: splin: check-replace-code: add
+- 914ea03 splin: plugins: splin: convert-replacer-to-includer: add
+- 423be73 splin: plugins: splin: convert-traverse-to-replace: add
+
 2026.12.20, v0.7.0
 
 feature:

@@ -21,6 +21,10 @@ class Draft:
         return id(self._node)
 
     def __setattr__(self, name, value):
+        if self._table.module is None:
+            node = self._node.with_changes(**{name: unwrap(value)})
+            object.__setattr__(self, '_node', node)
+            return
         self._table.set_field(self._node, name, unwrap(value))
 
 

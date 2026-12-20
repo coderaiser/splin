@@ -10,6 +10,7 @@ __all__ = [
     'compare',
     'declare',
     'get_template_values',
+    'insert_after',
     'remove',
     'replace_with',
     'traverse',
@@ -23,6 +24,22 @@ def remove(path):
 
 def replace_with(path, node):
     return path.replace_with(node)
+
+
+def _blank_lines(count):
+    block = babel.parse('if x:\n    pass' + '\n' * (count + 1) + '    pass\n').body[0].body
+    return block.body[1].leading_lines
+
+
+def insert_after(path, node):
+    holder = path.parent.node
+    if not isinstance(holder.body, list):
+        holder = holder.body
+    statements = holder.body
+    index = next(i for i, statement in enumerate(statements) if statement == path.node)
+    if not (babel.is_simple_statement_line(node) and babel.is_simple_statement_line(path.node)):
+        node.leading_lines = _blank_lines(2 if babel.type_of(holder) == 'Module' else 1)
+    holder.body = [*statements[: index + 1], node, *statements[index + 1 :]]
 
 
 def _bind_one(key, visitor):

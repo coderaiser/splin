@@ -17,6 +17,7 @@ Rules for the code of splin.
 - ✅ [convert-match-to-function](#convert-match-to-function)
 - ✅ [convert-replace-to-function](#convert-replace-to-function)
 - ✅ [convert-replace-to-traverse](#convert-replace-to-traverse)
+- ✅ [convert-replacer-to-includer](#convert-replacer-to-includer)
 - ✅ [convert-report-to-function](#convert-report-to-function)
 - ✅ [convert-traverse-to-replace](#convert-traverse-to-replace)
 - ✅ [declare](#declare)
@@ -97,7 +98,7 @@ Rules for the code of splin.
 - [x] convert-replace-to-traverse
 - [ ] convert-replace-with
 - [ ] convert-replace-with-multiple
-- [ ] convert-replacer-to-includer
+- [x] convert-replacer-to-includer
 - [x] convert-report-to-function
 - [ ] convert-to-no-transform-code
 - [ ] convert-traverse-to-include
@@ -531,4 +532,30 @@ def traverse():
 ```py
 def replace():
     return {'f(__a)': 'g(__a)'}
+```
+
+## convert-replacer-to-includer
+
+> Use `includer` instead of `replacer`
+
+The rule works when `replace()` only returns a dict, and every key is a string that equals its value. Such a replacer changes nothing, so it only finds nodes. The rule moves the keys to `include()` and adds an empty `fix()`, unless the module has one.
+
+### ❌ Incorrect
+
+```py
+def replace():
+    return {
+        'f(__a)': 'f(__a)',
+    }
+```
+
+### ✅ Correct
+
+```py
+def fix(path):
+    pass
+
+
+def include():
+    return ['f(__a)']
 ```

@@ -472,3 +472,14 @@ def _(t):
     result = babel.generate(root)
     t.equal(result, 'def g():\n    if x:\n        y = 1\n    return y\n')
     t.end()
+
+
+@test('babel: a field set on a template stays when the template is inserted')
+def _(t):
+    root = babel.parse('import os\n\n\ndef f():\n    pass\n')
+    added = babel.template('def g():\n    pass', statement=True)
+    added.leading_lines = root.body[1].leading_lines
+    root.body = [root.body[0], added, root.body[1]]
+    result = babel.generate(root)
+    t.equal(result, 'import os\n\n\ndef g():\n    pass\n\n\ndef f():\n    pass\n')
+    t.end()

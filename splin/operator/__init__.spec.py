@@ -270,3 +270,50 @@ def _(t):
     )
     t.equal(code, expected)
     t.end()
+
+
+def _insert_after(source, code, node_type):
+    root = babel.parse(source)
+    found = []
+    babel.traverse(root, {node_type: found.append})
+    operator.insert_after(found[0], babel.template(code, statement=True))
+    return babel.generate(root)
+
+
+@test('operator: insert_after adds a statement after the node')
+def _(t):
+    result = _insert_after('x = 1\nz = 3\n', 'y = 2', 'SimpleStatementLine')
+    t.equal(result, 'x = 1\ny = 2\nz = 3\n')
+    t.end()
+
+
+@test('operator: insert_after puts two blank lines around a function in a module')
+def _(t):
+    result = _insert_after('x = 1\n', 'def f():\n    pass', 'SimpleStatementLine')
+    t.equal(result, 'x = 1\n\n\ndef f():\n    pass\n')
+    t.end()
+
+
+@test('operator: insert_after puts two blank lines after a function in a module')
+def _(t):
+    result = _insert_after('def f():\n    pass\n', 'x = 1', 'FunctionDef')
+    t.equal(result, 'def f():\n    pass\n\n\nx = 1\n')
+    t.end()
+
+
+@test('operator: insert_after puts one blank line around a function in a block')
+def _(t):
+    result = _insert_after('def f():\n    x = 1\n', 'def g():\n    pass', 'SimpleStatementLine')
+    t.equal(result, 'def f():\n    x = 1\n\n    def g():\n        pass\n')
+    t.end()
+
+
+@test('operator: insert_after works with the path of a function body')
+def _(t):
+    root = babel.parse('def f():\n    x = 1\n')
+    found = []
+    babel.traverse(root, {'FunctionDef': found.append})
+    operator.insert_after(found[0].get('body.body.0'), babel.template('y = 2', statement=True))
+    result = babel.generate(root)
+    t.equal(result, 'def f():\n    x = 1\n    y = 2\n')
+    t.end()

@@ -1,3 +1,22 @@
+2026.12.21, v0.8.0
+
+feature:
+- 8d80120 get_binding: add
+- 51acd35 splin: plugins: splin: add-test-args: add
+- 7bee284 splin: plugins: splin: apply-insert-after: add
+- 6457d4b plugins: remove-unused-variables: skip names that start with underscore
+- 906a33f plugins: arguments: remove-unused: add
+- 79794cb plugins: imports: remove-unused: add
+- a701d51 config: default plugins: add remove-useless-continue
+- b2949e9 config: default plugins: add remove-breakpoint, remove-unused-variables
+- ebf3108 plugins: remove-unused-variables: add
+- 387f4f1 splin: plugins: splin: apply-compare-any: add
+- 861e93b plugins: remove-useless-continue: add
+- 01c18b5 plugins: remove-breakpoint: add
+- dc97be1 splin: plugins: splin: apply-transform-with-options: add
+- be78efb splin: plugins: splin: remove-empty-object-from-transform: add
+- 5b16458 splin: plugins: splin: convert-include-to-traverse: add
+
 2026.12.20, v0.7.2
 
 feature:

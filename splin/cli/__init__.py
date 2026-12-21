@@ -174,7 +174,7 @@ def _cache(session):
     args = session.args
     enabled = not (args.no_cache or session.is_ci or args.rulesdir or args.transform)
     plugins = [(plugin.name, sorted(plugin.rules)) for plugin in session.plugins]
-    key = options_key(__version__, args.fix, args.fix_count, plugins, session.config)
+    key = options_key(__version__, plugins, session.config)
     return FileCache(Path.cwd(), key, enabled=enabled, fresh=args.fresh)
 
 

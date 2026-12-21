@@ -136,3 +136,21 @@ def _(t):
     cache.save()
     t.ok(cache.path.is_file())
     t.end()
+
+
+@test('cache: get with clean_only gives nothing for places')
+def _(t):
+    _, path, cache = _setup()
+    cache.set(path, [PLACE])
+    t.not_ok(cache.get(path, clean_only=True))
+    t.end()
+
+
+@test('cache: get with clean_only gives an empty list for a clean file')
+def _(t):
+    _, path, cache = _setup()
+    cache.set(path, [])
+    result = cache.get(path, clean_only=True)
+    expected = []
+    t.deep_equal(result, expected)
+    t.end()

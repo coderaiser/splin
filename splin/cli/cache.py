@@ -36,9 +36,9 @@ class FileCache:
         if enabled and not fresh and self.path.exists():
             self.entries = json.loads(self.path.read_text())
 
-    def get(self, path):
+    def get(self, path, *, clean_only=False):
         entry = self.entries.get(str(path))
-        if not self.enabled or entry is None:
+        if not self.enabled or entry is None or (clean_only and entry['places']):
             return None
         if entry['key'] != self.key or entry['stamp'] != _stamp(path):
             return None

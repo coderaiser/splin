@@ -154,7 +154,7 @@ The order is: `--format`, then `SPLIN_FORMATTER`, then the CI rule, then `progre
 
 ## Cache
 
-The cache is the directory `.splin_cache`, it ignores itself for git. It holds the places of each file. A file is not linted again when its size, its time, and the options are the same. `--no-cache`, `--rulesdir`, `--transform` and `CI` turn it off. `--fresh` writes it again.
+The cache is the directory `.splin_cache`, it ignores itself for git. It holds the places of each file. A file is not linted again when its size, its time, and the options are the same. `--no-cache`, `--rulesdir`, `--transform` and `CI` turn it off. `--fresh` writes it again. `--fix` and a plain run share the cache: a run with `--fix` leaves the places of the fixed file, and a plain run right after it does not lint the file again. A run with `--fix` takes from the cache only a file with no places, because the places of a plain run can be fixed.
 
 ## Write a rule
 

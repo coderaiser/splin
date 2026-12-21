@@ -22,7 +22,7 @@ def _lint(path, context):
 
 
 def write(path, index, count, context):
-    cached = context.cache.get(path)
+    cached = context.cache.get(path, clean_only=context.fix)
     source, places = (None, cached) if cached is not None else _lint(path, context)
     context.errors_count += len(places)
     context.files_count += bool(places)

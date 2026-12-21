@@ -5,7 +5,7 @@ import importlib
 import libcst as cst
 
 from splin.babel._draft import Draft, unwrap
-from splin.babel._path import NodePath
+from splin.babel._path import walk
 from splin.babel._scope import get_binding, get_binding_path, rename
 from splin.babel._table import Apply, Table
 from splin.babel._template import template, variables_of
@@ -104,17 +104,12 @@ def keys(node):
 
 
 def traverse(root, visitors):
-    table = root._table
-
-    def visit(node, parent):
-        path = NodePath(Draft(node, table), parent)
+    def enter(path, node):
         visitor = visitors.get(type(node).__name__)
         if visitor:
             visitor(path)
-        for child in node.children:
-            visit(child, path)
 
-    visit(unwrap(root), None)
+    walk(root._table, root, enter)
 
 
 def simple_whitespace(value=''):

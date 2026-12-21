@@ -1,4 +1,6 @@
-from splin.babel._draft import unwrap
+import libcst as cst
+
+from splin.babel._draft import Draft, unwrap
 
 
 class NodePath:
@@ -22,3 +24,23 @@ class NodePath:
 
     def remove(self):
         return self.node._table.remove(unwrap(self.node))
+
+
+class _Walker(cst.CSTVisitor):
+    def __init__(self, table, enter):
+        self.table = table
+        self.enter = enter
+        self.stack = []
+
+    def on_visit(self, node):
+        path = NodePath(Draft(node, self.table), self.stack[-1] if self.stack else None)
+        self.stack.append(path)
+        self.enter(path, node)
+        return True
+
+    def on_leave(self, _node):
+        self.stack.pop()
+
+
+def walk(table, root, enter):
+    unwrap(root).visit(_Walker(table, enter))

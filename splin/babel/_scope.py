@@ -3,8 +3,8 @@ import keyword
 import libcst as cst
 import libcst.metadata as meta
 
-from splin.babel._draft import Draft, unwrap
-from splin.babel._path import NodePath
+from splin.babel._draft import unwrap
+from splin.babel._path import walk
 
 _WITH_BODY = (cst.FunctionDef, cst.ClassDef, cst.Lambda)
 
@@ -52,13 +52,6 @@ def _declaration(path):
     return path
 
 
-def _walk(table, node, parent, paths):
-    path = NodePath(Draft(node, table), parent)
-    paths[id(node)] = path
-    for child in node.children:
-        _walk(table, child, path, paths)
-
-
 def _name_of(assignment):
     node = assignment.node
     if isinstance(node, cst.Name):
@@ -88,7 +81,7 @@ class _Lookup:
         found = [item for item in scope[name] if isinstance(item, meta.Assignment)]
         self.assignments = sorted(found, key=lambda item: table.position(item.node))
         self.paths = {}
-        _walk(table, table.module, None, self.paths)
+        walk(table, table.module, lambda path, node: self.paths.__setitem__(id(node), path))
 
     def references(self):
         nodes = {
@@ -117,10 +110,24 @@ class _Lookup:
 
 
 def _strings(node):
-    if isinstance(node, cst.SimpleString):
-        yield node.evaluated_value
-    for child in node.children:
-        yield from _strings(child)
+    return [
+        child.evaluated_value for child in _descendants(node) if isinstance(child, cst.SimpleString)
+    ]
+
+
+def _descendants(node):
+    found = []
+    node.visit(_Collect(found))
+    return found
+
+
+class _Collect(cst.CSTVisitor):
+    def __init__(self, found):
+        self.found = found
+
+    def on_visit(self, node):
+        self.found.append(node)
+        return True
 
 
 def _is_augmented(path):

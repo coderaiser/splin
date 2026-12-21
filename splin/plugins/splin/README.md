@@ -107,7 +107,7 @@ Rules for the code of splin.
 - [ ] convert-replace-with-multiple
 - [x] convert-replacer-to-includer
 - [x] convert-report-to-function
-- [ ] convert-to-no-transform-code
+- 🪨 convert-to-no-transform-code
 - [x] convert-traverse-to-include
 - [x] convert-traverse-to-replace
 - [ ] convert-traverse-to-scan
@@ -120,7 +120,7 @@ Rules for the code of splin.
 - [x] includer
 - 🪨 move-require-on-top-level
 - [x] remove-empty-object-from-transform
-- [ ] remove-message-from-no-report-after-transform
+- 🪨 remove-message-from-no-report-after-transform
 - 🪨 remove-empty-array-from-process
 - [ ] remove-unused-get-properties-argument
 - [x] remove-useless-match

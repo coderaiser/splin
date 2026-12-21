@@ -20,5 +20,3 @@ for item in items:
 for item in items:
     run(item)
 ```
-
-To use it, add `remove_useless_continue` to `plugins` in `.splin.toml`.

@@ -73,6 +73,7 @@ def _(t):
         'splin',
         'remove_useless_comments',
         'remove_breakpoint',
+        'remove_useless_continue',
         'remove_unused_variables',
     ]
     t.deep_equal(DEFAULT['plugins'], expected)

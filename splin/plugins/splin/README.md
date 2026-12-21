@@ -79,7 +79,7 @@ Rules for the code of splin.
 - 🪨 apply-string-to-property-key
 - [x] apply-transform-with-options
 - 🪨 apply-traverser-to-ignore
-- [ ] apply-type-check
+- 🪨 apply-type-check
 - 🪨 apply-vars
 - 🪨 check-declare
 - [x] check-match
@@ -95,11 +95,11 @@ Rules for the code of splin.
 - [x] convert-match-to-function
 - 🪨 convert-method-to-property
 - [ ] convert-node-to-path-in-get-template-values
-- [ ] convert-number-to-numeric
+- 🪨 convert-number-to-numeric
 - 🪨 convert-plugins-element-to-tuple
 - [ ] convert-process-to-find
 - [ ] convert-progress-to-track-file
-- [ ] convert-push-object-to-push-path
+- 🪨 convert-push-object-to-push-path
 - 🪨 convert-putout-test-to-create-test
 - [x] convert-replace-to-function
 - [x] convert-replace-to-traverse
@@ -115,8 +115,8 @@ Rules for the code of splin.
 - 🪨 convert-url-to-dirname
 - [ ] create-test
 - [x] declare
-- [ ] declare-path-variable
-- [ ] declare-template-variables
+- 🪨 declare-path-variable
+- 🪨 declare-template-variables
 - [x] includer
 - 🪨 move-require-on-top-level
 - [x] remove-empty-object-from-transform

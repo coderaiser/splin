@@ -75,6 +75,7 @@ def _(t):
         'remove_breakpoint',
         'remove_useless_continue',
         'remove_unused_variables',
+        'imports',
     ]
     t.deep_equal(DEFAULT['plugins'], expected)
     t.end()
@@ -196,4 +197,25 @@ def _(t):
 @test('config: the boundaries plugin is not a default plugin')
 def _(t):
     t.not_ok('boundaries' in DEFAULT['plugins'])
+    t.end()
+
+
+def _imports(filename):
+    plugin = SimpleNamespace(name='imports', rules={'remove-unused': object()})
+    return list(select_plugins(DEFAULT, [plugin], filename)[0].rules)
+
+
+@test('config: the default turns imports off for __init__.py')
+def _(t):
+    result = _imports('splin/__init__.py')
+    expected = []
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('config: the default keeps imports on for another file')
+def _(t):
+    result = _imports('splin/cli.py')
+    expected = ['remove-unused']
+    t.deep_equal(result, expected)
     t.end()

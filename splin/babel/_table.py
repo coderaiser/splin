@@ -2,6 +2,13 @@ import libcst as cst
 import libcst.metadata as meta
 
 REMOVE = object()
+LISTS = {
+    'Call': 'args',
+    'Dict': 'elements',
+    'Import': 'names',
+    'ImportFrom': 'names',
+    'Parameters': 'params',
+}
 
 
 class Table:
@@ -73,17 +80,22 @@ class Apply(cst.CSTTransformer):
             body=[first.with_changes(leading_lines=lines), *updated.body[1:]]
         )
 
-    def _tidy_elements(self, original, updated):
-        if not updated.elements or not self._removed(original.elements[-1]):
-            return updated
-        last = updated.elements[-1].with_changes(comma=original.elements[-1].comma)
-        return updated.with_changes(elements=[*updated.elements[:-1], last])
+    def on_visit(self, node):
+        field = LISTS.get(type(node).__name__)
+        if field:
+            self._close(getattr(node, field))
+        return True
+
+    def _close(self, items):
+        if not items or not self._removed(items[-1]):
+            return
+        kept = [item for item in items if not self._removed(item)]
+        if kept and isinstance(self.changes.get(id(kept[-1]), {}), dict):
+            self.changes.setdefault(id(kept[-1]), {})['comma'] = items[-1].comma
 
     def _tidy(self, original, updated):
         if isinstance(original, cst.Module | cst.IndentedBlock):
             return self._tidy_body(original, updated)
-        if isinstance(original, cst.Dict):
-            return self._tidy_elements(original, updated)
         return updated
 
     def on_leave(self, original_node, updated_node):

@@ -1,0 +1,33 @@
+# imports
+
+## remove-unused
+
+> Remove an import that nothing reads
+
+The rule works on every name of `import` and `from ... import`. A name is unused when the scope of the import (the module, or the function that has the import) has no read of it. A name that stands in a string counts as a read, so `__all__ = ['x']` and `'x.Type'` keep the import.
+
+When every name of a statement is unused, the statement goes away. When some names stay, only the unused ones go.
+
+The import stays when:
+
+- it is `from __future__ import ...`, or `from x import *`;
+- the line has `# noqa`;
+- it is in a body of a class;
+- the file is `__init__.py`, where imports are re-exports. The default config turns the plugin off for it with `match`.
+
+### ❌ Incorrect
+
+```py
+import os
+from sys import argv, path
+
+print(argv)
+```
+
+### ✅ Correct
+
+```py
+from sys import argv
+
+print(argv)
+```

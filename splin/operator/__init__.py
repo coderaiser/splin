@@ -13,9 +13,11 @@ __all__ = [
     'declare',
     'get_template_values',
     'insert_after',
+    'is_quoted',
     'is_referenced',
     'remove',
     'replace_with',
+    'scope_of',
     'syntax_error',
     'template_variables',
     'traverse',
@@ -24,6 +26,13 @@ __all__ = [
 
 
 def remove(path):
+    line = path.parent
+    if (
+        line is not None
+        and babel.is_simple_statement_line(line.node)
+        and [path.node] == line.node.body
+    ):
+        return line.remove()
     return path.remove()
 
 
@@ -132,9 +141,24 @@ def _is_field(found, field):
     return babel.is_node(child.node) and found.position == child.position
 
 
+def _import_role(found):
+    top = found
+    while babel.type_of(top.parent.node) == 'Attribute' and _is_field(top, 'value'):
+        top = top.parent
+    kind = babel.type_of(top.parent.node)
+    if kind == 'ImportAlias' and _is_field(top, 'name'):
+        return 'bind'
+    if kind == 'ImportFrom' and _is_field(top, 'module'):
+        return ''
+    return None
+
+
 def _role(found, name):
     if found.node.value != name:
         return ''
+    imported = _import_role(found)
+    if imported is not None:
+        return imported
     kind = babel.type_of(found.parent.node)
     if kind in _NOT_READS and _is_field(found, _NOT_READS[kind]):
         return ''
@@ -158,6 +182,25 @@ def is_referenced(path, name):
     reads = []
     traverse(path, {'Name': lambda found: reads.append(_is_read(found, name))})
     return any(reads)
+
+
+def is_quoted(path, name):
+    word = re.compile(rf'\b{re.escape(name)}\b')
+    found = []
+    traverse(
+        path, {'SimpleString': lambda string: found.append(bool(word.search(string.node.value)))}
+    )
+    return any(found)
+
+
+_SCOPES = ('ClassDef', 'FunctionDef', 'Module')
+
+
+def scope_of(path):
+    found = path
+    while babel.type_of(found.node) not in _SCOPES:
+        found = found.parent
+    return found
 
 
 def _root(path):

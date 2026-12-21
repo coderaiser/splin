@@ -21,10 +21,11 @@ DEFAULT: dict[str, Any] = {
         'remove_breakpoint',
         'remove_useless_continue',
         'remove_unused_variables',
+        'imports',
     ],
     'ignore': ['**/fixture/**'],
     'rules': {'tapify': 'off', 'splin': 'off'},
-    'match': {'*.spec.py': {'tapify': 'on'}},
+    'match': {'*.spec.py': {'tapify': 'on'}, '__init__.py': {'imports': 'off'}},
 }
 
 

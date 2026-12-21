@@ -37,6 +37,28 @@ def _(t):
     t.end()
 
 
+def _removed_small(source, node_type):
+    root = babel.parse(source)
+    found = []
+    babel.traverse(root, {node_type: found.append})
+    operator.remove(found[0])
+    return babel.generate(root)
+
+
+@test('operator: remove of a statement alone on its line removes the line')
+def _(t):
+    result = _removed_small('def f():\n    import os\n\n    return 1\n', 'Import')
+    t.equal(result, 'def f():\n    return 1\n')
+    t.end()
+
+
+@test('operator: remove of a statement on a shared line keeps the line')
+def _(t):
+    result = _removed_small('import os; x = 1\n', 'Import')
+    t.equal(result, 'x = 1\n')
+    t.end()
+
+
 def _add_args(source, node_type, names, **options):
     root = babel.parse(source)
     found = []
@@ -382,4 +404,81 @@ def _(t):
 @test('operator: is_referenced skips the attribute of an object')
 def _(t):
     t.not_ok(_is_referenced('def f():\n    x = 1\n    return a.x\n', 'x'))
+    t.end()
+
+
+@test('operator: is_referenced skips the module name of an import')
+def _(t):
+    t.not_ok(_is_referenced('def f():\n    import os.path\n', 'os'))
+    t.end()
+
+
+@test('operator: is_referenced skips the module of a from import')
+def _(t):
+    t.not_ok(_is_referenced('def f():\n    from os.path import join\n', 'os'))
+    t.end()
+
+
+@test('operator: is_referenced skips the name before as')
+def _(t):
+    t.not_ok(_is_referenced('def f():\n    import os as o\n', 'os'))
+    t.end()
+
+
+@test('operator: is_referenced finds a name before the dot, after the import')
+def _(t):
+    t.ok(_is_referenced('def f():\n    import os\n    return os.getcwd()\n', 'os'))
+    t.end()
+
+
+def _is_quoted(source, name):
+    root = babel.parse(source)
+    found = []
+    babel.traverse(root, {'FunctionDef': found.append})
+    return operator.is_quoted(found[0], name)
+
+
+@test('operator: is_quoted finds a name in a string')
+def _(t):
+    t.ok(_is_quoted("def f() -> 'os.PathLike':\n    pass\n", 'os'))
+    t.end()
+
+
+@test('operator: is_quoted skips a name that is a part of a word')
+def _(t):
+    t.not_ok(_is_quoted("def f():\n    return 'osmosis'\n", 'os'))
+    t.end()
+
+
+@test('operator: is_quoted skips a string with no name')
+def _(t):
+    t.not_ok(_is_quoted('def f():\n    return 1\n', 'os'))
+    t.end()
+
+
+def _scope_type(source, kind):
+    root = babel.parse(source)
+    found = []
+    babel.traverse(root, {kind: found.append})
+    return babel.type_of(operator.scope_of(found[0]).node)
+
+
+@test('operator: scope_of gives the function around a node')
+def _(t):
+    result = _scope_type('def f():\n    x = 1\n', 'Assign')
+    t.equal(result, 'FunctionDef')
+    t.end()
+
+
+@test('operator: scope_of gives the class around a node')
+def _(t):
+    result = _scope_type('def f():\n    class A:\n        x = 1\n', 'Assign')
+    t.equal(result, 'ClassDef')
+    t.end()
+
+
+@test('operator: scope_of gives the module around a top-level node')
+def _(t):
+    result = _scope_type('x = 1\n', 'Assign')
+    t.equal(result, 'Module')
     t.end()

@@ -375,6 +375,48 @@ def _(t):
     t.end()
 
 
+@test('babel: remove of the last import name keeps no trailing comma')
+def _(t):
+    result = _removed('from a import b, c\n', 'ImportAlias', 1)
+    t.equal(result, 'from a import b\n')
+    t.end()
+
+
+@test('babel: remove of the last name of an import in parens keeps the parens')
+def _(t):
+    result = _removed('from a import (\n    b,\n    c,\n)\n', 'ImportAlias', 1)
+    t.equal(result, 'from a import (\n    b,\n)\n')
+    t.end()
+
+
+@test('babel: remove of the last name of a plain import keeps no trailing comma')
+def _(t):
+    result = _removed('import a, b\n', 'ImportAlias', 1)
+    t.equal(result, 'import a\n')
+    t.end()
+
+
+@test('babel: remove of the last param keeps no trailing comma')
+def _(t):
+    result = _removed('def f(a, b):\n    pass\n', 'Param', 1)
+    t.equal(result, 'def f(a):\n    pass\n')
+    t.end()
+
+
+@test('babel: remove of the last argument keeps no trailing comma')
+def _(t):
+    result = _removed('f(a, b)\n', 'Arg', 1)
+    t.equal(result, 'f(a)\n')
+    t.end()
+
+
+@test('babel: remove of a not last argument keeps the commas')
+def _(t):
+    result = _removed('f(a, b)\n', 'Arg', 0)
+    t.equal(result, 'f(b)\n')
+    t.end()
+
+
 @test('babel: a second remove of one node does not win')
 def _(t):
     root = babel.parse('x = 1\n')

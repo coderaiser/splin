@@ -1,9 +1,8 @@
 import sys
 
 from splin import template
-from splin.operator import is_referenced, remove, replace_with
+from splin.operator import is_referenced, remove, replace_with, scope_of
 from splin.types import (
-    is_class_def,
     is_float,
     is_function_def,
     is_integer,
@@ -28,20 +27,13 @@ def include():
     return ['Assign']
 
 
-def _scope(path):
-    found = path
-    while found.parent and not (is_function_def(found.node) or is_class_def(found.node)):
-        found = found.parent
-    return found
-
-
 def _is_single_name(path):
     targets = path.node.targets
     return len(targets) == 1 and is_name(targets[0].target) and len(path.parent.node.body) == 1
 
 
 def _is_unused(path):
-    scope = _scope(path)
+    scope = scope_of(path)
     return is_function_def(scope.node) and not any(
         is_referenced(scope, name) for name in (_variable(path), *DYNAMIC)
     )

@@ -88,10 +88,10 @@ The table of all codes is in `splin/exit_codes.py`.
 
 ## Config
 
-Put the config in `.splin.toml`, or in `[tool.splin]` of `pyproject.toml`. The default turns `tapify` on for `*.spec.py`:
+Put the config in `.splin.toml`, or in `[tool.splin]` of `pyproject.toml`. The default turns `tapify` on for `*.spec.py`, and `imports` off for `__init__.py`, where imports are re-exports:
 
 ```toml
-plugins = ["tapify", "splin", "remove_useless_comments", "remove_breakpoint", "remove_useless_continue", "remove_unused_variables"]
+plugins = ["tapify", "splin", "remove_useless_comments", "remove_breakpoint", "remove_useless_continue", "remove_unused_variables", "imports"]
 ignore = ["**/fixture/**"]
 
 [rules]
@@ -100,6 +100,7 @@ ignore = ["**/fixture/**"]
 
 [match]
 "*.spec.py" = { "tapify" = "on" }
+"__init__.py" = { "imports" = "off" }
 ```
 
 `ignore` is a list of globs. A file that matches is not linted. The default ignores the fixtures. Your list replaces it:
@@ -127,6 +128,7 @@ Environment:
 - 🌱[remove_breakpoint](https://github.com/coderaiser/splin/tree/master/splin/plugins/remove_breakpoint#readme)
 - 🌱[remove_useless_continue](https://github.com/coderaiser/splin/tree/master/splin/plugins/remove_useless_continue#readme)
 - 🌱[remove_unused_variables](https://github.com/coderaiser/splin/tree/master/splin/plugins/remove_unused_variables#readme)
+- 🌱[imports](https://github.com/coderaiser/splin/tree/master/splin/plugins/imports#readme)
 
 Not default. Import it and pass it to `splin(source, plugins=[...])`:
 

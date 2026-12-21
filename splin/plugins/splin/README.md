@@ -15,6 +15,7 @@ Rules for the code of splin.
 - ✅ [apply-remove](#apply-remove)
 - ✅ [check-match](#check-match)
 - ✅ [check-replace-code](#check-replace-code)
+- ✅ [convert-include-to-traverse](#convert-include-to-traverse)
 - ✅ [convert-match-to-function](#convert-match-to-function)
 - ✅ [convert-replace-to-function](#convert-replace-to-function)
 - ✅ [convert-replace-to-traverse](#convert-replace-to-traverse)
@@ -88,7 +89,7 @@ Rules for the code of splin.
 - [ ] convert-find-to-traverse
 - 🪨 convert-get-file-content-to-read-file-content
 - 🪨 convert-get-rule-to-require
-- [ ] convert-include-to-traverse
+- [x] convert-include-to-traverse
 - [x] convert-match-to-function
 - 🪨 convert-method-to-property
 - [ ] convert-node-to-path-in-get-template-values
@@ -649,6 +650,26 @@ def _(t):
 def _(t):
     t.report('xxx', 'message')
     t.end()
+```
+
+## convert-include-to-traverse
+
+> Use `traverse` instead of `include`
+
+`include()` lists node types, so when it returns a dict, it is a `traverse()`.
+
+### ❌ Incorrect
+
+```py
+def include():
+    return {'ClassDef': visit}
+```
+
+### ✅ Correct
+
+```py
+def traverse():
+    return {'ClassDef': visit}
 ```
 
 ## convert-traverse-to-include

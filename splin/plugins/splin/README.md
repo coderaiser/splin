@@ -13,6 +13,7 @@ Rules for the code of splin.
 - ✅ [apply-declare](#apply-declare)
 - ✅ [apply-fixture-name-to-message](#apply-fixture-name-to-message)
 - ✅ [apply-remove](#apply-remove)
+- ✅ [apply-transform-with-options](#apply-transform-with-options)
 - ✅ [check-match](#check-match)
 - ✅ [check-replace-code](#check-replace-code)
 - ✅ [convert-include-to-traverse](#convert-include-to-traverse)
@@ -76,7 +77,7 @@ Rules for the code of splin.
 - 🪨 apply-report
 - 🪨 apply-short-processors
 - 🪨 apply-string-to-property-key
-- [ ] apply-transform-with-options
+- [x] apply-transform-with-options
 - 🪨 apply-traverser-to-ignore
 - [ ] apply-type-check
 - 🪨 apply-vars
@@ -349,6 +350,26 @@ def fix(path):
 ```py
 def fix(path):
     remove(path)
+```
+
+## apply-transform-with-options
+
+> Use `t.transform_with_options()` instead of `t.transform()`
+
+When the options dict is not empty and its first value is a literal, the call has options. Without options, `t.transform_with_options()` is just `t.transform()`.
+
+### ❌ Incorrect
+
+```py
+t.transform('xxx', {'a': 'b'})
+t.transform_with_options('xxx')
+```
+
+### ✅ Correct
+
+```py
+t.transform_with_options('xxx', {'a': 'b'})
+t.transform('xxx')
 ```
 
 ## check-match

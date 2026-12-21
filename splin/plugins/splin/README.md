@@ -9,6 +9,7 @@ Rules for the code of splin.
 - ✅ [add-path-arg-to-match](#add-path-arg-to-match)
 - ✅ [add-path-arg-to-visitors](#add-path-arg-to-visitors)
 - ✅ [add-push-arg](#add-push-arg)
+- ✅ [add-test-args](#add-test-args)
 - ✅ [add-traverse-args](#add-traverse-args)
 - ✅ [apply-compare-any](#apply-compare-any)
 - ✅ [apply-declare](#apply-declare)
@@ -50,7 +51,7 @@ Rules for the code of splin.
 - [x] add-path-arg-to-visitors
 - 🪨 add-places-to-compare-places
 - [x] add-push-arg
-- 🪨 add-test-args
+- [x] add-test-args
 - 🪨 add-track-file
 - [x] add-traverse-args
 - 🪨 apply-async-formatter
@@ -786,4 +787,24 @@ from splin.operator import insert_after
 
 def fix(path):
     insert_after(path, node)
+```
+
+## add-test-args
+
+> Add the `t` argument to a test when it uses `t`: tapify passes it to the function.
+
+### ❌ Incorrect
+
+```py
+@test('sum')
+def _():
+    t.end()
+```
+
+### ✅ Correct
+
+```py
+@test('sum')
+def _(t):
+    t.end()
 ```

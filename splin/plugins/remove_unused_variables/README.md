@@ -32,5 +32,3 @@ def run():
     compute()
     return 2
 ```
-
-To use it, add `remove_unused_variables` to `plugins` in `.splin.toml`.

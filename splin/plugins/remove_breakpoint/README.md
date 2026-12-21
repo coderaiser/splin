@@ -21,5 +21,3 @@ def run():
 def run():
     return 1
 ```
-
-To use it, add `remove_breakpoint` to `plugins` in `.splin.toml`.

@@ -15,7 +15,8 @@ class Table:
     def __init__(self, module):
         self.module = module
         self.changes = {}
-        self._positions = None
+        self._resolved = {}
+        self.renamed = set()
 
     def pending(self, node, name):
         change = self.changes.get(id(node))
@@ -40,11 +41,14 @@ class Table:
         self.changes[id(node)] = REMOVE
         return True
 
-    def position(self, node):
-        if self._positions is None:
+    def resolve(self, provider):
+        if provider not in self._resolved:
             wrapper = meta.MetadataWrapper(self.module, unsafe_skip_copy=True)
-            self._positions = wrapper.resolve(meta.PositionProvider)
-        start = self._positions[node].start
+            self._resolved[provider] = wrapper.resolve(provider)
+        return self._resolved[provider]
+
+    def position(self, node):
+        start = self.resolve(meta.PositionProvider)[node].start
         return start.line, start.column
 
 

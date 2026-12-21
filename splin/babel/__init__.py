@@ -6,12 +6,15 @@ import libcst as cst
 
 from splin.babel._draft import Draft, unwrap
 from splin.babel._path import NodePath
+from splin.babel._scope import get_binding, get_binding_path, rename
 from splin.babel._table import Apply, Table
 from splin.babel._template import template, variables_of
 
 __all__ = [
     'ParseError',
     'generate',
+    'get_binding',
+    'get_binding_path',
     'is_call',
     'is_class_def',
     'is_dict',
@@ -34,6 +37,7 @@ __all__ = [
     'parse',
     'parse_expression',
     'parse_statement',
+    'rename',
     'simple_whitespace',
     'table_of',
     'template',

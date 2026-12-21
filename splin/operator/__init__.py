@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from weakref import WeakKeyDictionary
 
 from splin import babel
+from splin.babel import get_binding, get_binding_path, rename
 from splin.compare import compare, compare_any, get_template_values, root_name
 
 __all__ = [
@@ -11,12 +12,15 @@ __all__ = [
     'compare',
     'compare_any',
     'declare',
+    'get_binding',
+    'get_binding_path',
     'get_template_values',
     'insert_after',
     'is_quoted',
     'is_referenced',
     'references',
     'remove',
+    'rename',
     'replace_with',
     'scope_of',
     'syntax_error',

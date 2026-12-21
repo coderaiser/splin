@@ -104,14 +104,14 @@ Rules for the code of splin.
 - [x] convert-replace-to-function
 - [x] convert-replace-to-traverse
 - [x] convert-replace-with
-- [ ] convert-replace-with-multiple
+- 🪨 convert-replace-with-multiple
 - [x] convert-replacer-to-includer
 - [x] convert-report-to-function
 - 🪨 convert-to-no-transform-code
 - [x] convert-traverse-to-include
 - [x] convert-traverse-to-replace
 - [ ] convert-traverse-to-scan
-- [ ] convert-traverse-to-super-traverse
+- 🪨 convert-traverse-to-super-traverse
 - 🪨 convert-url-to-dirname
 - [ ] create-test
 - [x] declare

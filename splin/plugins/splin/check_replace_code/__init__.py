@@ -1,6 +1,6 @@
 import json
 
-from splin.operator import compare, syntax_error, template_variables
+from splin.operator import compare_any, syntax_error, template_variables
 from splin.plugins.splin._returned_dict import returned_dict
 from splin.types import is_simple_string
 
@@ -29,7 +29,7 @@ def _error(element):
 
 def _has_match(statements):
     return any(
-        compare(statement, 'def match():\n    __body') or compare(statement, 'match = __a')
+        compare_any(statement, ['def match():\n    __body', 'match = __a'])
         for statement in statements
     )
 

@@ -3,12 +3,13 @@ from types import SimpleNamespace
 from weakref import WeakKeyDictionary
 
 from splin import babel
-from splin.compare import compare, get_template_values, root_name
+from splin.compare import compare, compare_any, get_template_values, root_name
 
 __all__ = [
     'add_args',
     'bind',
     'compare',
+    'compare_any',
     'declare',
     'get_template_values',
     'insert_after',

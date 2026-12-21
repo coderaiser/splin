@@ -3,7 +3,7 @@ import re
 
 from splin import babel
 
-__all__ = ['compare', 'get_template_values', 'root_name']
+__all__ = ['compare', 'compare_any', 'get_template_values', 'root_name']
 
 _PLACEHOLDER = re.compile(r'__[A-Za-z]\w*')
 _ARGS = '__args'
@@ -41,7 +41,9 @@ def _slot(template):
 
 def _match_slot(nodes, slot, rest, values):
     for index in range(len(nodes) + 1):
-        if _match_list(nodes[index:], rest, values):
+        trial = dict(values)
+        if _match_list(nodes[index:], rest, trial):
+            values.update(trial)
             values[slot] = nodes[:index]
             return True
     return False
@@ -67,6 +69,8 @@ def _compile_list(templates):
 
 def _compile_slot(name):
     def match(node, values):
+        if name in values:
+            return _compile(values[name])(node, {})
         values[name] = node
         return True
 
@@ -140,3 +144,7 @@ def get_template_values(node, template):
 
 def compare(node, template):
     return get_template_values(node, template) is not None
+
+
+def compare_any(node, templates):
+    return any(compare(node, template) for template in templates)

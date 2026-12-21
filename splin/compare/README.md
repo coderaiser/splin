@@ -9,6 +9,12 @@ compare(path, "f(__a)")  # True or False
 get_template_values(path, "f(__a)")  # {"__a": <node>} or None
 ```
 
+`compare_any(path, templates)` gives `True` when the node matches at least one of the templates:
+
+```py
+compare_any(path, ["const __a = __b", "let __a = __b"])
+```
+
 The first argument is a path, a node or a source string, as in `@putout/compare`: `compare("f(1)", "f(__a)")`.
 
 A template is an expression or a statement. Spaces, comments and blank lines do not count.

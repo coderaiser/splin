@@ -10,6 +10,7 @@ Rules for the code of splin.
 - ✅ [add-path-arg-to-visitors](#add-path-arg-to-visitors)
 - ✅ [add-push-arg](#add-push-arg)
 - ✅ [add-traverse-args](#add-traverse-args)
+- ✅ [apply-compare-any](#apply-compare-any)
 - ✅ [apply-declare](#apply-declare)
 - ✅ [apply-fixture-name-to-message](#apply-fixture-name-to-message)
 - ✅ [apply-remove](#apply-remove)
@@ -52,6 +53,7 @@ Rules for the code of splin.
 - 🪨 add-track-file
 - [x] add-traverse-args
 - 🪨 apply-async-formatter
+- [x] apply-compare-any
 - 🪨 apply-create-nested-directory
 - 🪨 apply-create-test
 - [x] apply-declare
@@ -70,6 +72,7 @@ Rules for the code of splin.
 - 🪨 apply-lowercase-to-node-builders
 - 🪨 apply-name-to-is-identifier
 - 🪨 apply-namespace-specifier
+- 🪨 apply-number-to-boolean-literal
 - 🪨 apply-parens
 - 🪨 apply-processors-destructuring
 - [x] apply-remove
@@ -85,7 +88,7 @@ Rules for the code of splin.
 - [x] check-match
 - [x] check-replace-code
 - 🪨 convert-add-argument-to-add-args
-- [ ] convert-babel-types
+- 🪨 convert-babel-types
 - 🪨 convert-destructuring-to-identifier
 - 🪨 convert-dirname-to-url
 - [ ] convert-find-to-traverse
@@ -94,11 +97,11 @@ Rules for the code of splin.
 - [x] convert-include-to-traverse
 - [x] convert-match-to-function
 - 🪨 convert-method-to-property
-- [ ] convert-node-to-path-in-get-template-values
+- 🪨 convert-node-to-path-in-get-template-values
 - 🪨 convert-number-to-numeric
 - 🪨 convert-plugins-element-to-tuple
 - [ ] convert-process-to-find
-- [ ] convert-progress-to-track-file
+- 🪨 convert-progress-to-track-file
 - 🪨 convert-push-object-to-push-path
 - 🪨 convert-putout-test-to-create-test
 - [x] convert-replace-to-function
@@ -113,7 +116,7 @@ Rules for the code of splin.
 - [ ] convert-traverse-to-scan
 - 🪨 convert-traverse-to-super-traverse
 - 🪨 convert-url-to-dirname
-- [ ] create-test
+- 🪨 create-test
 - [x] declare
 - 🪨 declare-path-variable
 - 🪨 declare-template-variables
@@ -122,12 +125,12 @@ Rules for the code of splin.
 - [x] remove-empty-object-from-transform
 - 🪨 remove-message-from-no-report-after-transform
 - 🪨 remove-empty-array-from-process
-- [ ] remove-unused-get-properties-argument
+- 🪨 remove-unused-get-properties-argument
 - [x] remove-useless-match
-- [ ] remove-useless-method-call-declaration
+- 🪨 remove-useless-method-call-declaration
 - 🪨 remove-useless-printer-option
 - 🪨 remove-useless-source-argument
-- [ ] remove-useless-type-check-declaration
+- 🪨 remove-useless-type-check-declaration
 - 🪨 rename-operate-to-operator
 - 🪨 replace-operate-with-operator
 - [x] replace-test-message
@@ -464,6 +467,24 @@ def traverse():
 
 def fix(path):
     path.remove()
+```
+
+## apply-compare-any
+
+> Use `compare_any()` instead of `or` with `compare()`
+
+The rule joins calls of `compare()` on the same node. It adds one more template to an existing `compare_any()` that has a list of templates.
+
+### ❌ Incorrect
+
+```py
+compare(path, 'const __a = __b') or compare(path, 'let __a = __b')
+```
+
+### ✅ Correct
+
+```py
+compare_any(path, ['const __a = __b', 'let __a = __b'])
 ```
 
 ## apply-declare

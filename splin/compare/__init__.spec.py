@@ -1,7 +1,7 @@
 from tapify import test
 
 from splin import babel
-from splin.compare import compare, get_template_values, root_name
+from splin.compare import compare, compare_any, get_template_values, root_name
 
 DEF = '@test(__args)\ndef __name(t):\n    __body'
 ASYNC_DEF = '@test(__args)\nasync def __name(t):\n    __body'
@@ -355,4 +355,40 @@ def _(t):
 def _(t):
     result = root_name(DEF)
     t.equal(result, 'FunctionDef')
+    t.end()
+
+
+@test('compare: compare_any matches the first template')
+def _(t):
+    t.ok(compare_any('f(1)', ['f(__a)', 'g(__a)']))
+    t.end()
+
+
+@test('compare: compare_any matches the second template')
+def _(t):
+    t.ok(compare_any('g(1)', ['f(__a)', 'g(__a)']))
+    t.end()
+
+
+@test('compare: compare_any does not match when no template matches')
+def _(t):
+    t.not_ok(compare_any('h(1)', ['f(__a)', 'g(__a)']))
+    t.end()
+
+
+@test('compare: compare_any does not match an empty list')
+def _(t):
+    t.not_ok(compare_any('f(1)', []))
+    t.end()
+
+
+@test('compare: a placeholder that repeats matches the same code')
+def _(t):
+    t.ok(compare('f(a, a)', 'f(__a, __a)'))
+    t.end()
+
+
+@test('compare: a placeholder that repeats does not match another code')
+def _(t):
+    t.not_ok(compare('f(a, b)', 'f(__a, __a)'))
     t.end()

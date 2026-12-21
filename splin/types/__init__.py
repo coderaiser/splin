@@ -17,6 +17,7 @@ from splin.babel import (
     is_tuple,
     is_with,
     simple_whitespace,
+    type_of,
 )
 
 __all__ = [
@@ -38,4 +39,5 @@ __all__ = [
     'is_tuple',
     'is_with',
     'simple_whitespace',
+    'type_of',
 ]

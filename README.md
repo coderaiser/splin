@@ -91,7 +91,7 @@ The table of all codes is in `splin/exit_codes.py`.
 Put the config in `.splin.toml`, or in `[tool.splin]` of `pyproject.toml`. The default turns `tapify` on for `*.spec.py`, and `imports` off for `__init__.py`, where imports are re-exports:
 
 ```toml
-plugins = ["tapify", "splin", "remove_useless_comments", "remove_breakpoint", "remove_useless_continue", "remove_unused_variables", "imports", "arguments"]
+plugins = ["tapify", "splin", "remove_useless_comments", "remove_breakpoint", "remove_useless_continue", "remove_unused_variables", "imports", "arguments", "variables", "for_in", "declare_before_reference"]
 ignore = ["**/fixture/**"]
 
 [rules]
@@ -130,6 +130,9 @@ Environment:
 - 🌱[remove_unused_variables](https://github.com/coderaiser/splin/tree/master/splin/plugins/remove_unused_variables#readme)
 - 🌱[imports](https://github.com/coderaiser/splin/tree/master/splin/plugins/imports#readme)
 - 🌱[arguments](https://github.com/coderaiser/splin/tree/master/splin/plugins/arguments#readme)
+- 🌱[variables](https://github.com/coderaiser/splin/tree/master/splin/plugins/variables#readme)
+- 🌱[for_in](https://github.com/coderaiser/splin/tree/master/splin/plugins/for_in#readme)
+- 🌱[declare_before_reference](https://github.com/coderaiser/splin/tree/master/splin/plugins/declare_before_reference#readme)
 
 Not default. Import it and pass it to `splin(source, plugins=[...])`:
 

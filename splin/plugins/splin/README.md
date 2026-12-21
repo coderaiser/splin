@@ -26,6 +26,7 @@ Rules for the code of splin.
 - ✅ [convert-traverse-to-replace](#convert-traverse-to-replace)
 - ✅ [declare](#declare)
 - ✅ [includer](#includer)
+- ✅ [remove-empty-object-from-transform](#remove-empty-object-from-transform)
 - ✅ [remove-useless-match](#remove-useless-match)
 - ✅ [replace-test-message](#replace-test-message)
 - ✅ [shorten-path-get](#shorten-path-get)
@@ -117,7 +118,7 @@ Rules for the code of splin.
 - [ ] declare-template-variables
 - [x] includer
 - 🪨 move-require-on-top-level
-- [ ] remove-empty-object-from-transform
+- [x] remove-empty-object-from-transform
 - [ ] remove-message-from-no-report-after-transform
 - 🪨 remove-empty-array-from-process
 - [ ] remove-unused-get-properties-argument
@@ -472,6 +473,22 @@ DECLARATIONS = {'compare': 'from splin.operator import compare'}
 
 def declare():
     return DECLARATIONS
+```
+
+## remove-empty-object-from-transform
+
+> Avoid useless empty dict passed to `t.transform()`
+
+### ❌ Incorrect
+
+```py
+t.transform('xxx', {})
+```
+
+### ✅ Correct
+
+```py
+t.transform('xxx')
 ```
 
 ## remove-useless-match

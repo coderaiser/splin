@@ -1,5 +1,13 @@
+import re
+
 from splin.operator import is_quoted, is_referenced, remove, scope_of
-from splin.types import is_class_def, is_name
+from splin.operator import traverse as walk
+from splin.types import is_class_def, is_name, type_of
+
+OFF = re.compile(
+    r'#\s*(pyright:.*reportUnusedImport\s*=\s*false|(ruff|flake8):\s*noqa(?!\s*:)'
+    r'|(ruff|flake8):\s*noqa\s*:.*F401)'
+)
 
 
 def _leftmost(node):
@@ -32,14 +40,43 @@ def _is_future(statement):
     return getattr(module, 'value', None) == '__future__'
 
 
+def _comments(path):
+    found = []
+    walk(path, {'Comment': found.append})
+    return [comment.node.value for comment in found]
+
+
 def _has_noqa(statement):
-    comment = statement.parent.node.trailing_whitespace.comment
-    return comment is not None and 'noqa' in comment.value
+    return any('noqa' in comment for comment in _comments(statement.parent))
+
+
+def _is_reexport(alias):
+    node = alias.node
+    name, asname = node.name, node.asname
+    return bool(asname) and is_name(name) and name.value == asname.name.value
+
+
+def _is_guarded(path):
+    """An import inside of 'try' checks that a module is there, or falls back."""
+    while path.parent:
+        path = path.parent
+        if type_of(path.node) in ('Try', 'TryStar'):
+            return True
+    return False
+
+
+def _is_off(path):
+    while path.parent:
+        path = path.parent
+    return any(OFF.match(comment) for comment in _comments(path))
 
 
 def filter(path):
     statement = path.parent
-    return not (_is_future(statement) or _has_noqa(statement)) and _is_unused(path)
+    kept = _is_future(statement) or _is_reexport(path) or _is_guarded(path)
+    if kept or not _is_unused(path):
+        return False
+    return not (_has_noqa(statement) or _is_off(path))
 
 
 def _names(statement):

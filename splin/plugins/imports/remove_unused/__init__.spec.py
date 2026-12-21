@@ -108,3 +108,87 @@ def _(t):
 def _(t):
     t.no_transform('class_body')
     t.end()
+
+
+@test('imports/remove-unused: no report: in_try')
+def _(t):
+    t.no_report('in_try')
+    t.end()
+
+
+@test('imports/remove-unused: no transform: in_try')
+def _(t):
+    t.no_transform('in_try')
+    t.end()
+
+
+@test('imports/remove-unused: no report: noqa_parens')
+def _(t):
+    t.no_report('noqa_parens')
+    t.end()
+
+
+@test('imports/remove-unused: no transform: noqa_parens')
+def _(t):
+    t.no_transform('noqa_parens')
+    t.end()
+
+
+@test('imports/remove-unused: no report: reexport')
+def _(t):
+    t.no_report('reexport')
+    t.end()
+
+
+@test('imports/remove-unused: no transform: reexport')
+def _(t):
+    t.no_transform('reexport')
+    t.end()
+
+
+@test('imports/remove-unused: no report: pyright_off')
+def _(t):
+    t.no_report('pyright_off')
+    t.end()
+
+
+@test('imports/remove-unused: no transform: pyright_off')
+def _(t):
+    t.no_transform('pyright_off')
+    t.end()
+
+
+@test('imports/remove-unused: no report: ruff_off')
+def _(t):
+    t.no_report('ruff_off')
+    t.end()
+
+
+@test('imports/remove-unused: no transform: ruff_off')
+def _(t):
+    t.no_transform('ruff_off')
+    t.end()
+
+
+@test('imports/remove-unused: no report: flake8_off')
+def _(t):
+    t.no_report('flake8_off')
+    t.end()
+
+
+@test('imports/remove-unused: no transform: flake8_off')
+def _(t):
+    t.no_transform('flake8_off')
+    t.end()
+
+
+@test('imports/remove-unused: report: other_code')
+def _(t):
+    t.report('other_code', ["'a' is imported but never used"])
+    t.end()
+
+
+@test('imports/remove-unused: transform: other_code')
+def _(t):
+    t.transform('other_code')
+    t.end()

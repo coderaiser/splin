@@ -11,7 +11,10 @@ When every name of a statement is unused, the statement goes away. When some nam
 The import stays when:
 
 - it is `from __future__ import ...`, or `from x import *`;
-- the line has `# noqa`;
+- a line of the statement has `# noqa`, also inside of parentheses;
+- it is inside of `try`, `except`, `else` or `finally`: it checks that a module is there, or falls back;
+- it is `import x as x` or `from y import x as x`, the usual way to re-export;
+- the file has a comment `# ruff: noqa`, `# flake8: noqa` (with no codes, or with `F401`) or `# pyright: reportUnusedImport=false`;
 - it is in a body of a class;
 - the file is `__init__.py`, where imports are re-exports. The default config turns the plugin off for it with `match`.
 

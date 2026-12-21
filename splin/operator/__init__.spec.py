@@ -346,3 +346,40 @@ def _(t):
     expected = []
     t.deep_equal(result, expected)
     t.end()
+
+
+def _is_referenced(source, name):
+    root = babel.parse(source)
+    found = []
+    babel.traverse(root, {'FunctionDef': found.append})
+    return operator.is_referenced(found[0], name)
+
+
+@test('operator: is_referenced finds a name that the code reads')
+def _(t):
+    t.ok(_is_referenced('def f():\n    x = 1\n    return x\n', 'x'))
+    t.end()
+
+
+@test('operator: is_referenced skips a name that the code only binds')
+def _(t):
+    t.not_ok(_is_referenced('def f():\n    x = 1\n', 'x'))
+    t.end()
+
+
+@test('operator: is_referenced finds an augmented assignment, it reads the name')
+def _(t):
+    t.ok(_is_referenced('def f():\n    x = 1\n    x += 1\n', 'x'))
+    t.end()
+
+
+@test('operator: is_referenced finds a name in a global statement')
+def _(t):
+    t.ok(_is_referenced('def f():\n    global x\n    x = 1\n', 'x'))
+    t.end()
+
+
+@test('operator: is_referenced skips the attribute of an object')
+def _(t):
+    t.not_ok(_is_referenced('def f():\n    x = 1\n    return a.x\n', 'x'))
+    t.end()

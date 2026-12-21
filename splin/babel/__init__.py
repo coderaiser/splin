@@ -13,6 +13,7 @@ __all__ = [
     'ParseError',
     'generate',
     'is_call',
+    'is_class_def',
     'is_dict',
     'is_expr',
     'is_float',
@@ -140,6 +141,7 @@ is_float = _predicate('Float')
 is_import = _predicate('Import')
 is_indented_block = _predicate('IndentedBlock')
 is_integer = _predicate('Integer')
+is_class_def = _predicate('ClassDef')
 is_function_def = _predicate('FunctionDef')
 is_lambda = _predicate('Lambda')
 is_list = _predicate('List')

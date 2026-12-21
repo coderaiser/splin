@@ -1,5 +1,6 @@
 from splin.babel import (
     is_call,
+    is_class_def,
     is_dict,
     is_expr,
     is_float,
@@ -20,6 +21,7 @@ from splin.babel import (
 
 __all__ = [
     'is_call',
+    'is_class_def',
     'is_dict',
     'is_expr',
     'is_float',

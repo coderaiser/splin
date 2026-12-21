@@ -13,6 +13,7 @@ __all__ = [
     'declare',
     'get_template_values',
     'insert_after',
+    'is_referenced',
     'remove',
     'replace_with',
     'syntax_error',
@@ -146,6 +147,17 @@ def uses_unbound(path, name):
     roles = []
     traverse(path, {'Name': lambda found: roles.append(_role(found, name))})
     return 'read' in roles and 'bind' not in roles
+
+
+def _is_read(found, name):
+    role = _role(found, name)
+    return role == 'read' or (role == 'bind' and babel.type_of(found.parent.node) == 'AugAssign')
+
+
+def is_referenced(path, name):
+    reads = []
+    traverse(path, {'Name': lambda found: reads.append(_is_read(found, name))})
+    return any(reads)
 
 
 def _root(path):

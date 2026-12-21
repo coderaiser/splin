@@ -13,6 +13,7 @@ Rules for the code of splin.
 - ✅ [apply-compare-any](#apply-compare-any)
 - ✅ [apply-declare](#apply-declare)
 - ✅ [apply-fixture-name-to-message](#apply-fixture-name-to-message)
+- ✅ [apply-insert-after](#apply-insert-after)
 - ✅ [apply-remove](#apply-remove)
 - ✅ [apply-transform-with-options](#apply-transform-with-options)
 - ✅ [check-match](#check-match)
@@ -67,7 +68,7 @@ Rules for the code of splin.
 - [x] apply-fixture-name-to-message
 - 🪨 apply-for-of-to-track-file
 - 🪨 apply-get-binding
-- 🪨 apply-insert-after
+- [x] apply-insert-after
 - 🪨 apply-insert-before
 - 🪨 apply-lowercase-to-node-builders
 - 🪨 apply-name-to-is-identifier
@@ -764,4 +765,25 @@ def filter(path):
     if not is_name(path.node.left):
         return False
     return True
+```
+
+## apply-insert-after
+
+> Use `insert_after(path, node)` from `splin.operator`: the path has no `insert_after()` method. Import it when the file does not do it yet.
+
+### ❌ Incorrect
+
+```py
+def fix(path):
+    path.insert_after(node)
+```
+
+### ✅ Correct
+
+```py
+from splin.operator import insert_after
+
+
+def fix(path):
+    insert_after(path, node)
 ```

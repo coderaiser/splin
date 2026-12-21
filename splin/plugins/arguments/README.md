@@ -1,0 +1,39 @@
+# arguments
+
+## remove-unused
+
+> Remove an argument that the function never reads, and the same argument of each call
+
+The rule works only when it can see every call, so the function is one of these:
+
+- a function with a name that starts with `_`, at the module level;
+- a function inside another function.
+
+The argument goes away from the definition and from each call. The rule leaves the function when:
+
+- it has a decorator, or it is a method or a lambda;
+- the name is used in another way than a call (`callbacks = [_run]`), or in a string, as in `__all__`;
+- a call has a keyword argument or a star argument (`_run(1, x=2)`, `_run(*items)`);
+- there is no call at all;
+- the function calls `locals()`, `vars()`, `eval()` or `exec()`;
+- the parameter is a keyword-only one, `*args` or `**kwargs`.
+
+### ❌ Incorrect
+
+```py
+def _run(first, second):
+    return second
+
+
+_run(1, 2)
+```
+
+### ✅ Correct
+
+```py
+def _run(second):
+    return second
+
+
+_run(2)
+```

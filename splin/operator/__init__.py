@@ -15,6 +15,7 @@ __all__ = [
     'insert_after',
     'is_quoted',
     'is_referenced',
+    'references',
     'remove',
     'replace_with',
     'scope_of',
@@ -178,10 +179,19 @@ def _is_read(found, name):
     return role == 'read' or (role == 'bind' and babel.type_of(found.parent.node) == 'AugAssign')
 
 
+def references(path, name):
+    found = []
+
+    def visit(use):
+        if _is_read(use, name):
+            found.append(use)
+
+    traverse(path, {'Name': visit})
+    return found
+
+
 def is_referenced(path, name):
-    reads = []
-    traverse(path, {'Name': lambda found: reads.append(_is_read(found, name))})
-    return any(reads)
+    return bool(references(path, name))
 
 
 def is_quoted(path, name):

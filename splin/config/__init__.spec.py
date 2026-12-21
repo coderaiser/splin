@@ -76,6 +76,7 @@ def _(t):
         'remove_useless_continue',
         'remove_unused_variables',
         'imports',
+        'arguments',
     ]
     t.deep_equal(DEFAULT['plugins'], expected)
     t.end()

@@ -22,6 +22,7 @@ DEFAULT: dict[str, Any] = {
         'remove_useless_continue',
         'remove_unused_variables',
         'imports',
+        'arguments',
     ],
     'ignore': ['**/fixture/**'],
     'rules': {'tapify': 'off', 'splin': 'off'},

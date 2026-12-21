@@ -482,3 +482,26 @@ def _(t):
     result = _scope_type('x = 1\n', 'Assign')
     t.equal(result, 'Module')
     t.end()
+
+
+def _references(source, name):
+    root = babel.parse(source)
+    found = []
+    babel.traverse(root, {'FunctionDef': found.append})
+    return [babel.type_of(path.parent.node) for path in operator.references(found[0], name)]
+
+
+@test('operator: references gives the place of each read')
+def _(t):
+    result = _references('def f():\n    g(x)\n    return x\n', 'x')
+    expected = ['Arg', 'Return']
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('operator: references skips a name that the code only binds')
+def _(t):
+    result = _references('def f():\n    x = 1\n', 'x')
+    expected = []
+    t.deep_equal(result, expected)
+    t.end()

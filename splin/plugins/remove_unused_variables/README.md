@@ -8,6 +8,7 @@ The variable stays when:
 
 - the function has `global` or `nonlocal` for it, `x += 1` for it, or `del` of it;
 - the function calls `locals()`, `vars()`, `eval()` or `exec()`;
+- the name starts with `_`, as `_unused` or `_`: it says that nobody reads it;
 - the assignment is at the module level or in a class body;
 - the target is a tuple, there are several targets (`a = b = 1`), or the target has an annotation;
 - the assignment shares a line with another statement (`x = 1; run()`).

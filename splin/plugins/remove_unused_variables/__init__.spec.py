@@ -177,3 +177,15 @@ def _(t):
 def _(t):
     t.no_transform('locals_call')
     t.end()
+
+
+@test('remove-unused-variables: no report: underscore')
+def _(t):
+    t.no_report('underscore')
+    t.end()
+
+
+@test('remove-unused-variables: no transform: underscore')
+def _(t):
+    t.no_transform('underscore')
+    t.end()

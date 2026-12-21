@@ -40,7 +40,7 @@ def _is_unused(path):
 
 
 def filter(path):
-    return _is_single_name(path) and _is_unused(path)
+    return _is_single_name(path) and not _variable(path).startswith('_') and _is_unused(path)
 
 
 def _is_constant(node):

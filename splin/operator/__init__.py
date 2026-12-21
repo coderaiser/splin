@@ -142,8 +142,7 @@ _NOT_READS = {'Arg': 'keyword', 'Attribute': 'attr'}
 
 
 def _is_field(found, field):
-    child = found.parent.get(field)
-    return babel.is_node(child.node) and found.position == child.position
+    return found.parent.get(field).node == found.node
 
 
 def _import_role(found):
@@ -159,8 +158,10 @@ def _import_role(found):
 
 
 def _role(found, name):
-    if found.node.value != name:
-        return ''
+    return _role_of(found) if found.node.value == name else ''
+
+
+def _role_of(found):
     imported = _import_role(found)
     if imported is not None:
         return imported
@@ -178,24 +179,34 @@ def uses_unbound(path, name):
     return 'read' in roles and 'bind' not in roles
 
 
-def _is_read(found, name):
-    role = _role(found, name)
+def _is_read(found):
+    role = _role_of(found)
     return role == 'read' or (role == 'bind' and babel.type_of(found.parent.node) == 'AugAssign')
 
 
+_READS = WeakKeyDictionary()
+
+
+def _reads(path):
+    cache = _READS.setdefault(babel.table_of(path.node), {})
+    if path.node not in cache:
+        found = {}
+
+        def visit(use):
+            if _is_read(use):
+                found.setdefault(use.node.value, []).append(use)
+
+        traverse(path, {'Name': visit})
+        cache[path.node] = found
+    return cache[path.node]
+
+
 def references(path, name):
-    found = []
-
-    def visit(use):
-        if _is_read(use, name):
-            found.append(use)
-
-    traverse(path, {'Name': visit})
-    return found
+    return list(_reads(path).get(name, []))
 
 
 def is_referenced(path, name):
-    return bool(references(path, name))
+    return name in _reads(path)
 
 
 def is_quoted(path, name):
@@ -224,10 +235,25 @@ def _root(path):
     return found
 
 
+_BOUND = WeakKeyDictionary()
+
+
+def _bound_names(module):
+    table = babel.table_of(module.node)
+    if table not in _BOUND:
+        names = set()
+
+        def visit(found):
+            if _role_of(found) == 'bind':
+                names.add(found.node.value)
+
+        babel.traverse(module.node, {'Name': visit})
+        _BOUND[table] = names
+    return _BOUND[table]
+
+
 def _is_bound(module, name):
-    roles = []
-    babel.traverse(module.node, {'Name': lambda found: roles.append(_role(found, name))})
-    return 'bind' in roles
+    return name in _bound_names(module)
 
 
 def _declare_report(path):

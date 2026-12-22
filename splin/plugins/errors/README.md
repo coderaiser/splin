@@ -37,3 +37,48 @@ def f():
     b()
     c()
 ```
+
+## apply-suppress
+
+> Use `suppress()` to ignore an error.
+
+See [contextlib.suppress](https://docs.python.org/3/library/contextlib.html#contextlib.suppress).
+
+### ❌ Incorrect
+
+```py
+"""doc"""
+
+from __future__ import annotations
+
+try:
+    a()
+except OSError:
+    pass
+
+
+def f():
+    try:
+        b()
+        c()
+    except (KeyError, ValueError):
+        pass
+```
+
+### ✅ Correct
+
+```py
+"""doc"""
+
+from __future__ import annotations
+from contextlib import suppress
+
+with suppress(OSError):
+    a()
+
+
+def f():
+    with suppress(KeyError, ValueError):
+        b()
+        c()
+```

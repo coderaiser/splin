@@ -59,3 +59,24 @@ def f(xs):
     a = len(xs)
     b = a
 ```
+
+## remove-useless-rename
+
+> Do not give a second name to a parameter.
+
+### ❌ Incorrect
+
+```py
+def f(a):
+    b = a
+    g(b)
+    return b.c
+```
+
+### ✅ Correct
+
+```py
+def f(a):
+    g(a)
+    return a.c
+```

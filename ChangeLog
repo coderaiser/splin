@@ -1,3 +1,11 @@
+2026.12.22, v0.11.0
+
+fix:
+- 3752d59 splin: plugins: imports: remove-unused: keep an import inside if with else
+
+feature:
+- db7a2c0 plugins: for_in: apply-unpacking: add
+
 2026.12.22, v0.10.2
 
 fix:

@@ -59,3 +59,22 @@ elif b:
 if a or b:
     f()
 ```
+
+## simplify
+
+> Remove equal branches, when the condition is a name.
+
+### ❌ Incorrect
+
+```py
+if a:
+    f()
+else:
+    f()
+```
+
+### ✅ Correct
+
+```py
+f()
+```

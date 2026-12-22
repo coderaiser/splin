@@ -99,6 +99,7 @@ def _(t):
         'huggingface_hub',
         'fastapi',
         'django',
+        'datetime',
         'subprocess',
     ]
     result = DEFAULT['plugins']

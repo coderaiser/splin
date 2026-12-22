@@ -42,6 +42,7 @@ DEFAULT: dict[str, Any] = {
         'huggingface_hub',
         'fastapi',
         'django',
+        'datetime',
         'subprocess',
     ],
     'ignore': ['**/fixture/**'],

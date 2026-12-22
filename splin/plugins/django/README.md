@@ -187,3 +187,29 @@ a = StringAgg('name', delimiter=Value(', '))
 b = StringAgg('name', Value(';'))
 c = BitAnd('flags')
 ```
+
+## apply-savepoint-create
+
+> `savepoint()` is deprecated in Django 6.1. Needs Django 6.1 or later.
+
+See [Django 6.1 release notes](https://docs.djangoproject.com/en/6.1/releases/6.1/).
+
+### ❌ Incorrect
+
+```py
+from django.db import transaction
+from django.db.transaction import savepoint
+
+a = transaction.savepoint()
+b = savepoint()
+```
+
+### ✅ Correct
+
+```py
+from django.db import transaction
+from django.db.transaction import savepoint_create
+
+a = transaction.savepoint_create()
+b = savepoint_create()
+```

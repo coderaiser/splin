@@ -6,6 +6,7 @@ from splin.plugins.django import (
     apply_gettext,
     apply_mail_keywords,
     apply_re_path,
+    apply_savepoint_create,
 )
 
 name = 'django'
@@ -18,4 +19,5 @@ rules = {
     'apply-mail-keywords': apply_mail_keywords,
     'apply-admins-strings': apply_admins_strings,
     'apply-aggregates': apply_aggregates,
+    'apply-savepoint-create': apply_savepoint_create,
 }

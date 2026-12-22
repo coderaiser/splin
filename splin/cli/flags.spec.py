@@ -121,7 +121,7 @@ def _(t):
             )
         finally:
             os.chdir(previous)
-    t.ok(err.getvalue().endswith('\r\x1b[2K\x1b[?25h'))
+    t.ok(err.getvalue().endswith('\r\x1b[2K\x1b[?7h\x1b[?25h'))
     t.end()
 
 

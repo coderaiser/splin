@@ -185,7 +185,7 @@ def _(t):
 def _(t):
     stream = Tty()
     ProgressBarFormatter(stream).report(_events()[0])
-    t.ok(stream.getvalue().startswith('\x1b[?25l'))
+    t.ok(stream.getvalue().startswith('\x1b[?25l\x1b[?7l'))
     t.end()
 
 
@@ -193,7 +193,7 @@ def _(t):
 def _(t):
     stream = Tty()
     _run(ProgressBarFormatter(stream))
-    result = stream.getvalue().count('\x1b[?25l')
+    result = stream.getvalue().count('\x1b[?25l\x1b[?7l')
     t.equal(result, 1)
     t.end()
 
@@ -202,7 +202,7 @@ def _(t):
 def _(t):
     stream = Tty()
     _run(ProgressBarFormatter(stream))
-    t.ok(stream.getvalue().endswith('\r\x1b[2K\x1b[?25h'))
+    t.ok(stream.getvalue().endswith('\r\x1b[2K\x1b[?7h\x1b[?25h'))
     t.end()
 
 
@@ -312,7 +312,7 @@ def _(t):
     formatter = ProgressBarFormatter(stream)
     formatter.report(_events()[0])
     formatter.stop()
-    t.ok(stream.getvalue().endswith('\r\x1b[2K\x1b[?25h'))
+    t.ok(stream.getvalue().endswith('\r\x1b[2K\x1b[?7h\x1b[?25h'))
     t.end()
 
 

@@ -1,3 +1,39 @@
+2026.12.22, v0.13.0
+
+feature:
+- 34b3f7a plugins: splin: apply-plugin-order: add
+- 9b58654 plugins: types: remove-typing-aliases: simplify
+- 3ef52d6 splin: checkers: camel
+- 1b96a84 plugins: splin: apply-type-check: add, with is_* checkers in splin.types
+- 7c01bad plugins: tapify: extract-result-from-assertion: call inside a chain, string as expected
+- 4c5d7c3 types: Asynchronous
+- 3353c79 config: turn on django, fastapi, transformers, huggingface_hub
+- d67847d plugins: huggingface_hub: apply-update-repo-settings: add
+- 2ea1d52 plugins: huggingface_hub: apply-get-token: add
+- d1c18c8 plugins: huggingface_hub: remove-useless-download-arguments: add
+- ace1ea4 plugins: huggingface_hub: apply-token: add
+- f7cf61e plugins: transformers: remove-safe-serialization: add
+- 365d418 plugins: transformers: remove-encode-plus: add
+- 959dfd8 plugins: transformers: apply-processing-class: add
+- ce99c05 plugins: transformers: apply-training-arguments: add
+- 4046396 plugins: transformers: apply-image-text-to-text: add
+- a50bb7f plugins: transformers: apply-quantization-config: add
+- 1598ed7 plugins: transformers: apply-dtype: add
+- 2e0a34c plugins: transformers: apply-token: add
+- dcc5499 plugins: fastapi: apply-json-schema-extra: add
+- a37d2c0 plugins: fastapi: apply-examples: add
+- efaeb26 plugins: fastapi: apply-pattern: add
+- aa926e0 plugins: django: apply-savepoint-create: add
+- 5bb5968 plugins: django: apply-aggregates: add
+- ff615d7 plugins: django: apply-admins-strings: add
+- abd2cfe plugins: django: apply-mail-keywords: add
+- 0c4e6ce plugins: django: apply-condition: add
+- 92afb0d plugins: django: apply-boolean-field: add
+- ea1e47b plugins: django: apply-gettext: add
+- 0ff82de plugins: django: apply-re-path: add
+- 1aafbd1 splin: operator: extract, is_simple, replace_with_multiple, get_path_after_imports, path find and siblings
+- c189953 splin: test: report_code, transform_code, no_report_after_transform, addons, fail when transform changes nothing
+
 2026.12.22, v0.12.0
 
 fix:

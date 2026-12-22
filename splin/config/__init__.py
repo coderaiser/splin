@@ -34,6 +34,7 @@ DEFAULT: dict[str, Any] = {
         'classes',
         'errors',
         'dicts',
+        'strings',
     ],
     'ignore': ['**/fixture/**'],
     'rules': {'tapify': 'off', 'splin': 'off', 'imports/apply-all': 'off'},

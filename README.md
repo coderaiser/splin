@@ -91,7 +91,7 @@ The table of all codes is in `splin/exit_codes.py`.
 Put the config in `.splin.toml`, or in `[tool.splin]` of `pyproject.toml`. The default turns `tapify` on for `*.spec.py`, and `imports/apply-all` on for `__init__.py`, where imports are re-exports:
 
 ```toml
-plugins = ["tapify", "splin", "remove_useless_comments", "remove_breakpoint", "remove_useless_continue", "imports", "arguments", "variables", "for_in", "declare_before_reference", "asyncio", "conditions", "returns", "remove_unreachable_code", "merge_duplicate_functions", "types", "classes", "errors", "dicts", "strings", "functions", "files"]
+plugins = ["tapify", "splin", "remove_useless_comments", "remove_breakpoint", "remove_useless_continue", "imports", "arguments", "variables", "for_in", "declare_before_reference", "asyncio", "conditions", "returns", "remove_unreachable_code", "merge_duplicate_functions", "types", "classes", "errors", "dicts", "strings", "functions", "files", "literals"]
 ignore = ["**/fixture/**"]
 
 [rules]
@@ -145,6 +145,7 @@ Environment:
 - 🌱[strings](https://github.com/coderaiser/splin/tree/master/splin/plugins/strings#readme)
 - 🌱[functions](https://github.com/coderaiser/splin/tree/master/splin/plugins/functions#readme)
 - 🌱[files](https://github.com/coderaiser/splin/tree/master/splin/plugins/files#readme)
+- 🌱[literals](https://github.com/coderaiser/splin/tree/master/splin/plugins/literals#readme)
 
 Not default. Import it and pass it to `splin(source, plugins=[...])`:
 

@@ -91,6 +91,7 @@ def _(t):
         'strings',
         'functions',
         'files',
+        'literals',
     ]
     t.deep_equal(DEFAULT['plugins'], expected)
     t.end()

@@ -525,3 +525,61 @@ def _(t):
     result = babel.generate(root)
     t.equal(result, 'import os\n\n\ndef g():\n    pass\n\n\ndef f():\n    pass\n')
     t.end()
+
+
+def _inner_names():
+    root = babel.parse('a\ndef f(b):\n    return c\n')
+    found = []
+    babel.traverse(root, {'FunctionDef': found.append})
+    names = []
+    babel.traverse(found[0].node, {'Name': names.append})
+    return names
+
+
+@test('babel: traverse of a part of the tree visits only that part')
+def _(t):
+    result = [item.node.value for item in _inner_names()]
+    expected = ['f', 'b', 'c']
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('babel: traverse of a part of the tree starts the parents at that part')
+def _(t):
+    result = _inner_names()[0].parent
+    t.not_ok(result.parent)
+    t.end()
+
+
+@test('babel: traverse calls visitors of different types in the order of the code')
+def _(t):
+    root = babel.parse('f(a)\n')
+    found = []
+    babel.traverse(
+        root,
+        {'Name': lambda path: found.append('Name'), 'Call': lambda path: found.append('Call')},
+    )
+    expected = ['Call', 'Name', 'Name']
+    t.deep_equal(found, expected)
+    t.end()
+
+
+@test('babel: traverse of a node with no tree visits it')
+def _(t):
+    node = babel.parse_expression('f(a)')
+    found = []
+    babel.traverse(node, {'Name': found.append})
+    result = len(found)
+    t.equal(result, 2)
+    t.end()
+
+
+@test('babel: traverse of a node put in the tree visits it')
+def _(t):
+    root = babel.parse('x = 1\n')
+    root.body[0].body[0].value = babel.parse_expression('f(a)')
+    found = []
+    babel.traverse(root.body[0].body[0].value, {'Name': found.append})
+    result = len(found)
+    t.equal(result, 2)
+    t.end()

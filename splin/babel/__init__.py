@@ -5,6 +5,7 @@ import importlib
 import libcst as cst
 
 from splin.babel._draft import Draft, unwrap
+from splin.babel._index import index_of
 from splin.babel._path import walk
 from splin.babel._scope import get_binding, get_binding_path, rename
 from splin.babel._table import Apply, Table
@@ -105,7 +106,16 @@ def keys(node):
 
 
 def traverse(root, visitors):
-    walk(root._table, root, visitors)
+    table = root._table
+    index = index_of(table)
+    start = index.ids.get(id(unwrap(root))) if index else None
+    if start is None:
+        walk(table, root, visitors)
+        return
+    paths = {}
+    for position in index.positions(start, visitors):
+        path = index.path(table, start, position, paths)
+        visitors[type(index.nodes[position]).__name__](path)
 
 
 def is_identical(one, other):

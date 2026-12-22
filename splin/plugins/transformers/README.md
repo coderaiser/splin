@@ -23,3 +23,31 @@ from transformers import AutoModel, pipeline
 model = AutoModel.from_pretrained('a', token=True)
 pipe = pipeline('text-generation', token=key)
 ```
+
+## apply-dtype
+
+> `torch_dtype` is renamed to `dtype`. Needs transformers 4.56 or later.
+
+See [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md).
+
+### ❌ Incorrect
+
+```py
+import torch
+import transformers
+from transformers import AutoModelForCausalLM as Model
+
+model = Model.from_pretrained('a', torch_dtype=torch.float16)
+pipe = transformers.pipeline('text-generation', torch_dtype='auto')
+```
+
+### ✅ Correct
+
+```py
+import torch
+import transformers
+from transformers import AutoModelForCausalLM as Model
+
+model = Model.from_pretrained('a', dtype=torch.float16)
+pipe = transformers.pipeline('text-generation', dtype='auto')
+```

@@ -21,6 +21,25 @@ for c, d in b:
     f(c, d)
 ```
 
+## for-entries
+
+> Use `enumerate()` when the loop needs the index and the item.
+
+### ❌ Incorrect
+
+```py
+for i in range(len(xs)):
+    x = xs[i]
+    f(i, x)
+```
+
+### ✅ Correct
+
+```py
+for i, x in enumerate(xs):
+    f(i, x)
+```
+
 ## for-length
 
 > Loop over the items, not over the indexes.

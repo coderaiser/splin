@@ -82,3 +82,39 @@ def f():
         b()
         c()
 ```
+
+## apply-cause
+
+> Say that the new error is caused by the caught one.
+
+See [Exception chaining](https://peps.python.org/pep-3134/).
+
+### ❌ Incorrect
+
+```py
+try:
+    a()
+except KeyError:
+    raise ValueError('x')
+
+try:
+    a()
+except (KeyError, IndexError) as e:
+    if b:
+        raise ValueError('y')
+```
+
+### ✅ Correct
+
+```py
+try:
+    a()
+except KeyError as error:
+    raise ValueError('x') from error
+
+try:
+    a()
+except (KeyError, IndexError) as e:
+    if b:
+        raise ValueError('y') from e
+```

@@ -17,7 +17,18 @@ def _splice(path, body):
 
 
 KEPT = ('Global', 'Nonlocal', 'Yield')
-BINDINGS = ('AnnAssign', 'AssignTarget', 'AugAssign', 'For', 'Import', 'ImportFrom', 'NamedExpr')
+BINDINGS = (
+    'AnnAssign',
+    'AsName',
+    'AssignTarget',
+    'AugAssign',
+    'ClassDef',
+    'For',
+    'FunctionDef',
+    'Import',
+    'ImportFrom',
+    'NamedExpr',
+)
 
 
 def report():

@@ -1,5 +1,5 @@
 from splin import template
-from splin.operator import replace_with, scope_of
+from splin.operator import references, replace_with, scope_of
 from splin.operator import traverse as walk
 from splin.types import is_name, type_of
 
@@ -33,6 +33,14 @@ def _is_container(value):
     return type_of(value) in DISPLAYS
 
 
+def _is_variable(use):
+    """Is it not 'x.name' or 'f(name=1)'?"""
+    kind = type_of(use.parent.node)
+    if kind == 'Attribute':
+        return use.parent.node.attr != use.node
+    return kind != 'Arg' or use.parent.node.keyword != use.node
+
+
 def _kinds(path, name):
     """For every place that binds 'name': is it a container for sure?"""
     found = []
@@ -54,7 +62,12 @@ def _kinds(path, name):
         kind = annotation.annotation if annotation else None
         found.append(bool(kind) and is_name(kind) and kind.value in CONTAINERS)
 
-    walk(scope_of(path), {'Assign': assign, 'Param': param})
+    scope = scope_of(path)
+    walk(scope, {'Assign': assign, 'Param': param})
+    used = []
+    walk(scope, {'Name': lambda use: used.append(use.node.value == name and _is_variable(use))})
+    if sum(used) - len(references(scope, name)) != len(found):
+        return []
     return found
 
 

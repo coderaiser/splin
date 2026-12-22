@@ -557,3 +557,16 @@ def _(t):
     expected = []
     t.deep_equal(result, expected)
     t.end()
+
+
+@test('operator: references does not count a name of a tuple target as a read')
+def _(t):
+    found = []
+    babel.traverse(
+        babel.parse('a, (b, *c) = d\n[e] = f\n(g[h], i.j) = k\n'), {'Module': found.append}
+    )
+    names = 'abcdefghijk'
+    result = [name for name in names if operator.references(found[0], name)]
+    expected = ['d', 'f', 'g', 'h', 'i', 'k']
+    t.deep_equal(result, expected)
+    t.end()

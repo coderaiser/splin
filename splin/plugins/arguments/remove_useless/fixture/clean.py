@@ -26,3 +26,7 @@ def n(a):
     pass
 def o(n):
     n(1, 2)
+def p(a):
+    pass
+p, q = r
+p(1, 2)

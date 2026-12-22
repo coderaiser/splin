@@ -1,10 +1,9 @@
 from splin import template
 from splin.operator import references, remove, replace_with, scope_of
 from splin.operator import traverse as walk
-from splin.types import is_function_def, is_name
+from splin.types import is_function_def, is_name, type_of
 
 DYNAMIC = ('eval', 'exec', 'locals', 'vars')
-BINDINGS = ('AnnAssign', 'AssignTarget', 'AugAssign', 'CompFor', 'For', 'NamedExpr')
 
 
 def _names(path):
@@ -20,15 +19,19 @@ def include():
     return ['Assign']
 
 
-def _bound(scope, name):
+def _is_variable(use):
+    """Is it not 'x.name' or 'f(name=1)'?"""
+    kind = type_of(use.parent.node)
+    if kind == 'Attribute':
+        return use.parent.node.attr != use.node
+    return kind != 'Arg' or use.parent.node.keyword != use.node
+
+
+def _bindings(scope, name):
+    """How many times 'name' is written: every use of it that is not a read."""
     found = []
-
-    def visit(use):
-        target = use.node.target
-        found.append(is_name(target) and target.value == name)
-
-    walk(scope, dict.fromkeys(BINDINGS, visit))
-    return sum(found)
+    walk(scope, {'Name': lambda use: found.append(use.node.value == name and _is_variable(use))})
+    return sum(found) - len(references(scope, name))
 
 
 def _is_param(scope, name):
@@ -37,7 +40,7 @@ def _is_param(scope, name):
 
 def _is_dynamic(scope):
     found = []
-    kinds = ('FunctionDef', 'Global', 'Lambda', 'Nonlocal')
+    kinds = ('AugAssign', 'Del', 'FunctionDef', 'Global', 'Lambda', 'Nonlocal')
     walk(scope.get('body'), dict.fromkeys(kinds, found.append))
     return bool(found) or any(references(scope, name) for name in DYNAMIC)
 
@@ -55,9 +58,11 @@ def filter(path):
         return False
     new, old = _names(path)
     scope = scope_of(path)
-    if not is_function_def(scope.node) or not _is_param(scope, old.value) or _is_dynamic(scope):
+    if not is_function_def(scope.node) or path.parent.parent.parent.node != scope.node:
         return False
-    if _bound(scope, new.value) != 1 or _bound(scope, old.value):
+    if not _is_param(scope, old.value) or _is_dynamic(scope):
+        return False
+    if _bindings(scope, new.value) != 1 or _bindings(scope, old.value) != 1:
         return False
     return len(references(scope, new.value)) > 1
 

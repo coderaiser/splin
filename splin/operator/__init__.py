@@ -173,6 +173,7 @@ _BINDERS = {
     'Param': 'name',
 }
 _NOT_READS = {'Arg': 'keyword', 'Attribute': 'attr'}
+_PARTS = ('Element', 'List', 'StarredElement', 'Tuple')
 
 
 def _is_field(found, field):
@@ -191,6 +192,13 @@ def _import_role(found):
     return None
 
 
+def _unpacked(found):
+    """The whole target, when the name is a part of 'a, (b, *c)'."""
+    while babel.type_of(found.parent.node) in _PARTS:
+        found = found.parent
+    return found
+
+
 def _role(found, name):
     return _role_of(found) if found.node.value == name else ''
 
@@ -202,7 +210,9 @@ def _role_of(found):
     kind = babel.type_of(found.parent.node)
     if kind in _NOT_READS and _is_field(found, _NOT_READS[kind]):
         return ''
-    if kind in _BINDERS and _is_field(found, _BINDERS[kind]):
+    top = _unpacked(found)
+    kind = babel.type_of(top.parent.node)
+    if kind in _BINDERS and _is_field(top, _BINDERS[kind]):
         return 'bind'
     return 'read'
 

@@ -25,3 +25,20 @@ def n(a):
     g(b, b, locals())
 def o(a):
     b = a; g(b, b)
+def p(url, new_scheme):
+    scheme, auth = url
+    if scheme is None:
+        scheme = new_scheme
+    return scheme, scheme
+def q(a, c):
+    b, d = c
+    b = a
+    g(b, b)
+def r(a):
+    if c:
+        b = a
+    g(b, b)
+def s(a, c):
+    a, d = c
+    b = a
+    g(b, b)

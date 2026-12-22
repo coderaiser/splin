@@ -1,5 +1,5 @@
 from splin import template
-from splin.operator import remove, replace_with, scope_of
+from splin.operator import references, remove, replace_with, scope_of
 from splin.operator import traverse as walk
 from splin.plugins.for_in._index import count, element, length_of, range_of
 from splin.types import is_name
@@ -14,14 +14,14 @@ def include():
 
 
 def _is_assigned(body, name):
-    found = []
+    augmented = []
 
     def visit(use):
         target = use.node.target
-        found.append(is_name(target) and target.value == name)
+        augmented.append(is_name(target) and target.value == name)
 
-    walk(body, dict.fromkeys(('AssignTarget', 'AugAssign', 'CompFor', 'For', 'NamedExpr'), visit))
-    return any(found)
+    walk(body, {'AugAssign': visit})
+    return any(augmented) or count(body, name) != len(references(body, name))
 
 
 def filter(path):

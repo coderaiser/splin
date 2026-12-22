@@ -22,3 +22,10 @@ if True:
     g()
 elif x:
     h()
+
+
+def k():
+    if False:
+        def x():
+            pass
+    return x

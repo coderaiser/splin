@@ -6,7 +6,8 @@ test = create_test(__file__, rule)
 
 @test('variables/remove-useless-rename: report: rename')
 def _(t):
-    t.report('rename', ["Use 'a' instead of its second name 'b'"])
+    message = "Use 'a' instead of its second name 'b'"
+    t.report('rename', [message, message])
     t.end()
 
 

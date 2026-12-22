@@ -11,3 +11,6 @@ def f(xs):
     for u in range(len(xs)):
         e = ys[u]
         g(u)
+    for v in range(len(xs)):
+        e = xs[v]
+        v, w = g()

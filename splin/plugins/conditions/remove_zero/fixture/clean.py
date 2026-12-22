@@ -26,3 +26,10 @@ def f(a, b: int, c: list):
         g()
     if len(c) >= 0:
         g()
+
+
+def k():
+    c = []
+    for c in d:
+        if len(c) == 0:
+            g()

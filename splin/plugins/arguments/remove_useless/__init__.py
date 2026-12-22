@@ -1,3 +1,4 @@
+from splin.operator import references
 from splin.operator import traverse as walk
 from splin.types import is_name, type_of
 
@@ -8,6 +9,14 @@ def report(path):
 
 def include():
     return ['Call']
+
+
+def _is_variable(use):
+    """Is it not 'x.name' or 'f(name=1)'?"""
+    kind = type_of(use.parent.node)
+    if kind == 'Attribute':
+        return use.parent.node.attr != use.node
+    return kind != 'Arg' or use.parent.node.keyword != use.node
 
 
 def _function(path):
@@ -21,14 +30,10 @@ def _function(path):
         for statement in root.node.body
         if type_of(statement) == 'FunctionDef' and statement.name.value == name
     ]
-    bound = []
-
-    def visit(found):
-        target = getattr(found.node, 'target', None) or found.node.name
-        bound.append(is_name(target) and target.value == name)
-
-    walk(root, dict.fromkeys(('AssignTarget', 'ClassDef', 'FunctionDef', 'Param'), visit))
-    return functions[0] if len(functions) == 1 and sum(bound) == 1 else None
+    used = []
+    walk(root, {'Name': lambda use: used.append(use.node.value == name and _is_variable(use))})
+    is_bound_once = sum(used) == 1 + len(references(root, name))
+    return functions[0] if len(functions) == 1 and is_bound_once else None
 
 
 def _limit(function):

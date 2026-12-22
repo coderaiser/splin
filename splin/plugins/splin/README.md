@@ -762,3 +762,23 @@ path.insert_before(node)
 ```py
 insert_before(path, node)
 ```
+
+## convert-replace-with-multiple
+
+Put several statements in the place of one with the operator.
+
+### ❌ Incorrect
+
+```py
+def fix(path):
+    statements = path.parent.node.body
+    index = statements.index(path.node)
+    path.parent.node.body = [*statements[:index], *path.node.body.body, *statements[index + 1 :]]
+```
+
+### ✅ Correct
+
+```py
+def fix(path):
+    replace_with_multiple(path, path.node.body.body)
+```

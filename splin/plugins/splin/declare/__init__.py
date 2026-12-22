@@ -6,6 +6,7 @@ DECLARATIONS = {
     'compare_any': 'from splin.operator import compare_any',
     'get_template_values': 'from splin.operator import get_template_values',
     'remove': 'from splin.operator import remove',
+    'replace_with_multiple': 'from splin.operator import replace_with_multiple',
     'replace_with': 'from splin.operator import replace_with',
     'insert_after': 'from splin.operator import insert_after',
     'get_binding': 'from splin.operator import get_binding',

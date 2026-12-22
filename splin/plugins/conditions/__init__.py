@@ -5,6 +5,7 @@ from splin.plugins.conditions import (
     convert_equal_to_strict_equal,
     merge_if_statements,
     merge_if_with_else,
+    merge_isinstance,
     remove_boolean,
     remove_constant,
     remove_useless_else,
@@ -26,4 +27,5 @@ rules = {
     'convert-equal-to-strict-equal': convert_equal_to_strict_equal,
     'apply-in': apply_in,
     'apply-chain-comparison': apply_chain_comparison,
+    'merge-isinstance': merge_isinstance,
 }

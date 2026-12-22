@@ -209,3 +209,23 @@ y = a > 1 and 1 > c
 x = a < b <= c
 y = a > 1 > c
 ```
+
+## merge-isinstance
+
+> One `isinstance()` can check many classes.
+
+See [isinstance() with a union type](https://docs.python.org/3/library/functions.html#isinstance).
+
+### ❌ Incorrect
+
+```py
+a = isinstance(x, int) or isinstance(x, str)
+b = isinstance(x.y, Node) or isinstance(x.y, ast.Name)
+```
+
+### ✅ Correct
+
+```py
+a = isinstance(x, int | str)
+b = isinstance(x.y, Node | ast.Name)
+```

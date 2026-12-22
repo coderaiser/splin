@@ -2,7 +2,7 @@
 
 ## apply-any
 
-> Use `any()` or `all()` instead of a `for` that returns a boolean.
+> Use `any()` instead of a `for` that returns a boolean.
 
 ### ❌ Incorrect
 

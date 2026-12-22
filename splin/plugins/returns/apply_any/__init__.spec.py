@@ -2,7 +2,7 @@ from splin.plugins.returns import apply_any as rule
 from splin.test import create_test
 
 test = create_test(__file__, rule)
-MESSAGE = "Use '{}' instead of 'for'"
+MESSAGE = "Use 'any' instead of 'for'"
 
 
 @test('returns/apply-any: report: loop')
@@ -10,8 +10,7 @@ def _(t):
     t.report(
         'loop',
         [
-            MESSAGE.format('any'),
-            MESSAGE.format('all'),
+            MESSAGE,
         ],
     )
     t.end()

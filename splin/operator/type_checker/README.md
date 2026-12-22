@@ -18,4 +18,4 @@ A type name is the name of a `libcst` node. `parentPath` is the same as `parent`
 
 ## Coverage
 
-Set `SPLIN_INSTRUMENT=1` and call `when_tests_ends()` from `splin.operator.type_checker.when_tests_ends` after the specs, in the same process.
+Run the specs with `SPLIN_INSTRUMENT=1`. When a spec uses `splin.test`, `tapify` 0.4.0 calls `when_tests_ends` after the tests: a checker that no test reaches fails the run.

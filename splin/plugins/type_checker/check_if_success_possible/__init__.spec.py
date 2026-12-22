@@ -41,3 +41,9 @@ def _(t):
 def _(t):
     t.no_report('no_method')
     t.end()
+
+
+@test('type-checker: check-if-success-possible: no report: no_arguments')
+def _(t):
+    t.no_report('no_arguments')
+    t.end()

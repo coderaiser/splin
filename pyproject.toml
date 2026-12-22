@@ -28,7 +28,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["tapify>=0.2.0"]
+test = ["tapify>=0.4.0"]
 
 [project.urls]
 Homepage = "https://github.com/coderaiser/splin"
@@ -103,7 +103,7 @@ python-platform = "all"
 
 [dependency-groups]
 dev = [
-    "tapify>=0.2.0",
+    "tapify>=0.4.0",
     "ruff>=0.17.7",
     "coverage>=7.18.0",
     "ty>=1.5.0",

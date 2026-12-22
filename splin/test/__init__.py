@@ -5,10 +5,14 @@ from types import SimpleNamespace
 import tapify
 
 from splin import splin
+from splin.operator import when_tests_ends
 
 __all__ = ['create_test']
 
 FIX_COUNT = 4
+
+
+tapify.call_when_tests_ends('SPLIN_INSTRUMENT', when_tests_ends)
 
 
 def _plugin_of(target):

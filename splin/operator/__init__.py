@@ -6,6 +6,7 @@ from splin import babel
 from splin.babel import get_binding, get_binding_path, rename
 from splin.compare import compare, compare_any, get_template_values, root_name
 from splin.operator.type_checker import createTypeChecker, is_type_exists
+from splin.operator.type_checker.when_tests_ends import when_tests_ends
 
 __all__ = [
     'add_args',
@@ -36,6 +37,7 @@ __all__ = [
     'template_variables',
     'traverse',
     'uses_unbound',
+    'when_tests_ends',
 ]
 
 

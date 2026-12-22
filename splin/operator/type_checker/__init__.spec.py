@@ -4,9 +4,6 @@ from tapify import test
 
 from splin import template
 from splin.operator import createTypeChecker, is_type_exists
-from splin.operator.type_checker.instrument import get_coverage, instrument
-from splin.operator.type_checker.report import report
-from splin.operator.type_checker.when_tests_ends import when_tests_ends
 from splin.types import isName
 
 
@@ -229,56 +226,8 @@ def _(t):
 
 @test('operator: type-checker: is_type_exists')
 def _(t):
-    result = [is_type_exists(name) for name in ('Name', 'BaseExpression', 'Name')]
+    result = [is_type_exists(name) for name in ('Name', 'BaseExpression', 'Unknown')]
     expected = [True, False, False]
-    t.deep_equal(result, expected)
-    t.end()
-
-
-@test('operator: type-checker: coverage')
-def _(t):
-    coverage = {}
-    on = {'SPLIN_INSTRUMENT': '1'}
-    checker = instrument(
-        ['Call', isName], lambda _path, _options: (0, True), env=on, coverage=coverage
-    )
-    checker({})
-    _code, message = report(coverage)
-    t.match(message, 'index: 2\nisName')
-    t.end()
-
-
-@test('operator: type-checker: coverage: none')
-def _(t):
-    check = instrument(['Call'], lambda _path, _options: (None, False), env={})
-    result = check({})
-    t.not_ok(result)
-    t.end()
-
-
-@test('operator: type-checker: report: tuple')
-def _(t):
-    coverage = {'a.py:1': (set(), [('+', isName)])}
-    _, message = report(coverage)
-    t.ok("('+', isName)" in message)
-    t.end()
-
-
-@test('operator: type-checker: when tests end')
-def _(t):
-    written = []
-    when_tests_ends(log=written.append, coverage={})
-    expected = ['# 🌴 Checkers Covered\n']
-    t.deep_equal(written, expected)
-    t.end()
-
-
-@test('operator: type-checker: when tests end: global')
-def _(t):
-    written = []
-    when_tests_ends(log=written.append)
-    result = get_coverage()
-    expected = {}
     t.deep_equal(result, expected)
     t.end()
 

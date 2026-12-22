@@ -1,4 +1,6 @@
 import os
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
@@ -315,4 +317,39 @@ def _(t):
     result = _operator(_fixture('f(1)\n'), 'no_report_after_transform_with_options')('a', {})
     expected = ([], [])
     t.deep_equal(result, expected)
+    t.end()
+
+
+def _run_uncovered(env):
+    spec = (
+        'from tapify import test\n'
+        'from splin.operator import createTypeChecker\n'
+        'from splin.test import create_test\n'
+        "check = createTypeChecker(['Name', 'Call'])\n"
+        "@test('a: b')\n"
+        'def _(t):\n'
+        "    t.ok(check({'type': 'Name'}))\n"
+        '    t.end()\n'
+    )
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / 'a.spec.py'
+        path.write_text(spec)
+        command = [sys.executable, '-m', 'tapify', str(path), '-f', 'tap']
+        environment = {**os.environ, 'SPLIN_INSTRUMENT': env}
+        return subprocess.run(command, env=environment, capture_output=True, check=False)
+
+
+@test('splin: test: an uncovered checker fails the run')
+def _(t):
+    result = _run_uncovered('1').returncode
+    expected = 1
+    t.equal(result, expected)
+    t.end()
+
+
+@test('splin: test: no coverage without SPLIN_INSTRUMENT')
+def _(t):
+    result = _run_uncovered('').returncode
+    expected = 0
+    t.equal(result, expected)
     t.end()

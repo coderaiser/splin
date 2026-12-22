@@ -1,1 +1,1 @@
-createTypeChecker([('+: -> !Name',)])
+createTypeChecker([('+: -> !Unknown',)])

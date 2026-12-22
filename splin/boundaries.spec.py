@@ -19,7 +19,7 @@ ALLOWED = {
     'operator': {'babel', 'compare'},
     'plugins': {'', 'operator', 'types'},
     'runner': {'babel', 'compare', 'traverser', 'loader', 'operator'},
-    'test': {''},
+    'test': {'', 'operator'},
     'traverser': set(),
     'types': {'babel'},
     '_version': set(),

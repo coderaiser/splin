@@ -11,6 +11,7 @@ Rules for the code of splin.
 - ✅ [add-push-arg](#add-push-arg)
 - ✅ [add-test-args](#add-test-args)
 - ✅ [add-traverse-args](#add-traverse-args)
+- ✅ [apply-camel-case](#apply-camel-case)
 - ✅ [apply-compare-any](#apply-compare-any)
 - ✅ [apply-declare](#apply-declare)
 - ✅ [apply-fixture-name-to-message](#apply-fixture-name-to-message)
@@ -827,4 +828,24 @@ def filter(path):
 ```py
 def filter(path):
     return isName(path.node) and isCall(path.node)
+```
+
+## apply-camel-case
+
+The checkers of `splin.types` are in camelCase, as in `@babel/types`
+
+### ❌ Incorrect
+
+```py
+from splin.types import is_name
+
+is_name(node)
+```
+
+### ✅ Correct
+
+```py
+from splin.types import isName
+
+isName(node)
 ```

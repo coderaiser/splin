@@ -30,9 +30,11 @@ ABC = (
     'Sequence',
 )
 
+
 def report(path):
     names = ', '.join(alias.name.value for alias in _aliases(path))
     return f"Use modern types instead of aliases of 'typing': {names}"
+
 
 def include():
     return ['ImportFrom']
@@ -79,6 +81,7 @@ def _keep(path, kept):
     kept[-1].comma = last.comma
     path.node.names = kept
 
+
 def _is_old(root, alias):
     name = alias.name.value
     if alias.asname or name not in (*BUILTINS, *ABC):
@@ -94,5 +97,3 @@ def _aliases(path):
         return []
     root = path.find(lambda found: not found.parent)
     return [alias for alias in node.names if _is_old(root, alias)]
-
-

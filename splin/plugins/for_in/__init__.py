@@ -8,6 +8,7 @@ from splin.plugins.for_in import (
     from_while,
     remove_useless,
     remove_useless_array_from,
+    remove_useless_keys,
     remove_useless_variables,
 )
 
@@ -24,4 +25,5 @@ rules = {
     'remove-useless-variables': remove_useless_variables,
     'apply-comprehension': apply_comprehension,
     'apply-zip': apply_zip,
+    'remove-useless-keys': remove_useless_keys,
 }

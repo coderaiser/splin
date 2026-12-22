@@ -214,3 +214,27 @@ def f(xs, ys):
     for x, y in zip(xs, ys, strict=True):
         g(x, y)
 ```
+
+## remove-useless-keys
+
+> A loop over a dict gives its keys.
+
+See [Dictionary view objects](https://docs.python.org/3/library/stdtypes.html#dictionary-view-objects).
+
+### ❌ Incorrect
+
+```py
+for k in d.keys():
+    g(k)
+
+a = [k for k in self.d.keys()]
+```
+
+### ✅ Correct
+
+```py
+for k in d:
+    g(k)
+
+a = [k for k in self.d]
+```

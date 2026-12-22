@@ -78,3 +78,22 @@ else:
 ```py
 f()
 ```
+
+## remove-constant
+
+> Remove `if True` and `if False`. A block with `yield`, `global` or a local assignment stays.
+
+### ❌ Incorrect
+
+```py
+if False:
+    f()
+else:
+    g()
+```
+
+### ✅ Correct
+
+```py
+g()
+```

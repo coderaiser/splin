@@ -1,6 +1,7 @@
 from splin.plugins.conditions import (
     merge_if_statements,
     merge_if_with_else,
+    remove_constant,
     remove_useless_else,
     simplify,
 )
@@ -12,4 +13,5 @@ rules = {
     'remove-useless-else': remove_useless_else,
     'merge-if-with-else': merge_if_with_else,
     'simplify': simplify,
+    'remove-constant': remove_constant,
 }

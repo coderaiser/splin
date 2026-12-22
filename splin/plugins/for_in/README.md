@@ -238,3 +238,23 @@ for k in d:
 
 a = [k for k in self.d]
 ```
+
+## remove-useless-comprehension
+
+> Pass the iterable to `list()` or `set()`.
+
+See [list](https://docs.python.org/3/library/stdtypes.html#list).
+
+### ❌ Incorrect
+
+```py
+a = [x for x in xs]
+b = {y for y in f()}
+```
+
+### ✅ Correct
+
+```py
+a = list(xs)
+b = set(f())
+```

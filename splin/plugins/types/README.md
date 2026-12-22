@@ -116,3 +116,38 @@ class Node:
     def parent(self, other: Node) -> list[Node]:
         pass
 ```
+
+## remove-typing-aliases
+
+> Use the builtins and `collections.abc` instead of the aliases of `typing`.
+
+See [Deprecated aliases](https://docs.python.org/3/library/typing.html#deprecated-aliases).
+
+### ❌ Incorrect
+
+```py
+from typing import Any, List, Dict, Callable
+
+
+def f(a: List[int], b: Dict[str, Any], c: Callable) -> List[int]:
+    return List
+
+
+from typing import Set
+
+x: Set[int]
+```
+
+### ✅ Correct
+
+```py
+from typing import Any
+from collections.abc import Callable
+
+
+def f(a: list[int], b: dict[str, Any], c: Callable) -> list[int]:
+    return list
+
+
+x: set[int]
+```

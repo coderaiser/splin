@@ -2,6 +2,7 @@ from splin.plugins.types import (
     apply_type_alias,
     apply_type_parameters,
     apply_union_operator,
+    remove_typing_aliases,
     remove_useless_quotes,
 )
 
@@ -12,4 +13,5 @@ rules = {
     'apply-type-parameters': apply_type_parameters,
     'apply-type-alias': apply_type_alias,
     'remove-useless-quotes': remove_useless_quotes,
+    'remove-typing-aliases': remove_typing_aliases,
 }

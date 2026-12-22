@@ -62,3 +62,35 @@ def first[T, K](items: list[T], key: K) -> T:
 def last[T](items: list[T]) -> T:
     return items[-1]
 ```
+
+## apply-type-alias
+
+> Use the `type` statement. An alias that the module uses as a value stays. A `type` alias can not be used in `isinstance()`, so check the aliases that other modules import.
+
+See [The type statement](https://peps.python.org/pep-0695/#generic-type-alias).
+
+### ❌ Incorrect
+
+```py
+from typing import TypeAlias
+
+# id
+Id: TypeAlias = int | str
+
+
+def f(a: Id) -> list[Id]:
+    pass
+```
+
+### ✅ Correct
+
+```py
+from typing import TypeAlias
+
+# id
+type Id = int | str
+
+
+def f(a: Id) -> list[Id]:
+    pass
+```

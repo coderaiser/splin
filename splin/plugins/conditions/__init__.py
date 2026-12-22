@@ -13,6 +13,7 @@ from splin.plugins.conditions import (
     remove_duplicate_case,
     remove_empty,
     remove_useless_else,
+    remove_useless_operand,
     remove_zero,
     simplify,
     simplify_ternary,
@@ -21,6 +22,7 @@ from splin.plugins.conditions import (
 name = 'conditions'
 
 rules = {
+    'remove-useless-operand': remove_useless_operand,
     'merge-if-statements': merge_if_statements,
     'remove-useless-else': remove_useless_else,
     'merge-if-with-else': merge_if_with_else,

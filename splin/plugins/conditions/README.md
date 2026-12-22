@@ -422,3 +422,29 @@ a = max(a, 0)
 
 size = min(size, top)
 ```
+
+## remove-useless-operand
+
+As in `putout/remove-useless-operand`. Only for a literal, so a list is not changed in place.
+
+### ❌ Incorrect
+
+```py
+def f(a):
+    a = a + 1
+    a = a - 1.5
+    a = a * 2
+    a = a + 'x'
+    return a
+```
+
+### ✅ Correct
+
+```py
+def f(a):
+    a += 1
+    a -= 1.5
+    a *= 2
+    a += 'x'
+    return a
+```

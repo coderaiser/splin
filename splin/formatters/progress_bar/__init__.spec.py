@@ -339,7 +339,7 @@ def _(t):
 def _frames(*moments):
     stream = Tty()
     formatter = ProgressBarFormatter(stream, columns=100)
-    with mock.patch('splin.formatters.progress_bar.time.monotonic', side_effect=moments):
+    with mock.patch('splin.formatters.progress_bar.time', **{'monotonic.side_effect': moments}):
         for index in range(len(moments)):
             formatter._draw(f'frame {index};')
     return stream.getvalue()

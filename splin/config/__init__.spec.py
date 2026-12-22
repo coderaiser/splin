@@ -80,6 +80,7 @@ def _(t):
         'variables',
         'for_in',
         'declare_before_reference',
+        'asyncio',
     ]
     t.deep_equal(DEFAULT['plugins'], expected)
     t.end()

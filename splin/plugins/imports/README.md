@@ -34,3 +34,24 @@ from sys import argv
 
 print(argv)
 ```
+
+## apply-all
+
+> List the public names of a package in `__all__`. It is on only for `__init__.py`. The public names are relative imports, `x as x`, and the `def`, `class` and variables of the module with no `_` at the start. A module with `import *`, or with an `__all__` that is not a list of strings, is left as it is.
+
+### ❌ Incorrect
+
+```py
+from .circle import Circle as Circle
+```
+
+### ✅ Correct
+
+```py
+from .circle import Circle
+
+
+__all__ = [
+    'Circle',
+]
+```

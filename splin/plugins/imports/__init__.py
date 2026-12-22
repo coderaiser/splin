@@ -1,7 +1,8 @@
-from splin.plugins.imports import remove_unused
+from splin.plugins.imports import apply_all, remove_unused
 
 name = 'imports'
 
 rules = {
+    'apply-all': apply_all,
     'remove-unused': remove_unused,
 }

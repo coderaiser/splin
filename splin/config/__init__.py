@@ -33,8 +33,11 @@ DEFAULT: dict[str, Any] = {
         'merge_duplicate_functions',
     ],
     'ignore': ['**/fixture/**'],
-    'rules': {'tapify': 'off', 'splin': 'off'},
-    'match': {'*.spec.py': {'tapify': 'on'}, '__init__.py': {'imports': 'off'}},
+    'rules': {'tapify': 'off', 'splin': 'off', 'imports/apply-all': 'off'},
+    'match': {
+        '*.spec.py': {'tapify': 'on'},
+        '__init__.py': {'imports/apply-all': 'on', 'imports/remove-unused': 'off'},
+    },
 }
 
 

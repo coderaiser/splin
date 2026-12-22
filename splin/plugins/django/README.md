@@ -56,3 +56,33 @@ a = gettext_lazy('a')
 b = force_str(value) + _('b')
 c = translation.ngettext('a', 'b', 2)
 ```
+
+## apply-boolean-field
+
+> `NullBooleanField` is removed in Django 4.0. Migrations stay.
+
+See [Django deprecation timeline](https://docs.djangoproject.com/en/6.1/internals/deprecation/).
+
+### ❌ Incorrect
+
+```py
+from django.db import models
+from django.db.models import Model, NullBooleanField
+
+
+class A(Model):
+    a = models.NullBooleanField()
+    b = NullBooleanField('B')
+```
+
+### ✅ Correct
+
+```py
+from django.db import models
+from django.db.models import Model, BooleanField
+
+
+class A(Model):
+    a = models.BooleanField(null=True)
+    b = BooleanField('B', null=True)
+```

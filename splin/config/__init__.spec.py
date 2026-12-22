@@ -92,6 +92,10 @@ def _(t):
         'functions',
         'files',
         'literals',
+        'transformers',
+        'huggingface_hub',
+        'fastapi',
+        'django',
     ]
     t.deep_equal(DEFAULT['plugins'], expected)
     t.end()

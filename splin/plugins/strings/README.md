@@ -45,3 +45,27 @@ def f(s: str):
     t = s.lower()
     return not t.startswith('x')
 ```
+
+## apply-in
+
+> Only for a value that is known to be a string.
+
+See [Membership test operations](https://docs.python.org/3/reference/expressions.html#membership-test-operations).
+
+### ❌ Incorrect
+
+```py
+s = 'hello'
+a = s.find('l') != -1
+b = s.find('z') == -1
+c = s.find(s) >= 0
+```
+
+### ✅ Correct
+
+```py
+s = 'hello'
+a = 'l' in s
+b = 'z' not in s
+c = s in s
+```

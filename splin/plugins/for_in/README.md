@@ -40,6 +40,26 @@ for x in xs:
     f(x)
 ```
 
+## for-n
+
+> The same, when a variable holds the length.
+
+### ❌ Incorrect
+
+```py
+n = len(xs)
+for i in range(n):
+    x = xs[i]
+    f(x)
+```
+
+### ✅ Correct
+
+```py
+for x in xs:
+    f(x)
+```
+
 ## remove-useless
 
 > Remove a loop over one item. A loop with `break`, `continue` or `else` stays.

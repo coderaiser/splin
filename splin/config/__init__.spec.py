@@ -82,6 +82,7 @@ def _(t):
         'declare_before_reference',
         'asyncio',
         'conditions',
+        'returns',
     ]
     t.deep_equal(DEFAULT['plugins'], expected)
     t.end()

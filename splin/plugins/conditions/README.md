@@ -167,3 +167,25 @@ if a == None:
 if a is None:
     f()
 ```
+
+## apply-in
+
+> Use `in` when one value is compared with many literals.
+
+See [Membership test operations](https://docs.python.org/3/reference/expressions.html#membership-test-operations).
+
+### ❌ Incorrect
+
+```py
+a = x == 1 or x == 2
+if y.z == 'a' or y.z == 'b' or y.z == 'c':
+    pass
+```
+
+### ✅ Correct
+
+```py
+a = x in (1, 2)
+if y.z in ('a', 'b', 'c'):
+    pass
+```

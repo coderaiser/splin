@@ -1,5 +1,6 @@
 from splin.plugins.conditions import (
     apply_comparison_order,
+    apply_in,
     convert_equal_to_strict_equal,
     merge_if_statements,
     merge_if_with_else,
@@ -22,4 +23,5 @@ rules = {
     'remove-boolean': remove_boolean,
     'remove-zero': remove_zero,
     'convert-equal-to-strict-equal': convert_equal_to_strict_equal,
+    'apply-in': apply_in,
 }

@@ -86,3 +86,29 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 other = AutoModelForCausalLM.from_pretrained('b', quantization_config=BitsAndBytesConfig(load_in_8bit=True))
 ```
+
+## apply-image-text-to-text
+
+> `AutoModelForVision2Seq` is removed in transformers 5.0. Needs transformers 4.46 or later.
+
+See [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md).
+
+### ❌ Incorrect
+
+```py
+import transformers
+from transformers import AutoModelForVision2Seq, AutoProcessor
+
+model = AutoModelForVision2Seq.from_pretrained('a')
+other = transformers.AutoModelForVision2Seq.from_pretrained('b')
+```
+
+### ✅ Correct
+
+```py
+import transformers
+from transformers import AutoModelForImageTextToText, AutoProcessor
+
+model = AutoModelForImageTextToText.from_pretrained('a')
+other = transformers.AutoModelForImageTextToText.from_pretrained('b')
+```

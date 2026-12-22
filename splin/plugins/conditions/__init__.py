@@ -2,6 +2,7 @@ from splin.plugins.conditions import (
     apply_comparison_order,
     merge_if_statements,
     merge_if_with_else,
+    remove_boolean,
     remove_constant,
     remove_useless_else,
     simplify,
@@ -16,4 +17,5 @@ rules = {
     'simplify': simplify,
     'remove-constant': remove_constant,
     'apply-comparison-order': apply_comparison_order,
+    'remove-boolean': remove_boolean,
 }

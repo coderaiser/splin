@@ -113,3 +113,19 @@ g()
 ```py
 b > 3
 ```
+
+## remove-boolean
+
+> Remove a comparison of a `bool` with `True` or `False`.
+
+### ❌ Incorrect
+
+```py
+isinstance(x, int) == True
+```
+
+### ✅ Correct
+
+```py
+isinstance(x, int)
+```

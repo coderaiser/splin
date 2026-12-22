@@ -135,3 +135,23 @@ for x in list(ys):
 for x in ys:
     f(x)
 ```
+
+## apply-unpacking
+
+> Use `*` and `**` in a comprehension instead of a second `for`.
+
+See [PEP 798](https://peps.python.org/pep-0798/) and [unpacking in comprehensions](https://docs.python.org/3.15/whatsnew/3.15.html).
+
+### ❌ Incorrect
+
+```py
+flat = [x for row in rows for x in row]
+merged = {k: v for d in ds for k, v in d.items()}
+```
+
+### ✅ Correct
+
+```py
+flat = [*row for row in rows]
+merged = {**d for d in ds}
+```

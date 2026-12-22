@@ -1,4 +1,5 @@
 from splin.plugins.for_in import (
+    apply_unpacking,
     for_entries,
     for_length,
     for_n,
@@ -11,6 +12,7 @@ from splin.plugins.for_in import (
 name = 'for-in'
 
 rules = {
+    'apply-unpacking': apply_unpacking,
     'for-entries': for_entries,
     'for-length': for_length,
     'for-n': for_n,

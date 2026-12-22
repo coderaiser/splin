@@ -26,3 +26,33 @@ urlpatterns = [
     re_path(r'^a/', include('a.urls')),
 ]
 ```
+
+## apply-gettext
+
+> The `u` aliases and `force_text` are removed in Django 4.0.
+
+See [Django deprecation timeline](https://docs.djangoproject.com/en/6.1/internals/deprecation/).
+
+### ❌ Incorrect
+
+```py
+from django.utils import translation
+from django.utils.encoding import force_text
+from django.utils.translation import ugettext as _, ugettext_lazy
+
+a = ugettext_lazy('a')
+b = force_text(value) + _('b')
+c = translation.ungettext('a', 'b', 2)
+```
+
+### ✅ Correct
+
+```py
+from django.utils import translation
+from django.utils.encoding import force_str
+from django.utils.translation import gettext as _, gettext_lazy
+
+a = gettext_lazy('a')
+b = force_str(value) + _('b')
+c = translation.ngettext('a', 'b', 2)
+```

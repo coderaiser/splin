@@ -17,7 +17,7 @@ feature:
 - 83a7c4b plugins: variables: remove-unused-expressions: add
 - 43a56eb plugins: conditions: remove-empty: add
 - fb4fec0 plugins: conditions: remove-duplicate-case: add
-- ede0eec plugins: strings: remove-useless-escape: add
+- edge0eec plugins: strings: remove-useless-escape: add
 - f4d048b plugins: conditions: simplify-ternary: add
 - 3695fa1 plugins: imports: declare: add
 - a19fefb plugins: for_in: remove-useless-comprehension: add

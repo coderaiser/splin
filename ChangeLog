@@ -1,3 +1,35 @@
+2026.12.22, v0.10.0
+
+fix:
+- c94a361 splin: operator: references: a name of a tuple target is not a read
+
+feature:
+- 77baac1 plugins: variables: remove-unused: add
+- 8d075d4 plugins: variables: remove-useless-rename: add
+- 52cc994 plugins: variables: reuse-duplicate-init: add
+- 982166a plugins: variables: remove-useless-duplicate: add
+- cbf6c7c plugins: for_in: remove-useless-array-from: add
+- a87459b plugins: for_in: from-while: add
+- 45a9437 plugins: for_in: for-entries: add
+- bd07d89 plugins: for_in: for-n: add
+- b751708 plugins: for_in: for-length: add
+- 70f7a04 plugins: for_in: remove-useless: add
+- 0c4e983 plugins: for_in: remove-useless-variables: rename from remove-useless
+- 71155d9 plugins: conditions: convert-equal-to-strict-equal: add
+- 5256795 plugins: conditions: remove-zero: add
+- d867f8d plugins: conditions: remove-boolean: add
+- 0c52291 plugins: conditions: apply-comparison-order: add
+- d57d006 plugins: conditions: remove-constant: add
+- 9a4ac7a plugins: conditions: simplify: add
+- 14c14aa plugins: conditions: merge-if-with-else: add
+- e8ef3aa plugins: returns: remove-useless: add
+- f1be51b plugins: returns: apply-all: add
+- 8b0544d plugins: returns: apply-any: improve
+- 416c5db plugins: asyncio: add-missing-async: add
+- 837848d plugins: arguments: remove-useless: add
+- d30371c plugins: splin: apply-insert-before: add
+- 0b9a060 splin: test: simplify _plugin_of
+
 2026.12.22, v0.9.0
 
 feature:

@@ -1,14 +1,14 @@
 from splin import template
 from splin.operator import replace_with
 from splin.plugins.strings.apply_f_string._parts import concat_parts, format_parts, percent_parts
-from splin.types import type_of
+from splin.types import is_binary_operation, is_call
 
 
 def _found(path):
     node = path.node
-    if type_of(node) == 'Call':
+    if is_call(node):
         return "'format()'", format_parts(node)
-    if type_of(path.parent.node) == 'BinaryOperation':
+    if is_binary_operation(path.parent.node):
         return "'+'", None
     percent = percent_parts(path)
     if percent:

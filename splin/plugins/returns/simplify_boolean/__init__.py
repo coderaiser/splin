@@ -1,6 +1,15 @@
 from splin import template
 from splin.operator import remove, replace_with
-from splin.types import is_indented_block, is_name, is_simple_statement_line, type_of
+from splin.types import (
+    is_else,
+    is_if,
+    is_indented_block,
+    is_minus,
+    is_name,
+    is_return,
+    is_simple_statement_line,
+    type_of,
+)
 
 BOOLEANS = ('Comparison', 'UnaryOperation')
 
@@ -15,7 +24,7 @@ def _returned(statement):
         return None
     small = statement.body[0]
     value = getattr(small, 'value', None)
-    if type_of(small) != 'Return' or value is None or not is_name(value):
+    if not is_return(small) or value is None or not is_name(value):
         return None
     return value.value if value.value in ('True', 'False') else None
 
@@ -30,7 +39,7 @@ def _other(path):
     """The value of the other branch: of 'else', or of the next statement."""
     orelse = path.node.orelse
     if orelse:
-        return _only(orelse.body) if type_of(orelse) == 'Else' else None
+        return _only(orelse.body) if is_else(orelse) else None
     statements = path.parent.node.body
     index = statements.index(path.node)
     return _returned(statements[index + 1]) if index + 1 < len(statements) else None
@@ -41,7 +50,7 @@ def include():
 
 
 def filter(path):
-    if type_of(path.parent.node) == 'If':
+    if is_if(path.parent.node):
         return False
     first = _only(path.node.body)
     return first is not None and _other(path) not in (None, first)
@@ -51,7 +60,7 @@ def _expression(test, first):
     if first == 'False':
         is_plain = type_of(test) in ('Name', 'Call', 'Attribute', 'Comparison')
         return template('not __a' if is_plain else 'not (__a)', {'__a': test})
-    is_bool = type_of(test) in BOOLEANS and type_of(getattr(test, 'operator', test)) != 'Minus'
+    is_bool = type_of(test) in BOOLEANS and not is_minus(getattr(test, 'operator', test))
     return test if is_bool else template('bool(__a)', {'__a': test})
 
 

@@ -1,7 +1,7 @@
 from splin import template
 from splin.operator import scope_of
 from splin.operator import traverse as walk
-from splin.types import type_of
+from splin.types import is_call, type_of
 
 NAME = 'error'
 OWNERS = ('ClassDef', 'ExceptHandler', 'ExceptStarHandler', 'FunctionDef', 'Lambda')
@@ -26,7 +26,7 @@ def _raises(path):
     def visit(use):
         if (
             use.node.exc
-            and type_of(use.node.exc) == 'Call'
+            and is_call(use.node.exc)
             and not use.node.cause
             and use.find_parent(_is_owner).node == path.node
         ):

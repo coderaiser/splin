@@ -1,7 +1,13 @@
 from splin import template
 from splin.operator import compare, get_path_after_imports, replace_with
 from splin.operator import traverse as walk
-from splin.types import is_indented_block, is_simple_statement_line, type_of
+from splin.types import (
+    is_import_star,
+    is_indented_block,
+    is_simple_statement_line,
+    is_tuple,
+    type_of,
+)
 
 IMPORT = 'from contextlib import suppress'
 
@@ -49,7 +55,7 @@ def _is_taken(root):
 
 
 def _types(node):
-    if type_of(node) == 'Tuple':
+    if is_tuple(node):
         return [element.value for element in node.elements]
     return [node]
 
@@ -59,10 +65,7 @@ def _is_imported(root):
 
     def visit(use):
         node = use.node
-        if (
-            getattr(node.module, 'value', None) == 'contextlib'
-            and type_of(node.names) != 'ImportStar'
-        ):
+        if getattr(node.module, 'value', None) == 'contextlib' and not is_import_star(node.names):
             found.extend(alias.name.value == 'suppress' for alias in node.names)
 
     walk(root, {'ImportFrom': visit})

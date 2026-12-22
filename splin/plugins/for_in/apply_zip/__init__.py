@@ -1,7 +1,13 @@
 from splin import template
 from splin.operator import remove, replace_with, scope_of
 from splin.plugins.for_in._index import count, length_of, range_of
-from splin.types import is_indented_block, is_name, is_simple_statement_line, type_of
+from splin.types import (
+    is_assign,
+    is_indented_block,
+    is_name,
+    is_simple_statement_line,
+    is_subscript,
+)
 
 HEAD = 2
 
@@ -19,10 +25,10 @@ def _element(line, index):
     if not is_simple_statement_line(line) or len(line.body) != 1:
         return None
     assign = line.body[0]
-    if type_of(assign) != 'Assign' or len(assign.targets) != 1:
+    if not is_assign(assign) or len(assign.targets) != 1:
         return None
     item, value = assign.targets[0].target, assign.value
-    if not is_name(item) or type_of(value) != 'Subscript' or len(value.slice) != 1:
+    if not is_name(item) or not is_subscript(value) or len(value.slice) != 1:
         return None
     used = getattr(value.slice[0].slice, 'value', None)
     if not is_name(value.value) or not used or not is_name(used) or used.value != index:

@@ -1,7 +1,7 @@
 from splin import template
 from splin.operator import replace_with
 from splin.operator import traverse as walk
-from splin.types import is_name, type_of
+from splin.types import is_attribute, is_expr, is_function_def, is_lambda, is_name, type_of
 
 ASYNCIO = ('sleep', 'gather', 'wait', 'wait_for')
 
@@ -9,7 +9,7 @@ ASYNCIO = ('sleep', 'gather', 'wait', 'wait_for')
 def _dotted(node):
     if is_name(node):
         return node.value
-    if type_of(node) == 'Attribute' and is_name(node.value):
+    if is_attribute(node) and is_name(node.value):
         return f'{node.value.value}.{node.attr.value}'
     return ''
 
@@ -33,7 +33,7 @@ def _defines(body, name):
     found = [
         index
         for index, statement in enumerate(body.node.body)
-        if type_of(statement) == 'FunctionDef' and statement.name.value == name
+        if is_function_def(statement) and statement.name.value == name
     ]
     return bool(found) and _is_coroutine(body.get(f'body.{found[-1]}'))
 
@@ -63,10 +63,10 @@ def include():
 
 
 def filter(path):
-    if type_of(path.parent.node) != 'Expr':
+    if not is_expr(path.parent.node):
         return False
     function = path.find_parent(_is('FunctionDef', 'Lambda'))
-    if function is None or type_of(function.node) == 'Lambda':
+    if function is None or is_lambda(function.node):
         return False
     return bool(function.node.asynchronous) and _is_awaitable(path, function)
 

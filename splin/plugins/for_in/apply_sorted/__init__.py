@@ -1,6 +1,6 @@
 from splin import template
 from splin.operator import get_binding, remove, replace_with
-from splin.types import is_name, is_simple_statement_line, type_of
+from splin.types import is_attribute, is_call, is_expr, is_name, is_simple_statement_line
 
 
 def report():
@@ -16,8 +16,8 @@ def _sort(statement, name):
     if not is_simple_statement_line(statement) or len(statement.body) != 1:
         return None
     small = statement.body[0]
-    call = small.value if type_of(small) == 'Expr' else None
-    if not call or type_of(call) != 'Call' or type_of(call.func) != 'Attribute':
+    call = small.value if is_expr(small) else None
+    if not call or not is_call(call) or not is_attribute(call.func):
         return None
     is_sort = call.func.attr.value == 'sort' and getattr(call.func.value, 'value', None) == name
     return call if is_sort and all(arg.keyword for arg in call.args) else None
@@ -30,7 +30,7 @@ def _next(path):
     value = node.value
     if not is_simple_statement_line(line) or len(line.body) != 1 or len(node.targets) != 1:
         return None
-    if not is_name(node.targets[0].target) or type_of(value) != 'Call' or len(value.args) != 1:
+    if not is_name(node.targets[0].target) or not is_call(value) or len(value.args) != 1:
         return None
     if getattr(value.func, 'value', None) != 'list' or value.args[0].star:
         return None

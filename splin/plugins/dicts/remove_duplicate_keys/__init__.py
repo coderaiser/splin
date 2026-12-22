@@ -1,5 +1,5 @@
 from splin.operator import remove
-from splin.types import is_float, is_integer, is_name, is_simple_string, type_of
+from splin.types import is_dict_element, is_float, is_integer, is_name, is_simple_string
 
 
 def _is_literal(node):
@@ -7,7 +7,7 @@ def _is_literal(node):
 
 
 def _key(element):
-    if type_of(element) != 'DictElement' or not _is_literal(element.key):
+    if not is_dict_element(element) or not _is_literal(element.key):
         return None
     return element.key.value
 

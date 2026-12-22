@@ -1,7 +1,7 @@
 from splin import template
 from splin.operator import scope_of
 from splin.operator import traverse as walk
-from splin.types import is_name, is_simple_statement_line, type_of
+from splin.types import is_attribute, is_call, is_name, is_simple_statement_line
 
 
 def _name(path):
@@ -18,7 +18,7 @@ def include():
 
 def _is_open(node):
     value = node.value
-    if len(node.targets) != 1 or not is_name(node.targets[0].target) or type_of(value) != 'Call':
+    if len(node.targets) != 1 or not is_name(node.targets[0].target) or not is_call(value):
         return False
     return is_name(value.func) and value.func.value == 'open'
 
@@ -27,7 +27,7 @@ def _is_close(line, name):
     if not is_simple_statement_line(line) or len(line.body) != 1:
         return False
     call = getattr(line.body[0], 'value', None)
-    if not call or type_of(call) != 'Call' or call.args or type_of(call.func) != 'Attribute':
+    if not call or not is_call(call) or call.args or not is_attribute(call.func):
         return False
     return call.func.attr.value == 'close' and getattr(call.func.value, 'value', None) == name
 

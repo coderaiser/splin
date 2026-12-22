@@ -1,7 +1,15 @@
 from splin import template
 from splin.operator import remove, replace_with, scope_of
 from splin.operator import traverse as walk
-from splin.types import is_indented_block, is_name, is_simple_statement_line, type_of
+from splin.types import (
+    is_assign,
+    is_call,
+    is_indented_block,
+    is_index,
+    is_name,
+    is_simple_statement_line,
+    is_subscript,
+)
 
 
 def count(path, name):
@@ -16,14 +24,14 @@ def element(path):
     if not is_indented_block(body) or not is_simple_statement_line(body.body[0]):
         return None
     statements = body.body[0].body
-    if len(statements) != 1 or type_of(statements[0]) != 'Assign':
+    if len(statements) != 1 or not is_assign(statements[0]):
         return None
     assign = statements[0]
     value = assign.value
-    if len(assign.targets) != 1 or type_of(value) != 'Subscript' or len(value.slice) != 1:
+    if len(assign.targets) != 1 or not is_subscript(value) or len(value.slice) != 1:
         return None
     item, items, index = assign.targets[0].target, value.value, value.slice[0].slice
-    if not (is_name(item) and is_name(items) and type_of(index) == 'Index'):
+    if not (is_name(item) and is_name(items) and is_index(index)):
         return None
     return (item, items, index.value) if is_name(index.value) else None
 
@@ -31,14 +39,14 @@ def element(path):
 def range_of(loop):
     """The only argument of 'range()'."""
     call = loop.iter
-    is_range = type_of(call) == 'Call' and is_name(call.func) and call.func.value == 'range'
+    is_range = is_call(call) and is_name(call.func) and call.func.value == 'range'
     if not is_range or len(call.args) != 1 or not is_name(loop.target):
         return None
     return call.args[0].value
 
 
 def length_of(node):
-    is_len = node is not None and type_of(node) == 'Call' and is_name(node.func)
+    is_len = node is not None and is_call(node) and is_name(node.func)
     if not is_len or node.func.value != 'len' or len(node.args) != 1:
         return None
     return node.args[0].value if is_name(node.args[0].value) else None

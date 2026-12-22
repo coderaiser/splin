@@ -1,7 +1,16 @@
 import re
 
 from splin.plugins.strings._string import is_string
-from splin.types import is_name, is_simple_string, type_of
+from splin.types import (
+    is_add,
+    is_attribute,
+    is_binary_operation,
+    is_call,
+    is_modulo,
+    is_name,
+    is_simple_string,
+    is_tuple,
+)
 
 FIELD = re.compile(r'\{\{|\}\}|\{(\w*)\}|\{|\}')
 PERCENT = re.compile(r'%%|%s|%|\{|\}')
@@ -11,7 +20,7 @@ def dotted(node):
     """'a.b' of a name or an attribute."""
     if is_name(node):
         return node.value
-    if type_of(node) != 'Attribute':
+    if not is_attribute(node):
         return None
     value = dotted(node.value)
     return f'{value}.{node.attr.value}' if value else None
@@ -26,10 +35,10 @@ def _key(field, index):
 def format_parts(node):
     """The body of 'text.format()' as an f-string."""
     func = node.func
-    if type_of(func) != 'Attribute' or func.attr.value != 'format' or not node.args:
+    if not is_attribute(func) or func.attr.value != 'format' or not node.args:
         return None
     text = func.value
-    if type_of(text) != 'SimpleString' or text.prefix or any(arg.star for arg in node.args):
+    if not is_simple_string(text) or text.prefix or any(arg.star for arg in node.args):
         return None
     args = {}
     for index, arg in enumerate(node.args):
@@ -51,7 +60,7 @@ def format_parts(node):
 
 
 def _operands(path, value):
-    if type_of(value) == 'Tuple':
+    if is_tuple(value):
         return [dotted(element.value) for element in value.elements]
     if is_name(value) and is_string(path, value.value):
         return [value.value]
@@ -62,7 +71,7 @@ def percent_parts(path):
     """The body of 'text % values' as an f-string."""
     node = path.node
     text = node.left
-    if type_of(node.operator) != 'Modulo' or type_of(text) != 'SimpleString' or text.prefix:
+    if not is_modulo(node.operator) or not is_simple_string(text) or text.prefix:
         return None
     marks = PERCENT.findall(text.raw_value)
     values = _operands(path, node.right)
@@ -78,14 +87,14 @@ def percent_parts(path):
 
 
 def _terms(node):
-    if type_of(node) == 'BinaryOperation' and type_of(node.operator) == 'Add':
+    if is_binary_operation(node) and is_add(node.operator):
         return [*_terms(node.left), *_terms(node.right)]
     return [node]
 
 
 def _converted(node):
     """'x' of 'str(x)'."""
-    if type_of(node) != 'Call' or getattr(node.func, 'value', None) != 'str':
+    if not is_call(node) or getattr(node.func, 'value', None) != 'str':
         return None
     if len(node.args) != 1 or node.args[0].star or node.args[0].keyword:
         return None
@@ -94,7 +103,7 @@ def _converted(node):
 
 def concat_parts(node):
     """The body of ''a' + str(x)' as an f-string."""
-    if type_of(node.operator) != 'Add':
+    if not is_add(node.operator):
         return None
     parts, quotes, names = [], set(), []
     for term in _terms(node):

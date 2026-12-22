@@ -1,6 +1,6 @@
 from splin import template
 from splin.operator import get_binding, insert_after, is_quoted, references, remove, replace_with
-from splin.types import type_of
+from splin.types import is_import_star
 
 BUILTINS = {
     'Dict': 'dict',
@@ -46,7 +46,7 @@ def _is_old(root, alias):
 
 def _aliases(path):
     node = path.node
-    if getattr(node.module, 'value', None) != 'typing' or type_of(node.names) == 'ImportStar':
+    if getattr(node.module, 'value', None) != 'typing' or is_import_star(node.names):
         return []
     root = path.find(lambda found: not found.parent)
     return [alias for alias in node.names if _is_old(root, alias)]

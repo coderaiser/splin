@@ -1,5 +1,5 @@
 from splin.operator import compare, get_binding
-from splin.types import is_float, is_integer, is_name, type_of
+from splin.types import is_float, is_if, is_integer, is_name
 
 KINDS = {
     ('__a > __b', '__a = __b'): 'min',
@@ -16,7 +16,7 @@ def _is_plain(node):
 def _guard(kind):
     def guard(variables, path):
         is_plain = is_name(variables['__a']) and _is_plain(variables['__b'])
-        is_elif = type_of(path.parent.node) == 'If'
+        is_elif = is_if(path.parent.node)
         return is_plain and not is_elif and not get_binding(path, kind)
 
     return guard

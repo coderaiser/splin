@@ -1,4 +1,4 @@
-from splin.types import is_name, type_of
+from splin.types import is_class_def, is_function_def, is_name, type_of
 
 
 def report():
@@ -17,10 +17,10 @@ def _method(path):
         'GeneratorExp',
     )
     found = path.find_parent(lambda parent: type_of(parent.node) in scopes)
-    if not found or type_of(found.node) != 'FunctionDef':
+    if not found or not is_function_def(found.node):
         return None
     holder = found.parent.parent
-    if not holder or type_of(holder.node) != 'ClassDef':
+    if not holder or not is_class_def(holder.node):
         return None
     return found.node, holder.node
 

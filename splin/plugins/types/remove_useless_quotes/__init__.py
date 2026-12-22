@@ -1,6 +1,6 @@
 from splin import template
 from splin.operator import replace_with, syntax_error
-from splin.types import type_of
+from splin.types import is_simple_string
 
 
 def report():
@@ -13,7 +13,7 @@ def include():
 
 def filter(path):
     node = path.node.annotation
-    if type_of(node) != 'SimpleString' or node.prefix:
+    if not is_simple_string(node) or node.prefix:
         return False
     text = node.raw_value
     return '\\' not in text and not syntax_error(f'x: {text}')

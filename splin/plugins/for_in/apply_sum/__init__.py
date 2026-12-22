@@ -2,11 +2,14 @@ from splin import template
 from splin.operator import get_binding, remove, replace_with, scope_of
 from splin.operator import traverse as walk
 from splin.types import (
+    is_add_assign,
+    is_assign,
+    is_aug_assign,
     is_function_def,
+    is_if,
     is_indented_block,
     is_name,
     is_simple_statement_line,
-    type_of,
 )
 
 BLOCKERS = ('Await', 'NamedExpr', 'Yield')
@@ -34,13 +37,13 @@ def _added(loop):
     """The total, the value and the condition of 'total += value'."""
     statement = _only(loop.body)
     condition = None
-    if statement and type_of(statement) == 'If' and not statement.orelse:
+    if statement and is_if(statement) and not statement.orelse:
         condition = statement.test
         statement = _only(statement.body)
     if not statement or not is_simple_statement_line(statement) or len(statement.body) != 1:
         return None
     add = statement.body[0]
-    if type_of(add) != 'AugAssign' or type_of(add.operator) != 'AddAssign':
+    if not is_aug_assign(add) or not is_add_assign(add.operator):
         return None
     return (add.target.value, add.value, condition) if is_name(add.target) else None
 
@@ -53,7 +56,7 @@ def _start(path, name):
     if not index or not is_simple_statement_line(line) or len(line.body) != 1:
         return None
     assign = line.body[0]
-    if type_of(assign) != 'Assign' or len(assign.targets) != 1:
+    if not is_assign(assign) or len(assign.targets) != 1:
         return None
     target, value = assign.targets[0].target, assign.value
     is_zero = getattr(value, 'value', None) == '0'

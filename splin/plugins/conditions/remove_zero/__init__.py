@@ -1,6 +1,6 @@
 from splin.operator import references, scope_of
 from splin.operator import traverse as walk
-from splin.types import is_name, type_of
+from splin.types import is_call, is_name, is_not, type_of
 
 
 def _is_test(path):
@@ -10,7 +10,7 @@ def _is_test(path):
     if kind in ('If', 'While'):
         return parent.node.test == path.node
     if kind == 'UnaryOperation':
-        return type_of(parent.node.operator) == 'Not'
+        return is_not(parent.node.operator)
     return kind == 'BooleanOperation' and _is_test(parent)
 
 
@@ -23,7 +23,7 @@ def report():
 
 
 def _is_container(value):
-    if type_of(value) == 'Call':
+    if is_call(value):
         return is_name(value.func) and value.func.value in CONTAINERS
     return type_of(value) in DISPLAYS
 

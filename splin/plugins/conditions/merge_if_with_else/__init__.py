@@ -1,6 +1,6 @@
 from splin import template
 from splin.operator import is_identical
-from splin.types import type_of
+from splin.types import is_if, type_of
 
 LOOSE = ('IfExp', 'Lambda', 'NamedExpr')
 
@@ -16,7 +16,7 @@ def include():
 def filter(path):
     node = path.node
     other = node.orelse
-    if not other or type_of(other) != 'If' or other.leading_lines:
+    if not other or not is_if(other) or other.leading_lines:
         return False
     return is_identical(node.body, other.body)
 

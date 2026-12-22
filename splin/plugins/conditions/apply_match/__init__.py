@@ -1,6 +1,14 @@
 from splin import template
 from splin.operator import replace_with
-from splin.types import is_indented_block, is_integer, is_name, is_simple_string, type_of
+from splin.types import (
+    is_comparison,
+    is_equal,
+    is_if,
+    is_indented_block,
+    is_integer,
+    is_name,
+    is_simple_string,
+)
 
 BRANCHES = 3
 
@@ -16,11 +24,11 @@ def include():
 def _case(node):
     """'x' and '1' of 'if x == 1:'."""
     test = node.test
-    if type_of(test) != 'Comparison' or len(test.comparisons) != 1 or not is_name(test.left):
+    if not is_comparison(test) or len(test.comparisons) != 1 or not is_name(test.left):
         return None
     target = test.comparisons[0]
     value = target.comparator
-    if type_of(target.operator) != 'Equal' or not (is_integer(value) or is_simple_string(value)):
+    if not is_equal(target.operator) or not (is_integer(value) or is_simple_string(value)):
         return None
     return (test.left.value, value) if is_indented_block(node.body) else None
 
@@ -28,7 +36,7 @@ def _case(node):
 def _chain(node):
     """The values with their bodies, and the body of 'else'."""
     cases, names = [], set()
-    while node and type_of(node) == 'If':
+    while node and is_if(node):
         case = _case(node)
         if not case or (cases and node.leading_lines):
             return None
@@ -43,7 +51,7 @@ def _chain(node):
 
 
 def filter(path):
-    return type_of(path.parent.node) != 'If' and bool(_chain(path.node))
+    return not is_if(path.parent.node) and bool(_chain(path.node))
 
 
 def fix(path):

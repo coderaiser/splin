@@ -1,12 +1,18 @@
 from splin.operator import remove
 from splin.operator import traverse as walk
-from splin.types import is_simple_statement_line, type_of
+from splin.types import (
+    is_attribute,
+    is_import_from,
+    is_import_star,
+    is_simple_statement_line,
+    type_of,
+)
 
 
 def _module_of(node):
     name = node.module
     parts = []
-    while name and type_of(name) == 'Attribute':
+    while name and is_attribute(name):
         parts.insert(0, name.attr.value)
         name = name.value
     if name:
@@ -33,7 +39,7 @@ def _is_mergeable(line):
     if not is_simple_statement_line(line.node) or len(line.node.body) != 1:
         return False
     node = line.node.body[0]
-    if type_of(node) != 'ImportFrom' or type_of(node.names) == 'ImportStar':
+    if not is_import_from(node) or is_import_star(node.names):
         return False
     return not (node.lpar or _is_aliased(node) or _comments(line))
 

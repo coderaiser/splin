@@ -2,7 +2,7 @@ import sys
 
 from splin.operator import is_referenced
 from splin.operator import traverse as walk
-from splin.types import is_simple_statement_line, type_of
+from splin.types import is_name, is_simple_statement_line, type_of
 
 name = 'remove-unreachable-code'
 
@@ -29,7 +29,7 @@ def _changes_scope(block, index):
         walk(statement, dict.fromkeys(('Yield', 'Global', 'Nonlocal'), found.append))
         walk(statement, {'AssignTarget': names.append})
     kept = [block.get(f'body.{position}') for position in range(index)]
-    bound = [item.node.target.value for item in names if type_of(item.node.target) == 'Name']
+    bound = [item.node.target.value for item in names if is_name(item.node.target)]
     return bool(found) or any(is_referenced(line, used) for line in kept for used in bound)
 
 

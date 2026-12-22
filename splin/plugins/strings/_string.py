@@ -1,6 +1,6 @@
 from splin.operator import references, scope_of
 from splin.operator import traverse as walk
-from splin.types import is_name, type_of
+from splin.types import is_attribute, is_name, type_of
 
 METHODS = ('format', 'join', 'lower', 'lstrip', 'replace', 'rstrip', 'strip', 'title', 'upper')
 
@@ -14,7 +14,7 @@ def _is_text(value):
     func = value.func
     if is_name(func):
         return func.value == 'str'
-    return type_of(func) == 'Attribute' and func.attr.value in METHODS
+    return is_attribute(func) and func.attr.value in METHODS
 
 
 def is_string(path, name):

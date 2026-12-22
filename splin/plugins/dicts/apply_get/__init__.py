@@ -1,6 +1,6 @@
 from splin.operator import references, scope_of
 from splin.operator import traverse as walk
-from splin.types import is_float, is_integer, is_name, is_simple_string, type_of
+from splin.types import is_call, is_float, is_integer, is_name, is_simple_string, type_of
 
 
 def report():
@@ -12,7 +12,7 @@ def _is_simple(node):
 
 
 def _is_dict(value):
-    if type_of(value) == 'Call':
+    if is_call(value):
         return is_name(value.func) and value.func.value == 'dict'
     return type_of(value) in ('Dict', 'DictComp')
 

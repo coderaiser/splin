@@ -1,5 +1,12 @@
 from splin import template
-from splin.types import is_indented_block, is_name, is_simple_statement_line, type_of
+from splin.types import (
+    is_expr,
+    is_indented_block,
+    is_name,
+    is_simple_statement_line,
+    is_simple_string,
+    type_of,
+)
 
 EMPTY = ('[]', '{}', 'set()', 'list()', 'dict()')
 CACHES = ('cache', 'memo')
@@ -47,7 +54,7 @@ def _is_docstring(statement):
     if not is_simple_statement_line(statement):
         return False
     small = statement.body[0]
-    return type_of(small) == 'Expr' and type_of(small.value) == 'SimpleString'
+    return is_expr(small) and is_simple_string(small.value)
 
 
 def fix(path):

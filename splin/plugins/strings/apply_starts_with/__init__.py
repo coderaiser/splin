@@ -1,16 +1,26 @@
 from splin import template
 from splin.operator import replace_with
 from splin.plugins.strings._string import is_string
-from splin.types import is_integer, is_name, is_simple_string, type_of
+from splin.types import (
+    is_integer,
+    is_minus,
+    is_name,
+    is_not_equal,
+    is_simple_string,
+    is_slice,
+    is_subscript,
+    is_unary_operation,
+    type_of,
+)
 
 
 def _method(node):
     """'startswith' of 's[:2] == 'ab'', and 'endswith' of 's[-2:] == 'ab''."""
     value = node.left
-    if type_of(value) != 'Subscript' or not is_name(value.value) or len(value.slice) != 1:
+    if not is_subscript(value) or not is_name(value.value) or len(value.slice) != 1:
         return None
     index = value.slice[0].slice
-    if type_of(index) != 'Slice' or index.step or len(node.comparisons) != 1:
+    if not is_slice(index) or index.step or len(node.comparisons) != 1:
         return None
     target = node.comparisons[0]
     text = target.comparator
@@ -20,7 +30,7 @@ def _method(node):
     if not index.lower and is_integer(index.upper) and int(index.upper.value) == size:
         return 'startswith'
     lower = index.lower
-    if index.upper or type_of(lower) != 'UnaryOperation' or type_of(lower.operator) != 'Minus':
+    if index.upper or not is_unary_operation(lower) or not is_minus(lower.operator):
         return None
     return 'endswith' if int(lower.expression.value) == size else None
 
@@ -40,6 +50,6 @@ def filter(path):
 def fix(path):
     node = path.node
     target = node.comparisons[0]
-    sign = 'not ' if type_of(target.operator) == 'NotEqual' else ''
+    sign = 'not ' if is_not_equal(target.operator) else ''
     variables = {'__a': node.left.value, '__b': target.comparator}
     replace_with(path, template(f'{sign}__a.{_method(node)}(__b)', variables))

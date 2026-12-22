@@ -1,7 +1,7 @@
 from splin import template
 from splin.operator import extract, insert_after, is_simple
 from splin.operator import traverse as walk
-from splin.types import type_of
+from splin.types import is_attribute, is_import, is_import_from, is_import_star, type_of
 
 CALL = '__a(__args)'
 
@@ -18,7 +18,7 @@ def _import_statements(path):
 
 def _module_of(statement):
     node = statement.node
-    if node.relative or type_of(node.names) == 'ImportStar':
+    if node.relative or is_import_star(node.names):
         return ''
     return extract(node.module)
 
@@ -29,7 +29,7 @@ def local_name(alias):
 
 def _bound(statement):
     node = statement.node
-    if type_of(node) == 'Import':
+    if is_import(node):
         for alias in node.names:
             name = extract(alias.name)
             head = name.split('.')[0]
@@ -109,7 +109,7 @@ def _find_from(path, module):
         (
             statement
             for statement in _import_statements(path)
-            if type_of(statement.node) == 'ImportFrom'
+            if is_import_from(statement.node)
             and _module_of(statement) == module
             and _is_visible(statement, path)
         ),
@@ -209,12 +209,12 @@ def mover(table):
         return ['ImportFrom', 'Attribute']
 
     def is_moved(path):
-        if type_of(path.node) == 'Attribute':
+        if is_attribute(path.node):
             return bool(_renamed_attribute(path, table))
         return bool(_moves(path, table))
 
     def fix(path):
-        if type_of(path.node) == 'Attribute':
+        if is_attribute(path.node):
             path.node.attr = template(_renamed_attribute(path, table))
         else:
             move_imports(path, table)

@@ -18,24 +18,56 @@ __all__ = [
     'generate',
     'get_binding',
     'get_binding_path',
+    'is_add',
+    'is_add_assign',
+    'is_assign',
+    'is_attribute',
+    'is_aug_assign',
+    'is_await',
+    'is_binary_operation',
+    'is_boolean_operation',
     'is_call',
     'is_class_def',
+    'is_comparison',
     'is_dict',
+    'is_dict_comp',
+    'is_dict_element',
+    'is_element',
+    'is_else',
+    'is_equal',
     'is_expr',
     'is_float',
     'is_function_def',
     'is_identical',
+    'is_if',
     'is_import',
+    'is_import_from',
+    'is_import_star',
     'is_indented_block',
+    'is_index',
     'is_integer',
     'is_lambda',
+    'is_less_than',
     'is_list',
+    'is_match',
+    'is_minus',
+    'is_module',
+    'is_modulo',
     'is_name',
     'is_node',
+    'is_not',
+    'is_not_equal',
+    'is_or',
+    'is_param',
+    'is_raise',
+    'is_return',
     'is_simple_statement_line',
     'is_simple_string',
+    'is_slice',
+    'is_subscript',
     'is_trailing_whitespace',
     'is_tuple',
+    'is_unary_operation',
     'is_with',
     'keys',
     'parse',
@@ -153,6 +185,38 @@ def _predicate(class_name):
 
 
 is_call = _predicate('Call')
+is_add = _predicate('Add')
+is_add_assign = _predicate('AddAssign')
+is_assign = _predicate('Assign')
+is_attribute = _predicate('Attribute')
+is_aug_assign = _predicate('AugAssign')
+is_await = _predicate('Await')
+is_binary_operation = _predicate('BinaryOperation')
+is_boolean_operation = _predicate('BooleanOperation')
+is_comparison = _predicate('Comparison')
+is_dict_comp = _predicate('DictComp')
+is_dict_element = _predicate('DictElement')
+is_element = _predicate('Element')
+is_else = _predicate('Else')
+is_equal = _predicate('Equal')
+is_if = _predicate('If')
+is_import_from = _predicate('ImportFrom')
+is_import_star = _predicate('ImportStar')
+is_index = _predicate('Index')
+is_less_than = _predicate('LessThan')
+is_match = _predicate('Match')
+is_minus = _predicate('Minus')
+is_module = _predicate('Module')
+is_modulo = _predicate('Modulo')
+is_not = _predicate('Not')
+is_not_equal = _predicate('NotEqual')
+is_or = _predicate('Or')
+is_param = _predicate('Param')
+is_raise = _predicate('Raise')
+is_return = _predicate('Return')
+is_slice = _predicate('Slice')
+is_subscript = _predicate('Subscript')
+is_unary_operation = _predicate('UnaryOperation')
 is_dict = _predicate('Dict')
 is_expr = _predicate('Expr')
 is_float = _predicate('Float')

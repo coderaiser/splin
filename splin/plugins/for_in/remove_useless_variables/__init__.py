@@ -1,12 +1,12 @@
 from splin import template
 from splin.operator import get_binding, remove, replace_with, scope_of
 from splin.types import (
+    is_assign,
     is_class_def,
     is_indented_block,
     is_name,
     is_simple_statement_line,
     is_tuple,
-    type_of,
 )
 
 
@@ -29,7 +29,7 @@ def _unpacking(path):
     if not is_indented_block(body) or not is_simple_statement_line(body.body[0]):
         return None
     statements = body.body[0].body
-    if len(statements) != 1 or type_of(statements[0]) != 'Assign':
+    if len(statements) != 1 or not is_assign(statements[0]):
         return None
     return statements[0]
 

@@ -1,6 +1,6 @@
 from splin.operator import replace_with_multiple, scope_of
 from splin.operator import traverse as walk
-from splin.types import is_function_def, is_indented_block, is_name, type_of
+from splin.types import is_else, is_function_def, is_if, is_indented_block, is_name
 
 KEPT = ('Global', 'Nonlocal', 'Yield')
 BINDINGS = (
@@ -39,9 +39,9 @@ def _split(path):
 
 def filter(path):
     node = path.node
-    if not _constant(node.test) or type_of(path.parent.node) == 'If':
+    if not _constant(node.test) or is_if(path.parent.node):
         return False
-    if node.orelse and type_of(node.orelse) != 'Else':
+    if node.orelse and not is_else(node.orelse):
         return False
     kept, gone = _split(path)
     if not all(is_indented_block(path.get(name).node) for name in (kept, gone) if name):

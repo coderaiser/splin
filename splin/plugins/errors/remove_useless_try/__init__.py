@@ -1,5 +1,5 @@
 from splin.operator import replace_with_multiple
-from splin.types import is_indented_block, is_simple_statement_line, type_of
+from splin.types import is_indented_block, is_raise, is_simple_statement_line
 
 
 def report():
@@ -18,7 +18,7 @@ def _is_raise(handler):
     if not is_simple_statement_line(line) or len(line.body) != 1:
         return False
     small = line.body[0]
-    return type_of(small) == 'Raise' and not small.exc
+    return is_raise(small) and not small.exc
 
 
 def filter(path):

@@ -1,7 +1,7 @@
 from splin import template
 from splin.operator import remove, replace_with
 from splin.operator import traverse as walk
-from splin.types import is_indented_block, is_name, is_simple_statement_line, type_of
+from splin.types import is_if, is_indented_block, is_name, is_return, is_simple_statement_line
 
 BLOCKERS = ('Await', 'NamedExpr', 'Yield')
 
@@ -11,14 +11,14 @@ def _returned(statement):
         return None
     small = statement.body[0]
     value = getattr(small, 'value', None)
-    if type_of(small) != 'Return' or value is None or not is_name(value):
+    if not is_return(small) or value is None or not is_name(value):
         return None
     return value.value if value.value in ('True', 'False') else None
 
 
 def condition(loop):
     body = loop.body
-    if not is_indented_block(body) or len(body.body) != 1 or type_of(body.body[0]) != 'If':
+    if not is_indented_block(body) or len(body.body) != 1 or not is_if(body.body[0]):
         return None
     check = body.body[0]
     if check.orelse or not is_indented_block(check.body) or len(check.body.body) != 1:

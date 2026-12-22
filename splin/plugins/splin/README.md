@@ -16,6 +16,7 @@ Rules for the code of splin.
 - ✅ [apply-fixture-name-to-message](#apply-fixture-name-to-message)
 - ✅ [apply-insert-after](#apply-insert-after)
 - ✅ [apply-remove](#apply-remove)
+- ✅ [apply-type-check](#apply-type-check)
 - ✅ [apply-transform-with-options](#apply-transform-with-options)
 - ✅ [check-match](#check-match)
 - ✅ [check-replace-code](#check-replace-code)
@@ -231,6 +232,22 @@ def _(t):
 def _(t):
     t.no_report('array')
     t.end()
+```
+
+## apply-type-check
+
+> Use a checker from `splin.types` instead of a comparison of `type_of()` with a string, as [putout/apply-type-check](https://github.com/coderaiser/putout/tree/master/packages/plugin-putout) does
+
+### ❌ Incorrect
+
+```py
+type_of(node) == "ImportStar"
+```
+
+### ✅ Correct
+
+```py
+is_import_star(node)
 ```
 
 ## apply-remove

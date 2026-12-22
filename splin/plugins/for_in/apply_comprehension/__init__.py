@@ -2,11 +2,15 @@ from splin import template
 from splin.operator import remove, replace_with, scope_of
 from splin.operator import traverse as walk
 from splin.types import (
+    is_assign,
+    is_attribute,
+    is_call,
     is_function_def,
+    is_if,
     is_indented_block,
+    is_list,
     is_name,
     is_simple_statement_line,
-    type_of,
 )
 
 BLOCKERS = ('Await', 'NamedExpr', 'Yield')
@@ -35,16 +39,16 @@ def _appended(loop):
     """The list, the value and the condition of 'list.append(value)'."""
     statement = _only(loop.body)
     condition = None
-    if statement and type_of(statement) == 'If' and not statement.orelse:
+    if statement and is_if(statement) and not statement.orelse:
         condition = statement.test
         statement = _only(statement.body)
     if not statement or not is_simple_statement_line(statement) or len(statement.body) != 1:
         return None
     call = getattr(statement.body[0], 'value', None)
-    if not call or type_of(call) != 'Call' or len(call.args) != 1 or call.args[0].star:
+    if not call or not is_call(call) or len(call.args) != 1 or call.args[0].star:
         return None
     func = call.func
-    if type_of(func) != 'Attribute' or func.attr.value != 'append' or not is_name(func.value):
+    if not is_attribute(func) or func.attr.value != 'append' or not is_name(func.value):
         return None
     return func.value.value, call.args[0].value, condition
 
@@ -57,10 +61,10 @@ def _start(path, name):
     if not index or not is_simple_statement_line(line) or len(line.body) != 1:
         return None
     assign = line.body[0]
-    if type_of(assign) != 'Assign' or len(assign.targets) != 1:
+    if not is_assign(assign) or len(assign.targets) != 1:
         return None
     target, value = assign.targets[0].target, assign.value
-    is_empty = type_of(value) == 'List' and not value.elements
+    is_empty = is_list(value) and not value.elements
     return index - 1 if is_empty and is_name(target) and target.value == name else None
 
 

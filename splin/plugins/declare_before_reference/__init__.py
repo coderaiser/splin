@@ -4,7 +4,15 @@ import sys
 
 from splin.operator import references
 from splin.operator import traverse as walk
-from splin.types import is_indented_block, is_simple_statement_line, type_of
+from splin.types import (
+    is_function_def,
+    is_import_star,
+    is_indented_block,
+    is_name,
+    is_param,
+    is_simple_statement_line,
+    type_of,
+)
 
 name = 'declare-before-reference'
 
@@ -31,7 +39,7 @@ def report(path):
 
 
 def _leftmost(node):
-    return node if type_of(node) == 'Name' else _leftmost(node.value)
+    return node if is_name(node) else _leftmost(node.value)
 
 
 def _declared(statement):
@@ -45,8 +53,8 @@ def _declared(statement):
         small_kind = type_of(small)
         if small_kind == 'Assign':
             targets = [item.target for item in small.targets]
-            names += [item.value for item in targets if type_of(item) == 'Name']
-        elif small_kind in ('Import', 'ImportFrom') and type_of(small.names) != 'ImportStar':
+            names += [item.value for item in targets if is_name(item)]
+        elif small_kind in ('Import', 'ImportFrom') and not is_import_star(small.names):
             for alias in small.names:
                 bound = alias.asname.name if alias.asname else _leftmost(alias.name)
                 names.append(bound.value)
@@ -67,7 +75,7 @@ def _ignored(scope):
     found = []
     walk(scope, {'Global': found.append, 'Nonlocal': found.append, 'Param': found.append})
     for path in found:
-        if type_of(path.node) == 'Param':
+        if is_param(path.node):
             names.add(path.node.name.value)
         else:
             names.update(item.name.value for item in path.node.names)
@@ -139,7 +147,7 @@ def _is_block(path):
     kind = type_of(path.node)
     if kind == 'Module':
         return True
-    return kind == 'IndentedBlock' and type_of(path.parent.node) == 'FunctionDef'
+    return kind == 'IndentedBlock' and is_function_def(path.parent.node)
 
 
 def _is_safe_to_move(statement):
@@ -160,7 +168,7 @@ def _is_plain(small):
     if kind != 'Assign':
         return False
     value = small.value
-    if type_of(value) == 'Name':
+    if is_name(value):
         return value.value in CONSTANTS
     return type_of(value) in LITERALS
 

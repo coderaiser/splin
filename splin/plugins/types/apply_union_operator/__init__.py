@@ -1,7 +1,7 @@
 from splin import template
 from splin.operator import replace_with
 from splin.operator import traverse as walk
-from splin.types import is_name, type_of
+from splin.types import is_import_star, is_index, is_name, is_simple_string, is_subscript
 
 NAMES = ('Optional', 'Union')
 
@@ -21,7 +21,7 @@ def _imported(path):
 
     def visit(use):
         node = use.node
-        if getattr(node.module, 'value', None) == 'typing' and type_of(node.names) != 'ImportStar':
+        if getattr(node.module, 'value', None) == 'typing' and not is_import_star(node.names):
             found.extend(alias.name.value for alias in node.names if not alias.asname)
 
     walk(root, {'ImportFrom': visit})
@@ -30,13 +30,13 @@ def _imported(path):
 
 def _items(node):
     """The types of 'Optional[x]' and 'Union[x, y]'."""
-    if type_of(node) != 'Subscript' or not is_name(node.value) or node.value.value not in NAMES:
+    if not is_subscript(node) or not is_name(node.value) or node.value.value not in NAMES:
         return None
     indexes = [element.slice for element in node.slice]
-    if not all(type_of(index) == 'Index' for index in indexes):
+    if not all(is_index(index) for index in indexes):
         return None
     values = [index.value for index in indexes]
-    if any(type_of(value) == 'SimpleString' for value in values):
+    if any(is_simple_string(value) for value in values):
         return None
     return values
 

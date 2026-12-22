@@ -1,7 +1,7 @@
 from splin import template
 from splin.operator import remove
 from splin.operator import traverse as walk
-from splin.types import is_name, is_simple_statement_line, type_of
+from splin.types import is_call, is_function_def, is_name, is_simple_statement_line
 
 
 def _name(path):
@@ -20,7 +20,7 @@ def _is_type_var(node):
     """'T = TypeVar('T')', without bounds and constraints."""
     target = node.targets[0].target
     value = node.value
-    if len(node.targets) != 1 or not is_name(target) or type_of(value) != 'Call':
+    if len(node.targets) != 1 or not is_name(target) or not is_call(value):
         return False
     if not is_name(value.func) or value.func.value != 'TypeVar' or len(value.args) != 1:
         return False
@@ -54,7 +54,7 @@ def _functions(path):
     functions = []
     covered = 1
     for index, statement in enumerate(root.node.body):
-        if type_of(statement) != 'FunctionDef':
+        if not is_function_def(statement):
             continue
         function = root.get(f'body.{index}')
         if _annotated(function, name):

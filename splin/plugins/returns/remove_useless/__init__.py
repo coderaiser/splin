@@ -1,6 +1,6 @@
 from splin.operator import remove
 from splin.operator import traverse as walk
-from splin.types import is_name, is_simple_statement_line, type_of
+from splin.types import is_name, is_return, is_simple_statement_line
 
 SHORTEST = 2
 
@@ -23,7 +23,7 @@ def filter(path):
     if len(statements) < SHORTEST or not is_simple_statement_line(statements[-1]):
         return False
     last = statements[-1].body
-    if len(last) != 1 or type_of(last[0]) != 'Return' or not _is_empty(last[0]):
+    if len(last) != 1 or not is_return(last[0]) or not _is_empty(last[0]):
         return False
     returns = []
     walk(path, {'Return': lambda found: returns.append(_is_empty(found.node))})

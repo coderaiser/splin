@@ -2,7 +2,7 @@ import re
 
 from splin.operator import is_quoted, is_referenced, remove, scope_of
 from splin.operator import traverse as walk
-from splin.types import is_class_def, is_name, type_of
+from splin.types import is_class_def, is_if, is_name, type_of
 
 OFF = re.compile(
     r'#\s*(pyright:.*reportUnusedImport\s*=\s*false|(ruff|flake8):\s*noqa(?!\s*:)'
@@ -63,7 +63,7 @@ def _is_guard(path):
 
 def _is_condition(path):
     """An import of one branch of 'if' stands in for what the other one defines."""
-    return type_of(path.node) == 'If' and bool(path.node.orelse)
+    return is_if(path.node) and bool(path.node.orelse)
 
 
 def _is_off(path):

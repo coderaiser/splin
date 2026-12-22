@@ -2,7 +2,15 @@ from splin import template
 from splin.operator import remove, replace_with, scope_of
 from splin.operator import traverse as walk
 from splin.plugins.for_in._index import count, element, length_of
-from splin.types import is_indented_block, is_name, is_simple_statement_line, type_of
+from splin.types import (
+    is_add_assign,
+    is_comparison,
+    is_indented_block,
+    is_less_than,
+    is_name,
+    is_simple_statement_line,
+    type_of,
+)
 
 SHORTEST = 2
 
@@ -22,16 +30,16 @@ def _small(line, kind):
 
 def _condition(test):
     """'i' and 'items' of 'i < len(items)'."""
-    if type_of(test) != 'Comparison' or len(test.comparisons) != 1 or not is_name(test.left):
+    if not is_comparison(test) or len(test.comparisons) != 1 or not is_name(test.left):
         return None
     target = test.comparisons[0]
     items = length_of(target.comparator)
-    return (test.left.value, items) if type_of(target.operator) == 'LessThan' and items else None
+    return (test.left.value, items) if is_less_than(target.operator) and items else None
 
 
 def _is_step(line, name):
     step = _small(line, 'AugAssign')
-    if not step or type_of(step.operator) != 'AddAssign':
+    if not step or not is_add_assign(step.operator):
         return False
     return step.target.value == name and getattr(step.value, 'value', None) == '1'
 

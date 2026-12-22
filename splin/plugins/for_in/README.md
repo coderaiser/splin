@@ -117,3 +117,21 @@ for a in ['hello']:
 a = 'hello'
 print(a)
 ```
+
+## remove-useless-array-from
+
+> Remove `list()` around the name that the loop does not use.
+
+### ❌ Incorrect
+
+```py
+for x in list(ys):
+    f(x)
+```
+
+### ✅ Correct
+
+```py
+for x in ys:
+    f(x)
+```

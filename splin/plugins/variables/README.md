@@ -39,3 +39,23 @@ def f(a):
 def f(a):
     return a
 ```
+
+## reuse-duplicate-init
+
+> Reuse the value of `len`, `abs`, `bool` or `isinstance` of the line above.
+
+### ❌ Incorrect
+
+```py
+def f(xs):
+    a = len(xs)
+    b = len(xs)
+```
+
+### ✅ Correct
+
+```py
+def f(xs):
+    a = len(xs)
+    b = a
+```

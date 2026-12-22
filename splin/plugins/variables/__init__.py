@@ -1,8 +1,13 @@
-from splin.plugins.variables import remove_useless, remove_useless_duplicate
+from splin.plugins.variables import (
+    remove_useless,
+    remove_useless_duplicate,
+    reuse_duplicate_init,
+)
 
 name = 'variables'
 
 rules = {
     'remove-useless': remove_useless,
     'remove-useless-duplicate': remove_useless_duplicate,
+    'reuse-duplicate-init': reuse_duplicate_init,
 }

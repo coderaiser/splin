@@ -27,6 +27,7 @@ DEFAULT: dict[str, Any] = {
         'for_in',
         'declare_before_reference',
         'asyncio',
+        'conditions',
     ],
     'ignore': ['**/fixture/**'],
     'rules': {'tapify': 'off', 'splin': 'off'},

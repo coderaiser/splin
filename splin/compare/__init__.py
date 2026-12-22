@@ -67,10 +67,17 @@ def _compile_list(templates):
     return match
 
 
+def _value(node):
+    """'x' of the positional argument 'f(x)'."""
+    if babel.is_node(node) and babel.type_of(node) == 'Arg' and not (node.keyword or node.star):
+        return node.value
+    return node
+
+
 def _compile_slot(name):
     def match(node, values):
         if name in values:
-            return _compile(values[name])(node, {})
+            return _compile(_value(values[name]))(_value(node), {})
         values[name] = node
         return True
 

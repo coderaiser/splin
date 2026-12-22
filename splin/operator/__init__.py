@@ -12,18 +12,22 @@ __all__ = [
     'compare',
     'compare_any',
     'declare',
+    'extract',
     'get_binding',
     'get_binding_path',
+    'get_path_after_imports',
     'get_template_values',
     'insert_after',
     'insert_before',
     'is_identical',
     'is_quoted',
     'is_referenced',
+    'is_simple',
     'references',
     'remove',
     'rename',
     'replace_with',
+    'replace_with_multiple',
     'scope_of',
     'syntax_error',
     'template_variables',
@@ -41,6 +45,58 @@ def remove(path):
     ):
         return line.remove()
     return path.remove()
+
+
+_LITERALS = ('Float', 'Integer', 'SimpleString')
+
+
+def is_simple(node):
+    node = getattr(node, 'node', node)
+    kind = babel.type_of(node)
+    if kind == 'Attribute':
+        return is_simple(node.value)
+    return kind == 'Name' or kind in _LITERALS
+
+
+def extract(node):
+    node = getattr(node, 'node', node)
+    kind = babel.type_of(node)
+    if kind == 'Name':
+        return node.value
+    if kind == 'Attribute':
+        return f'{extract(node.value)}.{node.attr.value}'
+    if kind in _LITERALS:
+        return node.evaluated_value
+    if kind in ('List', 'Tuple'):
+        return ','.join(str(extract(element.value)) for element in node.elements)
+    message = f"'operator.extract(node)' can't read {kind}"
+    raise TypeError(message)
+
+
+def replace_with_multiple(path, nodes):
+    holder, statements, index = _place(path)
+    if nodes:
+        is_top = not index and babel.type_of(holder) == 'Module'
+        nodes[0].leading_lines = [] if is_top else path.node.leading_lines
+    body = [*statements[:index], *nodes, *statements[index + 1 :]]
+    holder.body = body or [babel.template('pass', statement=True)]
+
+
+def _is_import_head(statement):
+    """A docstring or an import."""
+    if babel.type_of(statement) != 'SimpleStatementLine':
+        return False
+    small = statement.body[0]
+    if babel.type_of(small) in ('Import', 'ImportFrom'):
+        return True
+    return babel.type_of(small) == 'Expr' and babel.type_of(small.value) == 'SimpleString'
+
+
+def get_path_after_imports(body):
+    index = 0
+    while index < len(body) - 1 and _is_import_head(body[index]):
+        index += 1
+    return body[index]
 
 
 def is_identical(one, other):

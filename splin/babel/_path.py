@@ -1,3 +1,5 @@
+import dataclasses
+
 import libcst as cst
 
 from splin.babel._draft import Draft, unwrap
@@ -19,11 +21,42 @@ class NodePath:
             value = value[int(part)] if part.isdigit() else getattr(value, part)
         return NodePath(value, self)
 
+    def find(self, predicate):
+        path = self
+        while path and not predicate(path):
+            path = path.parent
+        return path
+
+    def find_parent(self, predicate):
+        return self.parent.find(predicate) if self.parent else None
+
+    def get_prev_sibling(self):
+        return self._sibling(-1)
+
+    def get_next_sibling(self):
+        return self._sibling(1)
+
+    def _sibling(self, step):
+        holder = self.parent
+        for name in _fields(holder):
+            items = getattr(holder.node, name)
+            if isinstance(items, list) and self.node in items:
+                index = items.index(self.node) + step
+                if 0 <= index < len(items):
+                    return NodePath(items[index], holder)
+        return None
+
     def replace_with(self, new_node):
         return self.node._table.replace(unwrap(self.node), unwrap(new_node))
 
     def remove(self):
         return self.node._table.remove(unwrap(self.node))
+
+
+def _fields(path):
+    if not path:
+        return []
+    return [field.name for field in dataclasses.fields(unwrap(path.node))]
 
 
 class _Walker(cst.CSTVisitor):

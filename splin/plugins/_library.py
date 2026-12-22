@@ -1,0 +1,222 @@
+from splin import template
+from splin.operator import extract, insert_after, is_simple
+from splin.operator import traverse as walk
+from splin.types import type_of
+
+CALL = '__a(__args)'
+
+
+def root_of(path):
+    return path.find(lambda found: not found.parent)
+
+
+def _import_statements(path):
+    found = []
+    walk(root_of(path), {'ImportFrom': found.append, 'Import': found.append})
+    return found
+
+
+def _module_of(statement):
+    node = statement.node
+    if node.relative or type_of(node.names) == 'ImportStar':
+        return ''
+    return extract(node.module)
+
+
+def local_name(alias):
+    return alias.asname.name.value if alias.asname else extract(alias.name)
+
+
+def _bound(statement):
+    node = statement.node
+    if type_of(node) == 'Import':
+        for alias in node.names:
+            name = extract(alias.name)
+            head = name.split('.')[0]
+            yield local_name(alias) if alias.asname else head, name if alias.asname else head
+        return
+    module = _module_of(statement)
+    if not module:
+        return
+    for alias in node.names:
+        yield local_name(alias), f'{module}.{extract(alias.name)}'
+
+
+def imported(path):
+    return {
+        local: full for statement in _import_statements(path) for local, full in _bound(statement)
+    }
+
+
+def uses(path, library):
+    return any(f'{full}.'.startswith(f'{library}.') for full in imported(path).values())
+
+
+def qualified(path, node):
+    if not is_simple(node):
+        return ''
+    head, dot, rest = str(extract(node)).partition('.')
+    full = imported(path).get(head)
+    return f'{full}{dot}{rest}' if full else ''
+
+
+def keyword_of(arg):
+    return arg.keyword.value if arg.keyword else ''
+
+
+def find_keyword(args, name):
+    return next((arg for arg in args if keyword_of(arg) == name), None)
+
+
+def can_rename(args, table):
+    return any(
+        keyword_of(arg) in table and not find_keyword(args, table[keyword_of(arg)]) for arg in args
+    )
+
+
+def rename_keywords(args, table):
+    for arg in args:
+        new = table.get(keyword_of(arg))
+        if new and not find_keyword(args, new):
+            arg.keyword = template(new)
+
+
+def keyword_arg(text, variables=None, comma=None):
+    arg = template(f'f({text})', variables).args[0]
+    if comma is not None:
+        arg.comma = comma
+    return arg
+
+
+def replace_args(args, moved, text, variables=None):
+    first, last = moved[0], moved[-1]
+    comma = args[-1].comma if last == args[-1] else last.comma
+    new = keyword_arg(text, variables, comma)
+    return [new if arg == first else arg for arg in args if arg == first or arg not in moved]
+
+
+def _new_alias(name):
+    return template(f'from x import {name}', statement=True).body[0].names[0]
+
+
+def _is_visible(statement, path):
+    block = statement.parent.parent.node
+    return bool(path.find(lambda found: found.node == block))
+
+
+def _find_from(path, module):
+    return next(
+        (
+            statement
+            for statement in _import_statements(path)
+            if type_of(statement.node) == 'ImportFrom'
+            and _module_of(statement) == module
+            and _is_visible(statement, path)
+        ),
+        None,
+    )
+
+
+def add_import(path, module, *names):
+    found = _find_from(path, module)
+    if not found:
+        statement = template(f'from {module} import {", ".join(names)}', statement=True)
+        insert_after(path.parent, statement)
+        return
+    present = list(found.node.names)
+    bound = [local_name(alias) for alias in present]
+    added = [_new_alias(text) for text in names if text.split()[-1] not in bound]
+    if added:
+        found.node.names = [*present, *added]
+
+
+def rename_usages(path, old, new):
+    def visit(use):
+        parent = use.parent.node
+        kind = type_of(parent)
+        if kind == 'ImportAlias' or (kind == 'Attribute' and parent.attr == use.node):
+            return
+        if kind == 'Arg' and parent.keyword == use.node:
+            return
+        if use.node.value == old:
+            use.node.value = new
+
+    walk(root_of(path), {'Name': visit})
+
+
+def _moves(path, table):
+    module = _module_of(path)
+    if not module:
+        return {}
+    return {
+        extract(alias.name): table[module, extract(alias.name)]
+        for alias in path.node.names
+        if (module, extract(alias.name)) in table
+    }
+
+
+def move_imports(path, table, extra=()):
+    moves = _moves(path, table)
+    aliases = list(path.node.names)
+    module = _module_of(path)
+    moved, kept = [], []
+    for alias in aliases:
+        (moved if extract(alias.name) in moves else kept).append(alias)
+    targets = {target for target, _ in moves.values()}
+    for alias in moved:
+        name = extract(alias.name)
+        if not alias.asname and moves[name][1] != name:
+            rename_usages(path, name, moves[name][1])
+    if len(targets) == 1 and (targets == {module} or not kept):
+        target = targets.pop()
+        for alias in moved:
+            alias.name = template(moves[extract(alias.name)][1])
+        path.node.module = template(target)
+        bound = imported(path)
+        added = [_new_alias(name) for _, name in extra if name not in bound]
+        if added:
+            path.node.names = [*aliases, *added]
+        return
+    kept[-1].comma = aliases[-1].comma
+    path.node.names = kept
+    grouped = {}
+    for alias in moved:
+        target, new = moves[extract(alias.name)]
+        asname = f' as {alias.asname.name.value}' if alias.asname else ''
+        grouped.setdefault(target, []).append(f'{new}{asname}')
+    for target, name in extra:
+        grouped.setdefault(target, []).append(name)
+    for target, names in grouped.items():
+        add_import(path, target, *names)
+
+
+def _renamed_attribute(path, table):
+    if not is_simple(path.node):
+        return ''
+    full = qualified(path, path.node)
+    return next(
+        (
+            new
+            for (module, name), (target, new) in table.items()
+            if target == module and full == f'{module}.{name}'
+        ),
+        '',
+    )
+
+
+def mover(table):
+    def include():
+        return ['ImportFrom', 'Attribute']
+
+    def is_moved(path):
+        if type_of(path.node) == 'Attribute':
+            return bool(_renamed_attribute(path, table))
+        return bool(_moves(path, table))
+
+    def fix(path):
+        if type_of(path.node) == 'Attribute':
+            path.node.attr = template(_renamed_attribute(path, table))
+        else:
+            move_imports(path, table)
+
+    return include, is_moved, fix

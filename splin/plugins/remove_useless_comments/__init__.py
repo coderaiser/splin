@@ -2,7 +2,7 @@ import re
 import sys
 
 from splin.operator import remove
-from splin.types import is_trailing_whitespace, simple_whitespace
+from splin.types import SimpleWhitespace, is_trailing_whitespace
 
 name = 'remove-useless-comments'
 
@@ -34,7 +34,7 @@ def traverse(*, push):
 def fix(path):
     if is_trailing_whitespace(path.node):
         path.node.comment = None
-        path.node.whitespace = simple_whitespace()
+        path.node.whitespace = SimpleWhitespace()
     else:
         remove(path)
 

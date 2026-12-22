@@ -12,7 +12,9 @@ from splin.babel._table import Apply, Table
 from splin.babel._template import template, variables_of
 
 __all__ = [
+    'Asynchronous',
     'ParseError',
+    'SimpleWhitespace',
     'generate',
     'get_binding',
     'get_binding_path',
@@ -40,7 +42,6 @@ __all__ = [
     'parse_expression',
     'parse_statement',
     'rename',
-    'simple_whitespace',
     'table_of',
     'template',
     'traverse',
@@ -126,7 +127,11 @@ def is_identical(one, other):
     return one == other
 
 
-def simple_whitespace(value=''):
+def Asynchronous():
+    return Draft(cst.Asynchronous(), Table(None))
+
+
+def SimpleWhitespace(value=''):
     return Draft(cst.SimpleWhitespace(value), Table(None))
 
 

@@ -427,13 +427,13 @@ def _(t):
     t.end()
 
 
-@test('babel: simple_whitespace builds a node for a field')
+@test('babel: SimpleWhitespace builds a node for a field')
 def _(t):
     root = babel.parse('x = 1  # c\n')
     found = []
     babel.traverse(root, {'TrailingWhitespace': found.append})
     found[0].node.comment = None
-    found[0].node.whitespace = babel.simple_whitespace()
+    found[0].node.whitespace = babel.SimpleWhitespace()
     result = babel.generate(root)
     t.equal(result, 'x = 1\n')
     t.end()
@@ -621,4 +621,16 @@ def _(t):
     found[0].replace_with(babel.template('2'))
     result = babel.generate(root)
     t.equal(result, 'from a import *\nx = 2\n')
+    t.end()
+
+
+@test('babel: Asynchronous builds a node for a function')
+def _(t):
+    tree = babel.parse('def f():\n    pass\n')
+    found = []
+    babel.traverse(tree, {'FunctionDef': found.append})
+    found[0].node.asynchronous = babel.Asynchronous()
+    result = babel.generate(tree)
+    expected = 'async def f():\n    pass\n'
+    t.equal(result, expected)
     t.end()

@@ -1,4 +1,6 @@
 from splin.babel import (
+    Asynchronous,
+    SimpleWhitespace,
     is_call,
     is_class_def,
     is_dict,
@@ -16,11 +18,12 @@ from splin.babel import (
     is_trailing_whitespace,
     is_tuple,
     is_with,
-    simple_whitespace,
     type_of,
 )
 
 __all__ = [
+    'Asynchronous',
+    'SimpleWhitespace',
     'is_call',
     'is_class_def',
     'is_dict',
@@ -38,6 +41,5 @@ __all__ = [
     'is_trailing_whitespace',
     'is_tuple',
     'is_with',
-    'simple_whitespace',
     'type_of',
 ]

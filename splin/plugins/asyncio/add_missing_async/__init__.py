@@ -1,6 +1,5 @@
-from splin import template
 from splin.operator import traverse as walk
-from splin.types import type_of
+from splin.types import Asynchronous, type_of
 
 
 def report(path):
@@ -28,4 +27,4 @@ def filter(path):
 
 
 def fix(path):
-    path.node.asynchronous = template('async def f():\n    pass', statement=True).asynchronous
+    path.node.asynchronous = Asynchronous()

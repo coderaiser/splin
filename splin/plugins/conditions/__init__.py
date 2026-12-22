@@ -1,4 +1,5 @@
 from splin.plugins.conditions import (
+    apply_comparison_order,
     merge_if_statements,
     merge_if_with_else,
     remove_constant,
@@ -14,4 +15,5 @@ rules = {
     'merge-if-with-else': merge_if_with_else,
     'simplify': simplify,
     'remove-constant': remove_constant,
+    'apply-comparison-order': apply_comparison_order,
 }

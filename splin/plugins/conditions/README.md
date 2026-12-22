@@ -97,3 +97,19 @@ else:
 ```py
 g()
 ```
+
+## apply-comparison-order
+
+> Put the value on the right side.
+
+### ❌ Incorrect
+
+```py
+3 < b
+```
+
+### ✅ Correct
+
+```py
+b > 3
+```

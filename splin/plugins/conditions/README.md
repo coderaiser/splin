@@ -189,3 +189,23 @@ a = x in (1, 2)
 if y.z in ('a', 'b', 'c'):
     pass
 ```
+
+## apply-chain-comparison
+
+> Chain two comparisons that share the middle value.
+
+See [Comparisons](https://docs.python.org/3/reference/expressions.html#comparisons).
+
+### ❌ Incorrect
+
+```py
+x = a < b and b <= c
+y = a > 1 and 1 > c
+```
+
+### ✅ Correct
+
+```py
+x = a < b <= c
+y = a > 1 > c
+```

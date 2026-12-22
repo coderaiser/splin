@@ -1,4 +1,5 @@
 from splin.plugins.conditions import (
+    apply_chain_comparison,
     apply_comparison_order,
     apply_in,
     convert_equal_to_strict_equal,
@@ -24,4 +25,5 @@ rules = {
     'remove-zero': remove_zero,
     'convert-equal-to-strict-equal': convert_equal_to_strict_equal,
     'apply-in': apply_in,
+    'apply-chain-comparison': apply_chain_comparison,
 }

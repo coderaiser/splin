@@ -2,9 +2,11 @@
 
 ## apply-re-path
 
-> `url()` is removed in Django 4.0.
+`url()` is removed in Django 4.0.
 
-See [Django deprecation timeline](https://docs.djangoproject.com/en/6.1/internals/deprecation/).
+> `django.conf.urls.url()` will be removed.
+>
+> (c) [Django deprecation timeline](https://docs.djangoproject.com/en/6.1/internals/deprecation/)
 
 ### ❌ Incorrect
 
@@ -29,9 +31,11 @@ urlpatterns = [
 
 ## apply-gettext
 
-> The `u` aliases and `force_text` are removed in Django 4.0.
+The `u` aliases and `force_text` are removed in Django 4.0.
 
-See [Django deprecation timeline](https://docs.djangoproject.com/en/6.1/internals/deprecation/).
+> `django.utils.encoding.force_text()` and `smart_text()` will be removed.
+>
+> (c) [Django deprecation timeline](https://docs.djangoproject.com/en/6.1/internals/deprecation/)
 
 ### ❌ Incorrect
 
@@ -59,9 +63,11 @@ c = translation.ngettext('a', 'b', 2)
 
 ## apply-boolean-field
 
-> `NullBooleanField` is removed in Django 4.0. Migrations stay.
+`NullBooleanField` is removed in Django 4.0. Migrations stay.
 
-See [Django deprecation timeline](https://docs.djangoproject.com/en/6.1/internals/deprecation/).
+> The model `NullBooleanField` will be removed. A stub field will remain for compatibility with historical migrations.
+>
+> (c) [Django deprecation timeline](https://docs.djangoproject.com/en/6.1/internals/deprecation/)
 
 ### ❌ Incorrect
 
@@ -89,9 +95,11 @@ class A(Model):
 
 ## apply-condition
 
-> `CheckConstraint(check=)` is removed in Django 6.0. Needs Django 5.1 or later.
+`CheckConstraint(check=)` is removed in Django 6.0. Needs Django 5.1 or later.
 
-See [Django 6.0 release notes](https://docs.djangoproject.com/en/6.1/releases/6.0/).
+> The `check` keyword argument of `CheckConstraint` is removed.
+>
+> (c) [Django 6.0 release notes](https://docs.djangoproject.com/en/6.1/releases/6.0/)
 
 ### ❌ Incorrect
 
@@ -111,9 +119,11 @@ a = models.CheckConstraint(condition=models.Q(age__gte=18), name='a')
 
 ## apply-mail-keywords
 
-> Optional positional mail arguments are deprecated in Django 6.0.
+Optional positional mail arguments are deprecated in Django 6.0.
 
-See [Django 6.0 release notes](https://docs.djangoproject.com/en/6.1/releases/6.0/).
+> `django.core.mail` APIs now require keyword arguments for less commonly used parameters. Using positional arguments for these now emits a deprecation warning
+>
+> (c) [Django 6.0 release notes](https://docs.djangoproject.com/en/6.1/releases/6.0/)
 
 ### ❌ Incorrect
 
@@ -139,9 +149,11 @@ EmailMessage('s', 'b', 'a@b.c', to, bcc=hidden)
 
 ## apply-admins-strings
 
-> Tuples in `ADMINS` and `MANAGERS` are deprecated in Django 6.0. Strings need Django 6.0 or later.
+Tuples in `ADMINS` and `MANAGERS` are deprecated in Django 6.0. Strings need Django 6.0 or later.
 
-See [Django 6.0 release notes](https://docs.djangoproject.com/en/6.1/releases/6.0/).
+> Setting `ADMINS` or `MANAGERS` to a list of (name, address) tuples is deprecated. Set to a list of email address strings instead.
+>
+> (c) [Django 6.0 release notes](https://docs.djangoproject.com/en/6.1/releases/6.0/)
 
 ### ❌ Incorrect
 
@@ -163,9 +175,13 @@ MANAGERS = [
 
 ## apply-aggregates
 
-> The PostgreSQL aggregates are deprecated: `StringAgg` in Django 6.0, `BitAnd`, `BitOr`, `BitXor` in 6.1. Needs those versions or later.
+The PostgreSQL aggregates are deprecated: `StringAgg` in Django 6.0, `BitAnd`, `BitOr`, `BitXor` in 6.1. Needs those versions or later.
 
-See [Django 6.0](https://docs.djangoproject.com/en/6.1/releases/6.0/) and [Django 6.1](https://docs.djangoproject.com/en/6.1/releases/6.1/) release notes.
+> The PostgreSQL `StringAgg` class is deprecated in favor of the generally available `StringAgg` class.
+>
+> (c) [Django 6.0 release notes](https://docs.djangoproject.com/en/6.1/releases/6.0/)
+
+See also [Django 6.1](https://docs.djangoproject.com/en/6.1/releases/6.1/).
 
 ### ❌ Incorrect
 
@@ -190,9 +206,11 @@ c = BitAnd('flags')
 
 ## apply-savepoint-create
 
-> `savepoint()` is deprecated in Django 6.1. Needs Django 6.1 or later.
+`savepoint()` is deprecated in Django 6.1. Needs Django 6.1 or later.
 
-See [Django 6.1 release notes](https://docs.djangoproject.com/en/6.1/releases/6.1/).
+> `django.db.transaction.savepoint` is deprecated in favor of `savepoint_create()`.
+>
+> (c) [Django 6.1 release notes](https://docs.djangoproject.com/en/6.1/releases/6.1/)
 
 ### ❌ Incorrect
 

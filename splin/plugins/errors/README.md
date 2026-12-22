@@ -2,9 +2,11 @@
 
 ## remove-useless-try
 
-> Remove a `try` that only raises the error again.
+Remove a `try` that only raises the error again.
 
-See [Handling exceptions](https://docs.python.org/3/tutorial/errors.html#handling-exceptions).
+> If you need to determine whether an exception was raised but don't intend to handle it, a simpler form of the `raise` statement allows you to re-raise the exception
+>
+> (c) [Handling exceptions](https://docs.python.org/3/tutorial/errors.html#handling-exceptions)
 
 ### ❌ Incorrect
 
@@ -40,9 +42,11 @@ def f():
 
 ## apply-suppress
 
-> Use `suppress()` to ignore an error.
+Use `suppress()` to ignore an error.
 
-See [contextlib.suppress](https://docs.python.org/3/library/contextlib.html#contextlib.suppress).
+> Return a context manager that suppresses any of the specified exceptions if they occur in the body of a `with` statement
+>
+> (c) [contextlib.suppress](https://docs.python.org/3/library/contextlib.html#contextlib.suppress)
 
 ### ❌ Incorrect
 
@@ -85,9 +89,11 @@ def f():
 
 ## apply-cause
 
-> Say that the new error is caused by the caught one.
+Say that the new error is caused by the caught one.
 
-See [Exception chaining](https://peps.python.org/pep-3134/).
+> A new `raise ... from` statement sets the `__cause__` attribute.
+>
+> (c) [Exception chaining](https://peps.python.org/pep-3134/)
 
 ### ❌ Incorrect
 

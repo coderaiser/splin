@@ -119,9 +119,11 @@ def f(a):
 
 ## remove-unused-expressions
 
-> The result of a comparison, a name or a number on its own line is thrown away.
+The result of a comparison, a name or a number on its own line is thrown away.
 
-See [Expression statements](https://docs.python.org/3/reference/simple_stmts.html#expression-statements).
+> Expression statements are used (mostly interactively) to compute and write a value, or (usually) to call a procedure
+>
+> (c) [Expression statements](https://docs.python.org/3/reference/simple_stmts.html#expression-statements)
 
 ### ❌ Incorrect
 

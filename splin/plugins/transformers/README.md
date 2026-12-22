@@ -2,9 +2,11 @@
 
 ## apply-token
 
-> `use_auth_token` is deprecated, `token` does the same.
+`use_auth_token` is deprecated, `token` does the same.
 
-See [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md).
+> The `use_auth_token` argument/parameter is deprecated in favor of `token` everywhere.
+>
+> (c) [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md)
 
 ### ❌ Incorrect
 
@@ -26,7 +28,7 @@ pipe = pipeline('text-generation', token=key)
 
 ## apply-dtype
 
-> `torch_dtype` is renamed to `dtype`. Needs transformers 4.56 or later.
+`torch_dtype` is renamed to `dtype`. Needs transformers 4.56 or later.
 
 See [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md).
 
@@ -54,9 +56,11 @@ pipe = transformers.pipeline('text-generation', dtype='auto')
 
 ## apply-quantization-config
 
-> `load_in_4bit` and `load_in_8bit` are removed in transformers 5.0.
+`load_in_4bit` and `load_in_8bit` are removed in transformers 5.0.
 
-See [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md).
+> We drop support for two quantization arguments that have been deprecated for some time
+>
+> (c) [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md)
 
 ### ❌ Incorrect
 
@@ -89,9 +93,11 @@ other = AutoModelForCausalLM.from_pretrained('b', quantization_config=BitsAndByt
 
 ## apply-image-text-to-text
 
-> `AutoModelForVision2Seq` is removed in transformers 5.0. Needs transformers 4.46 or later.
+`AutoModelForVision2Seq` is removed in transformers 5.0. Needs transformers 4.46 or later.
 
-See [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md).
+> `AutoModelForVision2Seq` is removed in favor of `AutoModelForImageTextToText`
+>
+> (c) [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md)
 
 ### ❌ Incorrect
 
@@ -115,7 +121,7 @@ other = transformers.AutoModelForImageTextToText.from_pretrained('b')
 
 ## apply-training-arguments
 
-> `evaluation_strategy` is removed in 4.46, the other names in 5.0.
+`evaluation_strategy` is removed in 4.46, the other names in 5.0.
 
 See [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md).
 
@@ -147,9 +153,11 @@ args = TrainingArguments(
 
 ## apply-processing-class
 
-> `Trainer(tokenizer=)` is removed in transformers 5.0. Needs transformers 4.46 or later.
+`Trainer(tokenizer=)` is removed in transformers 5.0. Needs transformers 4.46 or later.
 
-See [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md).
+> `tokenizer` in initialization -> `processing_class`
+>
+> (c) [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md)
 
 ### ❌ Incorrect
 
@@ -171,9 +179,11 @@ other = Seq2SeqTrainer(model=model, processing_class=tokenizer)
 
 ## remove-encode-plus
 
-> `encode_plus()` is deprecated in transformers 5.0. The rule checks objects with `tokenizer` in the name.
+`encode_plus()` is deprecated in transformers 5.0. The rule checks objects with `tokenizer` in the name.
 
-See [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md).
+> The `encode_plus` method is deprecated in favor of the single `__call__` method.
+>
+> (c) [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md)
 
 ### ❌ Incorrect
 
@@ -195,9 +205,11 @@ b = self.tokenizer(text)
 
 ## remove-safe-serialization
 
-> `safe_serialization` is removed in transformers 5.0.
+`safe_serialization` is removed in transformers 5.0.
 
-See [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md).
+> The `safe_serialization` parameter has been removed from all `save_pretrained` and `push_to_hub` methods.
+>
+> (c) [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md)
 
 ### ❌ Incorrect
 

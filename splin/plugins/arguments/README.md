@@ -69,9 +69,11 @@ f(x)
 
 ## apply-none-default
 
-> A default is made once and shared by all calls. A parameter named as a cache stays.
+A default is made once and shared by all calls. A parameter named as a cache stays.
 
-See [Default argument values](https://docs.python.org/3/tutorial/controlflow.html#default-argument-values).
+> The default value is evaluated only once. This makes a difference when the default is a mutable object such as a list, dictionary, or instances of most classes.
+>
+> (c) [Default argument values](https://docs.python.org/3/tutorial/controlflow.html#default-argument-values)
 
 ### ❌ Incorrect
 

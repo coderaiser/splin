@@ -2,9 +2,11 @@
 
 ## apply-token
 
-> `use_auth_token` is removed in huggingface_hub 1.0.
+`use_auth_token` is removed in huggingface_hub 1.0.
 
-See [huggingface_hub 1.0 migration guide](https://huggingface.co/docs/huggingface_hub/concepts/migration).
+> `use_auth_token` parameters have been removed from all methods. Please use `token` instead.
+>
+> (c) [huggingface_hub 1.0 migration guide](https://huggingface.co/docs/huggingface_hub/concepts/migration)
 
 ### ❌ Incorrect
 
@@ -24,9 +26,11 @@ snapshot_download('a', token=key)
 
 ## remove-useless-download-arguments
 
-> `resume_download` and `local_dir_use_symlinks` are removed in huggingface_hub 1.0.
+`resume_download` and `local_dir_use_symlinks` are removed in huggingface_hub 1.0.
 
-See [huggingface_hub 1.0 migration guide](https://huggingface.co/docs/huggingface_hub/concepts/migration).
+> `resume_download`, `force_filename`, and `local_dir_use_symlinks` parameters have been removed from `hf_hub_download` and `snapshot_download`.
+>
+> (c) [huggingface_hub 1.0 migration guide](https://huggingface.co/docs/huggingface_hub/concepts/migration)
 
 ### ❌ Incorrect
 
@@ -50,9 +54,11 @@ huggingface_hub.snapshot_download('a')
 
 ## apply-get-token
 
-> `HfFolder` is removed in huggingface_hub 1.0.
+`HfFolder` is removed in huggingface_hub 1.0.
 
-See [huggingface_hub 1.0 migration guide](https://huggingface.co/docs/huggingface_hub/concepts/migration).
+> `HfFolder` was used to manage the user access token.
+>
+> (c) [huggingface_hub 1.0 migration guide](https://huggingface.co/docs/huggingface_hub/concepts/migration)
 
 ### ❌ Incorrect
 
@@ -76,9 +82,11 @@ other = get_token()
 
 ## apply-update-repo-settings
 
-> `update_repo_visibility()` is removed in huggingface_hub 1.0. The rule needs `private=`, because the default is not the same.
+`update_repo_visibility()` is removed in huggingface_hub 1.0. The rule needs `private=`, because the default is not the same.
 
-See [huggingface_hub 1.0 migration guide](https://huggingface.co/docs/huggingface_hub/concepts/migration).
+> `update_repo_visibility` method has been removed. Please use `update_repo_settings` instead.
+>
+> (c) [huggingface_hub 1.0 migration guide](https://huggingface.co/docs/huggingface_hub/concepts/migration)
 
 ### ❌ Incorrect
 

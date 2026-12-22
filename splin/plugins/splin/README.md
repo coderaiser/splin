@@ -236,7 +236,7 @@ def _(t):
 
 ## apply-type-check
 
-> Use a checker from `splin.types` instead of a comparison of `type_of()` with a string, as [putout/apply-type-check](https://github.com/coderaiser/putout/tree/master/packages/plugin-putout) does
+Use a checker from `splin.types` instead of a comparison of `type_of()` with a string, as [putout/apply-type-check](https://github.com/coderaiser/putout/tree/master/packages/plugin-putout) does
 
 ### ❌ Incorrect
 

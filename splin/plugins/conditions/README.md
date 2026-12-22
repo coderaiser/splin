@@ -170,9 +170,11 @@ if a is None:
 
 ## apply-in
 
-> Use `in` when one value is compared with many literals.
+Use `in` when one value is compared with many literals.
 
-See [Membership test operations](https://docs.python.org/3/reference/expressions.html#membership-test-operations).
+> The operators `in` and `not in` test for membership.
+>
+> (c) [Membership test operations](https://docs.python.org/3/reference/expressions.html#membership-test-operations)
 
 ### ❌ Incorrect
 
@@ -192,9 +194,11 @@ if y.z in ('a', 'b', 'c'):
 
 ## apply-chain-comparison
 
-> Chain two comparisons that share the middle value.
+Chain two comparisons that share the middle value.
 
-See [Comparisons](https://docs.python.org/3/reference/expressions.html#comparisons).
+> Comparisons can be chained arbitrarily, e.g., `x < y <= z` is equivalent to `x < y and y <= z`, except that `y` is evaluated only once
+>
+> (c) [Comparisons](https://docs.python.org/3/reference/expressions.html#comparisons)
 
 ### ❌ Incorrect
 
@@ -212,9 +216,11 @@ y = a > 1 > c
 
 ## merge-isinstance
 
-> One `isinstance()` can check many classes.
+One `isinstance()` can check many classes.
 
-See [isinstance() with a union type](https://docs.python.org/3/library/functions.html#isinstance).
+> Return `True` if the `object` argument is an instance of the `classinfo` argument
+>
+> (c) [isinstance() with a union type](https://docs.python.org/3/library/functions.html#isinstance)
 
 ### ❌ Incorrect
 
@@ -232,9 +238,11 @@ b = isinstance(x.y, Node | ast.Name)
 
 ## apply-match
 
-> Use `match` for three or more comparisons of one name with literals.
+Use `match` for three or more comparisons of one name with literals.
 
-See [Structural pattern matching](https://peps.python.org/pep-0634/).
+> This PEP provides the technical specification for the match statement.
+>
+> (c) [Structural pattern matching](https://peps.python.org/pep-0634/)
 
 ### ❌ Incorrect
 
@@ -288,9 +296,11 @@ match a:
 
 ## simplify-ternary
 
-> Say it without the condition.
+Say it without the condition.
 
-See [Conditional expressions](https://docs.python.org/3/reference/expressions.html#conditional-expressions).
+> A conditional expression (sometimes called a "ternary operator") is an alternative to the if-else statement. As it is an expression, it returns a value and can appear as a sub-expression.
+>
+> (c) [Conditional expressions](https://docs.python.org/3/reference/expressions.html#conditional-expressions)
 
 ### ❌ Incorrect
 
@@ -312,9 +322,11 @@ d = self.a or []
 
 ## remove-duplicate-case
 
-> A branch with the same condition is never reached.
+A branch with the same condition is never reached.
 
-See [The if statement](https://docs.python.org/3/reference/compound_stmts.html#the-if-statement).
+> It selects exactly one of the suites by evaluating the expressions one by one until one is found to be true
+>
+> (c) [The if statement](https://docs.python.org/3/reference/compound_stmts.html#the-if-statement)
 
 ### ❌ Incorrect
 
@@ -356,9 +368,11 @@ match x:
 
 ## remove-empty
 
-> A branch with only `pass` does nothing.
+A branch with only `pass` does nothing.
 
-See [The pass statement](https://docs.python.org/3/reference/simple_stmts.html#the-pass-statement).
+> `pass` is a null operation --- when it is executed, nothing happens.
+>
+> (c) [The pass statement](https://docs.python.org/3/reference/simple_stmts.html#the-pass-statement)
 
 ### ❌ Incorrect
 
@@ -380,9 +394,11 @@ if b == 1:
 
 ## apply-min-max
 
-> Bound a value with `min()` or `max()`.
+Bound a value with `min()` or `max()`.
 
-See [min](https://docs.python.org/3/library/functions.html#min).
+> Return the smallest item in an iterable or the smallest of two or more arguments.
+>
+> (c) [min](https://docs.python.org/3/library/functions.html#min)
 
 ### ❌ Incorrect
 

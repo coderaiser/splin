@@ -97,9 +97,11 @@ os.getcwd()
 
 ## declare
 
-> Add the missing import of a well known name of the standard library.
+Add the missing import of a well known name of the standard library.
 
-See [The import system](https://docs.python.org/3/reference/import.html).
+> Python code in one module gains access to the code in another module by the process of importing it.
+>
+> (c) [The import system](https://docs.python.org/3/reference/import.html)
 
 ### ❌ Incorrect
 

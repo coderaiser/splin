@@ -2,9 +2,11 @@
 
 ## apply-get
 
-> Use `get()`, when the value is known to be a dict.
+Use `get()`, when the value is known to be a dict.
 
-See [dict.get](https://docs.python.org/3/library/stdtypes.html#dict.get).
+> Return the value for `key` if `key` is in the dictionary, else `default`.
+>
+> (c) [dict.get](https://docs.python.org/3/library/stdtypes.html#dict.get)
 
 ### ❌ Incorrect
 
@@ -26,9 +28,11 @@ def f(d: dict, k):
 
 ## remove-duplicate-keys
 
-> Only the last value of a key stays in a dict.
+Only the last value of a key stays in a dict.
 
-See [Dictionary displays](https://docs.python.org/3/reference/expressions.html#dictionary-displays).
+> later values replace values already set by earlier items and unpackings.
+>
+> (c) [Dictionary displays](https://docs.python.org/3/reference/expressions.html#dictionary-displays)
 
 ### ❌ Incorrect
 

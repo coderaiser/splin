@@ -138,9 +138,13 @@ for x in ys:
 
 ## apply-unpacking
 
-> Use `*` and `**` in a comprehension instead of a second `for`.
+Use `*` and `**` in a comprehension instead of a second `for`.
 
-See [PEP 798](https://peps.python.org/pep-0798/) and [unpacking in comprehensions](https://docs.python.org/3.15/whatsnew/3.15.html).
+> This PEP proposes extending list, set, and dictionary comprehensions, as well as generator expressions, to allow unpacking notation (`*` and `**`) at the start of the expression
+>
+> (c) [PEP 798](https://peps.python.org/pep-0798/)
+
+See also [unpacking in comprehensions](https://docs.python.org/3.15/whatsnew/3.15.html).
 
 ### ❌ Incorrect
 
@@ -158,9 +162,11 @@ merged = {**d for d in ds}
 
 ## apply-comprehension
 
-> Build the list with a comprehension. Only inside a function.
+Build the list with a comprehension. Only inside a function.
 
-See [List comprehensions](https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions).
+> List comprehensions provide a concise way to create lists.
+>
+> (c) [List comprehensions](https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions)
 
 ### ❌ Incorrect
 
@@ -193,9 +199,11 @@ def f(xs):
 
 ## apply-zip
 
-> Loop over two lists together. `strict=True` raises when the lengths differ.
+Loop over two lists together. `strict=True` raises when the lengths differ.
 
-See [zip() with strict](https://peps.python.org/pep-0618/).
+> This PEP proposes adding an optional `strict` boolean keyword parameter to the built-in `zip`. When enabled, a `ValueError` is raised if one of the arguments is exhausted before the others.
+>
+> (c) [zip() with strict](https://peps.python.org/pep-0618/)
 
 ### ❌ Incorrect
 
@@ -217,9 +225,11 @@ def f(xs, ys):
 
 ## remove-useless-keys
 
-> A loop over a dict gives its keys.
+A loop over a dict gives its keys.
 
-See [Dictionary view objects](https://docs.python.org/3/library/stdtypes.html#dictionary-view-objects).
+> Return an iterator over the keys of the dictionary. This is a shortcut for `iter(d.keys())`.
+>
+> (c) [Dictionary view objects](https://docs.python.org/3/library/stdtypes.html#dictionary-view-objects)
 
 ### ❌ Incorrect
 
@@ -241,9 +251,11 @@ a = [k for k in self.d]
 
 ## remove-useless-comprehension
 
-> Pass the iterable to `list()` or `set()`.
+Pass the iterable to `list()` or `set()`.
 
-See [list](https://docs.python.org/3/library/stdtypes.html#list).
+> Using the type constructor: `list()` or `list(iterable)`
+>
+> (c) [list](https://docs.python.org/3/library/stdtypes.html#list)
 
 ### ❌ Incorrect
 
@@ -261,9 +273,11 @@ b = set(f())
 
 ## apply-sorted
 
-> `sorted()` makes the list and sorts it.
+`sorted()` makes the list and sorts it.
 
-See [sorted](https://docs.python.org/3/howto/sorting.html).
+> There is also a `sorted()` built-in function that builds a new sorted list from an iterable.
+>
+> (c) [sorted](https://docs.python.org/3/howto/sorting.html)
 
 ### ❌ Incorrect
 
@@ -285,9 +299,11 @@ b = sorted(y, key=len, reverse=True)
 
 ## apply-sum
 
-> Add up with `sum()`. Only inside a function.
+Add up with `sum()`. Only inside a function.
 
-See [sum](https://docs.python.org/3/library/functions.html#sum).
+> Sums `start` and the items of an `iterable` from left to right and returns the total.
+>
+> (c) [sum](https://docs.python.org/3/library/functions.html#sum)
 
 ### ❌ Incorrect
 

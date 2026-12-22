@@ -2,9 +2,11 @@
 
 ## apply-literal
 
-> A literal is shorter and does not look up a name.
+A literal is shorter and does not look up a name.
 
-See [Displays](https://docs.python.org/3/reference/expressions.html#list-displays).
+> A list display is a possibly empty series of expressions enclosed in square brackets.
+>
+> (c) [Displays](https://docs.python.org/3/reference/expressions.html#list-displays)
 
 ### ❌ Incorrect
 
@@ -24,9 +26,11 @@ c = ()
 
 ## remove-useless-spread
 
-> A display is already a new container.
+A display is already a new container.
 
-See [Displays](https://docs.python.org/3/reference/expressions.html#set-displays).
+> A set display is a non-empty series of expressions enclosed in curly braces.
+>
+> (c) [Displays](https://docs.python.org/3/reference/expressions.html#set-displays)
 
 ### ❌ Incorrect
 

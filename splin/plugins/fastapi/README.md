@@ -2,9 +2,11 @@
 
 ## apply-pattern
 
-> `regex` is deprecated in FastAPI 0.100.0.
+`regex` is deprecated in FastAPI 0.100.0.
 
-See [FastAPI release notes](https://fastapi.tiangolo.com/release-notes/).
+> The parameter `regex` has been deprecated and replaced by `pattern`.
+>
+> (c) [FastAPI release notes](https://fastapi.tiangolo.com/release-notes/)
 
 ### ❌ Incorrect
 
@@ -28,7 +30,7 @@ b = params.Path(pattern='^b$')
 
 ## apply-examples
 
-> `example` is deprecated. The OpenAPI schema gets `examples`. Needs FastAPI 0.100.0 or later.
+`example` is deprecated. The OpenAPI schema gets `examples`. Needs FastAPI 0.100.0 or later.
 
 See [FastAPI release notes](https://fastapi.tiangolo.com/release-notes/).
 
@@ -50,9 +52,11 @@ a = Body(examples=[{'name': 'Bob'}])
 
 ## apply-json-schema-extra
 
-> Unknown arguments raise `TypeError` since FastAPI 0.155.0.
+Unknown arguments raise `TypeError` since FastAPI 0.155.0.
 
-See [FastAPI release notes](https://fastapi.tiangolo.com/release-notes/).
+> Unknown keyword arguments now raise `TypeError`.
+>
+> (c) [FastAPI release notes](https://fastapi.tiangolo.com/release-notes/)
 
 ### ❌ Incorrect
 

@@ -2,9 +2,11 @@
 
 ## apply-union-operator
 
-> Use `|` instead of `Optional` and `Union` in annotations.
+Use `|` instead of `Optional` and `Union` in annotations.
 
-See [Union types](https://peps.python.org/pep-0604/).
+> This PEP proposes overloading the `|` operator on types to allow writing `Union[X, Y]` as `X | Y`
+>
+> (c) [Union types](https://peps.python.org/pep-0604/)
 
 ### ❌ Incorrect
 
@@ -28,9 +30,11 @@ def f(a: int | None, b: int | str) -> list[int] | None:
 
 ## apply-type-parameters
 
-> Declare the type parameter in the function, not with `TypeVar`.
+Declare the type parameter in the function, not with `TypeVar`.
 
-See [Type parameter syntax](https://peps.python.org/pep-0695/).
+> This PEP specifies an improved syntax for specifying type parameters within a generic class, function, or type alias.
+>
+> (c) [Type parameter syntax](https://peps.python.org/pep-0695/)
 
 ### ❌ Incorrect
 
@@ -65,9 +69,11 @@ def last[T](items: list[T]) -> T:
 
 ## apply-type-alias
 
-> Use the `type` statement. An alias that the module uses as a value stays. A `type` alias can not be used in `isinstance()`, so check the aliases that other modules import.
+Use the `type` statement. An alias that the module uses as a value stays. A `type` alias can not be used in `isinstance()`, so check the aliases that other modules import.
 
-See [The type statement](https://peps.python.org/pep-0695/#generic-type-alias).
+> It also introduces a new statement for declaring type aliases.
+>
+> (c) [The type statement](https://peps.python.org/pep-0695/#generic-type-alias)
 
 ### ❌ Incorrect
 
@@ -97,9 +103,11 @@ def f(a: Id) -> list[Id]:
 
 ## remove-useless-quotes
 
-> Annotations need no quotes.
+Annotations need no quotes.
 
-See [Deferred evaluation of annotations](https://peps.python.org/pep-0649/).
+> This PEP proposes a new and comprehensive third approach for representing and computing annotations. It adds a new internal mechanism for lazily computing annotations on demand
+>
+> (c) [Deferred evaluation of annotations](https://peps.python.org/pep-0649/)
 
 ### ❌ Incorrect
 
@@ -119,9 +127,11 @@ class Node:
 
 ## remove-typing-aliases
 
-> Use the builtins and `collections.abc` instead of the aliases of `typing`.
+Use the builtins and `collections.abc` instead of the aliases of `typing`.
 
-See [Deprecated aliases](https://docs.python.org/3/library/typing.html#deprecated-aliases).
+> The redundant types are deprecated as of Python 3.9.
+>
+> (c) [Deprecated aliases](https://docs.python.org/3/library/typing.html#deprecated-aliases)
 
 ### ❌ Incorrect
 

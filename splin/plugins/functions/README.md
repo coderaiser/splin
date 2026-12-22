@@ -2,9 +2,11 @@
 
 ## remove-useless-lambda
 
-> Pass the builtin itself.
+Pass the builtin itself.
 
-See [Lambdas](https://docs.python.org/3/reference/expressions.html#lambda).
+> Lambda expressions (sometimes called lambda forms) are used to create anonymous functions.
+>
+> (c) [Lambdas](https://docs.python.org/3/reference/expressions.html#lambda)
 
 ### ❌ Incorrect
 

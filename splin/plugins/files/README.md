@@ -2,9 +2,11 @@
 
 ## apply-with
 
-> `with` closes the file, also on an error.
+`with` closes the file, also on an error.
 
-See [The with statement](https://peps.python.org/pep-0343/).
+> The `with` statement is used to wrap the execution of a block with methods defined by a context manager
+>
+> (c) [The with statement](https://peps.python.org/pep-0343/)
 
 ### ❌ Incorrect
 

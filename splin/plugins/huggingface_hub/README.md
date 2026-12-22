@@ -21,3 +21,29 @@ from huggingface_hub import snapshot_download
 
 snapshot_download('a', token=key)
 ```
+
+## remove-useless-download-arguments
+
+> `resume_download` and `local_dir_use_symlinks` are removed in huggingface_hub 1.0.
+
+See [huggingface_hub 1.0 migration guide](https://huggingface.co/docs/huggingface_hub/concepts/migration).
+
+### ❌ Incorrect
+
+```py
+import huggingface_hub
+from huggingface_hub import hf_hub_download
+
+hf_hub_download('a', 'b', resume_download=True)
+huggingface_hub.snapshot_download('a', local_dir_use_symlinks=False, resume_download=True)
+```
+
+### ✅ Correct
+
+```py
+import huggingface_hub
+from huggingface_hub import hf_hub_download
+
+hf_hub_download('a', 'b')
+huggingface_hub.snapshot_download('a')
+```

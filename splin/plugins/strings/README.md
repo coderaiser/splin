@@ -69,3 +69,25 @@ a = 'l' in s
 b = 'z' not in s
 c = s in s
 ```
+
+## remove-useless-escape
+
+> A quote of the other kind needs no escape. An unknown escape keeps the backslash and warns, so it is written as two.
+
+See [Escape sequences](https://docs.python.org/3/reference/lexical_analysis.html#escape-sequences).
+
+### ❌ Incorrect
+
+```py
+a = 'say \"hi\"'
+b = "it\'s \n"
+c = '\.py \\ \d'
+```
+
+### ✅ Correct
+
+```py
+a = 'say "hi"'
+b = "it's \n"
+c = '\\.py \\ \\d'
+```

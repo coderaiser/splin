@@ -99,6 +99,7 @@ def _(t):
         'huggingface_hub',
         'fastapi',
         'django',
+        'subprocess',
     ]
     result = DEFAULT['plugins']
     t.deep_equal(result, expected)

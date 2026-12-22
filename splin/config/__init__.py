@@ -42,6 +42,7 @@ DEFAULT: dict[str, Any] = {
         'huggingface_hub',
         'fastapi',
         'django',
+        'subprocess',
     ],
     'ignore': ['**/fixture/**'],
     'rules': {'tapify': 'off', 'splin': 'off', 'imports/apply-all': 'off'},

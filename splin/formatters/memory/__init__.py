@@ -72,7 +72,7 @@ def _peak_rss():
 def read_rss(statm='/proc/self/statm'):
     try:
         return _proc_rss(statm)
-    except (OSError, ValueError, IndexError):
+    except OSError, ValueError, IndexError:
         return _peak_rss()
 
 

@@ -1,4 +1,4 @@
-from splin.formatter import FileEvent
+lazy from splin.formatter import FileEvent
 
 
 def frame(event: FileEvent):

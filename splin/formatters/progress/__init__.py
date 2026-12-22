@@ -1,5 +1,5 @@
-from splin.formatter import FileEvent
 from splin.formatters.dump import create_formatter as create_dump
+lazy from splin.formatter import FileEvent
 
 
 class ProgressFormatter:

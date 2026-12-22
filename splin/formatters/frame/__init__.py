@@ -1,6 +1,6 @@
-from splin.formatter import FileEvent
 from splin.formatters.codeframe import frame
 from splin.formatters.dump import summary
+lazy from splin.formatter import FileEvent
 
 
 class FrameFormatter:

@@ -309,3 +309,47 @@ b = bool(x > 1)
 c = not x.y
 d = self.a or []
 ```
+
+## remove-duplicate-case
+
+> A branch with the same condition is never reached.
+
+See [The if statement](https://docs.python.org/3/reference/compound_stmts.html#the-if-statement).
+
+### ❌ Incorrect
+
+```py
+if a == 1:
+    b()
+elif a == 2:
+    c()
+elif a == 1:
+    d()
+else:
+    e()
+
+match x:
+    case 1:
+        b()
+    case 2:
+        c()
+    case 1:
+        d()
+```
+
+### ✅ Correct
+
+```py
+if a == 1:
+    b()
+elif a == 2:
+    c()
+else:
+    e()
+
+match x:
+    case 1:
+        b()
+    case 2:
+        c()
+```

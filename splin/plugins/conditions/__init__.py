@@ -9,6 +9,7 @@ from splin.plugins.conditions import (
     merge_isinstance,
     remove_boolean,
     remove_constant,
+    remove_duplicate_case,
     remove_useless_else,
     remove_zero,
     simplify,
@@ -32,4 +33,5 @@ rules = {
     'merge-isinstance': merge_isinstance,
     'apply-match': apply_match,
     'simplify-ternary': simplify_ternary,
+    'remove-duplicate-case': remove_duplicate_case,
 }

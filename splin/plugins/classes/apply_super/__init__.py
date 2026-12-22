@@ -1,44 +1,45 @@
 from splin.types import is_name, type_of
 
-ARGUMENTS = 2
-
 
 def report():
     return "Use 'super()' without arguments"
 
 
-def include():
-    return ['Call']
-
-
 def _method(path):
     """The function of the call and the class of the function."""
-    path = path.parent
-    kinds = ('ClassDef', 'FunctionDef', 'Lambda', 'ListComp', 'SetComp', 'DictComp', 'GeneratorExp')
-    while path.parent and type_of(path.node) not in kinds:
-        path = path.parent
-    if type_of(path.node) != 'FunctionDef':
+    scopes = (
+        'ClassDef',
+        'FunctionDef',
+        'Lambda',
+        'ListComp',
+        'SetComp',
+        'DictComp',
+        'GeneratorExp',
+    )
+    found = path.find_parent(lambda parent: type_of(parent.node) in scopes)
+    if not found or type_of(found.node) != 'FunctionDef':
         return None
-    holder = path.parent.parent
+    holder = found.parent.parent
     if not holder or type_of(holder.node) != 'ClassDef':
         return None
-    return path.node, holder.node
+    return found.node, holder.node
 
 
-def filter(path):
-    node = path.node
-    if not is_name(node.func) or node.func.value != 'super' or len(node.args) != ARGUMENTS:
-        return False
+def _is_own(variables, path):
     found = _method(path)
     if not found:
         return False
     function, owner = found
     params = function.params.params
-    kind, instance = (arg.value for arg in node.args)
+    kind, instance = variables['__a'].value, variables['__b'].value
     if not params or not is_name(kind) or not is_name(instance):
         return False
     return kind.value == owner.name.value and instance.value == params[0].name.value
 
 
-def fix(path):
-    path.node.args = []
+def match():
+    return {'super(__a, __b)': _is_own}
+
+
+def replace():
+    return {'super(__a, __b)': 'super()'}

@@ -1,5 +1,4 @@
-from splin import template
-from splin.operator import references, replace_with, scope_of
+from splin.operator import references, scope_of
 from splin.operator import traverse as walk
 from splin.types import is_name, type_of
 
@@ -21,10 +20,6 @@ DISPLAYS = ('Dict', 'DictComp', 'List', 'ListComp', 'Set', 'SetComp', 'SimpleStr
 
 def report():
     return "Use truthiness instead of 'len()' with zero"
-
-
-def include():
-    return ['Comparison']
 
 
 def _is_container(value):
@@ -71,30 +66,29 @@ def _kinds(path, name):
     return found
 
 
-def _items(path):
-    node = path.node
-    if len(node.comparisons) != 1 or type_of(node.left) != 'Call':
-        return None
-    call, target = node.left, node.comparisons[0]
-    if not is_name(call.func) or call.func.value != 'len' or len(call.args) != 1:
-        return None
-    items = call.args[0].value
-    zero = getattr(target.comparator, 'value', None) == '0'
-    return items if zero and is_name(items) else None
-
-
-def filter(path):
-    items = _items(path)
-    if not items:
-        return False
-    kind = type_of(path.node.comparisons[0].operator)
-    if kind != 'Equal' and not (kind in ('NotEqual', 'GreaterThan') and _is_test(path)):
+def _is_known(variables, path):
+    items = variables['__a'].value
+    if not is_name(items):
         return False
     kinds = _kinds(path, items.value)
     return bool(kinds) and all(kinds)
 
 
-def fix(path):
-    items = _items(path)
-    is_equal = type_of(path.node.comparisons[0].operator) == 'Equal'
-    replace_with(path, template('not __a' if is_equal else '__a', {'__a': items}))
+def _is_known_test(variables, path):
+    return _is_test(path) and _is_known(variables, path)
+
+
+def match():
+    return {
+        'len(__a) == 0': _is_known,
+        'len(__a) != 0': _is_known_test,
+        'len(__a) > 0': _is_known_test,
+    }
+
+
+def replace():
+    return {
+        'len(__a) == 0': 'not __a',
+        'len(__a) != 0': '__a',
+        'len(__a) > 0': '__a',
+    }

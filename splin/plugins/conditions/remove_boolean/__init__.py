@@ -1,22 +1,19 @@
 from splin import template
-from splin.operator import replace_with
 from splin.types import is_name, type_of
-
-BOOLEANS = ('all', 'any', 'bool', 'callable', 'hasattr', 'isinstance', 'issubclass')
-EQUAL = ('Equal', 'Is')
-OPERATORS = (*EQUAL, 'NotEqual', 'IsNot')
 
 
 def report():
     return 'Remove useless comparison with a boolean'
 
 
-def include():
-    return ['Comparison']
+BOOLEANS = ('all', 'any', 'bool', 'callable', 'hasattr', 'isinstance', 'issubclass')
+SIGNS = ('==', 'is', '!=', 'is not')
+EQUAL = ('==', 'is')
 
 
-def _is_boolean(node):
+def _is_boolean(variables, _path):
     """Is the value always a 'bool'?"""
+    node = variables['__a']
     kind = type_of(node)
     if kind == 'Comparison':
         return True
@@ -25,23 +22,21 @@ def _is_boolean(node):
     return kind == 'Call' and is_name(node.func) and node.func.value in BOOLEANS
 
 
-def filter(path):
-    node = path.node
-    if len(node.comparisons) != 1 or type_of(node.comparisons[0].operator) not in OPERATORS:
-        return False
-    value = node.comparisons[0].comparator
-    return is_name(value) and value.value in ('True', 'False') and _is_boolean(node.left)
+def _negate(variables, _path):
+    node = variables['__a']
+    is_comparison = type_of(node) == 'Comparison'
+    if not is_comparison:
+        return 'not __a'
+    return template('not __a' if node.lpar else 'not (__a)', variables)
 
 
-def fix(path):
-    node = path.node
-    target = node.comparisons[0]
-    is_equal = type_of(target.operator) in EQUAL
-    if is_equal == (target.comparator.value == 'True'):
-        replace_with(path, node.left)
-        return
-    is_wrapped = type_of(node.left) == 'Comparison' and not node.left.lpar
-    text = 'not (__a)' if is_wrapped else 'not __a'
-    if type_of(node.left) == 'Comparison' and node.left.lpar:
-        text = 'not __a'
-    replace_with(path, template(text, {'__a': node.left}))
+def match():
+    return {f'__a {sign} {value}': _is_boolean for sign in SIGNS for value in ('True', 'False')}
+
+
+def replace():
+    return {
+        f'__a {sign} {value}': '__a' if (sign in EQUAL) == (value == 'True') else _negate
+        for sign in SIGNS
+        for value in ('True', 'False')
+    }

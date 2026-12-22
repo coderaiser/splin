@@ -1,29 +1,21 @@
-from splin import template
-from splin.operator import get_binding, replace_with
-from splin.types import is_name, type_of
-
-CALLS = {'ListComp': 'list', 'SetComp': 'set'}
+from splin.operator import get_binding
+from splin.types import is_name
 
 
 def report():
     return 'Remove useless comprehension'
 
 
-def include():
-    return ['ListComp', 'SetComp']
+COMPREHENSIONS = {'[__a for __a in __b]': 'list', '{__a for __a in __b}': 'set'}
 
 
-def filter(path):
-    node = path.node
-    loop = node.for_in
-    if loop.ifs or loop.inner_for_in or loop.asynchronous:
-        return False
-    item = node.elt
-    if not is_name(item) or not is_name(loop.target) or item.value != loop.target.value:
-        return False
-    return not get_binding(path, CALLS[type_of(node)])
+def _guard(call):
+    return lambda variables, path: is_name(variables['__a']) and not get_binding(path, call)
 
 
-def fix(path):
-    call = CALLS[type_of(path.node)]
-    replace_with(path, template(f'{call}(__a)', {'__a': path.node.for_in.iter}))
+def match():
+    return {template: _guard(call) for template, call in COMPREHENSIONS.items()}
+
+
+def replace():
+    return {template: f'{call}(__b)' for template, call in COMPREHENSIONS.items()}

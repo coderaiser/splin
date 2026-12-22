@@ -1,24 +1,14 @@
-from splin import template
-from splin.operator import replace_with, scope_of
+from splin.operator import extract, is_simple, scope_of
 from splin.operator import traverse as walk
-from splin.types import is_integer, is_name, type_of
+from splin.types import is_integer, type_of
 
 
 def report():
     return "Use a negative index instead of 'len()'"
 
 
-def include():
-    return ['Subscript']
-
-
-def _dotted(node):
-    if is_name(node):
-        return node.value
-    if type_of(node) != 'Attribute':
-        return None
-    value = _dotted(node.value)
-    return f'{value}.{node.attr.value}' if value else None
+def _is_named(node):
+    return type_of(node) in ('Attribute', 'Name') and is_simple(node)
 
 
 def _is_mapping(path, name):
@@ -26,8 +16,9 @@ def _is_mapping(path, name):
     found = []
 
     def assign(use):
-        targets = [_dotted(target.target) for target in use.node.targets]
-        found.append(name in targets and type_of(use.node.value) in ('Dict', 'DictComp'))
+        targets = [target.target for target in use.node.targets]
+        is_target = any(_is_named(target) and extract(target) == name for target in targets)
+        found.append(is_target and type_of(use.node.value) in ('Dict', 'DictComp'))
 
     def param(use):
         kind = getattr(use.node.annotation, 'annotation', None)
@@ -37,23 +28,16 @@ def _is_mapping(path, name):
     return any(found)
 
 
-def filter(path):
-    node = path.node
-    if len(node.slice) != 1 or type_of(node.slice[0].slice) != 'Index':
+def _is_from_end(variables, path):
+    items, number = variables['__a'], variables['__b']
+    if not _is_named(items) or not is_integer(number) or number.value == '0':
         return False
-    index = node.slice[0].slice.value
-    if type_of(index) != 'BinaryOperation' or type_of(index.operator) != 'Subtract':
-        return False
-    call, number = index.left, index.right
-    if not is_integer(number) or number.value == '0' or type_of(call) != 'Call':
-        return False
-    if getattr(call.func, 'value', None) != 'len' or len(call.args) != 1:
-        return False
-    name = _dotted(node.value)
-    return bool(name) and name == _dotted(call.args[0].value) and not _is_mapping(path, name)
+    return not _is_mapping(path, extract(items))
 
 
-def fix(path):
-    index = path.node.slice[0].slice.value
-    variables = {'__a': path.node.value}
-    replace_with(path, template(f'__a[-{index.right.value}]', variables))
+def match():
+    return {'__a[len(__a) - __b]': _is_from_end}
+
+
+def replace():
+    return {'__a[len(__a) - __b]': '__a[-__b]'}

@@ -1,8 +1,4 @@
-from splin import template
-from splin.operator import get_binding, replace_with
-from splin.types import is_name
-
-LITERALS = {'dict': '{}', 'list': '[]', 'tuple': '()'}
+from splin.operator import get_binding
 
 
 def report(path):
@@ -10,16 +6,16 @@ def report(path):
     return f"Use '{LITERALS[name]}' instead of '{name}()'"
 
 
-def include():
-    return ['Call']
+LITERALS = {'dict': '{}', 'list': '[]', 'tuple': '()'}
 
 
-def filter(path):
-    node = path.node
-    if node.args or not is_name(node.func) or node.func.value not in LITERALS:
-        return False
-    return not get_binding(path, node.func.value)
+def _is_builtin(name):
+    return lambda _variables, path: not get_binding(path, name)
 
 
-def fix(path):
-    replace_with(path, template(LITERALS[path.node.func.value]))
+def match():
+    return {f'{name}()': _is_builtin(name) for name in LITERALS}
+
+
+def replace():
+    return {f'{name}()': literal for name, literal in LITERALS.items()}

@@ -2,6 +2,7 @@ import io
 import itertools
 import os
 import shutil
+import time
 import unicodedata
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from splin.formatter import FileEvent, paint
 from splin.formatters.dump import create_formatter as create_dump
 
 OK = '👌'
+FRAME_SECONDS = 0.1
 BLUE = '#6fbdf1'
 BAR_SIZE = 40
 MIN_BAR = 10
@@ -66,6 +68,24 @@ class ProgressBarFormatter:
         self.dump = create_dump(colors)
         self.texts = []
         self.is_started = False
+        self.pending = None
+        self.drawn = float('-inf')
+
+    def tick(self):
+        now = time.monotonic()
+        if self.pending is None or now - self.drawn < FRAME_SECONDS:
+            return
+        self.stream.write(self.pending)
+        self.stream.flush()
+        self.pending = None
+        self.drawn = now
+
+    def _draw(self, line):
+        if not _is_tty(self.stream):
+            self.stream.write(line)
+            return
+        self.pending = line
+        self.tick()
 
     def _name(self, event):
         prefix = f'{Path.cwd()}{os.sep}'
@@ -77,6 +97,8 @@ class ProgressBarFormatter:
         self.is_started = True
 
     def stop(self):
+        self.pending = None
+        self.drawn = float('-inf')
         if self.is_started and _is_tty(self.stream):
             self.stream.write('\r\x1b[2K\x1b[?25h')
         self.is_started = False
@@ -90,13 +112,12 @@ class ProgressBarFormatter:
         self._start()
         enabled = _is_tty(self.stream)
         erase = '\x1b[K' if enabled else ''
-        self.stream.write(
-            '\r'
-            + render(event, self._name(event), self.color, enabled=enabled, columns=self.columns)
-            + erase
-        )
+        line = render(event, self._name(event), self.color, enabled=enabled, columns=self.columns)
+        self._draw(f'\r{line}{erase}')
         if event.index + 1 < event.count:
             return None
+        self.drawn = float('-inf')
+        self.tick()
         self.stop()
         return '\r' + ''.join(self.texts) if self.texts else None
 

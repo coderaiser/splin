@@ -1,6 +1,7 @@
 import io
 import os
 from pathlib import Path
+from unittest import mock
 
 from tapify import test
 
@@ -332,4 +333,29 @@ def _(t):
     formatter.stop()
     result = stream.getvalue()
     t.equal(result, before)
+    t.end()
+
+
+def _frames(*moments):
+    stream = Tty()
+    formatter = ProgressBarFormatter(stream, columns=100)
+    with mock.patch('splin.formatters.progress_bar.time.monotonic', side_effect=moments):
+        for index in range(len(moments)):
+            formatter._draw(f'frame {index};')
+    return stream.getvalue()
+
+
+@test('progress-bar: draws one frame in 100ms')
+def _(t):
+    result = _frames(1.0, 1.01, 1.05)
+    expected = 'frame 0;'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('progress-bar: draws the last state after 100ms')
+def _(t):
+    result = _frames(1.0, 1.01, 1.2)
+    expected = 'frame 0;frame 2;'
+    t.equal(result, expected)
     t.end()

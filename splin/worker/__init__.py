@@ -8,6 +8,7 @@ from splin.formatter import create_formatter
 
 LOCAL_FORMATTERS = ('memory',)
 INTERRUPT_SECONDS = 5
+POLL_SECONDS = 0.05
 
 
 class _Stream:
@@ -77,9 +78,15 @@ class _Painter:
     def stop(self):
         getattr(self.formatter, 'stop', lambda: None)()
 
+    def tick(self):
+        getattr(self.formatter, 'tick', lambda: None)()
+
 
 def _draw(receiver, painter):
     while True:
+        painter.tick()
+        if not receiver.poll(POLL_SECONDS):
+            continue
         try:
             kind, data = receiver.recv()
         except EOFError:

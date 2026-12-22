@@ -1,3 +1,20 @@
+2026.12.22, v0.14.0
+
+feature:
+- b28ed7c plugins: unittest: apply-assert-equal: add
+- 18c04c1 plugins: datetime: apply-utc: add
+- 441d643 plugins: subprocess: apply-capture-output: add
+- e65823c plugins: functions: apply-cache: add
+- 264f50e plugins: for-in: apply-entries: add
+- 6070a0d plugins: conditions: apply-early-return: add
+- c8fa048 plugins: conditions: remove-useless-operand: add
+- a5d1d2c plugins: strings: remove-useless-f-string: add
+- fe1a7fa plugins: errors: remove-useless-raise-name: add
+- e0d2368 plugins: errors: apply-not-implemented-error: add
+- 71da99e plugins: splin: remove-useless-type-check-declaration: add
+- fdbe7d1 plugins: splin: convert-to-no-transform-code: add
+- 20e3f4f plugins: splin: convert-replace-with-multiple: add
+
 2026.12.22, v0.13.0
 
 feature:

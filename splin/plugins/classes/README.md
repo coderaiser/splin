@@ -57,3 +57,35 @@ class A:
 class B(C):
     pass
 ```
+
+## remove-useless-constructor
+
+> Remove an `__init__` that only calls the parent with the same arguments.
+
+See [object.__init__](https://docs.python.org/3/reference/datamodel.html#object.__init__).
+
+### ❌ Incorrect
+
+```py
+class A(B):
+    def __init__(self, a, b):
+        super().__init__(a, b)
+
+
+class C(B):
+    x = 1
+
+    def __init__(self):
+        super().__init__()
+```
+
+### ✅ Correct
+
+```py
+class A(B):
+    pass
+
+
+class C(B):
+    x = 1
+```

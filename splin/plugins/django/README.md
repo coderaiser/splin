@@ -160,3 +160,30 @@ MANAGERS = [
     'john@example.com',
 ]
 ```
+
+## apply-aggregates
+
+> The PostgreSQL aggregates are deprecated: `StringAgg` in Django 6.0, `BitAnd`, `BitOr`, `BitXor` in 6.1. Needs those versions or later.
+
+See [Django 6.0](https://docs.djangoproject.com/en/6.1/releases/6.0/) and [Django 6.1](https://docs.djangoproject.com/en/6.1/releases/6.1/) release notes.
+
+### ❌ Incorrect
+
+```py
+from django.contrib.postgres.aggregates import ArrayAgg, BitAnd, StringAgg
+
+a = StringAgg('name', delimiter=', ')
+b = StringAgg('name', ';')
+c = BitAnd('flags')
+```
+
+### ✅ Correct
+
+```py
+from django.contrib.postgres.aggregates import ArrayAgg
+from django.db.models import BitAnd, StringAgg, Value
+
+a = StringAgg('name', delimiter=Value(', '))
+b = StringAgg('name', Value(';'))
+c = BitAnd('flags')
+```

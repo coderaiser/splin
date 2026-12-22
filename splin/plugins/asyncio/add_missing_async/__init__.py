@@ -14,6 +14,7 @@ def include():
 def _is_scope(path):
     return type_of(path.node) in ('FunctionDef', 'Lambda')
 
+
 def _is_owner(function, found):
     return found.find_parent(_is_scope).node == function.node
 
@@ -22,14 +23,9 @@ def filter(path):
     if path.node.asynchronous:
         return False
     owners = []
-    walk(
-        path, {
-            'Await': lambda found: owners.append(_is_owner(path, found))
-        }
-    )
+    walk(path, {'Await': lambda found: owners.append(_is_owner(path, found))})
     return any(owners)
 
 
 def fix(path):
-    asynchronous = template('async def f():\n    pass', statement=True).asynchronous
-    path.node.asynchronous = asynchronous
+    path.node.asynchronous = template('async def f():\n    pass', statement=True).asynchronous

@@ -21,6 +21,25 @@ for c, d in b:
     f(c, d)
 ```
 
+## for-length
+
+> Loop over the items, not over the indexes.
+
+### ❌ Incorrect
+
+```py
+for i in range(len(xs)):
+    x = xs[i]
+    f(x)
+```
+
+### ✅ Correct
+
+```py
+for x in xs:
+    f(x)
+```
+
 ## remove-useless
 
 > Remove a loop over one item. A loop with `break`, `continue` or `else` stays.

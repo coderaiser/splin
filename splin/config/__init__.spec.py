@@ -89,6 +89,7 @@ def _(t):
         'errors',
         'dicts',
         'strings',
+        'functions',
     ]
     t.deep_equal(DEFAULT['plugins'], expected)
     t.end()

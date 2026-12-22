@@ -1,8 +1,13 @@
-from splin.plugins.conditions import merge_if_statements, remove_useless_else
+from splin.plugins.conditions import (
+    merge_if_statements,
+    merge_if_with_else,
+    remove_useless_else,
+)
 
 name = 'conditions'
 
 rules = {
     'merge-if-statements': merge_if_statements,
     'remove-useless-else': remove_useless_else,
+    'merge-if-with-else': merge_if_with_else,
 }

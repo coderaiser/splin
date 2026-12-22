@@ -39,3 +39,23 @@ if a:
     return 1
 b()
 ```
+
+## merge-if-with-else
+
+> Merge `if` and `elif` that have the same body.
+
+### ❌ Incorrect
+
+```py
+if a:
+    f()
+elif b:
+    f()
+```
+
+### ✅ Correct
+
+```py
+if a or b:
+    f()
+```

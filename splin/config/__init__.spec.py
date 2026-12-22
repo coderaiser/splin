@@ -99,6 +99,7 @@ def _(t):
         'huggingface_hub',
         'fastapi',
         'django',
+        'unittest',
         'datetime',
         'subprocess',
     ]

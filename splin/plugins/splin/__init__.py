@@ -32,6 +32,7 @@ from splin.plugins.splin import (
     includer,
     remove_empty_object_from_transform,
     remove_useless_match,
+    remove_useless_type_check_declaration,
     replace_test_message,
     shorten_path_get,
     simplify_replace_template,
@@ -40,6 +41,7 @@ from splin.plugins.splin import (
 name = 'splin'
 
 rules = {
+    'remove-useless-type-check-declaration': remove_useless_type_check_declaration,
     'convert-to-no-transform-code': convert_to_no_transform_code,
     'convert-replace-with-multiple': convert_replace_with_multiple,
     'add-path-arg-to-filter': add_path_arg_to_filter,

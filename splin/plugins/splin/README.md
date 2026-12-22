@@ -802,3 +802,29 @@ def _(t):
     t.no_transform_code('a()\n')
     t.end()
 ```
+
+## remove-useless-type-check-declaration
+
+A checker of `splin.types` needs no copy. The rule `splin/declare` adds the import.
+
+### ❌ Incorrect
+
+```py
+def _is_name(node):
+    return type_of(node) == 'Name'
+
+
+def isCall(node):
+    return isCall(node)
+
+
+def filter(path):
+    return _is_name(path.node) and isCall(path.node)
+```
+
+### ✅ Correct
+
+```py
+def filter(path):
+    return isName(path.node) and isCall(path.node)
+```

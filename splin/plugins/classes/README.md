@@ -89,3 +89,23 @@ class A(B):
 class C(B):
     x = 1
 ```
+
+## apply-dot-notation
+
+> A constant name needs no `getattr()`.
+
+See [getattr](https://docs.python.org/3/library/functions.html#getattr).
+
+### ❌ Incorrect
+
+```py
+a = getattr(x, 'name')
+b = getattr(self.x, 'y')
+```
+
+### ✅ Correct
+
+```py
+a = x.name
+b = self.x.y
+```

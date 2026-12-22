@@ -285,3 +285,27 @@ match a:
     case 3:
         d()
 ```
+
+## simplify-ternary
+
+> Say it without the condition.
+
+See [Conditional expressions](https://docs.python.org/3/reference/expressions.html#conditional-expressions).
+
+### ❌ Incorrect
+
+```py
+a = x if x else y
+b = True if x > 1 else False
+c = False if x.y else True
+d = self.a if self.a else []
+```
+
+### ✅ Correct
+
+```py
+a = x or y
+b = bool(x > 1)
+c = not x.y
+d = self.a or []
+```

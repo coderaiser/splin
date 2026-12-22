@@ -12,6 +12,7 @@ from splin.plugins.conditions import (
     remove_useless_else,
     remove_zero,
     simplify,
+    simplify_ternary,
 )
 
 name = 'conditions'
@@ -30,4 +31,5 @@ rules = {
     'apply-chain-comparison': apply_chain_comparison,
     'merge-isinstance': merge_isinstance,
     'apply-match': apply_match,
+    'simplify-ternary': simplify_ternary,
 }

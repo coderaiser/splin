@@ -20,3 +20,22 @@ def f():
 def f():
     return g()
 ```
+
+## remove-useless-duplicate
+
+> Remove the assignment of a parameter to itself.
+
+### ❌ Incorrect
+
+```py
+def f(a):
+    a = a
+    return a
+```
+
+### ✅ Correct
+
+```py
+def f(a):
+    return a
+```

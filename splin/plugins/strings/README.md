@@ -129,3 +129,21 @@ b = self.items[-2]
 '%s and %s' % (x, y)
 'id: ' + str(x)
 ```
+
+## remove-useless-f-string
+
+A string without values needs no `f`.
+
+### ❌ Incorrect
+
+```py
+a = f'abc'
+b = rf"\d{{1}}"
+```
+
+### ✅ Correct
+
+```py
+a = 'abc'
+b = r"\d{1}"
+```

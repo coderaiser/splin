@@ -155,3 +155,38 @@ merged = {k: v for d in ds for k, v in d.items()}
 flat = [*row for row in rows]
 merged = {**d for d in ds}
 ```
+
+## apply-comprehension
+
+> Build the list with a comprehension. Only inside a function.
+
+See [List comprehensions](https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions).
+
+### ❌ Incorrect
+
+```py
+def f(xs):
+    # squares
+    result = []
+    for x in xs:
+        result.append(x * x)
+
+    odd = []
+    for y in xs:
+        if y % 2:
+            odd.append(y)
+
+    return result, odd
+```
+
+### ✅ Correct
+
+```py
+def f(xs):
+    # squares
+    result = [x * x for x in xs]
+
+    odd = [y for y in xs if y % 2]
+
+    return result, odd
+```

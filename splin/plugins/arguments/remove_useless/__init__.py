@@ -19,21 +19,33 @@ def _is_variable(use):
     return kind != 'Arg' or use.parent.node.keyword != use.node
 
 
+def _root(path):
+    while type_of(path.node) != 'Module':
+        path = path.parent
+    return path
+
+
 def _function(path):
     """The only function of the module with the name of the call."""
-    root = path
-    while type_of(root.node) != 'Module':
-        root = root.parent
     name = path.node.func.value
     functions = [
         statement
-        for statement in root.node.body
+        for statement in _root(path).node.body
         if type_of(statement) == 'FunctionDef' and statement.name.value == name
     ]
+    return functions[0] if len(functions) == 1 else None
+
+
+def _is_bound_once(path):
+    """Is every use of the name but the 'def' itself a read?
+
+    It walks the whole module, so ask it last.
+    """
+    root = _root(path)
+    name = path.node.func.value
     used = []
     walk(root, {'Name': lambda use: used.append(use.node.value == name and _is_variable(use))})
-    is_bound_once = sum(used) == 1 + len(references(root, name))
-    return functions[0] if len(functions) == 1 and is_bound_once else None
+    return sum(used) == 1 + len(references(root, name))
 
 
 def _limit(function):
@@ -49,16 +61,16 @@ def _is_droppable(arg):
 
 
 def filter(path):
-    if not is_name(path.node.func):
+    args = path.node.args
+    if not args or not is_name(path.node.func):
         return False
     function = _function(path)
     limit = _limit(function) if function else None
-    args = path.node.args
     if limit is None or len(args) <= limit:
         return False
     if any(arg.keyword or arg.star for arg in args):
         return False
-    return all(_is_droppable(arg) for arg in args[limit:])
+    return all(_is_droppable(arg) for arg in args[limit:]) and _is_bound_once(path)
 
 
 def fix(path):

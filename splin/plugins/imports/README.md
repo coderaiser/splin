@@ -72,3 +72,23 @@ from a import c
 ```py
 from a import b, c
 ```
+
+## remove-useless-alias
+
+> Remove `x as x` when the file reads `x`. With no read it is a re-export, and it stays.
+
+### ❌ Incorrect
+
+```py
+import os as os
+
+os.getcwd()
+```
+
+### ✅ Correct
+
+```py
+import os
+
+os.getcwd()
+```

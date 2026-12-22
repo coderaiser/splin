@@ -36,7 +36,11 @@ DEFAULT: dict[str, Any] = {
     'rules': {'tapify': 'off', 'splin': 'off', 'imports/apply-all': 'off'},
     'match': {
         '*.spec.py': {'tapify': 'on'},
-        '__init__.py': {'imports/apply-all': 'on', 'imports/remove-unused': 'off'},
+        '__init__.py': {
+            'imports/apply-all': 'on',
+            'imports/remove-unused': 'off',
+            'imports/remove-useless-alias': 'off',
+        },
     },
 }
 

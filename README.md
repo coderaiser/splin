@@ -281,7 +281,13 @@ def _(t):
     t.end()
 ```
 
-Operators: `report`, `no_report`, `transform`, `no_transform`. A fixture pair is `fixture/<name>.py` and `fixture/<name>-fix.py`. `UPDATE=1` writes the `-fix` files again.
+Operators: `report`, `no_report`, `transform`, `no_transform`. A fixture pair is `fixture/<name>.py` and `fixture/<name>-fix.py`. `UPDATE=1` writes the `-fix` files again. As in `@putout/test`, `transform` fails when the code does not change: use `no_transform`.
+
+`transform(name, output)` compares with a string, without a `-fix` file. `report`, `no_report`, `transform` and `no_transform` take a list of extra plugins as the last argument.
+
+`no_report_after_transform(name)` checks that the rule reports nothing after the fix. `no_report_after_transform_with_options(name, options)` does the same with options.
+
+Operators for source in a string: `report_code(source, message)`, `no_report_code(source)`, `transform_code(source, output)`, `no_transform_code(source)`.
 
 Operators for options, as in `@putout/test`: `report_with_options(name, message, options)`, `no_report_with_options(name, options)`, `transform_with_options(name, options)`, `no_transform_with_options(name, options)`. `options` is what the rule gets in `options`. The helper sets it with `{plugin.name: ["on", options]}`, so every rule of the plugin gets it.
 

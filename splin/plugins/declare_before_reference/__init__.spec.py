@@ -37,9 +37,9 @@ def _(t):
     t.end()
 
 
-@test('declare-before-reference: transform: unsafe')
+@test('declare-before-reference: no transform: unsafe')
 def _(t):
-    t.transform('unsafe')
+    t.no_transform('unsafe')
     t.end()
 
 

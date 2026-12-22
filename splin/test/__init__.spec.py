@@ -11,6 +11,7 @@ from splin.test import _operators, _plugin_of, create_test
 OPS = {
     'equal': lambda result, expected: (result, expected),
     'deep_equal': lambda result, expected: (result, expected),
+    'fail': lambda message: message,
 }
 
 
@@ -224,5 +225,92 @@ def _(t):
     ops = _operators(_fixture('f(1)\n'), plugin)
     result = ops['report_with_options'](OPS)('a', ['bad', 'bad'], HIT)
     expected = (['bad', 'bad'], ['bad', 'bad'])
+    t.deep_equal(result, expected)
+    t.end()
+
+
+def _wrap():
+    rule = ModuleType('splin.plugins.demo.wrap_h')
+    vars(rule).update(report=lambda: 'wrap', replace=lambda: {'g(__a)': 'h(__a)'})
+    return SimpleNamespace(name='extra', rules={'wrap-h': rule})
+
+
+@test('test_module: transform fails when nothing changes, as in putout')
+def _(t):
+    directory = _fixture('g(1)\n', 'g(1)\n')
+    result = _operator(directory, 'transform')('a')
+    expected = "'input' == 'output', use 'no_transform()'"
+    t.equal(result, expected)
+    t.end()
+
+
+@test('test_module: transform takes the expected output')
+def _(t):
+    result = _operator(_fixture('f(1)\n'), 'transform')('a', 'g(1)\n')
+    expected = ('g(1)\n', 'g(1)\n')
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('test_module: transform takes extra plugins')
+def _(t):
+    result = _operator(_fixture('f(1)\n'), 'transform')('a', 'h(1)\n', [_wrap()])
+    expected = ('h(1)\n', 'h(1)\n')
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('test_module: report takes extra plugins')
+def _(t):
+    result = _operator(_fixture('g(1)\n'), 'report')('a', ['wrap'], [_wrap()])
+    expected = (['wrap'], ['wrap'])
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('test_module: report_code checks the source of the call')
+def _(t):
+    result = _operator(_fixture(''), 'report_code')('f(1)\n', 'use g')
+    expected = ('use g', 'use g')
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('test_module: no_report_code expects no place')
+def _(t):
+    result = _operator(_fixture(''), 'no_report_code')('g(1)\n')
+    expected = ([], [])
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('test_module: transform_code compares the fixed source')
+def _(t):
+    result = _operator(_fixture(''), 'transform_code')('f(1)\n', 'g(1)\n')
+    expected = ('g(1)\n', 'g(1)\n')
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('test_module: no_transform_code expects the same source')
+def _(t):
+    result = _operator(_fixture(''), 'no_transform_code')('g(1)\n')
+    expected = ('g(1)\n', 'g(1)\n')
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('test_module: no_report_after_transform checks the fixed source')
+def _(t):
+    result = _operator(_fixture('f(1)\n'), 'no_report_after_transform')('a')
+    expected = ([], [])
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('test_module: no_report_after_transform_with_options passes the options')
+def _(t):
+    result = _operator(_fixture('f(1)\n'), 'no_report_after_transform_with_options')('a', {})
+    expected = ([], [])
     t.deep_equal(result, expected)
     t.end()

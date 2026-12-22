@@ -29,6 +29,7 @@ DEFAULT: dict[str, Any] = {
         'asyncio',
         'conditions',
         'returns',
+        'remove_unreachable_code',
     ],
     'ignore': ['**/fixture/**'],
     'rules': {'tapify': 'off', 'splin': 'off'},

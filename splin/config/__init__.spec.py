@@ -83,6 +83,7 @@ def _(t):
         'asyncio',
         'conditions',
         'returns',
+        'remove_unreachable_code',
     ]
     t.deep_equal(DEFAULT['plugins'], expected)
     t.end()

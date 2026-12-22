@@ -91,7 +91,7 @@ The table of all codes is in `splin/exit_codes.py`.
 Put the config in `.splin.toml`, or in `[tool.splin]` of `pyproject.toml`. The default turns `tapify` on for `*.spec.py`, and `imports` off for `__init__.py`, where imports are re-exports:
 
 ```toml
-plugins = ["tapify", "splin", "remove_useless_comments", "remove_breakpoint", "remove_useless_continue", "remove_unused_variables", "imports", "arguments", "variables", "for_in", "declare_before_reference", "asyncio", "conditions", "returns"]
+plugins = ["tapify", "splin", "remove_useless_comments", "remove_breakpoint", "remove_useless_continue", "remove_unused_variables", "imports", "arguments", "variables", "for_in", "declare_before_reference", "asyncio", "conditions", "returns", "remove_unreachable_code"]
 ignore = ["**/fixture/**"]
 
 [rules]
@@ -136,6 +136,7 @@ Environment:
 - 🌱[asyncio](https://github.com/coderaiser/splin/tree/master/splin/plugins/asyncio#readme)
 - 🌱[conditions](https://github.com/coderaiser/splin/tree/master/splin/plugins/conditions#readme)
 - 🌱[returns](https://github.com/coderaiser/splin/tree/master/splin/plugins/returns#readme)
+- 🌱[remove_unreachable_code](https://github.com/coderaiser/splin/tree/master/splin/plugins/remove_unreachable_code#readme)
 
 Not default. Import it and pass it to `splin(source, plugins=[...])`:
 

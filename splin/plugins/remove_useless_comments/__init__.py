@@ -31,8 +31,9 @@ def fix(path):
     if isTrailingWhitespace(path.node):
         path.node.comment = None
         path.node.whitespace = SimpleWhitespace()
-    else:
-        remove(path)
+        return
+
+    remove(path)
 
 
 def _is_useless(node):

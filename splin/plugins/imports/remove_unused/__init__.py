@@ -35,8 +35,9 @@ def fix(path):
     statement = path.parent
     if all(_is_unused(alias) for alias in _names(statement)):
         remove(statement)
-    else:
-        remove(path)
+        return
+
+    remove(path)
 
 
 def _leftmost(node):

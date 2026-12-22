@@ -38,8 +38,9 @@ def fix(path):
     replace_with(path.get('target'), assign.targets[0].target)
     if len(path.node.body.body) > 1:
         remove(line)
-    else:
-        replace_with(line.get('body.0'), template('pass', statement=True).body[0])
+        return
+
+    replace_with(line.get('body.0'), template('pass', statement=True).body[0])
 
 
 def _is_names(node):

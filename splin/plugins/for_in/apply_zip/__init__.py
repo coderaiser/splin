@@ -46,8 +46,9 @@ def fix(path):
     second = path.get('body.body.1')
     if len(lines) > HEAD:
         remove(second)
-    else:
-        replace_with(second.get('body.0'), template('pass', statement=True).body[0])
+        return
+
+    replace_with(second.get('body.0'), template('pass', statement=True).body[0])
 
 
 def _element(line, index):

@@ -216,7 +216,8 @@ def mover(table):
     def fix(path):
         if isAttribute(path.node):
             path.node.attr = template(_renamed_attribute(path, table))
-        else:
-            move_imports(path, table)
+            return
+
+        move_imports(path, table)
 
     return include, is_moved, fix

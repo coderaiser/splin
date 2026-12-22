@@ -44,8 +44,9 @@ def fix(path):
     path.node.iter = head.iter
     if len(path.node.body.body) > 1:
         remove(line)
-    else:
-        replace_with(line.get('body.0'), template('pass', statement=True).body[0])
+        return
+
+    replace_with(line.get('body.0'), template('pass', statement=True).body[0])
 
 
 def _is_assigned(body, name):

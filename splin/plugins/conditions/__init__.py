@@ -1,6 +1,7 @@
 from splin.plugins.conditions import (
     apply_chain_comparison,
     apply_comparison_order,
+    apply_early_return,
     apply_in,
     apply_match,
     apply_min_max,
@@ -22,6 +23,7 @@ from splin.plugins.conditions import (
 name = 'conditions'
 
 rules = {
+    'apply-early-return': apply_early_return,
     'remove-useless-operand': remove_useless_operand,
     'merge-if-statements': merge_if_statements,
     'remove-useless-else': remove_useless_else,

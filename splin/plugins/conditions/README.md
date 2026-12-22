@@ -448,3 +448,32 @@ def f(a):
     a += 'x'
     return a
 ```
+
+## apply-early-return
+
+As in `putout/conditions/apply-early-return`.
+
+### ❌ Incorrect
+
+```py
+def f(a):
+    if a:
+        x()
+    else:
+        # why
+        y()
+        z()
+```
+
+### ✅ Correct
+
+```py
+def f(a):
+    if a:
+        x()
+        return
+
+    # why
+    y()
+    z()
+```

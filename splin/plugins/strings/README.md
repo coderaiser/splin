@@ -91,3 +91,23 @@ a = 'say "hi"'
 b = "it's \n"
 c = '\\.py \\ \\d'
 ```
+
+## apply-negative-index
+
+> A negative index counts from the end.
+
+See [Sequence types](https://docs.python.org/3/library/stdtypes.html#common-sequence-operations).
+
+### ❌ Incorrect
+
+```py
+a = items[len(items) - 1]
+b = self.items[len(self.items) - 2]
+```
+
+### ✅ Correct
+
+```py
+a = items[-1]
+b = self.items[-2]
+```

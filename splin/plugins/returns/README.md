@@ -55,3 +55,22 @@ return True
 ```py
 return all(not x > 1 for x in y)
 ```
+
+## remove-useless
+
+> Remove `return` at the end of a function that returns no value.
+
+### ❌ Incorrect
+
+```py
+def f():
+    g()
+    return None
+```
+
+### ✅ Correct
+
+```py
+def f():
+    g()
+```

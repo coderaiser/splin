@@ -1,6 +1,6 @@
 from splin.operator import references
 from splin.operator import traverse as walk
-from splin.types import is_function_def, is_name, is_param, type_of
+from splin.types import isFunctionDef, isName, isParam, type_of
 
 
 def report(path):
@@ -25,7 +25,7 @@ def _function(path):
     functions = [
         statement
         for statement in path.find(lambda found: not found.parent).node.body
-        if is_function_def(statement) and statement.name.value == name
+        if isFunctionDef(statement) and statement.name.value == name
     ]
     return functions[0] if len(functions) == 1 else None
 
@@ -44,7 +44,7 @@ def _is_bound_once(path):
 
 def _limit(function):
     params = function.params
-    is_variadic = is_param(params.star_arg)
+    is_variadic = isParam(params.star_arg)
     if function.decorators or is_variadic:
         return None
     return len(params.posonly_params) + len(params.params)
@@ -56,7 +56,7 @@ def _is_droppable(arg):
 
 def filter(path):
     args = path.node.args
-    if not args or not is_name(path.node.func):
+    if not args or not isName(path.node.func):
         return False
     function = _function(path)
     limit = _limit(function) if function else None

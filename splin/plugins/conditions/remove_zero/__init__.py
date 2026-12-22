@@ -1,6 +1,6 @@
 from splin.operator import references, scope_of
 from splin.operator import traverse as walk
-from splin.types import is_call, is_name, is_not, type_of
+from splin.types import isCall, isName, isNot, type_of
 
 
 def _is_test(path):
@@ -10,7 +10,7 @@ def _is_test(path):
     if kind in ('If', 'While'):
         return parent.node.test == path.node
     if kind == 'UnaryOperation':
-        return is_not(parent.node.operator)
+        return isNot(parent.node.operator)
     return kind == 'BooleanOperation' and _is_test(parent)
 
 
@@ -23,8 +23,8 @@ def report():
 
 
 def _is_container(value):
-    if is_call(value):
-        return is_name(value.func) and value.func.value in CONTAINERS
+    if isCall(value):
+        return isName(value.func) and value.func.value in CONTAINERS
     return type_of(value) in DISPLAYS
 
 
@@ -42,7 +42,7 @@ def _kinds(path, name):
 
     def assign(use):
         for target in use.node.targets:
-            if is_name(target.target):
+            if isName(target.target):
                 if target.target.value == name:
                     found.append(_is_container(use.node.value))
                 continue
@@ -55,7 +55,7 @@ def _kinds(path, name):
             return
         annotation = use.node.annotation
         kind = annotation.annotation if annotation else None
-        found.append(bool(kind) and is_name(kind) and kind.value in CONTAINERS)
+        found.append(bool(kind) and isName(kind) and kind.value in CONTAINERS)
 
     scope = scope_of(path)
     walk(scope, {'Assign': assign, 'Param': param})
@@ -68,7 +68,7 @@ def _kinds(path, name):
 
 def _is_known(variables, path):
     items = variables['__a'].value
-    if not is_name(items):
+    if not isName(items):
         return False
     kinds = _kinds(path, items.value)
     return bool(kinds) and all(kinds)

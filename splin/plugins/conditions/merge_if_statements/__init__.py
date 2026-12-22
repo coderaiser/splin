@@ -1,5 +1,5 @@
 from splin import template
-from splin.types import is_boolean_operation, is_if, is_indented_block, is_or, type_of
+from splin.types import isBooleanOperation, isIf, isIndentedBlock, isOr, type_of
 
 LOOSE = ('IfExp', 'Lambda', 'NamedExpr')
 
@@ -10,10 +10,10 @@ def report():
 
 def _inner(node):
     body = node.body
-    if not is_indented_block(body) or len(body.body) != 1:
+    if not isIndentedBlock(body) or len(body.body) != 1:
         return None
     inner = body.body[0]
-    return inner if is_if(inner) else None
+    return inner if isIf(inner) else None
 
 
 def include():
@@ -23,14 +23,14 @@ def include():
 def filter(path):
     node = path.node
     inner = _inner(node)
-    if is_if(path.parent.node) or node.orelse or not inner or inner.orelse or inner.leading_lines:
+    if isIf(path.parent.node) or node.orelse or not inner or inner.orelse or inner.leading_lines:
         return False
     return _inner(inner) is None
 
 
 def _is_loose(test):
-    if is_boolean_operation(test):
-        return is_or(test.operator)
+    if isBooleanOperation(test):
+        return isOr(test.operator)
     return type_of(test) in LOOSE
 
 

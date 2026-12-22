@@ -122,24 +122,24 @@ def _(t):
     t.end()
 
 
-@test('babel: is_name compares the fields')
+@test('babel: isName compares the fields')
 def _(t):
     _, calls = _calls(SOURCE)
-    t.ok(babel.is_name(calls[0].node.func, value='f'))
+    t.ok(babel.isName(calls[0].node.func, value='f'))
     t.end()
 
 
-@test('babel: is_name fails for another value')
+@test('babel: isName fails for another value')
 def _(t):
     _, calls = _calls(SOURCE)
-    t.not_ok(babel.is_name(calls[0].node.func, value='g'))
+    t.not_ok(babel.isName(calls[0].node.func, value='g'))
     t.end()
 
 
-@test('babel: is_call accepts a node')
+@test('babel: isCall accepts a node')
 def _(t):
     _, calls = _calls(SOURCE)
-    t.ok(babel.is_call(calls[0].node))
+    t.ok(babel.isCall(calls[0].node))
     t.end()
 
 
@@ -193,12 +193,12 @@ def _(t):
         check(arg.value)
         for check, arg in zip(
             [
-                babel.is_list,
-                babel.is_dict,
-                babel.is_tuple,
-                babel.is_simple_string,
-                babel.is_float,
-                babel.is_integer,
+                babel.isList,
+                babel.isDict,
+                babel.isTuple,
+                babel.isSimpleString,
+                babel.isFloat,
+                babel.isInteger,
             ],
             calls[0].node.args,
             strict=True,
@@ -536,11 +536,11 @@ def _(t):
     t.end()
 
 
-@test('babel: is_lambda checks the kind of a node')
+@test('babel: isLambda checks the kind of a node')
 def _(t):
     result = [
-        babel.is_lambda(babel.parse_expression('lambda: 1')),
-        babel.is_lambda(babel.parse_expression('f')),
+        babel.isLambda(babel.parse_expression('lambda: 1')),
+        babel.isLambda(babel.parse_expression('f')),
     ]
     expected = [True, False]
     t.deep_equal(result, expected)

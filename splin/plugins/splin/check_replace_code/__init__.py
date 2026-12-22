@@ -2,7 +2,7 @@ import json
 
 from splin.operator import compare_any, syntax_error, template_variables
 from splin.plugins.splin._returned_dict import returned_dict
-from splin.types import is_simple_string
+from splin.types import isSimpleString
 
 
 def report(path):
@@ -11,7 +11,7 @@ def report(path):
 
 def _is_entry(element):
     key = getattr(element, 'key', None)
-    return key is not None and is_simple_string(key) and is_simple_string(element.value)
+    return key is not None and isSimpleString(key) and isSimpleString(element.value)
 
 
 def _unlinked(key, value):

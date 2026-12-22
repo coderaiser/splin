@@ -1,4 +1,4 @@
-from splin.types import is_else, is_if, is_indented_block, is_simple_statement_line, type_of
+from splin.types import isElse, isIf, isIndentedBlock, isSimpleStatementLine, type_of
 
 JUMPS = ('Break', 'Continue', 'Raise', 'Return')
 
@@ -8,10 +8,10 @@ def report():
 
 
 def _jumps(body):
-    if not is_indented_block(body):
+    if not isIndentedBlock(body):
         return False
     last = body.body[-1]
-    return is_simple_statement_line(last) and type_of(last.body[-1]) in JUMPS
+    return isSimpleStatementLine(last) and type_of(last.body[-1]) in JUMPS
 
 
 def include():
@@ -20,9 +20,9 @@ def include():
 
 def filter(path):
     orelse = path.node.orelse
-    if not orelse or not is_else(orelse) or not is_indented_block(orelse.body):
+    if not orelse or not isElse(orelse) or not isIndentedBlock(orelse.body):
         return False
-    is_elif = is_if(path.parent.node)
+    is_elif = isIf(path.parent.node)
     return not is_elif and _jumps(path.node.body)
 
 

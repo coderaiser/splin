@@ -3,7 +3,7 @@ from splin.operator import get_template_values
 from splin.operator import traverse as _traverse
 from splin.plugins.tapify._guards import is_collection, is_not_ok_sentinel
 from splin.plugins.tapify._statements import expression_of
-from splin.types import is_call, is_simple_string, type_of
+from splin.types import isCall, isSimpleString, type_of
 
 OPERATORS = ('equal', 'deep_equal')
 
@@ -13,11 +13,11 @@ def report():
 
 
 def _is_result(node):
-    return is_call(node) or type_of(node) in ('Attribute', 'Subscript')
+    return isCall(node) or type_of(node) in ('Attribute', 'Subscript')
 
 
 def _is_expected(argument):
-    return is_collection(argument) or is_simple_string(argument.value)
+    return is_collection(argument) or isSimpleString(argument.value)
 
 
 def _plan(statement, names):

@@ -1,7 +1,7 @@
 from splin import template
 from splin.operator import replace_with
 from splin.operator import traverse as walk
-from splin.types import is_name, is_simple_statement_line
+from splin.types import isName, isSimpleStatementLine
 
 
 def report():
@@ -22,10 +22,10 @@ def filter(path):
     """An alias of 'type' can not be used as a value, as in 'isinstance()'."""
     node = path.node
     annotation = node.annotation.annotation
-    if not is_name(annotation) or annotation.value != 'TypeAlias':
+    if not isName(annotation) or annotation.value != 'TypeAlias':
         return False
     line = path.parent.node
-    if not node.value or not is_name(node.target) or not is_simple_statement_line(line):
+    if not node.value or not isName(node.target) or not isSimpleStatementLine(line):
         return False
     root = path.find(lambda found: not found.parent)
     annotated = []

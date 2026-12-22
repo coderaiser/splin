@@ -1,6 +1,6 @@
 from splin.operator import references, scope_of
 from splin.operator import traverse as walk
-from splin.types import is_call, is_float, is_integer, is_name, is_simple_string, type_of
+from splin.types import isCall, isFloat, isInteger, isName, isSimpleString, type_of
 
 
 def report():
@@ -8,12 +8,12 @@ def report():
 
 
 def _is_simple(node):
-    return is_name(node) or is_integer(node) or is_float(node) or is_simple_string(node)
+    return isName(node) or isInteger(node) or isFloat(node) or isSimpleString(node)
 
 
 def _is_dict(value):
-    if is_call(value):
-        return is_name(value.func) and value.func.value == 'dict'
+    if isCall(value):
+        return isName(value.func) and value.func.value == 'dict'
     return type_of(value) in ('Dict', 'DictComp')
 
 
@@ -24,7 +24,7 @@ def _is_known(path, name):
 
     def assign(use):
         targets = [target.target for target in use.node.targets]
-        is_target = any(is_name(target) and target.value == name for target in targets)
+        is_target = any(isName(target) and target.value == name for target in targets)
         found.extend([_is_dict(use.node.value)] * is_target)
 
     def param(use):
@@ -44,7 +44,7 @@ def _is_known(path, name):
 
 def _guard(variables, path):
     key, default, mapping = variables['__b'], variables['__c'], variables['__a']
-    if not is_name(mapping) or not _is_simple(key) or not _is_simple(default):
+    if not isName(mapping) or not _is_simple(key) or not _is_simple(default):
         return False
     return _is_known(path, mapping.value)
 

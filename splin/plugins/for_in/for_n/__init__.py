@@ -1,6 +1,6 @@
 from splin.operator import remove, scope_of
 from splin.plugins.for_in._index import count, is_element_of, length_of, range_of, replace_loop
-from splin.types import is_assign, is_name, is_simple_statement_line
+from splin.types import isAssign, isName, isSimpleStatementLine
 
 NAMED_TWICE = 2
 
@@ -19,14 +19,14 @@ def _declaration(path):
     statements = path.parent.node.body
     index = next(i for i, statement in enumerate(statements) if statement == path.node)
     line = statements[index - 1]
-    if not index or not is_name(name) or not is_simple_statement_line(line):
+    if not index or not isName(name) or not isSimpleStatementLine(line):
         return None
     assign = line.body[0]
-    if len(line.body) != 1 or not is_assign(assign) or len(assign.targets) != 1:
+    if len(line.body) != 1 or not isAssign(assign) or len(assign.targets) != 1:
         return None
     target = assign.targets[0].target
     items = length_of(assign.value)
-    if not is_name(target) or target.value != name.value or not items:
+    if not isName(target) or target.value != name.value or not items:
         return None
     return (index - 1, items) if count(scope_of(path), name.value) == NAMED_TWICE else None
 

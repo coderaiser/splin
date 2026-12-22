@@ -6,7 +6,7 @@ from splin.operator import (
     remove,
     scope_of,
 )
-from splin.types import is_call, is_function_def
+from splin.types import isCall, isFunctionDef
 
 DYNAMIC = ('locals', 'vars', 'eval', 'exec')
 
@@ -22,12 +22,12 @@ def include():
 def _function(param):
     parameters = param.parent
     function = parameters.parent
-    return function if is_function_def(function.node) else None
+    return function if isFunctionDef(function.node) else None
 
 
 def _is_private(function):
     name = function.node.name.value
-    local = is_function_def(scope_of(function.parent).node)
+    local = isFunctionDef(scope_of(function.parent).node)
     return local or (name.startswith('_') and not name.endswith('__'))
 
 
@@ -36,7 +36,7 @@ def _calls(function):
     scope = scope_of(function.parent)
     uses = references(scope, name)
     calls = [
-        use.parent for use in uses if is_call(use.parent.node) and use.parent.node.func == use.node
+        use.parent for use in uses if isCall(use.parent.node) and use.parent.node.func == use.node
     ]
     plain = all(not arg.keyword and not arg.star for call in calls for arg in call.node.args)
     rebound = bool(getattr(get_binding(scope, name), 'constant_violations', None))

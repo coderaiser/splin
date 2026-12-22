@@ -1,18 +1,18 @@
 import sys
 
-from splin.types import is_call, is_import, is_name
+from splin.types import isCall, isImport, isName
 
 name = 'boundaries'
 
 
 def _dotted(node):
-    if is_name(node):
+    if isName(node):
         return node.value
     return f'{_dotted(node.value)}.{node.attr.value}'
 
 
 def _edges(node):
-    if is_import(node):
+    if isImport(node):
         return [(_dotted(alias.name), None) for alias in node.names]
     if node.relative:
         return []
@@ -79,7 +79,7 @@ def _problems_of(module, name, settings):
 
 
 def _calls(node, options):
-    if not is_name(node.func):
+    if not isName(node.func):
         return []
     layer = options['layer']
     if node.func.value not in options.get('calls', {}).get(layer, ()):
@@ -90,7 +90,7 @@ def _calls(node, options):
 def _problems(node, options):
     if options.get('layer') is None:
         return []
-    if is_call(node):
+    if isCall(node):
         return _calls(node, options)
     return [*_problems_of(module, name, options) for module, name in _edges(node)]
 

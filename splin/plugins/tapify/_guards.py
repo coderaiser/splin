@@ -1,4 +1,4 @@
-from splin.types import is_dict, is_float, is_integer, is_list, is_name, is_simple_string, is_tuple
+from splin.types import isDict, isFloat, isInteger, isList, isName, isSimpleString, isTuple
 
 CONSTANTS = ('None', 'True', 'False')
 
@@ -6,20 +6,20 @@ CONSTANTS = ('None', 'True', 'False')
 def is_primitive(argument):
     value = argument.value
     return (
-        is_simple_string(value)
-        or is_integer(value)
-        or is_float(value)
-        or (is_name(value) and value.value in CONSTANTS)
+        isSimpleString(value)
+        or isInteger(value)
+        or isFloat(value)
+        or (isName(value) and value.value in CONSTANTS)
     )
 
 
 def is_collection(argument):
     value = argument.value
-    return is_list(value) or is_dict(value) or is_tuple(value)
+    return isList(value) or isDict(value) or isTuple(value)
 
 
 def is_not_ok_sentinel(argument):
     value = argument.value
-    if is_name(value) and value.value in ('None', 'False'):
+    if isName(value) and value.value in ('None', 'False'):
         return True
-    return is_simple_string(value) and value.evaluated_value == ''
+    return isSimpleString(value) and value.evaluated_value == ''

@@ -3,12 +3,12 @@ from splin.operator import remove, replace_with, scope_of
 from splin.operator import traverse as walk
 from splin.plugins.for_in._index import count, element, length_of
 from splin.types import (
-    is_add_assign,
-    is_comparison,
-    is_indented_block,
-    is_less_than,
-    is_name,
-    is_simple_statement_line,
+    isAddAssign,
+    isComparison,
+    isIndentedBlock,
+    isLessThan,
+    isName,
+    isSimpleStatementLine,
     type_of,
 )
 
@@ -24,22 +24,22 @@ def include():
 
 
 def _small(line, kind):
-    is_single = is_simple_statement_line(line) and len(line.body) == 1
+    is_single = isSimpleStatementLine(line) and len(line.body) == 1
     return line.body[0] if is_single and type_of(line.body[0]) == kind else None
 
 
 def _condition(test):
     """'i' and 'items' of 'i < len(items)'."""
-    if not is_comparison(test) or len(test.comparisons) != 1 or not is_name(test.left):
+    if not isComparison(test) or len(test.comparisons) != 1 or not isName(test.left):
         return None
     target = test.comparisons[0]
     items = length_of(target.comparator)
-    return (test.left.value, items) if is_less_than(target.operator) and items else None
+    return (test.left.value, items) if isLessThan(target.operator) and items else None
 
 
 def _is_step(line, name):
     step = _small(line, 'AugAssign')
-    if not step or not is_add_assign(step.operator):
+    if not step or not isAddAssign(step.operator):
         return False
     return step.target.value == name and getattr(step.value, 'value', None) == '1'
 
@@ -49,13 +49,13 @@ def _is_start(line, name):
     if not assign or len(assign.targets) != 1:
         return False
     target = assign.targets[0].target
-    return is_name(target) and target.value == name and getattr(assign.value, 'value', None) == '0'
+    return isName(target) and target.value == name and getattr(assign.value, 'value', None) == '0'
 
 
 def _found(path):
     loop = path.node
     found = _condition(loop.test)
-    if not found or loop.orelse or not is_indented_block(loop.body):
+    if not found or loop.orelse or not isIndentedBlock(loop.body):
         return None
     name, items = found
     found_line = element(path)

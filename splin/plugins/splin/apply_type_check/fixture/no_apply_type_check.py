@@ -8,5 +8,5 @@ def filter(path):
 
 
 def fix(path):
-    is_tuple = type_of(path.node) == 'Tuple'
-    return is_tuple
+    isTuple = type_of(path.node) == 'Tuple'
+    return isTuple

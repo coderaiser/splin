@@ -1,6 +1,6 @@
 from splin.operator import add_args
 from splin.plugins.splin._to_function import is_top_level
-from splin.types import is_simple_statement_line
+from splin.types import isSimpleStatementLine
 
 LAMBDA = 'filter = lambda: __a'
 
@@ -25,6 +25,6 @@ filter = is_top_level
 
 
 def fix(path):
-    if is_simple_statement_line(path.node):
+    if isSimpleStatementLine(path.node):
         path = path.get('body.0.value')
     add_args(path, ['path'])

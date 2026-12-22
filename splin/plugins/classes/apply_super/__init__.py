@@ -1,4 +1,4 @@
-from splin.types import is_class_def, is_function_def, is_name, type_of
+from splin.types import isClassDef, isFunctionDef, isName, type_of
 
 
 def report():
@@ -17,10 +17,10 @@ def _method(path):
         'GeneratorExp',
     )
     found = path.find_parent(lambda parent: type_of(parent.node) in scopes)
-    if not found or not is_function_def(found.node):
+    if not found or not isFunctionDef(found.node):
         return None
     holder = found.parent.parent
-    if not holder or not is_class_def(holder.node):
+    if not holder or not isClassDef(holder.node):
         return None
     return found.node, holder.node
 
@@ -32,7 +32,7 @@ def _is_own(variables, path):
     function, owner = found
     params = function.params.params
     kind, instance = variables['__a'].value, variables['__b'].value
-    if not params or not is_name(kind) or not is_name(instance):
+    if not params or not isName(kind) or not isName(instance):
         return False
     return kind.value == owner.name.value and instance.value == params[0].name.value
 

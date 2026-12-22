@@ -85,7 +85,7 @@ def _(t):
 
 @test('splin: the root has no type helper')
 def _(t):
-    t.not_ok(hasattr(importlib.import_module('splin'), 'is_name'))
+    t.not_ok(hasattr(importlib.import_module('splin'), 'isName'))
     t.end()
 
 

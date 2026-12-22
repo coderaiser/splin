@@ -1,6 +1,6 @@
 from splin import template
 from splin.operator import compare, insert_after
-from splin.types import is_import_from, is_import_star, is_simple_statement_line
+from splin.types import isImportFrom, isImportStar, isSimpleStatementLine
 
 IMPORT = 'from enum import StrEnum'
 
@@ -15,10 +15,10 @@ def include():
 
 def _imports_enum(line):
     """Is it 'from enum import Enum'?"""
-    if not is_simple_statement_line(line):
+    if not isSimpleStatementLine(line):
         return False
     node = line.body[0]
-    if not is_import_from(node) or is_import_star(node.names):
+    if not isImportFrom(node) or isImportStar(node.names):
         return False
     names = [alias.name.value for alias in node.names if not alias.asname]
     return getattr(node.module, 'value', None) == 'enum' and 'Enum' in names

@@ -2,14 +2,14 @@ from splin import template
 from splin.operator import get_binding, remove, replace_with, scope_of
 from splin.operator import traverse as walk
 from splin.types import (
-    is_add_assign,
-    is_assign,
-    is_aug_assign,
-    is_function_def,
-    is_if,
-    is_indented_block,
-    is_name,
-    is_simple_statement_line,
+    isAddAssign,
+    isAssign,
+    isAugAssign,
+    isFunctionDef,
+    isIf,
+    isIndentedBlock,
+    isName,
+    isSimpleStatementLine,
 )
 
 BLOCKERS = ('Await', 'NamedExpr', 'Yield')
@@ -24,7 +24,7 @@ def include():
 
 
 def _only(body):
-    return body.body[0] if is_indented_block(body) and len(body.body) == 1 else None
+    return body.body[0] if isIndentedBlock(body) and len(body.body) == 1 else None
 
 
 def _count(path, name):
@@ -37,15 +37,15 @@ def _added(loop):
     """The total, the value and the condition of 'total += value'."""
     statement = _only(loop.body)
     condition = None
-    if statement and is_if(statement) and not statement.orelse:
+    if statement and isIf(statement) and not statement.orelse:
         condition = statement.test
         statement = _only(statement.body)
-    if not statement or not is_simple_statement_line(statement) or len(statement.body) != 1:
+    if not statement or not isSimpleStatementLine(statement) or len(statement.body) != 1:
         return None
     add = statement.body[0]
-    if not is_aug_assign(add) or not is_add_assign(add.operator):
+    if not isAugAssign(add) or not isAddAssign(add.operator):
         return None
-    return (add.target.value, add.value, condition) if is_name(add.target) else None
+    return (add.target.value, add.value, condition) if isName(add.target) else None
 
 
 def _start(path, name):
@@ -53,23 +53,23 @@ def _start(path, name):
     statements = path.parent.node.body
     index = next(i for i, statement in enumerate(statements) if statement == path.node)
     line = statements[index - 1]
-    if not index or not is_simple_statement_line(line) or len(line.body) != 1:
+    if not index or not isSimpleStatementLine(line) or len(line.body) != 1:
         return None
     assign = line.body[0]
-    if not is_assign(assign) or len(assign.targets) != 1:
+    if not isAssign(assign) or len(assign.targets) != 1:
         return None
     target, value = assign.targets[0].target, assign.value
     is_zero = getattr(value, 'value', None) == '0'
-    return index - 1 if is_zero and is_name(target) and target.value == name else None
+    return index - 1 if is_zero and isName(target) and target.value == name else None
 
 
 def filter(path):
     loop = path.node
     found = _added(loop)
-    if not found or loop.orelse or loop.asynchronous or not is_name(loop.target):
+    if not found or loop.orelse or loop.asynchronous or not isName(loop.target):
         return False
     scope = scope_of(path)
-    if not is_function_def(scope.node) or _start(path, found[0]) is None:
+    if not isFunctionDef(scope.node) or _start(path, found[0]) is None:
         return False
     blockers = []
     walk(path, dict.fromkeys(BLOCKERS, blockers.append))

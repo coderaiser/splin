@@ -1,6 +1,6 @@
 from splin.operator import remove
 from splin.plugins.splin._returned_dict import returned_dict
-from splin.types import is_lambda, is_name
+from splin.types import isLambda, isName
 
 
 def report():
@@ -9,9 +9,9 @@ def report():
 
 def _is_useless(element):
     value = getattr(element, 'value', None)
-    if value is None or getattr(element, 'key', None) is None or not is_lambda(value):
+    if value is None or getattr(element, 'key', None) is None or not isLambda(value):
         return False
-    return is_name(value.body) and value.body.value == 'True'
+    return isName(value.body) and value.body.value == 'True'
 
 
 def traverse(*, push):

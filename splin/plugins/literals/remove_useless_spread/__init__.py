@@ -1,6 +1,6 @@
 from splin import template
 from splin.operator import get_binding, replace_with
-from splin.types import is_name, type_of
+from splin.types import isName, type_of
 
 USELESS = {
     'dict': ('Dict', 'DictComp'),
@@ -20,7 +20,7 @@ def include():
 
 def filter(path):
     node = path.node
-    if not is_name(node.func) or node.func.value not in USELESS or len(node.args) != 1:
+    if not isName(node.func) or node.func.value not in USELESS or len(node.args) != 1:
         return False
     arg = node.args[0]
     name = node.func.value

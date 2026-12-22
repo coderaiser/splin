@@ -1,13 +1,13 @@
 from splin import template
 from splin.operator import template_variables
 from splin.types import (
-    is_assign,
-    is_import_from,
-    is_import_star,
-    is_name,
-    is_simple_statement_line,
-    is_simple_string,
-    is_tuple,
+    isAssign,
+    isImportFrom,
+    isImportStar,
+    isName,
+    isSimpleStatementLine,
+    isSimpleString,
+    isTuple,
     type_of,
 )
 
@@ -20,13 +20,13 @@ def report():
 
 def _is_alias_of_itself(alias):
     name, asname = alias.name, alias.asname
-    return bool(asname) and is_name(name) and name.value == asname.name.value
+    return bool(asname) and isName(name) and name.value == asname.name.value
 
 
 def _is_own(small):
     """An import of a name of this package, so it is there for the users."""
     kind = type_of(small)
-    if kind not in ('Import', 'ImportFrom') or is_import_star(small.names):
+    if kind not in ('Import', 'ImportFrom') or isImportStar(small.names):
         return False
     relative = kind == 'ImportFrom' and bool(small.relative)
     return relative or any(_is_alias_of_itself(alias) for alias in small.names)
@@ -67,16 +67,16 @@ def _public(smalls):
         target.value
         for small in smalls
         for target in _targets(small)
-        if is_name(target) and not target.value.startswith('_')
+        if isName(target) and not target.value.startswith('_')
     ]
     return list(dict.fromkeys(names))
 
 
 def _is_all(small):
-    if not is_assign(small):
+    if not isAssign(small):
         return False
     target = small.targets[0].target
-    return is_name(target) and target.value == '__all__'
+    return isName(target) and target.value == '__all__'
 
 
 def _listed(smalls):
@@ -88,7 +88,7 @@ def _listed(smalls):
     if type_of(value) not in LISTS:
         return None
     items = [element.value for element in value.elements]
-    if not all(is_simple_string(item) for item in items):
+    if not all(isSimpleString(item) for item in items):
         return None
     return [item.value[1:-1] for item in items]
 
@@ -96,7 +96,7 @@ def _listed(smalls):
 def _missing(module):
     smalls = list(_smalls(module.body))
     listed = _listed(smalls)
-    star = any(is_import_from(small) and is_import_star(small.names) for small in smalls)
+    star = any(isImportFrom(small) and isImportStar(small.names) for small in smalls)
     if listed is None or star or not any(_is_own(small) for small in smalls):
         return None
     missing = [name for name in _public(smalls) if name not in listed]
@@ -113,7 +113,7 @@ def traverse(*, push):
 
 def _drop_aliases(smalls):
     for small in smalls:
-        if type_of(small) in ('Import', 'ImportFrom') and not is_import_star(small.names):
+        if type_of(small) in ('Import', 'ImportFrom') and not isImportStar(small.names):
             for alias in small.names:
                 if _is_alias_of_itself(alias):
                     alias.asname = None
@@ -134,7 +134,7 @@ def _statement(names, brackets):
 
 
 def _is_all_line(line):
-    return is_simple_statement_line(line) and _is_all(line.body[0])
+    return isSimpleStatementLine(line) and _is_all(line.body[0])
 
 
 def _blank_lines():
@@ -147,7 +147,7 @@ def fix(path):
     names = _missing(module)
     _drop_aliases(list(_smalls(module.body)))
     found = [line for line in module.body if _is_all_line(line)]
-    returns_tuple = found and is_tuple(found[0].body[0].value)
+    returns_tuple = found and isTuple(found[0].body[0].value)
     statement = _statement(names, '()' if returns_tuple else '[]')
     for line in found:
         line.body[0].value = statement.body[0].value

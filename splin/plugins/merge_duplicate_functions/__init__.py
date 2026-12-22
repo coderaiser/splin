@@ -2,7 +2,7 @@ import sys
 
 from splin import template
 from splin.operator import is_identical, is_referenced, replace_with
-from splin.types import is_function_def, is_indented_block, is_module, is_simple_statement_line
+from splin.types import isFunctionDef, isIndentedBlock, isModule, isSimpleStatementLine
 
 name = 'merge-duplicate-functions'
 
@@ -13,10 +13,10 @@ def report(path):
 
 def _is_candidate(path):
     node = path.node
-    if not is_function_def(node) or node.decorators or not is_indented_block(node.body):
+    if not isFunctionDef(node) or node.decorators or not isIndentedBlock(node.body):
         return False
     body = node.body.body
-    is_short = len(body) == 1 and is_simple_statement_line(body[0])
+    is_short = len(body) == 1 and isSimpleStatementLine(body[0])
     return not is_short and not is_referenced(path, node.name.value)
 
 
@@ -42,7 +42,7 @@ def include():
 
 
 def filter(path):
-    is_top = is_module(path.parent.node)
+    is_top = isModule(path.parent.node)
     return is_top and _is_candidate(path) and _original(path) is not None
 
 

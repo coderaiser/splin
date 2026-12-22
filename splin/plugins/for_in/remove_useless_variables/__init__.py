@@ -1,12 +1,12 @@
 from splin import template
 from splin.operator import get_binding, remove, replace_with, scope_of
 from splin.types import (
-    is_assign,
-    is_class_def,
-    is_indented_block,
-    is_name,
-    is_simple_statement_line,
-    is_tuple,
+    isAssign,
+    isClassDef,
+    isIndentedBlock,
+    isName,
+    isSimpleStatementLine,
+    isTuple,
 )
 
 
@@ -19,17 +19,17 @@ def include():
 
 
 def _is_names(node):
-    if is_tuple(node):
+    if isTuple(node):
         return all(_is_names(element.value) for element in node.elements)
-    return is_name(node)
+    return isName(node)
 
 
 def _unpacking(path):
     body = path.node.body
-    if not is_indented_block(body) or not is_simple_statement_line(body.body[0]):
+    if not isIndentedBlock(body) or not isSimpleStatementLine(body.body[0]):
         return None
     statements = body.body[0].body
-    if len(statements) != 1 or not is_assign(statements[0]):
+    if len(statements) != 1 or not isAssign(statements[0]):
         return None
     return statements[0]
 
@@ -37,10 +37,10 @@ def _unpacking(path):
 def filter(path):
     loop = path.node
     assign = _unpacking(path)
-    if not assign or not is_name(loop.target) or is_class_def(scope_of(path).node):
+    if not assign or not isName(loop.target) or isClassDef(scope_of(path).node):
         return False
     value = assign.value
-    if len(assign.targets) != 1 or not is_name(value) or value.value != loop.target.value:
+    if len(assign.targets) != 1 or not isName(value) or value.value != loop.target.value:
         return False
     if not _is_names(assign.targets[0].target):
         return False

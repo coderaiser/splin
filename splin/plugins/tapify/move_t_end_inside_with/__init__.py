@@ -1,5 +1,5 @@
 from splin.plugins.tapify._statements import has_t_end_inside_with, is_t_end
-from splin.types import is_with
+from splin.types import isWith
 
 
 def report():
@@ -10,7 +10,7 @@ def _is_movable(body):
     return (
         len(body) > 1
         and is_t_end(body[-1])
-        and is_with(body[-2])
+        and isWith(body[-2])
         and not has_t_end_inside_with(body[-2])
     )
 

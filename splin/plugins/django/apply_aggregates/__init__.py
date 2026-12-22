@@ -8,7 +8,7 @@ from splin.plugins._library import (
     mover,
     qualified,
 )
-from splin.types import is_simple_string
+from splin.types import isSimpleString
 
 MODULES = ('django.contrib.postgres.aggregates', 'django.contrib.postgres.aggregates.general')
 NAMES = ('BitAnd', 'BitOr', 'BitXor', 'StringAgg')
@@ -30,7 +30,7 @@ def _delimiter(path):
     found = find_keyword(args, 'delimiter')
     if not found and len(args) > 1 and not keyword_of(args[1]):
         found = args[1]
-    return found if found and is_simple_string(found.value) else None
+    return found if found and isSimpleString(found.value) else None
 
 
 def _wrap_delimiters(path):

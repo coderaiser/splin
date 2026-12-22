@@ -1,4 +1,4 @@
-from splin.types import is_float, is_integer, is_name, is_simple_string
+from splin.types import isFloat, isInteger, isName, isSimpleString
 
 
 def report():
@@ -9,9 +9,9 @@ MIRRORED = {'==': '==', '!=': '!=', '<': '>', '>': '<', '<=': '>=', '>=': '<='}
 
 
 def _is_value(node):
-    if is_name(node):
+    if isName(node):
         return node.value in ('True', 'False', 'None')
-    return is_integer(node) or is_float(node) or is_simple_string(node)
+    return isInteger(node) or isFloat(node) or isSimpleString(node)
 
 
 def _is_reversed(variables, _path):

@@ -8,12 +8,12 @@ from splin.operator import (
 from splin.operator import traverse as walk
 from splin.plugins.splin._to_function import is_top_level
 from splin.types import (
-    is_dict,
-    is_expr,
-    is_function_def,
-    is_lambda,
-    is_simple_statement_line,
-    is_simple_string,
+    isDict,
+    isExpr,
+    isFunctionDef,
+    isLambda,
+    isSimpleStatementLine,
+    isSimpleString,
 )
 
 TRAVERSE = 'def traverse(*, push):\n    __body'
@@ -36,12 +36,12 @@ def _is_push(value):
 
 def _is_entry(element):
     key = getattr(element, 'key', None)
-    return key is not None and is_simple_string(key) and _is_push(element.value)
+    return key is not None and isSimpleString(key) and _is_push(element.value)
 
 
 def _dict_of(statement):
     returned = get_template_values(statement, 'return __a')
-    if returned is None or not is_dict(returned['__a']):
+    if returned is None or not isDict(returned['__a']):
         return None
     return returned['__a'].elements
 
@@ -58,7 +58,7 @@ def _keys(path):
 
 def _own(path, root):
     found = path.parent
-    while not (is_function_def(found.node) or is_lambda(found.node)):
+    while not (isFunctionDef(found.node) or isLambda(found.node)):
         found = found.parent
     return found.node == root.node
 
@@ -81,9 +81,9 @@ def _count(root, name):
 
 
 def _is_call(statement, code):
-    if not is_simple_statement_line(statement) or len(statement.body) != 1:
+    if not isSimpleStatementLine(statement) or len(statement.body) != 1:
         return False
-    return is_expr(statement.body[0]) and compare(statement.body[0].value, code)
+    return isExpr(statement.body[0]) and compare(statement.body[0].value, code)
 
 
 def _is_guarded(inner, variables):
@@ -106,11 +106,7 @@ def _visitor(path):
     if inner is None or elements is None or len(elements) != 1:
         return None
     key = getattr(elements[0], 'key', None)
-    if (
-        key is None
-        or not is_simple_string(key)
-        or not compare(elements[0].value, inner['__a'].value)
-    ):
+    if key is None or not isSimpleString(key) or not compare(elements[0].value, inner['__a'].value):
         return None
     function = path.get('body.body.0')
     return (key, function) if _is_guarded(function, inner) else None

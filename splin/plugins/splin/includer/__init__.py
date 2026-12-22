@@ -1,6 +1,6 @@
 from splin import template
 from splin.plugins.splin._to_function import is_top_level
-from splin.types import is_list, is_simple_string
+from splin.types import isList, isSimpleString
 
 ASSIGN = 'include = __a'
 RETURNS = 'def include():\n    return __a'
@@ -14,15 +14,15 @@ def report():
 
 def _is_array_or_string(variables, path):
     value = variables['__a']
-    return is_top_level(path) and (is_list(value) or is_simple_string(value))
+    return is_top_level(path) and (isList(value) or isSimpleString(value))
 
 
 def _is_string(variables, path):
-    return is_top_level(path) and is_simple_string(variables['__a'])
+    return is_top_level(path) and isSimpleString(variables['__a'])
 
 
 def _wrap(variables, _path):
-    code = RETURNS_LIST if is_list(variables['__a']) else RETURNS_ARRAY
+    code = RETURNS_LIST if isList(variables['__a']) else RETURNS_ARRAY
     return template(code, variables, statement=True)
 
 

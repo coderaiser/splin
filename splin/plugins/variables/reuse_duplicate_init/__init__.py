@@ -1,6 +1,6 @@
 from splin import template
 from splin.operator import is_identical, replace_with, scope_of
-from splin.types import is_assign, is_call, is_function_def, is_name, is_simple_statement_line
+from splin.types import isAssign, isCall, isFunctionDef, isName, isSimpleStatementLine
 
 PURE = ('abs', 'bool', 'isinstance', 'len')
 
@@ -10,18 +10,18 @@ def include():
 
 
 def _assign(line):
-    if not is_simple_statement_line(line) or len(line.body) != 1:
+    if not isSimpleStatementLine(line) or len(line.body) != 1:
         return None
     assign = line.body[0]
-    if not is_assign(assign) or len(assign.targets) != 1:
+    if not isAssign(assign) or len(assign.targets) != 1:
         return None
-    return assign if is_name(assign.targets[0].target) else None
+    return assign if isName(assign.targets[0].target) else None
 
 
 def _is_pure(value):
-    if not is_call(value) or not is_name(value.func) or value.func.value not in PURE:
+    if not isCall(value) or not isName(value.func) or value.func.value not in PURE:
         return False
-    return all(is_name(arg.value) for arg in value.args)
+    return all(isName(arg.value) for arg in value.args)
 
 
 def _first(path):
@@ -45,7 +45,7 @@ def report(path):
 
 
 def filter(path):
-    return is_function_def(scope_of(path).node) and bool(_first(path))
+    return isFunctionDef(scope_of(path).node) and bool(_first(path))
 
 
 def fix(path):

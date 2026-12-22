@@ -1,18 +1,18 @@
 from splin import template
 from splin.operator import extract, is_simple, replace_with
-from splin.types import is_boolean_operation, is_call, is_name, is_or, type_of
+from splin.types import isBooleanOperation, isCall, isName, isOr, type_of
 
 
 def _parts(node, operator):
     """'a', 'b' and 'c' of 'a or b or c'."""
-    if is_boolean_operation(node) and type_of(node.operator) == operator:
+    if isBooleanOperation(node) and type_of(node.operator) == operator:
         return [*_parts(node.left, operator), *_parts(node.right, operator)]
     return [node]
 
 
 def _is_inner(path, operator):
     parent = path.parent.node
-    return is_boolean_operation(parent) and type_of(parent.operator) == operator
+    return isBooleanOperation(parent) and type_of(parent.operator) == operator
 
 
 ARGUMENTS = 2
@@ -41,7 +41,7 @@ def _is_class(node):
 
 
 def _is_check(node):
-    if not is_call(node) or not is_name(node.func) or node.func.value != 'isinstance':
+    if not isCall(node) or not isName(node.func) or node.func.value != 'isinstance':
         return False
     if len(node.args) != ARGUMENTS:
         return False
@@ -49,7 +49,7 @@ def _is_check(node):
 
 
 def filter(path):
-    if not is_or(path.node.operator) or _is_inner(path, 'Or'):
+    if not isOr(path.node.operator) or _is_inner(path, 'Or'):
         return False
     parts = _parts(path.node, 'Or')
     if not all(_is_check(part) for part in parts):

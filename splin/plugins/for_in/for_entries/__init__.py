@@ -2,7 +2,7 @@ from splin import template
 from splin.operator import references, remove, replace_with, scope_of
 from splin.operator import traverse as walk
 from splin.plugins.for_in._index import count, element, length_of, range_of
-from splin.types import is_name
+from splin.types import isName
 
 
 def report():
@@ -18,7 +18,7 @@ def _is_assigned(body, name):
 
     def visit(use):
         target = use.node.target
-        augmented.append(is_name(target) and target.value == name)
+        augmented.append(isName(target) and target.value == name)
 
     walk(body, {'AugAssign': visit})
     return any(augmented) or count(body, name) != len(references(body, name))

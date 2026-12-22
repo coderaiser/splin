@@ -1,7 +1,7 @@
 from splin import template
 from splin.operator import compare, insert_after, replace_with
 from splin.plugins.splin._returned_dict import returned_dict
-from splin.types import is_simple_string
+from splin.types import isSimpleString
 
 FIX = 'def fix(path):\n    pass'
 INCLUDE = 'def include():\n    return [__a]'
@@ -14,7 +14,7 @@ def report():
 def _is_same(element):
     key = getattr(element, 'key', None)
     value = getattr(element, 'value', None)
-    if key is None or not is_simple_string(key) or not is_simple_string(value):
+    if key is None or not isSimpleString(key) or not isSimpleString(value):
         return False
     return key.evaluated_value == value.evaluated_value
 

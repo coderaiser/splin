@@ -1,6 +1,6 @@
 from splin.operator import remove
 from splin.operator import traverse as walk
-from splin.types import is_else, is_if, is_indented_block, is_simple_statement_line, type_of
+from splin.types import isElse, isIf, isIndentedBlock, isSimpleStatementLine, type_of
 
 
 def report():
@@ -12,21 +12,21 @@ def include():
 
 
 def _is_pass(body):
-    if not is_indented_block(body) or len(body.body) != 1:
+    if not isIndentedBlock(body) or len(body.body) != 1:
         return False
     line = body.body[0]
-    if not is_simple_statement_line(line) or line.leading_lines:
+    if not isSimpleStatementLine(line) or line.leading_lines:
         return False
     return [type_of(small) for small in line.body] == ['Pass']
 
 
 def _is_empty_else(node):
-    return bool(node.orelse) and is_else(node.orelse) and _is_pass(node.orelse.body)
+    return bool(node.orelse) and isElse(node.orelse) and _is_pass(node.orelse.body)
 
 
 def _is_empty(path):
     node = path.node
-    if node.orelse or not _is_pass(node.body) or is_if(path.parent.node):
+    if node.orelse or not _is_pass(node.body) or isIf(path.parent.node):
         return False
     calls = []
     walk(path.get('test'), {'Call': calls.append})

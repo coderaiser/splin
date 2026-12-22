@@ -123,7 +123,7 @@ def _(t):
 
 
 def _is_function(path):
-    return babel.is_function_def(path.node)
+    return babel.isFunctionDef(path.node)
 
 
 @test('operator: path: find starts at the path itself')

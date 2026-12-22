@@ -247,7 +247,7 @@ type_of(node) == "ImportStar"
 ### ✅ Correct
 
 ```py
-is_import_star(node)
+isImportStar(node)
 ```
 
 ## apply-remove
@@ -659,7 +659,7 @@ When there is one visitor function with a guard, `include()` returns its key and
 ```py
 def traverse(*, push):
     def visit(path):
-        if not is_name(path.node.left):
+        if not isName(path.node.left):
             return
         push(path)
 
@@ -674,7 +674,7 @@ def include():
 
 
 def filter(path):
-    if not is_name(path.node.left):
+    if not isName(path.node.left):
         return False
     return True
 ```

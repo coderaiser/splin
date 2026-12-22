@@ -1,6 +1,6 @@
 from splin import template
 from splin.operator import traverse as walk
-from splin.types import is_element, is_indented_block, type_of
+from splin.types import isElement, isIndentedBlock, type_of
 
 
 def report():
@@ -16,7 +16,7 @@ def filter(path):
     items = loop.iter
     if type_of(items) not in ('List', 'Tuple') or len(items.elements) != 1:
         return False
-    if not is_element(items.elements[0]) or loop.orelse or not is_indented_block(loop.body):
+    if not isElement(items.elements[0]) or loop.orelse or not isIndentedBlock(loop.body):
         return False
     jumps = []
     walk(path, dict.fromkeys(('Break', 'Continue'), jumps.append))

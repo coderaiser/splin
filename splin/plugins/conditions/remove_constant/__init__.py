@@ -1,6 +1,6 @@
 from splin.operator import replace_with_multiple, scope_of
 from splin.operator import traverse as walk
-from splin.types import is_else, is_function_def, is_if, is_indented_block, is_name
+from splin.types import isElse, isFunctionDef, isIf, isIndentedBlock, isName
 
 KEPT = ('Global', 'Nonlocal', 'Yield')
 BINDINGS = (
@@ -26,7 +26,7 @@ def include():
 
 
 def _constant(node):
-    return node.value if is_name(node) and node.value in ('True', 'False') else None
+    return node.value if isName(node) and node.value in ('True', 'False') else None
 
 
 def _split(path):
@@ -39,16 +39,16 @@ def _split(path):
 
 def filter(path):
     node = path.node
-    if not _constant(node.test) or is_if(path.parent.node):
+    if not _constant(node.test) or isIf(path.parent.node):
         return False
-    if node.orelse and not is_else(node.orelse):
+    if node.orelse and not isElse(node.orelse):
         return False
     kept, gone = _split(path)
-    if not all(is_indented_block(path.get(name).node) for name in (kept, gone) if name):
+    if not all(isIndentedBlock(path.get(name).node) for name in (kept, gone) if name):
         return False
     if not gone:
         return True
-    kinds = KEPT + BINDINGS if is_function_def(scope_of(path).node) else KEPT
+    kinds = KEPT + BINDINGS if isFunctionDef(scope_of(path).node) else KEPT
     found = []
     walk(path.get(gone), dict.fromkeys(kinds, found.append))
     return not found

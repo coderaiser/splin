@@ -1,7 +1,7 @@
 from splin import template
 from splin.operator import references, remove, replace_with, scope_of
 from splin.operator import traverse as walk
-from splin.types import is_function_def, is_name, type_of
+from splin.types import isFunctionDef, isName, type_of
 
 DYNAMIC = ('eval', 'exec', 'locals', 'vars')
 
@@ -50,7 +50,7 @@ def _is_alias(path):
     if len(node.targets) != 1 or len(path.parent.node.body) != 1:
         return False
     new, old = _names(path)
-    return is_name(new) and is_name(old) and not new.value.startswith('_')
+    return isName(new) and isName(old) and not new.value.startswith('_')
 
 
 def filter(path):
@@ -58,7 +58,7 @@ def filter(path):
         return False
     new, old = _names(path)
     scope = scope_of(path)
-    if not is_function_def(scope.node) or path.parent.parent.parent.node != scope.node:
+    if not isFunctionDef(scope.node) or path.parent.parent.parent.node != scope.node:
         return False
     if not _is_param(scope, old.value) or _is_dynamic(scope):
         return False

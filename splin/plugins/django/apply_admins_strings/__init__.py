@@ -1,5 +1,5 @@
 from splin.operator import compare_any
-from splin.types import is_list, is_simple_string, is_tuple
+from splin.types import isList, isSimpleString, isTuple
 
 SETTINGS = ('ADMINS', 'MANAGERS')
 PAIR = 2
@@ -15,15 +15,15 @@ def include():
 
 def _is_pair(element):
     value = element.value
-    if not is_tuple(value) or len(value.elements) != PAIR:
+    if not isTuple(value) or len(value.elements) != PAIR:
         return False
     email = value.elements[1].value
-    return is_simple_string(email) and '@' in email.value
+    return isSimpleString(email) and '@' in email.value
 
 
 def filter(path):
     node = path.node
-    if not compare_any(node.targets[0].target, list(SETTINGS)) or not is_list(node.value):
+    if not compare_any(node.targets[0].target, list(SETTINGS)) or not isList(node.value):
         return False
     elements = node.value.elements
     return bool(elements) and all(map(_is_pair, elements))

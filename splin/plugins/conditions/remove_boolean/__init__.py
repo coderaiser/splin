@@ -1,5 +1,5 @@
 from splin import template
-from splin.types import is_comparison, is_name, is_not, type_of
+from splin.types import isComparison, isName, isNot, type_of
 
 
 def report():
@@ -18,13 +18,13 @@ def _is_boolean(variables, _path):
     if kind == 'Comparison':
         return True
     if kind == 'UnaryOperation':
-        return is_not(node.operator)
-    return kind == 'Call' and is_name(node.func) and node.func.value in BOOLEANS
+        return isNot(node.operator)
+    return kind == 'Call' and isName(node.func) and node.func.value in BOOLEANS
 
 
 def _negate(variables, _path):
     node = variables['__a']
-    compared = is_comparison(node)
+    compared = isComparison(node)
     if not compared:
         return 'not __a'
     return template('not __a' if node.lpar else 'not (__a)', variables)

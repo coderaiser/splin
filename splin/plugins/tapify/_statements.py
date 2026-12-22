@@ -1,9 +1,9 @@
 from splin.operator import compare
-from splin.types import is_call, is_expr, is_lambda, is_simple_statement_line, is_with
+from splin.types import isCall, isExpr, isLambda, isSimpleStatementLine, isWith
 
 
 def expression_of(statement):
-    if is_simple_statement_line(statement) and is_expr(statement.body[0]):
+    if isSimpleStatementLine(statement) and isExpr(statement.body[0]):
         return statement.body[0].value
     return None
 
@@ -33,13 +33,13 @@ def ends_with_callback(statement):
     expression = expression_of(statement)
     return (
         expression is not None
-        and is_call(expression)
+        and isCall(expression)
         and bool(expression.args)
-        and is_lambda(expression.args[-1].value)
+        and isLambda(expression.args[-1].value)
     )
 
 
 def has_t_end_inside_with(statement):
-    return is_with(statement) and any(
+    return isWith(statement) and any(
         is_t_end(child) or has_t_end_inside_with(child) for child in statement.body.body
     )

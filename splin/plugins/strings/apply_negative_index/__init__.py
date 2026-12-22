@@ -1,6 +1,6 @@
 from splin.operator import extract, is_simple, scope_of
 from splin.operator import traverse as walk
-from splin.types import is_integer, type_of
+from splin.types import isInteger, type_of
 
 
 def report():
@@ -30,7 +30,7 @@ def _is_mapping(path, name):
 
 def _is_from_end(variables, path):
     items, number = variables['__a'], variables['__b']
-    if not _is_named(items) or not is_integer(number) or number.value == '0':
+    if not _is_named(items) or not isInteger(number) or number.value == '0':
         return False
     return not _is_mapping(path, extract(items))
 

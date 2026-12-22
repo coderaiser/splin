@@ -2,7 +2,7 @@ import keyword
 
 from splin import template
 from splin.operator import get_binding
-from splin.types import is_simple_string, type_of
+from splin.types import isSimpleString, type_of
 
 
 def report():
@@ -11,7 +11,7 @@ def report():
 
 def _is_dot(variables, path):
     value, attribute = variables['__a'].value, variables['__b'].value
-    if type_of(value) not in ('Attribute', 'Call', 'Name') or not is_simple_string(attribute):
+    if type_of(value) not in ('Attribute', 'Call', 'Name') or not isSimpleString(attribute):
         return False
     name = attribute.evaluated_value
     is_plain = name.isidentifier() and not keyword.iskeyword(name) and not name.startswith('__')

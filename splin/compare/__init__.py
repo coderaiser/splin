@@ -126,7 +126,7 @@ def _compile(template):
         return _compile_star(slot, template.star)
     if slot:
         return _compile_slot(slot)
-    if babel.is_simple_string(template):
+    if babel.isSimpleString(template):
         return _compile_string(template)
     return _compile_node(template)
 

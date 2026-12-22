@@ -1,4 +1,4 @@
-from splin.types import is_not, type_of
+from splin.types import isNot, type_of
 
 
 def report():
@@ -15,7 +15,7 @@ def _is_test(path):
     if kind in ('If', 'While'):
         return parent.node.test == path.node
     if kind == 'UnaryOperation':
-        return is_not(parent.node.operator)
+        return isNot(parent.node.operator)
     return kind == 'BooleanOperation' and _is_test(parent)
 
 

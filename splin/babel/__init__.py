@@ -18,57 +18,57 @@ __all__ = [
     'generate',
     'get_binding',
     'get_binding_path',
-    'is_add',
-    'is_add_assign',
-    'is_assign',
-    'is_attribute',
-    'is_aug_assign',
-    'is_await',
-    'is_binary_operation',
-    'is_boolean_operation',
-    'is_call',
-    'is_class_def',
-    'is_comparison',
-    'is_dict',
-    'is_dict_comp',
-    'is_dict_element',
-    'is_element',
-    'is_else',
-    'is_equal',
-    'is_expr',
-    'is_float',
-    'is_function_def',
+    'isAdd',
+    'isAddAssign',
+    'isAssign',
+    'isAttribute',
+    'isAugAssign',
+    'isAwait',
+    'isBinaryOperation',
+    'isBooleanOperation',
+    'isCall',
+    'isClassDef',
+    'isComparison',
+    'isDict',
+    'isDictComp',
+    'isDictElement',
+    'isElement',
+    'isElse',
+    'isEqual',
+    'isExpr',
+    'isFloat',
+    'isFunctionDef',
+    'isIf',
+    'isImport',
+    'isImportFrom',
+    'isImportStar',
+    'isIndentedBlock',
+    'isIndex',
+    'isInteger',
+    'isLambda',
+    'isLessThan',
+    'isList',
+    'isMatch',
+    'isMinus',
+    'isModule',
+    'isModulo',
+    'isName',
+    'isNot',
+    'isNotEqual',
+    'isOr',
+    'isParam',
+    'isRaise',
+    'isReturn',
+    'isSimpleStatementLine',
+    'isSimpleString',
+    'isSlice',
+    'isSubscript',
+    'isTrailingWhitespace',
+    'isTuple',
+    'isUnaryOperation',
+    'isWith',
     'is_identical',
-    'is_if',
-    'is_import',
-    'is_import_from',
-    'is_import_star',
-    'is_indented_block',
-    'is_index',
-    'is_integer',
-    'is_lambda',
-    'is_less_than',
-    'is_list',
-    'is_match',
-    'is_minus',
-    'is_module',
-    'is_modulo',
-    'is_name',
     'is_node',
-    'is_not',
-    'is_not_equal',
-    'is_or',
-    'is_param',
-    'is_raise',
-    'is_return',
-    'is_simple_statement_line',
-    'is_simple_string',
-    'is_slice',
-    'is_subscript',
-    'is_trailing_whitespace',
-    'is_tuple',
-    'is_unary_operation',
-    'is_with',
     'keys',
     'parse',
     'parse_expression',
@@ -184,52 +184,52 @@ def _predicate(class_name):
     return predicate
 
 
-is_call = _predicate('Call')
-is_add = _predicate('Add')
-is_add_assign = _predicate('AddAssign')
-is_assign = _predicate('Assign')
-is_attribute = _predicate('Attribute')
-is_aug_assign = _predicate('AugAssign')
-is_await = _predicate('Await')
-is_binary_operation = _predicate('BinaryOperation')
-is_boolean_operation = _predicate('BooleanOperation')
-is_comparison = _predicate('Comparison')
-is_dict_comp = _predicate('DictComp')
-is_dict_element = _predicate('DictElement')
-is_element = _predicate('Element')
-is_else = _predicate('Else')
-is_equal = _predicate('Equal')
-is_if = _predicate('If')
-is_import_from = _predicate('ImportFrom')
-is_import_star = _predicate('ImportStar')
-is_index = _predicate('Index')
-is_less_than = _predicate('LessThan')
-is_match = _predicate('Match')
-is_minus = _predicate('Minus')
-is_module = _predicate('Module')
-is_modulo = _predicate('Modulo')
-is_not = _predicate('Not')
-is_not_equal = _predicate('NotEqual')
-is_or = _predicate('Or')
-is_param = _predicate('Param')
-is_raise = _predicate('Raise')
-is_return = _predicate('Return')
-is_slice = _predicate('Slice')
-is_subscript = _predicate('Subscript')
-is_unary_operation = _predicate('UnaryOperation')
-is_dict = _predicate('Dict')
-is_expr = _predicate('Expr')
-is_float = _predicate('Float')
-is_import = _predicate('Import')
-is_indented_block = _predicate('IndentedBlock')
-is_integer = _predicate('Integer')
-is_class_def = _predicate('ClassDef')
-is_function_def = _predicate('FunctionDef')
-is_lambda = _predicate('Lambda')
-is_list = _predicate('List')
-is_name = _predicate('Name')
-is_simple_statement_line = _predicate('SimpleStatementLine')
-is_simple_string = _predicate('SimpleString')
-is_trailing_whitespace = _predicate('TrailingWhitespace')
-is_tuple = _predicate('Tuple')
-is_with = _predicate('With')
+isCall = _predicate('Call')
+isAdd = _predicate('Add')
+isAddAssign = _predicate('AddAssign')
+isAssign = _predicate('Assign')
+isAttribute = _predicate('Attribute')
+isAugAssign = _predicate('AugAssign')
+isAwait = _predicate('Await')
+isBinaryOperation = _predicate('BinaryOperation')
+isBooleanOperation = _predicate('BooleanOperation')
+isComparison = _predicate('Comparison')
+isDictComp = _predicate('DictComp')
+isDictElement = _predicate('DictElement')
+isElement = _predicate('Element')
+isElse = _predicate('Else')
+isEqual = _predicate('Equal')
+isIf = _predicate('If')
+isImportFrom = _predicate('ImportFrom')
+isImportStar = _predicate('ImportStar')
+isIndex = _predicate('Index')
+isLessThan = _predicate('LessThan')
+isMatch = _predicate('Match')
+isMinus = _predicate('Minus')
+isModule = _predicate('Module')
+isModulo = _predicate('Modulo')
+isNot = _predicate('Not')
+isNotEqual = _predicate('NotEqual')
+isOr = _predicate('Or')
+isParam = _predicate('Param')
+isRaise = _predicate('Raise')
+isReturn = _predicate('Return')
+isSlice = _predicate('Slice')
+isSubscript = _predicate('Subscript')
+isUnaryOperation = _predicate('UnaryOperation')
+isDict = _predicate('Dict')
+isExpr = _predicate('Expr')
+isFloat = _predicate('Float')
+isImport = _predicate('Import')
+isIndentedBlock = _predicate('IndentedBlock')
+isInteger = _predicate('Integer')
+isClassDef = _predicate('ClassDef')
+isFunctionDef = _predicate('FunctionDef')
+isLambda = _predicate('Lambda')
+isList = _predicate('List')
+isName = _predicate('Name')
+isSimpleStatementLine = _predicate('SimpleStatementLine')
+isSimpleString = _predicate('SimpleString')
+isTrailingWhitespace = _predicate('TrailingWhitespace')
+isTuple = _predicate('Tuple')
+isWith = _predicate('With')

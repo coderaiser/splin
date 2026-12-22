@@ -1,7 +1,7 @@
 from splin import template
 from splin.operator import replace_with, scope_of
 from splin.operator import traverse as walk
-from splin.types import is_call, is_class_def, is_name
+from splin.types import isCall, isClassDef, isName
 
 BUILTINS = ('abs', 'bool', 'bytes', 'float', 'int', 'len', 'repr', 'str')
 
@@ -18,15 +18,15 @@ def filter(path):
     """A builtin in a class does not get 'self', and a parameter can hide the builtin."""
     node = path.node
     call, params = node.body, node.params
-    if not is_call(call) or not is_name(call.func) or call.func.value not in BUILTINS:
+    if not isCall(call) or not isName(call.func) or call.func.value not in BUILTINS:
         return False
     if len(params.params) != 1 or params.params[0].default or len(call.args) != 1:
         return False
     arg = call.args[0]
     name = params.params[0].name.value
-    if arg.star or arg.keyword or not is_name(arg.value) or arg.value.value != name:
+    if arg.star or arg.keyword or not isName(arg.value) or arg.value.value != name:
         return False
-    if is_class_def(scope_of(path).node):
+    if isClassDef(scope_of(path).node):
         return False
     root = path.find(lambda found: not found.parent)
     shadowed = []

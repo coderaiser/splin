@@ -1,4 +1,4 @@
-from splin.types import is_lambda
+from splin.types import isLambda
 
 
 def report():
@@ -8,7 +8,7 @@ def report():
 def _is_not_in_lambda(_variables, path):
     parent = path.parent
     while parent is not None:
-        if is_lambda(parent.node):
+        if isLambda(parent.node):
             return False
         parent = parent.parent
     return True

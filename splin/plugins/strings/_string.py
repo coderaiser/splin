@@ -1,6 +1,6 @@
 from splin.operator import references, scope_of
 from splin.operator import traverse as walk
-from splin.types import is_attribute, is_name, type_of
+from splin.types import isAttribute, isName, type_of
 
 METHODS = ('format', 'join', 'lower', 'lstrip', 'replace', 'rstrip', 'strip', 'title', 'upper')
 
@@ -12,9 +12,9 @@ def _is_text(value):
     if kind != 'Call':
         return False
     func = value.func
-    if is_name(func):
+    if isName(func):
         return func.value == 'str'
-    return is_attribute(func) and func.attr.value in METHODS
+    return isAttribute(func) and func.attr.value in METHODS
 
 
 def is_string(path, name):
@@ -24,7 +24,7 @@ def is_string(path, name):
 
     def assign(use):
         targets = [target.target for target in use.node.targets]
-        is_target = any(is_name(target) and target.value == name for target in targets)
+        is_target = any(isName(target) and target.value == name for target in targets)
         found.extend([_is_text(use.node.value)] * is_target)
 
     def param(use):

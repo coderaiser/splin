@@ -1,6 +1,6 @@
 from splin.operator import references, replace_with
 from splin.operator import traverse as walk
-from splin.types import is_await, is_call, is_module
+from splin.types import isAwait, isCall, isModule
 
 WAITS = ('Await', 'Yield')
 
@@ -32,10 +32,10 @@ def _calls(function):
             call = use.parent
             is_awaited = (
                 call
-                and is_call(call.node)
+                and isCall(call.node)
                 and call.node.func == use.node
                 and call.parent
-                and is_await(call.parent.node)
+                and isAwait(call.parent.node)
             )
             if not is_awaited:
                 return None
@@ -49,7 +49,7 @@ def include():
 
 def filter(path):
     function = path.node
-    is_private = is_module(path.parent.node) and function.name.value.startswith('_')
+    is_private = isModule(path.parent.node) and function.name.value.startswith('_')
     if not is_private or not function.asynchronous or function.decorators or _waits(path):
         return False
     return _calls(path) is not None

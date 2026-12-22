@@ -1,7 +1,7 @@
 from splin import template
 from splin.operator import get_binding
 from splin.plugins._library import add_import, imported, qualified
-from splin.types import is_attribute
+from splin.types import isAttribute
 
 GET = '__a.get_token()'
 
@@ -25,7 +25,7 @@ def match():
 
 def transform(variables, path):
     holder = variables['__a']
-    if is_attribute(holder):
+    if isAttribute(holder):
         path.node.func.value = holder.value
         return
     add_import(path, 'huggingface_hub', 'get_token')

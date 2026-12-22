@@ -1,7 +1,7 @@
 from splin import template
 from splin.operator import replace_with
 from splin.plugins.splin._test_title import test_title
-from splin.types import is_simple_string
+from splin.types import isSimpleString
 
 CALLS = [
     't.report(__a, __b)',
@@ -18,7 +18,7 @@ def report():
 
 
 def _fixture_name(argument):
-    if not is_simple_string(argument.value):
+    if not isSimpleString(argument.value):
         return None
     name = argument.value.evaluated_value
     return name if isinstance(name, str) else None

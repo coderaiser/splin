@@ -1,15 +1,13 @@
-import re
-
 from splin import template, types
 from splin.operator import extract, get_binding
-from splin.types import is_simple_string
+from splin.types import isSimpleString
 
 
 def _checker(variables):
     kind = variables['__b']
-    if not is_simple_string(kind):
+    if not isSimpleString(kind):
         return None
-    name = 'is_' + re.sub(r'(?<!^)(?=[A-Z])', '_', extract(kind)).lower()
+    name = f'is{extract(kind)}'
     return name if hasattr(types, name) else None
 
 

@@ -1,10 +1,10 @@
 from splin.operator import remove
 from splin.operator import traverse as walk
 from splin.types import (
-    is_attribute,
-    is_import_from,
-    is_import_star,
-    is_simple_statement_line,
+    isAttribute,
+    isImportFrom,
+    isImportStar,
+    isSimpleStatementLine,
     type_of,
 )
 
@@ -12,7 +12,7 @@ from splin.types import (
 def _module_of(node):
     name = node.module
     parts = []
-    while name and is_attribute(name):
+    while name and isAttribute(name):
         parts.insert(0, name.attr.value)
         name = name.value
     if name:
@@ -36,16 +36,16 @@ def _is_aliased(node):
 
 
 def _is_mergeable(line):
-    if not is_simple_statement_line(line.node) or len(line.node.body) != 1:
+    if not isSimpleStatementLine(line.node) or len(line.node.body) != 1:
         return False
     node = line.node.body[0]
-    if not is_import_from(node) or is_import_star(node.names):
+    if not isImportFrom(node) or isImportStar(node.names):
         return False
     return not (node.lpar or _is_aliased(node) or _comments(line))
 
 
 def _is_import(statement):
-    return is_simple_statement_line(statement) and all(
+    return isSimpleStatementLine(statement) and all(
         type_of(small) in ('Import', 'ImportFrom') for small in statement.body
     )
 

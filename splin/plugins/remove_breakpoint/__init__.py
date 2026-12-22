@@ -1,7 +1,7 @@
 import sys
 
 from splin.operator import remove
-from splin.types import is_expr
+from splin.types import isExpr
 
 name = 'remove-breakpoint'
 
@@ -15,7 +15,7 @@ def include():
 
 
 def filter(path):
-    return is_expr(path.parent.node)
+    return isExpr(path.parent.node)
 
 
 def fix(path):

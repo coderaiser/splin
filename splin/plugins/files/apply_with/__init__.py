@@ -1,7 +1,7 @@
 from splin import template
 from splin.operator import scope_of
 from splin.operator import traverse as walk
-from splin.types import is_attribute, is_call, is_name, is_simple_statement_line
+from splin.types import isAttribute, isCall, isName, isSimpleStatementLine
 
 
 def _name(path):
@@ -18,16 +18,16 @@ def include():
 
 def _is_open(node):
     value = node.value
-    if len(node.targets) != 1 or not is_name(node.targets[0].target) or not is_call(value):
+    if len(node.targets) != 1 or not isName(node.targets[0].target) or not isCall(value):
         return False
-    return is_name(value.func) and value.func.value == 'open'
+    return isName(value.func) and value.func.value == 'open'
 
 
 def _is_close(line, name):
-    if not is_simple_statement_line(line) or len(line.body) != 1:
+    if not isSimpleStatementLine(line) or len(line.body) != 1:
         return False
     call = getattr(line.body[0], 'value', None)
-    if not call or not is_call(call) or call.args or not is_attribute(call.func):
+    if not call or not isCall(call) or call.args or not isAttribute(call.func):
         return False
     return call.func.attr.value == 'close' and getattr(call.func.value, 'value', None) == name
 
@@ -53,7 +53,7 @@ def _range(path):
     """The positions of 'f = open()' and of 'f.close()' in the same block."""
     line = path.parent.node
     block = path.parent.parent
-    if not is_simple_statement_line(line) or len(line.body) != 1 or not _is_open(path.node):
+    if not isSimpleStatementLine(line) or len(line.body) != 1 or not _is_open(path.node):
         return None
     name = _name(path)
     statements = block.node.body

@@ -1,6 +1,6 @@
 from splin import template
 from splin.operator import get_binding, remove, replace_with
-from splin.types import is_attribute, is_call, is_expr, is_name, is_simple_statement_line
+from splin.types import isAttribute, isCall, isExpr, isName, isSimpleStatementLine
 
 
 def report():
@@ -13,11 +13,11 @@ def include():
 
 def _sort(statement, name):
     """The call 'name.sort()'."""
-    if not is_simple_statement_line(statement) or len(statement.body) != 1:
+    if not isSimpleStatementLine(statement) or len(statement.body) != 1:
         return None
     small = statement.body[0]
-    call = small.value if is_expr(small) else None
-    if not call or not is_call(call) or not is_attribute(call.func):
+    call = small.value if isExpr(small) else None
+    if not call or not isCall(call) or not isAttribute(call.func):
         return None
     is_sort = call.func.attr.value == 'sort' and getattr(call.func.value, 'value', None) == name
     return call if is_sort and all(arg.keyword for arg in call.args) else None
@@ -28,9 +28,9 @@ def _next(path):
     node = path.node
     line = path.parent.node
     value = node.value
-    if not is_simple_statement_line(line) or len(line.body) != 1 or len(node.targets) != 1:
+    if not isSimpleStatementLine(line) or len(line.body) != 1 or len(node.targets) != 1:
         return None
-    if not is_name(node.targets[0].target) or not is_call(value) or len(value.args) != 1:
+    if not isName(node.targets[0].target) or not isCall(value) or len(value.args) != 1:
         return None
     if getattr(value.func, 'value', None) != 'list' or value.args[0].star:
         return None

@@ -1,10 +1,10 @@
 from splin import template
 from splin.types import (
-    is_expr,
-    is_indented_block,
-    is_name,
-    is_simple_statement_line,
-    is_simple_string,
+    isExpr,
+    isIndentedBlock,
+    isName,
+    isSimpleStatementLine,
+    isSimpleString,
     type_of,
 )
 
@@ -17,7 +17,7 @@ def _empty(node):
     kind = type_of(node)
     if kind in ('List', 'Dict') and not node.elements:
         return '[]' if kind == 'List' else '{}'
-    if kind != 'Call' or node.args or not is_name(node.func):
+    if kind != 'Call' or node.args or not isName(node.func):
         return None
     text = f'{node.func.value}()'
     return text if text in EMPTY else None
@@ -47,14 +47,14 @@ def include():
 
 
 def filter(path):
-    return is_indented_block(path.node.body) and bool(_names(path.node))
+    return isIndentedBlock(path.node.body) and bool(_names(path.node))
 
 
 def _is_docstring(statement):
-    if not is_simple_statement_line(statement):
+    if not isSimpleStatementLine(statement):
         return False
     small = statement.body[0]
-    return is_expr(small) and is_simple_string(small.value)
+    return isExpr(small) and isSimpleString(small.value)
 
 
 def fix(path):

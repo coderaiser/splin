@@ -1,7 +1,7 @@
 from splin.operator import add_args
 from splin.operator import traverse as _traverse
 from splin.plugins.splin._to_function import is_top_level
-from splin.types import is_lambda
+from splin.types import isLambda
 
 NAMES = ('match', 'replace')
 ARGS = ['variables', 'path']
@@ -17,12 +17,12 @@ def _is_short(function):
 
 def _check(push):
     def visit_element(element):
-        if is_lambda(element.node.value) and _is_short(element.node.value):
+        if isLambda(element.node.value) and _is_short(element.node.value):
             push(element.get('value'))
 
     def visit_call(call):
         function = call.node.args[1].value
-        if is_lambda(function) and _is_short(function):
+        if isLambda(function) and _is_short(function):
             push(call.get('args.1.value'))
 
     def visit(path):

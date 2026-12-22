@@ -40,7 +40,7 @@ def remove(path):
     line = path.parent
     if (
         line is not None
-        and babel.is_simple_statement_line(line.node)
+        and babel.isSimpleStatementLine(line.node)
         and [path.node] == line.node.body
     ):
         return line.remove()
@@ -138,7 +138,7 @@ def _place(path):
 
 
 def _spacing(holder, path, node):
-    if babel.is_simple_statement_line(node) and babel.is_simple_statement_line(path.node):
+    if babel.isSimpleStatementLine(node) and babel.isSimpleStatementLine(path.node):
         return []
     return _blank_lines(2 if babel.type_of(holder) == 'Module' else 1)
 

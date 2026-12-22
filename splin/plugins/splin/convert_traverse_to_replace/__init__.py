@@ -1,7 +1,7 @@
 from splin.operator import get_template_values
 from splin.plugins.splin._has_fix import has_fix
 from splin.plugins.splin._to_function import is_top_level
-from splin.types import is_dict, is_simple_string
+from splin.types import isDict, isSimpleString
 
 TRAVERSE = 'def traverse():\n    __body'
 TRAVERSE_WITH_OPTIONS = 'def traverse(*, options):\n    __body'
@@ -12,7 +12,7 @@ def report():
 
 
 def _is_string(node):
-    return is_simple_string(node) and isinstance(node.evaluated_value, str)
+    return isSimpleString(node) and isinstance(node.evaluated_value, str)
 
 
 def _is_template(element):
@@ -27,7 +27,7 @@ def _only_templates(variables, path):
     if not is_top_level(path) or has_fix(path):
         return False
     returned = get_template_values(variables['__body'][-1], 'return __a')
-    if returned is None or not is_dict(returned['__a']):
+    if returned is None or not isDict(returned['__a']):
         return False
     return all(_is_template(element) for element in returned['__a'].elements)
 

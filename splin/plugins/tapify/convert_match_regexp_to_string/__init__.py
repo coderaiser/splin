@@ -1,6 +1,6 @@
 import re
 
-from splin.types import is_simple_string
+from splin.types import isSimpleString
 
 SIMPLE = re.compile(r'[\w\s-]+')
 
@@ -11,7 +11,7 @@ def report():
 
 def _is_simple(variables, _path):
     pattern = variables['__b'].value
-    return is_simple_string(pattern) and SIMPLE.fullmatch(pattern.evaluated_value) is not None
+    return isSimpleString(pattern) and SIMPLE.fullmatch(pattern.evaluated_value) is not None
 
 
 def match():

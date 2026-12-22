@@ -4,7 +4,7 @@ def include():
 
 def filter(path):
     left = path.node.left
-    if not is_name(left):
+    if not isName(left):
         return False
     if left.value == 'exports':
         return False

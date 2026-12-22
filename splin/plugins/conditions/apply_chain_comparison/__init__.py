@@ -1,4 +1,4 @@
-from splin.types import is_boolean_operation, is_float, is_integer, is_name
+from splin.types import isBooleanOperation, isFloat, isInteger, isName
 
 
 def report():
@@ -12,8 +12,8 @@ PAIRS = [(one, other) for signs in (LESS, GREATER) for one in signs for other in
 
 def _is_middle(variables, path):
     middle = variables['__b']
-    is_plain = is_name(middle) or is_integer(middle) or is_float(middle)
-    return is_plain and not is_boolean_operation(path.parent.node)
+    is_plain = isName(middle) or isInteger(middle) or isFloat(middle)
+    return is_plain and not isBooleanOperation(path.parent.node)
 
 
 def _from(one, other):

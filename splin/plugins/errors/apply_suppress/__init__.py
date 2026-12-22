@@ -2,10 +2,10 @@ from splin import template
 from splin.operator import compare, get_path_after_imports, replace_with
 from splin.operator import traverse as walk
 from splin.types import (
-    is_import_star,
-    is_indented_block,
-    is_simple_statement_line,
-    is_tuple,
+    isImportStar,
+    isIndentedBlock,
+    isSimpleStatementLine,
+    isTuple,
     type_of,
 )
 
@@ -21,15 +21,15 @@ def include():
 
 
 def _is_pass(body):
-    if not is_indented_block(body) or len(body.body) != 1:
+    if not isIndentedBlock(body) or len(body.body) != 1:
         return False
     line = body.body[0]
-    return is_simple_statement_line(line) and [type_of(small) for small in line.body] == ['Pass']
+    return isSimpleStatementLine(line) and [type_of(small) for small in line.body] == ['Pass']
 
 
 def filter(path):
     node = path.node
-    if node.orelse or node.finalbody or not is_indented_block(node.body):
+    if node.orelse or node.finalbody or not isIndentedBlock(node.body):
         return False
     if len(node.handlers) != 1:
         return False
@@ -55,7 +55,7 @@ def _is_taken(root):
 
 
 def _types(node):
-    if is_tuple(node):
+    if isTuple(node):
         return [element.value for element in node.elements]
     return [node]
 
@@ -65,7 +65,7 @@ def _is_imported(root):
 
     def visit(use):
         node = use.node
-        if getattr(node.module, 'value', None) == 'contextlib' and not is_import_star(node.names):
+        if getattr(node.module, 'value', None) == 'contextlib' and not isImportStar(node.names):
             found.extend(alias.name.value == 'suppress' for alias in node.names)
 
     walk(root, {'ImportFrom': visit})

@@ -1,13 +1,13 @@
 from splin import template
 from splin.operator import replace_with
 from splin.operator import traverse as walk
-from splin.types import is_attribute, is_call, is_dict_comp, is_name, is_tuple
+from splin.types import isAttribute, isCall, isDictComp, isName, isTuple
 
 LISTS = ('GeneratorExp', 'ListComp', 'SetComp')
 
 
 def report(path):
-    stars = '**' if is_dict_comp(path.node) else '*'
+    stars = '**' if isDictComp(path.node) else '*'
     return f"Use '{stars}' instead of the second 'for'"
 
 
@@ -36,10 +36,10 @@ def _source(path):
     outer, inner = _last_two(path)
     if not inner or inner.node.ifs or inner.node.asynchronous or outer.node.asynchronous:
         return None
-    if is_dict_comp(path.node):
+    if isDictComp(path.node):
         return _items(path.node, inner)
     item, element = inner.node.target, path.node.elt
-    is_same = is_name(item) and is_name(element) and item.value == element.value
+    is_same = isName(item) and isName(element) and item.value == element.value
     return (inner.get('iter'), [item.value]) if is_same else None
 
 
@@ -47,9 +47,9 @@ def _items(node, inner):
     """'d' of '{k: v ... for k, v in d.items()}'."""
     target, call = inner.node.target, inner.node.iter
     pair = [node.key, node.value]
-    if not is_tuple(target) or not all(is_name(name) for name in pair):
+    if not isTuple(target) or not all(isName(name) for name in pair):
         return None
-    if not is_call(call) or call.args or not is_attribute(call.func):
+    if not isCall(call) or call.args or not isAttribute(call.func):
         return None
     names = [name.value for name in pair]
     given = [getattr(element.value, 'value', None) for element in target.elements]
@@ -63,7 +63,7 @@ def filter(path):
         return False
     source, names = found
     outer, _ = _last_two(path)
-    if outer.node.ifs and is_dict_comp(path.node):
+    if outer.node.ifs and isDictComp(path.node):
         return False
     used = _names(source)
     for index in range(len(outer.node.ifs)):
@@ -74,7 +74,7 @@ def filter(path):
 def fix(path):
     source, _ = _source(path)
     outer, _ = _last_two(path)
-    if is_dict_comp(path.node):
+    if isDictComp(path.node):
         variables = {'__a': source.node, '__b': outer.node.target, '__c': outer.node.iter}
         replace_with(path, template('{**__a for __b in __c}', variables))
         return

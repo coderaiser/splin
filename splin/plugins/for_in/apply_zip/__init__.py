@@ -2,11 +2,11 @@ from splin import template
 from splin.operator import remove, replace_with, scope_of
 from splin.plugins.for_in._index import count, length_of, range_of
 from splin.types import (
-    is_assign,
-    is_indented_block,
-    is_name,
-    is_simple_statement_line,
-    is_subscript,
+    isAssign,
+    isIndentedBlock,
+    isName,
+    isSimpleStatementLine,
+    isSubscript,
 )
 
 HEAD = 2
@@ -22,16 +22,16 @@ def include():
 
 def _element(line, index):
     """'x' and 'xs' of 'x = xs[i]'."""
-    if not is_simple_statement_line(line) or len(line.body) != 1:
+    if not isSimpleStatementLine(line) or len(line.body) != 1:
         return None
     assign = line.body[0]
-    if not is_assign(assign) or len(assign.targets) != 1:
+    if not isAssign(assign) or len(assign.targets) != 1:
         return None
     item, value = assign.targets[0].target, assign.value
-    if not is_name(item) or not is_subscript(value) or len(value.slice) != 1:
+    if not isName(item) or not isSubscript(value) or len(value.slice) != 1:
         return None
     used = getattr(value.slice[0].slice, 'value', None)
-    if not is_name(value.value) or not used or not is_name(used) or used.value != index:
+    if not isName(value.value) or not used or not isName(used) or used.value != index:
         return None
     return item, value.value
 
@@ -39,7 +39,7 @@ def _element(line, index):
 def _elements(path):
     items = length_of(range_of(path.node))
     body = path.node.body
-    if not items or not is_indented_block(body) or len(body.body) < HEAD:
+    if not items or not isIndentedBlock(body) or len(body.body) < HEAD:
         return None
     name = path.node.target.value
     found = [_element(line, name) for line in body.body[:HEAD]]

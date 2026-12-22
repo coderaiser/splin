@@ -1,6 +1,6 @@
 from splin.operator import replace_with
 from splin.operator import traverse as walk
-from splin.types import is_attribute, is_call, is_name
+from splin.types import isAttribute, isCall, isName
 
 
 def report():
@@ -13,10 +13,10 @@ def include():
 
 def _mapping(node):
     """'d' of 'd.keys()'."""
-    if not is_call(node) or node.args or not is_attribute(node.func):
+    if not isCall(node) or node.args or not isAttribute(node.func):
         return None
     value = node.func.value
-    is_self = is_name(value) and value.value == 'self'
+    is_self = isName(value) and value.value == 'self'
     return value if node.func.attr.value == 'keys' and not is_self else None
 
 

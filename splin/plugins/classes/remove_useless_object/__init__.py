@@ -1,5 +1,5 @@
 from splin import template
-from splin.types import is_name
+from splin.types import isName
 
 
 def report():
@@ -11,7 +11,7 @@ def include():
 
 
 def _is_object(arg):
-    return is_name(arg.value) and arg.value.value == 'object'
+    return isName(arg.value) and arg.value.value == 'object'
 
 
 def filter(path):

@@ -1,6 +1,6 @@
 from splin.operator import is_identical
 from splin.operator import traverse as walk
-from splin.types import is_if, is_match
+from splin.types import isIf, isMatch
 
 
 def report():
@@ -21,7 +21,7 @@ def _links(path):
     """The 'elif' that repeat a condition, with the branch before each."""
     seen, found = [], []
     previous, current = None, path
-    while current and is_if(current.node):
+    while current and isIf(current.node):
         test = current.node.test
         if any(is_identical(test, other) for other in seen):
             found.append((previous, current))
@@ -46,13 +46,13 @@ def _cases(node):
 
 
 def filter(path):
-    if is_match(path.node):
+    if isMatch(path.node):
         return len(_cases(path.node)) != len(path.node.cases)
-    return not is_if(path.parent.node) and bool(_links(path))
+    return not isIf(path.parent.node) and bool(_links(path))
 
 
 def fix(path):
-    if is_match(path.node):
+    if isMatch(path.node):
         path.node.cases = _cases(path.node)
         return
     for previous, duplicate in reversed(_links(path)):

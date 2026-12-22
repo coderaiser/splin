@@ -1,6 +1,6 @@
 from splin.operator import replace_with
 from splin.operator import traverse as walk
-from splin.types import is_call, is_name
+from splin.types import isCall, isName
 
 
 def report():
@@ -13,9 +13,9 @@ def include():
 
 def filter(path):
     call = path.node.iter
-    if not is_call(call) or not is_name(call.func) or call.func.value != 'list':
+    if not isCall(call) or not isName(call.func) or call.func.value != 'list':
         return False
-    if len(call.args) != 1 or not is_name(call.args[0].value):
+    if len(call.args) != 1 or not isName(call.args[0].value):
         return False
     name = call.args[0].value.value
     found = []

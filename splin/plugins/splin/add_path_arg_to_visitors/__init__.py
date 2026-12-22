@@ -1,7 +1,7 @@
 from splin.operator import add_args, compare, uses_unbound
 from splin.operator import traverse as _traverse
 from splin.plugins.splin._to_function import is_top_level
-from splin.types import is_lambda, is_name
+from splin.types import isLambda, isName
 
 INCLUDE = ['lambda: __a', 'def __name():\n    __body', 'async def __name():\n    __body']
 EXCLUDE = [
@@ -29,9 +29,9 @@ def _check(push):
         names = set()
 
         def collect(value):
-            if is_lambda(value.node):
+            if isLambda(value.node):
                 visitors.append(value)
-            if is_name(value.node):
+            if isName(value.node):
                 names.add(value.node.value)
 
         def visit_function(function):

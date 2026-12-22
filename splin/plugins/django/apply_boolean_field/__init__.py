@@ -1,6 +1,6 @@
 from splin.operator import traverse as walk
 from splin.plugins._library import find_keyword, keyword_arg, mover, qualified
-from splin.types import is_call
+from splin.types import isCall
 
 OLD = 'django.db.models.NullBooleanField'
 
@@ -25,12 +25,12 @@ def _is_migration(path):
 
 
 def filter(path):
-    is_old = qualified(path, path.node.func) == OLD if is_call(path.node) else _filter(path)
+    is_old = qualified(path, path.node.func) == OLD if isCall(path.node) else _filter(path)
     return is_old and not _is_migration(path)
 
 
 def fix(path):
-    if not is_call(path.node):
+    if not isCall(path.node):
         _fix(path)
     elif not find_keyword(path.node.args, 'null'):
         path.node.args = [*path.node.args, keyword_arg('null=True')]

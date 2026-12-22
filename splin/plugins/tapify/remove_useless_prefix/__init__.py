@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from splin import template
 from splin.operator import replace_with
 from splin.operator import traverse as _traverse
-from splin.types import is_import, is_name, is_simple_statement_line
+from splin.types import isImport, isName, isSimpleStatementLine
 
 MODULE = 'tapify'
 
@@ -21,10 +21,10 @@ def report():
 
 
 def _is_import(statement):
-    if not is_simple_statement_line(statement) or not is_import(statement.body[0]):
+    if not isSimpleStatementLine(statement) or not isImport(statement.body[0]):
         return False
     names = statement.body[0].names
-    return len(names) == 1 and is_name(names[0].name, value=MODULE) and names[0].asname is None
+    return len(names) == 1 and isName(names[0].name, value=MODULE) and names[0].asname is None
 
 
 def _scan(module):

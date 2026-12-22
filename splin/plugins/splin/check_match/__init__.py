@@ -1,5 +1,5 @@
 from splin.operator import get_template_values
-from splin.types import is_dict, is_simple_string
+from splin.types import isDict, isSimpleString
 
 
 def report():
@@ -11,12 +11,12 @@ def _keys(statement, name):
     if function is None:
         return None
     returned = get_template_values(function['__body'][-1], 'return __a')
-    if returned is None or not is_dict(returned['__a']):
+    if returned is None or not isDict(returned['__a']):
         return None
     keys = []
     for element in returned['__a'].elements:
         key = getattr(element, 'key', None)
-        if key is None or not is_simple_string(key):
+        if key is None or not isSimpleString(key):
             return None
         keys.append(key.evaluated_value)
     return keys

@@ -2,7 +2,7 @@ import re
 
 from splin.operator import is_quoted, is_referenced, remove, scope_of
 from splin.operator import traverse as walk
-from splin.types import is_class_def, is_if, is_name, type_of
+from splin.types import isClassDef, isIf, isName, type_of
 
 OFF = re.compile(
     r'#\s*(pyright:.*reportUnusedImport\s*=\s*false|(ruff|flake8):\s*noqa(?!\s*:)'
@@ -11,7 +11,7 @@ OFF = re.compile(
 
 
 def _leftmost(node):
-    return node if is_name(node) else _leftmost(node.value)
+    return node if isName(node) else _leftmost(node.value)
 
 
 def _bound(alias):
@@ -30,9 +30,7 @@ def include():
 def _is_unused(alias):
     scope = scope_of(alias)
     name = _bound(alias)
-    return not is_class_def(scope.node) and not (
-        is_referenced(scope, name) or is_quoted(scope, name)
-    )
+    return not isClassDef(scope.node) and not (is_referenced(scope, name) or is_quoted(scope, name))
 
 
 def _is_future(statement):
@@ -53,7 +51,7 @@ def _has_noqa(statement):
 def _is_reexport(alias):
     node = alias.node
     name, asname = node.name, node.asname
-    return bool(asname) and is_name(name) and name.value == asname.name.value
+    return bool(asname) and isName(name) and name.value == asname.name.value
 
 
 def _is_guard(path):
@@ -63,7 +61,7 @@ def _is_guard(path):
 
 def _is_condition(path):
     """An import of one branch of 'if' stands in for what the other one defines."""
-    return is_if(path.node) and bool(path.node.orelse)
+    return isIf(path.node) and bool(path.node.orelse)
 
 
 def _is_off(path):

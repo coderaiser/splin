@@ -32,7 +32,7 @@ code, places = splin(source, plugins=[tapify])
 Type helpers live in `splin.types`. The root does not export them:
 
 ```py
-from splin.types import is_call, is_name
+from splin.types import isCall, isName
 ```
 
 Rules take options:

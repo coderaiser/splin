@@ -1,4 +1,4 @@
-from splin.types import is_dict, is_float, is_integer, is_simple_string
+from splin.types import isDict, isFloat, isInteger, isSimpleString
 
 
 def report():
@@ -6,12 +6,12 @@ def report():
 
 
 def _is_literal(node):
-    return is_simple_string(node) or is_integer(node) or is_float(node)
+    return isSimpleString(node) or isInteger(node) or isFloat(node)
 
 
 def _has_literal_option(variables, _path):
     options = variables['__b'].value
-    if not is_dict(options) or not options.elements:
+    if not isDict(options) or not options.elements:
         return False
     return _is_literal(getattr(options.elements[0], 'value', None))
 

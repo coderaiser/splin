@@ -1,5 +1,5 @@
 from splin import template
-from splin.types import is_simple_string
+from splin.types import isSimpleString
 
 CHAIN = 'path.get(__a).get(__b)'
 
@@ -9,7 +9,7 @@ def report():
 
 
 def _is_keys(variables, _path):
-    return is_simple_string(variables['__a'].value) and is_simple_string(variables['__b'].value)
+    return isSimpleString(variables['__a'].value) and isSimpleString(variables['__b'].value)
 
 
 def _shorten(variables, _path):

@@ -9,9 +9,9 @@ def _(t):
     t.report(
         'apply_type_check',
         [
-            "Use 'is_import_star()' to check the type",
-            "Use 'is_dict_comp()' to check the type",
-            "Use 'is_name()' to check the type",
+            "Use 'isImportStar()' to check the type",
+            "Use 'isDictComp()' to check the type",
+            "Use 'isName()' to check the type",
         ],
     )
     t.end()

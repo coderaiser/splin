@@ -21,3 +21,41 @@ b = sorted(xs, key=lambda x: len(x))
 a = map(str, xs)
 b = sorted(xs, key=len)
 ```
+
+## apply-cache
+
+`cache` is `lru_cache(maxsize=None)`. The rule `imports/remove-unused` removes the old import.
+
+### ❌ Incorrect
+
+```py
+import functools
+from functools import lru_cache
+
+
+@lru_cache(maxsize=None)
+def f():
+    pass
+
+
+@functools.lru_cache(None)
+def g():
+    pass
+```
+
+### ✅ Correct
+
+```py
+import functools
+from functools import lru_cache, cache
+
+
+@cache
+def f():
+    pass
+
+
+@functools.cache
+def g():
+    pass
+```

@@ -47,3 +47,25 @@ from fastapi import Body
 
 a = Body(examples=[{'name': 'Bob'}])
 ```
+
+## apply-json-schema-extra
+
+> Unknown arguments raise `TypeError` since FastAPI 0.155.0.
+
+See [FastAPI release notes](https://fastapi.tiangolo.com/release-notes/).
+
+### ❌ Incorrect
+
+```py
+from fastapi import Query
+
+a = Query(None, widget='select', order=1, title='A')
+```
+
+### ✅ Correct
+
+```py
+from fastapi import Query
+
+a = Query(None, json_schema_extra={'widget': 'select', 'order': 1}, title='A')
+```

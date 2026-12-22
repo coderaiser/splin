@@ -25,6 +25,7 @@ from splin.plugins.splin import (
     convert_replace_with_multiple,
     convert_replacer_to_includer,
     convert_report_to_function,
+    convert_to_no_transform_code,
     convert_traverse_to_include,
     convert_traverse_to_replace,
     declare,
@@ -39,6 +40,7 @@ from splin.plugins.splin import (
 name = 'splin'
 
 rules = {
+    'convert-to-no-transform-code': convert_to_no_transform_code,
     'convert-replace-with-multiple': convert_replace_with_multiple,
     'add-path-arg-to-filter': add_path_arg_to_filter,
     'add-path-arg-to-fix': add_path_arg_to_fix,

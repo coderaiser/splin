@@ -782,3 +782,23 @@ def fix(path):
 def fix(path):
     replace_with_multiple(path, path.node.body.body)
 ```
+
+## convert-to-no-transform-code
+
+The test says that the code stays.
+
+### ❌ Incorrect
+
+```py
+def _(t):
+    t.transform_code('a()\n', 'a()\n')
+    t.end()
+```
+
+### ✅ Correct
+
+```py
+def _(t):
+    t.no_transform_code('a()\n')
+    t.end()
+```

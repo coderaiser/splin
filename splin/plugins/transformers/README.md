@@ -112,3 +112,35 @@ from transformers import AutoModelForImageTextToText, AutoProcessor
 model = AutoModelForImageTextToText.from_pretrained('a')
 other = transformers.AutoModelForImageTextToText.from_pretrained('b')
 ```
+
+## apply-training-arguments
+
+> `evaluation_strategy` is removed in 4.46, the other names in 5.0.
+
+See [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md).
+
+### ❌ Incorrect
+
+```py
+from transformers import TrainingArguments
+
+args = TrainingArguments(
+    'out',
+    evaluation_strategy='epoch',
+    no_cuda=True,
+    per_gpu_train_batch_size=8,
+)
+```
+
+### ✅ Correct
+
+```py
+from transformers import TrainingArguments
+
+args = TrainingArguments(
+    'out',
+    eval_strategy='epoch',
+    use_cpu=True,
+    per_device_train_batch_size=8,
+)
+```

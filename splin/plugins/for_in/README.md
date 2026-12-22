@@ -329,3 +329,50 @@ def f(xs):
     count = sum(1 for x in xs if x)
     return total, count
 ```
+
+## apply-entries
+
+The port of `putout/apply-entries`: a loop over a dict that reads the value of the key.
+
+### ❌ Incorrect
+
+```py
+def f(d: dict):
+    for k in d:
+        v = d[k]
+        g(k, v)
+
+
+def make():
+    d = dict()
+    for k in d:
+        v = d[k]
+        g(k, v)
+
+
+def literal():
+    d = {}
+    for k in d:
+        v = d[k]
+        g(k, v)
+```
+
+### ✅ Correct
+
+```py
+def f(d: dict):
+    for k, v in d.items():
+        g(k, v)
+
+
+def make():
+    d = dict()
+    for k, v in d.items():
+        g(k, v)
+
+
+def literal():
+    d = {}
+    for k, v in d.items():
+        g(k, v)
+```

@@ -1,5 +1,6 @@
 from splin.plugins.for_in import (
     apply_comprehension,
+    apply_entries,
     apply_sorted,
     apply_sum,
     apply_unpacking,
@@ -18,6 +19,7 @@ from splin.plugins.for_in import (
 name = 'for-in'
 
 rules = {
+    'apply-entries': apply_entries,
     'apply-unpacking': apply_unpacking,
     'for-entries': for_entries,
     'for-length': for_length,

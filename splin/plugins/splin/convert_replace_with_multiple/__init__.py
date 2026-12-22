@@ -1,5 +1,5 @@
-from splin.operator import replace_with, compare, get_template_values, references, remove, scope_of
 from splin import template
+from splin.operator import compare, get_template_values, references, remove, replace_with, scope_of
 from splin.types import isAssign, isSimpleStatementLine
 
 LIST = '[*__s[:__i], *__new, *__s[__i + 1 :]]'

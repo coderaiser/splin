@@ -1,5 +1,5 @@
-from splin.operator import replace_with, references, scope_of
 from splin import template
+from splin.operator import references, replace_with, scope_of
 from splin.types import isName, type_of
 
 OWNERS = ('ClassDef', 'ExceptHandler', 'ExceptStarHandler', 'FunctionDef', 'Lambda')

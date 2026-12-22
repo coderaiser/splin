@@ -1,4 +1,5 @@
 import json
+from functools import partial
 
 from splin.operator import compare_any, syntax_error, template_variables
 from splin.plugins.splin._returned_dict import returned_dict
@@ -10,20 +11,21 @@ def report(path):
 
 
 def traverse(*, push):
-    def visit(module):
-        if _has_match(module.node.body):
-            return
-        for index, statement in enumerate(module.node.body):
-            found = returned_dict(statement, 'replace')
-            if found is None:
-                continue
-            last, node = found
-            elements = module.get(f'body.{index}.body.body.{last}.body.0.value.elements')
-            for i, element in enumerate(node.elements):
-                if _is_entry(element) and _error(element) is not None:
-                    push(elements.get(str(i)))
+    return {'Module': partial(_visit_module, push)}
 
-    return {'Module': visit}
+
+def _visit_module(push, module):
+    if _has_match(module.node.body):
+        return
+    for index, statement in enumerate(module.node.body):
+        found = returned_dict(statement, 'replace')
+        if found is None:
+            continue
+        last, node = found
+        elements = module.get(f'body.{index}.body.body.{last}.body.0.value.elements')
+        for i, element in enumerate(node.elements):
+            if _is_entry(element) and _error(element) is not None:
+                push(elements.get(str(i)))
 
 
 def _is_entry(element):

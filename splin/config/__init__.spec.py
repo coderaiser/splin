@@ -85,6 +85,7 @@ def _(t):
         'remove_unreachable_code',
         'merge_duplicate_functions',
         'types',
+        'classes',
     ]
     t.deep_equal(DEFAULT['plugins'], expected)
     t.end()

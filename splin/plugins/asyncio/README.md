@@ -43,3 +43,21 @@ def _one():
 async def main():
     _one()
 ```
+
+## add-missing-async
+
+> Add `async` to a function that uses `await`.
+
+### ❌ Incorrect
+
+```py
+def f():
+    await g()
+```
+
+### ✅ Correct
+
+```py
+async def f():
+    await g()
+```

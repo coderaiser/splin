@@ -1,6 +1,7 @@
 from splin.plugins.transformers import (
     apply_dtype,
     apply_image_text_to_text,
+    apply_processing_class,
     apply_quantization_config,
     apply_token,
     apply_training_arguments,
@@ -14,4 +15,5 @@ rules = {
     'apply-quantization-config': apply_quantization_config,
     'apply-image-text-to-text': apply_image_text_to_text,
     'apply-training-arguments': apply_training_arguments,
+    'apply-processing-class': apply_processing_class,
 }

@@ -144,3 +144,27 @@ args = TrainingArguments(
     per_device_train_batch_size=8,
 )
 ```
+
+## apply-processing-class
+
+> `Trainer(tokenizer=)` is removed in transformers 5.0. Needs transformers 4.46 or later.
+
+See [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md).
+
+### ❌ Incorrect
+
+```py
+from transformers import Seq2SeqTrainer, Trainer
+
+trainer = Trainer(model=model, tokenizer=tokenizer)
+other = Seq2SeqTrainer(model=model, tokenizer=tokenizer)
+```
+
+### ✅ Correct
+
+```py
+from transformers import Seq2SeqTrainer, Trainer
+
+trainer = Trainer(model=model, processing_class=tokenizer)
+other = Seq2SeqTrainer(model=model, processing_class=tokenizer)
+```

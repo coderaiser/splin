@@ -108,3 +108,31 @@ from django.db import models
 
 a = models.CheckConstraint(condition=models.Q(age__gte=18), name='a')
 ```
+
+## apply-mail-keywords
+
+> Optional positional mail arguments are deprecated in Django 6.0.
+
+See [Django 6.0 release notes](https://docs.djangoproject.com/en/6.1/releases/6.0/).
+
+### ❌ Incorrect
+
+```py
+from django.core import mail
+from django.core.mail import EmailMessage, send_mail
+
+send_mail('s', 'm', 'a@b.c', to, True)
+mail.mail_admins('s', 'm', True, connection)
+EmailMessage('s', 'b', 'a@b.c', to, hidden)
+```
+
+### ✅ Correct
+
+```py
+from django.core import mail
+from django.core.mail import EmailMessage, send_mail
+
+send_mail('s', 'm', 'a@b.c', to, fail_silently=True)
+mail.mail_admins('s', 'm', fail_silently=True, connection=connection)
+EmailMessage('s', 'b', 'a@b.c', to, bcc=hidden)
+```

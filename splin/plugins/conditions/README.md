@@ -353,3 +353,27 @@ match x:
     case 2:
         c()
 ```
+
+## remove-empty
+
+> A branch with only `pass` does nothing.
+
+See [The pass statement](https://docs.python.org/3/reference/simple_stmts.html#the-pass-statement).
+
+### ❌ Incorrect
+
+```py
+if a:
+    pass
+if b == 1:
+    c()
+else:
+    pass
+```
+
+### ✅ Correct
+
+```py
+if b == 1:
+    c()
+```

@@ -10,6 +10,7 @@ from splin.plugins.conditions import (
     remove_boolean,
     remove_constant,
     remove_duplicate_case,
+    remove_empty,
     remove_useless_else,
     remove_zero,
     simplify,
@@ -34,4 +35,5 @@ rules = {
     'apply-match': apply_match,
     'simplify-ternary': simplify_ternary,
     'remove-duplicate-case': remove_duplicate_case,
+    'remove-empty': remove_empty,
 }

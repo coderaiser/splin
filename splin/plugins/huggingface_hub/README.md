@@ -73,3 +73,25 @@ from huggingface_hub import HfFolder, get_token
 token = get_token()
 other = get_token()
 ```
+
+## apply-update-repo-settings
+
+> `update_repo_visibility()` is removed in huggingface_hub 1.0. The rule needs `private=`, because the default is not the same.
+
+See [huggingface_hub 1.0 migration guide](https://huggingface.co/docs/huggingface_hub/concepts/migration).
+
+### ❌ Incorrect
+
+```py
+from huggingface_hub import HfApi
+
+api.update_repo_visibility('a', private=True)
+```
+
+### ✅ Correct
+
+```py
+from huggingface_hub import HfApi
+
+api.update_repo_settings('a', private=True)
+```

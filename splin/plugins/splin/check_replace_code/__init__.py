@@ -9,6 +9,23 @@ def report(path):
     return _error(path.node)
 
 
+def traverse(*, push):
+    def visit(module):
+        if _has_match(module.node.body):
+            return
+        for index, statement in enumerate(module.node.body):
+            found = returned_dict(statement, 'replace')
+            if found is None:
+                continue
+            last, node = found
+            elements = module.get(f'body.{index}.body.body.{last}.body.0.value.elements')
+            for i, element in enumerate(node.elements):
+                if _is_entry(element) and _error(element) is not None:
+                    push(elements.get(str(i)))
+
+    return {'Module': visit}
+
+
 def _is_entry(element):
     key = getattr(element, 'key', None)
     return key is not None and isSimpleString(key) and isSimpleString(element.value)
@@ -32,20 +49,3 @@ def _has_match(statements):
         compare_any(statement, ['def match():\n    __body', 'match = __a'])
         for statement in statements
     )
-
-
-def traverse(*, push):
-    def visit(module):
-        if _has_match(module.node.body):
-            return
-        for index, statement in enumerate(module.node.body):
-            found = returned_dict(statement, 'replace')
-            if found is None:
-                continue
-            last, node = found
-            elements = module.get(f'body.{index}.body.body.{last}.body.0.value.elements')
-            for i, element in enumerate(node.elements):
-                if _is_entry(element) and _error(element) is not None:
-                    push(elements.get(str(i)))
-
-    return {'Module': visit}

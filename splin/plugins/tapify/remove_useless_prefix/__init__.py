@@ -8,16 +8,32 @@ from splin.types import isImport, isName, isSimpleStatementLine
 MODULE = 'tapify'
 
 
+def report():
+    return f"Remove the useless '{MODULE}.' prefix"
+
+
+def traverse(*, push):
+    def visit(module):
+        scan = _scan(module)
+        if scan and not scan.has_collision:
+            push(module.get(f'body.{scan.index}'))
+
+    return {'Module': visit}
+
+
+def fix(path):
+    scan = _scan(path.parent)
+    for use in scan.uses:
+        replace_with(use, template(use.node.attr.value))
+    replace_with(path, template(f'from {MODULE} import {", ".join(sorted(scan.names))}'))
+
+
 @dataclass
 class Scan:
     index: int
     uses: list
     names: set
     has_collision: bool
-
-
-def report():
-    return f"Remove the useless '{MODULE}.' prefix"
 
 
 def _is_import(statement):
@@ -45,19 +61,3 @@ def _scan(module):
     if not uses:
         return None
     return Scan(imports[0], uses, names, has_collision)
-
-
-def traverse(*, push):
-    def visit(module):
-        scan = _scan(module)
-        if scan and not scan.has_collision:
-            push(module.get(f'body.{scan.index}'))
-
-    return {'Module': visit}
-
-
-def fix(path):
-    scan = _scan(path.parent)
-    for use in scan.uses:
-        replace_with(use, template(use.node.attr.value))
-    replace_with(path, template(f'from {MODULE} import {", ".join(sorted(scan.names))}'))

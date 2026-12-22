@@ -24,6 +24,34 @@ def include():
     return ['For']
 
 
+def filter(path):
+    loop = path.node
+    found = _appended(loop)
+    if not found or loop.orelse or loop.asynchronous or not isName(loop.target):
+        return False
+    scope = scope_of(path)
+    if not isFunctionDef(scope.node) or _start(path, found[0]) is None:
+        return False
+    blockers = []
+    walk(path, dict.fromkeys(BLOCKERS, blockers.append))
+    item = loop.target.value
+    is_local = _count(scope, item) == _count(path, item)
+    return not blockers and is_local and _count(path, found[0]) == 1
+
+
+def fix(path):
+    loop = path.node
+    name, value, condition = _appended(loop)
+    start = path.parent.get(f'body.{_start(path, name)}')
+    variables = {'__a': value, '__b': loop.target, '__c': loop.iter, '__d': condition}
+    tail = ' if __d' if condition else ''
+    comprehension = template(f'[__a for __b in __c{tail}]', variables)
+    statement = template(f'{name} = __a', {'__a': comprehension}, statement=True)
+    statement.leading_lines = start.node.leading_lines
+    remove(start)
+    replace_with(path, statement)
+
+
 def _only(body):
     """The only statement of the block."""
     return body.body[0] if isIndentedBlock(body) and len(body.body) == 1 else None
@@ -66,31 +94,3 @@ def _start(path, name):
     target, value = assign.targets[0].target, assign.value
     is_empty = isList(value) and not value.elements
     return index - 1 if is_empty and isName(target) and target.value == name else None
-
-
-def filter(path):
-    loop = path.node
-    found = _appended(loop)
-    if not found or loop.orelse or loop.asynchronous or not isName(loop.target):
-        return False
-    scope = scope_of(path)
-    if not isFunctionDef(scope.node) or _start(path, found[0]) is None:
-        return False
-    blockers = []
-    walk(path, dict.fromkeys(BLOCKERS, blockers.append))
-    item = loop.target.value
-    is_local = _count(scope, item) == _count(path, item)
-    return not blockers and is_local and _count(path, found[0]) == 1
-
-
-def fix(path):
-    loop = path.node
-    name, value, condition = _appended(loop)
-    start = path.parent.get(f'body.{_start(path, name)}')
-    variables = {'__a': value, '__b': loop.target, '__c': loop.iter, '__d': condition}
-    tail = ' if __d' if condition else ''
-    comprehension = template(f'[__a for __b in __c{tail}]', variables)
-    statement = template(f'{name} = __a', {'__a': comprehension}, statement=True)
-    statement.leading_lines = start.node.leading_lines
-    remove(start)
-    replace_with(path, statement)

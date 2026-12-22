@@ -8,14 +8,6 @@ def report():
     return "Merge nested 'if' statements"
 
 
-def _inner(node):
-    body = node.body
-    if not isIndentedBlock(body) or len(body.body) != 1:
-        return None
-    inner = body.body[0]
-    return inner if isIf(inner) else None
-
-
 def include():
     return ['If']
 
@@ -28,6 +20,22 @@ def filter(path):
     return _inner(inner) is None
 
 
+def fix(path):
+    node = path.node
+    inner = _inner(node)
+    text = f'{_wrap("__a", node.test)} and {_wrap("__b", inner.test)}'
+    node.test = template(text, {'__a': node.test, '__b': inner.test})
+    node.body = inner.body
+
+
+def _inner(node):
+    body = node.body
+    if not isIndentedBlock(body) or len(body.body) != 1:
+        return None
+    inner = body.body[0]
+    return inner if isIf(inner) else None
+
+
 def _is_loose(test):
     if isBooleanOperation(test):
         return isOr(test.operator)
@@ -36,11 +44,3 @@ def _is_loose(test):
 
 def _wrap(name, test):
     return f'({name})' if _is_loose(test) and not test.lpar else name
-
-
-def fix(path):
-    node = path.node
-    inner = _inner(node)
-    text = f'{_wrap("__a", node.test)} and {_wrap("__b", inner.test)}'
-    node.test = template(text, {'__a': node.test, '__b': inner.test})
-    node.body = inner.body

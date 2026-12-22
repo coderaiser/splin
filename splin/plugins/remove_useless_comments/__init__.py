@@ -15,10 +15,6 @@ TECHNICAL = re.compile(
 )
 
 
-def _is_useless(node):
-    return node.comment is not None and not TECHNICAL.search(node.comment.value)
-
-
 def report():
     return 'Remove the comment'
 
@@ -37,6 +33,10 @@ def fix(path):
         path.node.whitespace = SimpleWhitespace()
     else:
         remove(path)
+
+
+def _is_useless(node):
+    return node.comment is not None and not TECHNICAL.search(node.comment.value)
 
 
 rules = {

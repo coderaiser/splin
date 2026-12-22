@@ -9,6 +9,14 @@ def report():
     return 'Use dot notation'
 
 
+def match():
+    return {'getattr(__a, __b)': _is_dot}
+
+
+def replace():
+    return {'getattr(__a, __b)': _dot}
+
+
 def _is_dot(variables, path):
     value, attribute = variables['__a'].value, variables['__b'].value
     if type_of(value) not in ('Attribute', 'Call', 'Name') or not isSimpleString(attribute):
@@ -21,11 +29,3 @@ def _is_dot(variables, path):
 def _dot(variables, _path):
     name = variables['__b'].value.evaluated_value
     return template(f'__a.{name}', {'__a': variables['__a'].value})
-
-
-def match():
-    return {'getattr(__a, __b)': _is_dot}
-
-
-def replace():
-    return {'getattr(__a, __b)': _dot}

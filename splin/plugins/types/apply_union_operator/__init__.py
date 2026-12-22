@@ -14,6 +14,15 @@ def include():
     return ['Annotation']
 
 
+def filter(path):
+    node = path.node.annotation
+    return bool(_items(node)) and node.value.value in _imported(path)
+
+
+def fix(path):
+    replace_with(path.get('annotation'), _union(path.node.annotation))
+
+
 def _imported(path):
     """The names that the module takes from 'typing'."""
     root = path.find(lambda found: not found.parent)
@@ -41,11 +50,6 @@ def _items(node):
     return values
 
 
-def filter(path):
-    node = path.node.annotation
-    return bool(_items(node)) and node.value.value in _imported(path)
-
-
 def _union(node):
     items = _items(node)
     if not items:
@@ -57,7 +61,3 @@ def _union(node):
     for part in parts[1:]:
         result = template('__a | __b', {'__a': result, '__b': part})
     return result
-
-
-def fix(path):
-    replace_with(path.get('annotation'), _union(path.node.annotation))

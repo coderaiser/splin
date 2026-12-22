@@ -20,13 +20,6 @@ def include():
     return ['Try']
 
 
-def _is_pass(body):
-    if not isIndentedBlock(body) or len(body.body) != 1:
-        return False
-    line = body.body[0]
-    return isSimpleStatementLine(line) and [type_of(small) for small in line.body] == ['Pass']
-
-
 def filter(path):
     node = path.node
     if node.orelse or node.finalbody or not isIndentedBlock(node.body):
@@ -37,6 +30,28 @@ def filter(path):
     if not handler.type or handler.name or not _is_pass(handler.body):
         return False
     return not _is_taken(path.find(lambda found: not found.parent))
+
+
+def fix(path):
+    node = path.node
+    types = _types(node.handlers[0].type)
+    variables = {f'__e{i}': kind for i, kind in enumerate(types)}
+    items = ', '.join(f'__e{i}' for i in range(len(types)))
+    text = f'with suppress({items}):\n    pass\n'
+    statement = template(text, variables, statement=True)
+    statement.body = node.body
+    statement.leading_lines = node.leading_lines
+    replace_with(path, statement)
+    root = path.find(lambda found: not found.parent)
+    if not _is_imported(root):
+        _import(root)
+
+
+def _is_pass(body):
+    if not isIndentedBlock(body) or len(body.body) != 1:
+        return False
+    line = body.body[0]
+    return isSimpleStatementLine(line) and [type_of(small) for small in line.body] == ['Pass']
 
 
 def _is_taken(root):
@@ -77,18 +92,3 @@ def _import(root):
     body = list(root.node.body)
     index = body.index(get_path_after_imports(root.node.body))
     root.node.body = [*body[:index], template(IMPORT, statement=True), *body[index:]]
-
-
-def fix(path):
-    node = path.node
-    types = _types(node.handlers[0].type)
-    variables = {f'__e{i}': kind for i, kind in enumerate(types)}
-    items = ', '.join(f'__e{i}' for i in range(len(types)))
-    text = f'with suppress({items}):\n    pass\n'
-    statement = template(text, variables, statement=True)
-    statement.body = node.body
-    statement.leading_lines = node.leading_lines
-    replace_with(path, statement)
-    root = path.find(lambda found: not found.parent)
-    if not _is_imported(root):
-        _import(root)

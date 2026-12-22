@@ -23,6 +23,24 @@ def include():
     return ['While']
 
 
+def filter(path):
+    return bool(_found(path))
+
+
+def fix(path):
+    position, (item, items, _) = _found(path)
+    start = path.parent.get(f'body.{position}')
+    body = list(path.node.body.body)[1:-1]
+    loop = template('for __a in __b:\n    pass\n', {'__a': item, '__b': items}, statement=True)
+    if body:
+        block = loop.body
+        block.body = body
+        loop.body = block
+    loop.leading_lines = start.node.leading_lines
+    remove(start)
+    replace_with(path, loop)
+
+
 def _small(line, kind):
     is_single = isSimpleStatementLine(line) and len(line.body) == 1
     return line.body[0] if is_single and type_of(line.body[0]) == kind else None
@@ -72,21 +90,3 @@ def _found(path):
     uses = count(path, name), count(scope_of(path), name), count(path, items.value)
     is_same = used.value == items.value and index.value == name
     return (position - 1, found_line) if is_same and not jumps and uses == (3, 4, 2) else None
-
-
-def filter(path):
-    return bool(_found(path))
-
-
-def fix(path):
-    position, (item, items, _) = _found(path)
-    start = path.parent.get(f'body.{position}')
-    body = list(path.node.body.body)[1:-1]
-    loop = template('for __a in __b:\n    pass\n', {'__a': item, '__b': items}, statement=True)
-    if body:
-        block = loop.body
-        block.body = body
-        loop.body = block
-    loop.leading_lines = start.node.leading_lines
-    remove(start)
-    replace_with(path, loop)

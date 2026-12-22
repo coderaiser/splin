@@ -7,13 +7,6 @@ def report():
     return 'Simplify replace template'
 
 
-def _is_template(element):
-    value = getattr(element, 'value', None)
-    if value is None or getattr(element, 'key', None) is None or not isLambda(value):
-        return False
-    return isSimpleString(value.body)
-
-
 def traverse(*, push):
     def visit(module):
         for index, statement in enumerate(module.node.body):
@@ -31,3 +24,10 @@ def traverse(*, push):
 
 def fix(path):
     replace_with(path, path.node.body)
+
+
+def _is_template(element):
+    value = getattr(element, 'value', None)
+    if value is None or getattr(element, 'key', None) is None or not isLambda(value):
+        return False
+    return isSimpleString(value.body)

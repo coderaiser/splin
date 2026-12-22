@@ -10,10 +10,6 @@ def include():
     return ['ClassDef']
 
 
-def _is_object(arg):
-    return isName(arg.value) and arg.value.value == 'object'
-
-
 def filter(path):
     """'object' before another base changes the order of methods, so only the last goes."""
     bases = path.node.bases
@@ -29,3 +25,7 @@ def fix(path):
         node.lpar = template('class A:\n    pass', statement=True).lpar
         node.rpar = template('class A:\n    pass', statement=True).rpar
     node.bases = bases
+
+
+def _is_object(arg):
+    return isName(arg.value) and arg.value.value == 'object'

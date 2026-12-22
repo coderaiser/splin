@@ -19,6 +19,25 @@ def include():
     return ['Param']
 
 
+def filter(path):
+    function = _target(path)
+    return (
+        function is not None
+        and _index(function, path) is not None
+        and _is_unused(function, path)
+        and _calls(function) is not None
+    )
+
+
+def fix(path):
+    function = _target(path)
+    index = _index(function, path)
+    for call in _calls(function):
+        if index < len(call.node.args):
+            remove(call.get(f'args.{index}'))
+    remove(path)
+
+
 def _function(param):
     parameters = param.parent
     function = parameters.parent
@@ -58,22 +77,3 @@ def _target(param):
     function = _function(param)
     ok = function is not None and not function.node.decorators and _is_private(function)
     return function if ok else None
-
-
-def filter(path):
-    function = _target(path)
-    return (
-        function is not None
-        and _index(function, path) is not None
-        and _is_unused(function, path)
-        and _calls(function) is not None
-    )
-
-
-def fix(path):
-    function = _target(path)
-    index = _index(function, path)
-    for call in _calls(function):
-        if index < len(call.node.args):
-            remove(call.get(f'args.{index}'))
-    remove(path)

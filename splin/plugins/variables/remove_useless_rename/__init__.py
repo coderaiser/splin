@@ -6,10 +6,6 @@ from splin.types import isFunctionDef, isName, type_of
 DYNAMIC = ('eval', 'exec', 'locals', 'vars')
 
 
-def _names(path):
-    return path.node.targets[0].target, path.node.value
-
-
 def report(path):
     new, old = _names(path)
     return f"Use '{old.value}' instead of its second name '{new.value}'"
@@ -17,6 +13,31 @@ def report(path):
 
 def include():
     return ['Assign']
+
+
+def filter(path):
+    if not _is_alias(path):
+        return False
+    new, old = _names(path)
+    scope = scope_of(path)
+    if not isFunctionDef(scope.node) or path.parent.parent.parent.node != scope.node:
+        return False
+    if not _is_param(scope, old.value) or _is_dynamic(scope):
+        return False
+    if _bindings(scope, new.value) != 1 or _bindings(scope, old.value) != 1:
+        return False
+    return len(references(scope, new.value)) > 1
+
+
+def fix(path):
+    new, old = _names(path)
+    for use in references(scope_of(path), new.value):
+        replace_with(use, template(old.value))
+    remove(path)
+
+
+def _names(path):
+    return path.node.targets[0].target, path.node.value
 
 
 def _is_variable(use):
@@ -51,24 +72,3 @@ def _is_alias(path):
         return False
     new, old = _names(path)
     return isName(new) and isName(old) and not new.value.startswith('_')
-
-
-def filter(path):
-    if not _is_alias(path):
-        return False
-    new, old = _names(path)
-    scope = scope_of(path)
-    if not isFunctionDef(scope.node) or path.parent.parent.parent.node != scope.node:
-        return False
-    if not _is_param(scope, old.value) or _is_dynamic(scope):
-        return False
-    if _bindings(scope, new.value) != 1 or _bindings(scope, old.value) != 1:
-        return False
-    return len(references(scope, new.value)) > 1
-
-
-def fix(path):
-    new, old = _names(path)
-    for use in references(scope_of(path), new.value):
-        replace_with(use, template(old.value))
-    remove(path)

@@ -17,11 +17,11 @@ def match():
     }
 
 
+def replace():
+    return {CALL: transform}
+
+
 def transform(_variables, path):
     arg = find_keyword(path.node.args, 'example')
     arg.keyword = template('examples')
     arg.value = template('[__a]', {'__a': arg.value})
-
-
-def replace():
-    return {CALL: transform}

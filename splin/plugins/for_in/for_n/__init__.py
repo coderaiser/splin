@@ -13,6 +13,19 @@ def include():
     return ['For']
 
 
+def filter(path):
+    found = _declaration(path)
+    return bool(found) and is_element_of(path, found[1])
+
+
+def fix(path):
+    index, _ = _declaration(path)
+    line = path.parent.get(f'body.{index}')
+    path.node.leading_lines = line.node.leading_lines
+    replace_loop(path)
+    remove(line)
+
+
 def _declaration(path):
     """The line 'n = len(items)' just before the loop."""
     name = range_of(path.node)
@@ -29,16 +42,3 @@ def _declaration(path):
     if not isName(target) or target.value != name.value or not items:
         return None
     return (index - 1, items) if count(scope_of(path), name.value) == NAMED_TWICE else None
-
-
-def filter(path):
-    found = _declaration(path)
-    return bool(found) and is_element_of(path, found[1])
-
-
-def fix(path):
-    index, _ = _declaration(path)
-    line = path.parent.get(f'body.{index}')
-    path.node.leading_lines = line.node.leading_lines
-    replace_loop(path)
-    remove(line)

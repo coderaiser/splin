@@ -20,6 +20,14 @@ def report():
     return "Add missing 't.end()' at the end of the test"
 
 
+def match():
+    return dict.fromkeys(TEMPLATES, _is_missing)
+
+
+def replace():
+    return dict.fromkeys(TEMPLATES, _transform)
+
+
 def _is_missing(variables, _path):
     body = variables['__body']
     last = body[-1]
@@ -35,11 +43,3 @@ def _is_missing(variables, _path):
 def _transform(_variables, path):
     block = path.get('body')
     block.node.body = [*block.node.body, template('t.end()', statement=True)]
-
-
-def match():
-    return dict.fromkeys(TEMPLATES, _is_missing)
-
-
-def replace():
-    return dict.fromkeys(TEMPLATES, _transform)

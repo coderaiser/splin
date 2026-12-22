@@ -6,15 +6,6 @@ def report():
     return "Avoid useless 't.end()'"
 
 
-def _is_redundant_after_with(body):
-    return (
-        len(body) > 1
-        and is_t_end(body[-1])
-        and isWith(body[-2])
-        and has_t_end_inside_with(body[-2])
-    )
-
-
 def traverse(*, push):
     def visit(block):
         body = block.node.body
@@ -30,3 +21,12 @@ def traverse(*, push):
 def fix(path):
     block = path.parent
     block.node.body = [statement for statement in block.node.body if statement != path.node]
+
+
+def _is_redundant_after_with(body):
+    return (
+        len(body) > 1
+        and is_t_end(body[-1])
+        and isWith(body[-2])
+        and has_t_end_inside_with(body[-2])
+    )

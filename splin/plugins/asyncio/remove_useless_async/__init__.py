@@ -9,6 +9,24 @@ def report(path):
     return f"Remove useless 'async' of '{path.node.name.value}'"
 
 
+def include():
+    return ['FunctionDef']
+
+
+def filter(path):
+    function = path.node
+    is_private = isModule(path.parent.node) and function.name.value.startswith('_')
+    if not is_private or not function.asynchronous or function.decorators or _waits(path):
+        return False
+    return _calls(path) is not None
+
+
+def fix(path):
+    for call in _calls(path):
+        replace_with(call.parent, call.node)
+    path.node.asynchronous = None
+
+
 def _is_async(path):
     return bool(getattr(path.node, 'asynchronous', None))
 
@@ -41,21 +59,3 @@ def _calls(function):
                 return None
             found.append(call)
     return found
-
-
-def include():
-    return ['FunctionDef']
-
-
-def filter(path):
-    function = path.node
-    is_private = isModule(path.parent.node) and function.name.value.startswith('_')
-    if not is_private or not function.asynchronous or function.decorators or _waits(path):
-        return False
-    return _calls(path) is not None
-
-
-def fix(path):
-    for call in _calls(path):
-        replace_with(call.parent, call.node)
-    path.node.asynchronous = None

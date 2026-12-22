@@ -10,6 +10,35 @@ OFF = re.compile(
 )
 
 
+def report(path):
+    return f"'{_bound(path)}' is imported but never used"
+
+
+def include():
+    return ['ImportAlias']
+
+
+def filter(path):
+    statement = path.parent
+    kept = _is_future(statement) or _is_reexport(path)
+    if (
+        kept
+        or path.find_parent(_is_guard)
+        or path.find_parent(_is_condition)
+        or not _is_unused(path)
+    ):
+        return False
+    return not (_has_noqa(statement) or _is_off(path))
+
+
+def fix(path):
+    statement = path.parent
+    if all(_is_unused(alias) for alias in _names(statement)):
+        remove(statement)
+    else:
+        remove(path)
+
+
 def _leftmost(node):
     return node if isName(node) else _leftmost(node.value)
 
@@ -17,14 +46,6 @@ def _leftmost(node):
 def _bound(alias):
     node = alias.node
     return (node.asname.name if node.asname else _leftmost(node.name)).value
-
-
-def report(path):
-    return f"'{_bound(path)}' is imported but never used"
-
-
-def include():
-    return ['ImportAlias']
 
 
 def _is_unused(alias):
@@ -69,26 +90,5 @@ def _is_off(path):
     return any(OFF.match(comment) for comment in _comments(root))
 
 
-def filter(path):
-    statement = path.parent
-    kept = _is_future(statement) or _is_reexport(path)
-    if (
-        kept
-        or path.find_parent(_is_guard)
-        or path.find_parent(_is_condition)
-        or not _is_unused(path)
-    ):
-        return False
-    return not (_has_noqa(statement) or _is_off(path))
-
-
 def _names(statement):
     return [statement.get(f'names.{index}') for index in range(len(statement.node.names))]
-
-
-def fix(path):
-    statement = path.parent
-    if all(_is_unused(alias) for alias in _names(statement)):
-        remove(statement)
-    else:
-        remove(path)

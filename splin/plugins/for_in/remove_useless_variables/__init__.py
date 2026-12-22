@@ -18,22 +18,6 @@ def include():
     return ['For']
 
 
-def _is_names(node):
-    if isTuple(node):
-        return all(_is_names(element.value) for element in node.elements)
-    return isName(node)
-
-
-def _unpacking(path):
-    body = path.node.body
-    if not isIndentedBlock(body) or not isSimpleStatementLine(body.body[0]):
-        return None
-    statements = body.body[0].body
-    if len(statements) != 1 or not isAssign(statements[0]):
-        return None
-    return statements[0]
-
-
 def filter(path):
     loop = path.node
     assign = _unpacking(path)
@@ -56,3 +40,19 @@ def fix(path):
         remove(line)
     else:
         replace_with(line.get('body.0'), template('pass', statement=True).body[0])
+
+
+def _is_names(node):
+    if isTuple(node):
+        return all(_is_names(element.value) for element in node.elements)
+    return isName(node)
+
+
+def _unpacking(path):
+    body = path.node.body
+    if not isIndentedBlock(body) or not isSimpleStatementLine(body.body[0]):
+        return None
+    statements = body.body[0].body
+    if len(statements) != 1 or not isAssign(statements[0]):
+        return None
+    return statements[0]

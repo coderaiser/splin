@@ -21,6 +21,25 @@ def include():
     return ['If']
 
 
+def filter(path):
+    return not isIf(path.parent.node) and bool(_chain(path.node))
+
+
+def fix(path):
+    name, cases, otherwise = _chain(path.node)
+    variables = {}
+    text = f'match {name}:\n'
+    for index, (value, body) in enumerate(cases):
+        variables |= {f'__v{index}': value, f'__b{index}': body}
+        text += f'    case __v{index}:\n        __b{index}\n'
+    if otherwise:
+        variables['__e'] = otherwise
+        text += '    case _:\n        __e\n'
+    statement = template(text, variables, statement=True)
+    statement.leading_lines = path.node.leading_lines
+    replace_with(path, statement)
+
+
 def _case(node):
     """'x' and '1' of 'if x == 1:'."""
     test = node.test
@@ -48,22 +67,3 @@ def _chain(node):
     if len(names) != 1 or len(cases) < BRANCHES:
         return None
     return names.pop(), cases, node.body.body if node else None
-
-
-def filter(path):
-    return not isIf(path.parent.node) and bool(_chain(path.node))
-
-
-def fix(path):
-    name, cases, otherwise = _chain(path.node)
-    variables = {}
-    text = f'match {name}:\n'
-    for index, (value, body) in enumerate(cases):
-        variables |= {f'__v{index}': value, f'__b{index}': body}
-        text += f'    case __v{index}:\n        __b{index}\n'
-    if otherwise:
-        variables['__e'] = otherwise
-        text += '    case _:\n        __e\n'
-    statement = template(text, variables, statement=True)
-    statement.leading_lines = path.node.leading_lines
-    replace_with(path, statement)

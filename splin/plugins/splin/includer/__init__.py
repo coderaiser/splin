@@ -12,6 +12,14 @@ def report():
     return 'Includer functions should return array'
 
 
+def match():
+    return {ASSIGN: _is_array_or_string, RETURNS: _is_string}
+
+
+def replace():
+    return {ASSIGN: _wrap, RETURNS: RETURNS_ARRAY}
+
+
 def _is_array_or_string(variables, path):
     value = variables['__a']
     return is_top_level(path) and (isList(value) or isSimpleString(value))
@@ -24,11 +32,3 @@ def _is_string(variables, path):
 def _wrap(variables, _path):
     code = RETURNS_LIST if isList(variables['__a']) else RETURNS_ARRAY
     return template(code, variables, statement=True)
-
-
-def match():
-    return {ASSIGN: _is_array_or_string, RETURNS: _is_string}
-
-
-def replace():
-    return {ASSIGN: _wrap, RETURNS: RETURNS_ARRAY}

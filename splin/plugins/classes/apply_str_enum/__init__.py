@@ -13,22 +13,6 @@ def include():
     return ['ClassDef']
 
 
-def _imports_enum(line):
-    """Is it 'from enum import Enum'?"""
-    if not isSimpleStatementLine(line):
-        return False
-    node = line.body[0]
-    if not isImportFrom(node) or isImportStar(node.names):
-        return False
-    names = [alias.name.value for alias in node.names if not alias.asname]
-    return getattr(node.module, 'value', None) == 'enum' and 'Enum' in names
-
-
-def _enum_import(root):
-    lines = enumerate(root.node.body)
-    return next((index for index, line in lines if _imports_enum(line)), None)
-
-
 def filter(path):
     bases = path.node.bases
     names = [getattr(base.value, 'value', None) for base in bases]
@@ -44,3 +28,19 @@ def fix(path):
     root = path.find(lambda found: not found.parent)
     if not any(compare(line, IMPORT) for line in root.node.body):
         insert_after(root.get(f'body.{_enum_import(root)}'), template(IMPORT, statement=True))
+
+
+def _imports_enum(line):
+    """Is it 'from enum import Enum'?"""
+    if not isSimpleStatementLine(line):
+        return False
+    node = line.body[0]
+    if not isImportFrom(node) or isImportStar(node.names):
+        return False
+    names = [alias.name.value for alias in node.names if not alias.asname]
+    return getattr(node.module, 'value', None) == 'enum' and 'Enum' in names
+
+
+def _enum_import(root):
+    lines = enumerate(root.node.body)
+    return next((index for index, line in lines if _imports_enum(line)), None)

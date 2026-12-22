@@ -6,15 +6,6 @@ def report():
     return "Move 't.end()' inside the 'with' block"
 
 
-def _is_movable(body):
-    return (
-        len(body) > 1
-        and is_t_end(body[-1])
-        and isWith(body[-2])
-        and not has_t_end_inside_with(body[-2])
-    )
-
-
 def traverse(*, push):
     def visit(block):
         if _is_movable(block.node.body):
@@ -28,3 +19,12 @@ def fix(path):
     inner = path.get(f'body.{len(rest)}.body')
     inner.node.body = [*inner.node.body, end]
     path.node.body = [*rest, statement]
+
+
+def _is_movable(body):
+    return (
+        len(body) > 1
+        and is_t_end(body[-1])
+        and isWith(body[-2])
+        and not has_t_end_inside_with(body[-2])
+    )

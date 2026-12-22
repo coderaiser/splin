@@ -7,13 +7,6 @@ def report():
     return "Avoid useless 'match'"
 
 
-def _is_useless(element):
-    value = getattr(element, 'value', None)
-    if value is None or getattr(element, 'key', None) is None or not isLambda(value):
-        return False
-    return isName(value.body) and value.body.value == 'True'
-
-
 def traverse(*, push):
     def visit(module):
         for index, statement in enumerate(module.node.body):
@@ -35,3 +28,10 @@ def traverse(*, push):
 
 def fix(path):
     remove(path)
+
+
+def _is_useless(element):
+    value = getattr(element, 'value', None)
+    if value is None or getattr(element, 'key', None) is None or not isLambda(value):
+        return False
+    return isName(value.body) and value.body.value == 'True'

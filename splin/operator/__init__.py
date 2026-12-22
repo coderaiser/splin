@@ -36,6 +36,51 @@ __all__ = [
 ]
 
 
+_LITERALS = ('Float', 'Integer', 'SimpleString')
+
+
+_DETAILS = re.compile(r' at byte range .*$')
+
+
+def traverse(path, visitors):
+    for bound in bind(visitors):
+        babel.traverse(path.node, bound)
+
+
+_BINDERS = {
+    'AnnAssign': 'target',
+    'AsName': 'name',
+    'AssignTarget': 'target',
+    'AugAssign': 'target',
+    'ClassDef': 'name',
+    'CompFor': 'target',
+    'For': 'target',
+    'FunctionDef': 'name',
+    'ImportAlias': 'name',
+    'NamedExpr': 'target',
+    'Param': 'name',
+}
+_NOT_READS = {'Arg': 'keyword', 'Attribute': 'attr'}
+_PARTS = ('Element', 'List', 'StarredElement', 'Tuple')
+
+
+_SCOPES = ('ClassDef', 'FunctionDef', 'Module')
+
+
+_BOUND = WeakKeyDictionary()
+
+
+_DECLARED = WeakKeyDictionary()
+
+
+def declare(declarations):
+    return SimpleNamespace(
+        report=_declare_report,
+        traverse=_declare_traverse(declarations),
+        fix=_declare_fix(declarations),
+    )
+
+
 def remove(path):
     line = path.parent
     if (
@@ -45,9 +90,6 @@ def remove(path):
     ):
         return line.remove()
     return path.remove()
-
-
-_LITERALS = ('Float', 'Integer', 'SimpleString')
 
 
 def is_simple(node):
@@ -105,9 +147,6 @@ def is_identical(one, other):
 
 def replace_with(path, node):
     return path.replace_with(node)
-
-
-_DETAILS = re.compile(r' at byte range .*$')
 
 
 def syntax_error(source):
@@ -182,11 +221,6 @@ def bind(visitors):
     return [_bind_one(key, visitor) for key, visitor in visitors.items()]
 
 
-def traverse(path, visitors):
-    for bound in bind(visitors):
-        babel.traverse(path.node, bound)
-
-
 def _add_positional(params, names):
     missing = names[len(params.params) :]
     if not missing:
@@ -213,23 +247,6 @@ def add_args(path, names, *, keyword_only=False):
     if keyword_only:
         return _add_keyword_only(params, names)
     return _add_positional(params, names)
-
-
-_BINDERS = {
-    'AnnAssign': 'target',
-    'AsName': 'name',
-    'AssignTarget': 'target',
-    'AugAssign': 'target',
-    'ClassDef': 'name',
-    'CompFor': 'target',
-    'For': 'target',
-    'FunctionDef': 'name',
-    'ImportAlias': 'name',
-    'NamedExpr': 'target',
-    'Param': 'name',
-}
-_NOT_READS = {'Arg': 'keyword', 'Attribute': 'attr'}
-_PARTS = ('Element', 'List', 'StarredElement', 'Tuple')
 
 
 def _is_field(found, field):
@@ -315,9 +332,6 @@ def is_quoted(path, name):
     return any(found)
 
 
-_SCOPES = ('ClassDef', 'FunctionDef', 'Module')
-
-
 def scope_of(path):
     found = path
     while babel.type_of(found.node) not in _SCOPES:
@@ -330,9 +344,6 @@ def _root(path):
     while babel.type_of(found.node) != 'Module':
         found = found.parent
     return found
-
-
-_BOUND = WeakKeyDictionary()
 
 
 def _bound_names(module):
@@ -370,9 +381,6 @@ def _declare_traverse(declarations):
     return traverse
 
 
-_DECLARED = WeakKeyDictionary()
-
-
 def _is_head(statement):
     """The docstring and the imports from '__future__' stay the first."""
     if babel.type_of(statement) != 'SimpleStatementLine':
@@ -399,11 +407,3 @@ def _declare_fix(declarations):
         module.node.body = [*body[:index], statement, *body[index:]]
 
     return fix
-
-
-def declare(declarations):
-    return SimpleNamespace(
-        report=_declare_report,
-        traverse=_declare_traverse(declarations),
-        fix=_declare_fix(declarations),
-    )

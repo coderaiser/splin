@@ -12,34 +12,12 @@ from splin.types import (
 )
 
 
-def _parts(node, operator):
-    """'a', 'b' and 'c' of 'a or b or c'."""
-    if isBooleanOperation(node) and type_of(node.operator) == operator:
-        return [*_parts(node.left, operator), *_parts(node.right, operator)]
-    return [node]
-
-
-def _is_inner(path, operator):
-    parent = path.parent.node
-    return isBooleanOperation(parent) and type_of(parent.operator) == operator
-
-
 def report():
     return "Use 'in' instead of a chain of '=='"
 
 
 def include():
     return ['BooleanOperation']
-
-
-def _is_equal(node):
-    if not isComparison(node) or len(node.comparisons) != 1:
-        return False
-    target = node.comparisons[0]
-    value = target.comparator
-    is_literal = isInteger(value) or isFloat(value) or isSimpleString(value)
-    is_named = type_of(node.left) in ('Attribute', 'Name') and is_simple(node.left)
-    return isEqual(target.operator) and is_literal and is_named
 
 
 def filter(path):
@@ -57,3 +35,25 @@ def fix(path):
     variables = {'__a': parts[0].left, **{f'__v{i}': value for i, value in enumerate(values)}}
     items = ', '.join(f'__v{i}' for i in range(len(values)))
     replace_with(path, template(f'__a in ({items})', variables))
+
+
+def _parts(node, operator):
+    """'a', 'b' and 'c' of 'a or b or c'."""
+    if isBooleanOperation(node) and type_of(node.operator) == operator:
+        return [*_parts(node.left, operator), *_parts(node.right, operator)]
+    return [node]
+
+
+def _is_inner(path, operator):
+    parent = path.parent.node
+    return isBooleanOperation(parent) and type_of(parent.operator) == operator
+
+
+def _is_equal(node):
+    if not isComparison(node) or len(node.comparisons) != 1:
+        return False
+    target = node.comparisons[0]
+    value = target.comparator
+    is_literal = isInteger(value) or isFloat(value) or isSimpleString(value)
+    is_named = type_of(node.left) in ('Attribute', 'Name') and is_simple(node.left)
+    return isEqual(target.operator) and is_literal and is_named

@@ -5,15 +5,6 @@ def report():
     return "Use the assertion before the other statements and 't.end()'"
 
 
-def _find(body, index):
-    if index < 1 or is_t_call(body[index - 1]):
-        return None
-    for position in range(index - 2, -1, -1):
-        if is_t_call(body[position]):
-            return position
-    return None
-
-
 def traverse(*, push):
     def visit(block):
         body = block.node.body
@@ -35,3 +26,12 @@ def fix(path):
         *body[position : index - 1],
         *body[index:],
     ]
+
+
+def _find(body, index):
+    if index < 1 or is_t_call(body[index - 1]):
+        return None
+    for position in range(index - 2, -1, -1):
+        if is_t_call(body[position]):
+            return position
+    return None

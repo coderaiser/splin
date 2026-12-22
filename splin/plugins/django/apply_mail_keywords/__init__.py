@@ -16,6 +16,18 @@ def report():
     return 'Pass the optional mail arguments by keyword'
 
 
+def match():
+    return {
+        CALL: lambda variables, path: _is_positional(
+            path.node.args, _signature(qualified(path, variables['__a']))
+        )
+    }
+
+
+def replace():
+    return {CALL: transform}
+
+
 def _signature(name):
     head, _, last = name.rpartition('.')
     return SIGNATURES.get(last) if head == 'django.core.mail' else None
@@ -29,14 +41,6 @@ def _is_positional(args, signature):
     return count < len(positional) <= count + len(names) and not any(arg.star for arg in positional)
 
 
-def match():
-    return {
-        CALL: lambda variables, path: _is_positional(
-            path.node.args, _signature(qualified(path, variables['__a']))
-        )
-    }
-
-
 def transform(variables, path):
     count, names = _signature(qualified(path, variables['__a']))
     args = list(path.node.args)
@@ -45,7 +49,3 @@ def transform(variables, path):
             old = args[index]
             args[index] = keyword_arg(f'{name}=__v', {'__v': old.value}, old.comma)
     path.node.args = args
-
-
-def replace():
-    return {CALL: transform}

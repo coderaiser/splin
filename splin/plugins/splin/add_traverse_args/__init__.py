@@ -8,6 +8,19 @@ def report():
     return "Add missing argument to 'traverse'"
 
 
+def traverse(*, push):
+    def visit(path):
+        if _is_traverse(path) and _first_missing(path.node, path.parent) is not None:
+            push(path)
+
+    return {'FunctionDef': visit}
+
+
+def fix(path):
+    name = _first_missing(path.node, path.parent)
+    add_args(path, [name], keyword_only=True)
+
+
 def _declares(function, name):
     params = function.params
     return any(param.name.value == name for param in [*params.params, *params.kwonly_params])
@@ -23,16 +36,3 @@ def _first_missing(function, module):
 
 def _is_traverse(path):
     return is_top_level(path) and path.node.name.value == 'traverse'
-
-
-def traverse(*, push):
-    def visit(path):
-        if _is_traverse(path) and _first_missing(path.node, path.parent) is not None:
-            push(path)
-
-    return {'FunctionDef': visit}
-
-
-def fix(path):
-    name = _first_missing(path.node, path.parent)
-    add_args(path, [name], keyword_only=True)

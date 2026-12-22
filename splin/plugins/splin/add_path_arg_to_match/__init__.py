@@ -11,6 +11,14 @@ def report():
     return "Add 'variables' and 'path' arguments"
 
 
+def traverse(*, push):
+    return {'FunctionDef': _check(push)}
+
+
+def fix(path):
+    add_args(path, ARGS)
+
+
 def _is_short(function):
     return len(function.params.params) < len(ARGS)
 
@@ -30,11 +38,3 @@ def _check(push):
             _traverse(path, {'DictElement': visit_element, 'dict.fromkeys(__args)': visit_call})
 
     return visit
-
-
-def traverse(*, push):
-    return {'FunctionDef': _check(push)}
-
-
-def fix(path):
-    add_args(path, ARGS)

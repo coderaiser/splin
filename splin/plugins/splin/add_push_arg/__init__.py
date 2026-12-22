@@ -6,11 +6,6 @@ def report():
     return "Add 'push' argument to 'traverse'"
 
 
-def _declares(function, name):
-    params = function.params
-    return any(param.name.value == name for param in [*params.params, *params.kwonly_params])
-
-
 def traverse(*, push):
     def visit(path):
         function = path.node
@@ -27,3 +22,8 @@ def traverse(*, push):
 
 def fix(path):
     add_args(path, ['push'], keyword_only=True)
+
+
+def _declares(function, name):
+    params = function.params
+    return any(param.name.value == name for param in [*params.params, *params.kwonly_params])

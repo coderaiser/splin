@@ -10,10 +10,6 @@ DOWNLOADS = ('huggingface_hub.hf_hub_download', 'huggingface_hub.snapshot_downlo
 USELESS = ('local_dir_use_symlinks', 'resume_download')
 
 
-def _is_useless(arg):
-    return keyword_of(arg) in USELESS
-
-
 def match():
     return {
         CALL: lambda variables, path: (
@@ -22,11 +18,15 @@ def match():
     }
 
 
+def replace():
+    return {CALL: transform}
+
+
+def _is_useless(arg):
+    return keyword_of(arg) in USELESS
+
+
 def transform(_variables, path):
     for index, arg in enumerate(path.node.args):
         if _is_useless(arg):
             remove(path.get(f'args.{index}'))
-
-
-def replace():
-    return {CALL: transform}

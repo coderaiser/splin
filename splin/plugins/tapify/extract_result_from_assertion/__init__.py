@@ -12,6 +12,26 @@ def report():
     return 'Extract result from assertion'
 
 
+def traverse(*, push):
+    def visit(block):
+        names = _names(block)
+        for index, statement in enumerate(block.node.body):
+            if _plan(statement, names):
+                push(block.get(f'body.{index}'))
+
+    return {'IndentedBlock': visit}
+
+
+def fix(path):
+    block = path.parent
+    variable, argument = _plan(path.node, _names(block))
+    assignment = template(f'{variable} = __a', {'__a': argument}, statement=True)
+    argument.value = template(variable)
+    body = block.node.body
+    index = body.index(path.node)
+    block.node.body = [*body[:index], assignment, *body[index:]]
+
+
 def _is_result(node):
     return isCall(node) or type_of(node) in ('Attribute', 'Subscript')
 
@@ -39,23 +59,3 @@ def _names(block):
     names = set()
     _traverse(block, {'Name': lambda path: names.add(path.node.value)})
     return names
-
-
-def traverse(*, push):
-    def visit(block):
-        names = _names(block)
-        for index, statement in enumerate(block.node.body):
-            if _plan(statement, names):
-                push(block.get(f'body.{index}'))
-
-    return {'IndentedBlock': visit}
-
-
-def fix(path):
-    block = path.parent
-    variable, argument = _plan(path.node, _names(block))
-    assignment = template(f'{variable} = __a', {'__a': argument}, statement=True)
-    argument.value = template(variable)
-    body = block.node.body
-    index = body.index(path.node)
-    block.node.body = [*body[:index], assignment, *body[index:]]

@@ -12,6 +12,21 @@ def include():
     return ['Return', 'Assign']
 
 
+def filter(path):
+    declaration = _declaration(path)
+    return bool(declaration) and not _declaration(declaration)
+
+
+def fix(path):
+    declaration = _declaration(path)
+    line = declaration.parent
+    comments = line.node.leading_lines
+    replace_with(path.get('value'), declaration.node.value)
+    if comments:
+        path.parent.node.leading_lines = comments
+    remove(line)
+
+
 def _previous(statement):
     body = statement.parent.node.body
     index = next(i for i, item in enumerate(body) if item == statement.node)
@@ -44,18 +59,3 @@ def _declaration(path):
     if not binding or binding.kind != 'var' or not binding.constant or binding.references != 1:
         return None
     return binding.path
-
-
-def filter(path):
-    declaration = _declaration(path)
-    return bool(declaration) and not _declaration(declaration)
-
-
-def fix(path):
-    declaration = _declaration(path)
-    line = declaration.parent
-    comments = line.node.leading_lines
-    replace_with(path.get('value'), declaration.node.value)
-    if comments:
-        path.parent.node.leading_lines = comments
-    remove(line)

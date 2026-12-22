@@ -8,6 +8,14 @@ def report():
 OPERATORS = {'==': 'is', '!=': 'is not'}
 
 
+def match():
+    return {f'__a {sign} None': lambda _variables, path: _is_test(path) for sign in OPERATORS}
+
+
+def replace():
+    return {f'__a {sign} None': f'__a {strict} None' for sign, strict in OPERATORS.items()}
+
+
 def _is_test(path):
     """Is only the truthiness of the value used?"""
     parent = path.parent
@@ -17,11 +25,3 @@ def _is_test(path):
     if kind == 'UnaryOperation':
         return isNot(parent.node.operator)
     return kind == 'BooleanOperation' and _is_test(parent)
-
-
-def match():
-    return {f'__a {sign} None': lambda _variables, path: _is_test(path) for sign in OPERATORS}
-
-
-def replace():
-    return {f'__a {sign} None': f'__a {strict} None' for sign, strict in OPERATORS.items()}

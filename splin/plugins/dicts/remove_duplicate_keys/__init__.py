@@ -2,6 +2,24 @@ from splin.operator import remove
 from splin.types import isDictElement, isFloat, isInteger, isName, isSimpleString
 
 
+def report(path):
+    element = path.node.elements[_overwritten(path.node)[0]]
+    return f'Remove duplicate key {element.key.value}'
+
+
+def include():
+    return ['Dict']
+
+
+def filter(path):
+    return bool(_overwritten(path.node))
+
+
+def fix(path):
+    for index in _overwritten(path.node):
+        remove(path.get(f'elements.{index}'))
+
+
 def _is_literal(node):
     return isInteger(node) or isFloat(node) or isSimpleString(node)
 
@@ -22,21 +40,3 @@ def _overwritten(node):
         if key is not None and is_quiet and key in keys[index + 1 :]:
             found.append(index)
     return found
-
-
-def report(path):
-    element = path.node.elements[_overwritten(path.node)[0]]
-    return f'Remove duplicate key {element.key.value}'
-
-
-def include():
-    return ['Dict']
-
-
-def filter(path):
-    return bool(_overwritten(path.node))
-
-
-def fix(path):
-    for index in _overwritten(path.node):
-        remove(path.get(f'elements.{index}'))

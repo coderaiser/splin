@@ -13,11 +13,6 @@ def include():
     return ['FunctionDef']
 
 
-def _is_empty(node):
-    value = node.value
-    return value is None or (isName(value) and value.value == 'None')
-
-
 def filter(path):
     statements = path.node.body.body
     if len(statements) < SHORTEST or not isSimpleStatementLine(statements[-1]):
@@ -32,3 +27,8 @@ def filter(path):
 
 def fix(path):
     remove(path.get(f'body.body.{len(path.node.body.body) - 1}'))
+
+
+def _is_empty(node):
+    value = node.value
+    return value is None or (isName(value) and value.value == 'None')

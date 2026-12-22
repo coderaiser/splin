@@ -6,14 +6,6 @@ def report():
     return "Remove useless 'safe_serialization'"
 
 
-def _is_useless(arg):
-    return keyword_of(arg) == 'safe_serialization' and compare(arg.value, 'True')
-
-
-def _is_saver(node):
-    return is_simple(node) and str(extract(node)).endswith(('.save_pretrained', '.push_to_hub'))
-
-
 def match():
     return {
         CALL: lambda variables, path: (
@@ -25,11 +17,19 @@ def match():
     }
 
 
+def replace():
+    return {CALL: transform}
+
+
+def _is_useless(arg):
+    return keyword_of(arg) == 'safe_serialization' and compare(arg.value, 'True')
+
+
+def _is_saver(node):
+    return is_simple(node) and str(extract(node)).endswith(('.save_pretrained', '.push_to_hub'))
+
+
 def transform(_variables, path):
     for index, arg in enumerate(path.node.args):
         if _is_useless(arg):
             remove(path.get(f'args.{index}'))
-
-
-def replace():
-    return {CALL: transform}

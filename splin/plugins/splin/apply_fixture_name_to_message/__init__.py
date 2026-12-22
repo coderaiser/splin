@@ -17,6 +17,14 @@ def report():
     return "Apply 'fixture' name to 'message'"
 
 
+def match():
+    return dict.fromkeys(CALLS, _is_changed)
+
+
+def replace():
+    return dict.fromkeys(CALLS, _transform)
+
+
 def _fixture_name(argument):
     if not isSimpleString(argument.value):
         return None
@@ -59,11 +67,3 @@ def _transform(variables, path):
     title = test_title(path)
     name = _fixture_name(variables['__a'])
     replace_with(title, template(repr(_rename(title.node.evaluated_value, name))))
-
-
-def match():
-    return dict.fromkeys(CALLS, _is_changed)
-
-
-def replace():
-    return dict.fromkeys(CALLS, _transform)

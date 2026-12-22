@@ -6,6 +6,21 @@ def report():
     return "Looks like 'match()' template absent in 'replace()'"
 
 
+def traverse(*, push):
+    def visit(module):
+        statements = module.node.body
+        index, match_keys = _find(statements, 'match')
+        _, replace_keys = _find(statements, 'replace')
+        if replace_keys is not None and not set(match_keys or []) <= set(replace_keys):
+            push(module.get(f'body.{index}'))
+
+    return {'Module': visit}
+
+
+def fix(_path):
+    return None
+
+
 def _keys(statement, name):
     function = get_template_values(statement, f'def {name}():\n    __body')
     if function is None:
@@ -28,18 +43,3 @@ def _find(statements, name):
         if keys is not None:
             return index, keys
     return None, None
-
-
-def traverse(*, push):
-    def visit(module):
-        statements = module.node.body
-        index, match_keys = _find(statements, 'match')
-        _, replace_keys = _find(statements, 'replace')
-        if replace_keys is not None and not set(match_keys or []) <= set(replace_keys):
-            push(module.get(f'body.{index}'))
-
-    return {'Module': visit}
-
-
-def fix(_path):
-    return None

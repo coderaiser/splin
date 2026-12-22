@@ -7,6 +7,14 @@ def report():
     return "Use a negative index instead of 'len()'"
 
 
+def match():
+    return {'__a[len(__a) - __b]': _is_from_end}
+
+
+def replace():
+    return {'__a[len(__a) - __b]': '__a[-__b]'}
+
+
 def _is_named(node):
     return type_of(node) in ('Attribute', 'Name') and is_simple(node)
 
@@ -33,11 +41,3 @@ def _is_from_end(variables, path):
     if not _is_named(items) or not isInteger(number) or number.value == '0':
         return False
     return not _is_mapping(path, extract(items))
-
-
-def match():
-    return {'__a[len(__a) - __b]': _is_from_end}
-
-
-def replace():
-    return {'__a[len(__a) - __b]': '__a[-__b]'}

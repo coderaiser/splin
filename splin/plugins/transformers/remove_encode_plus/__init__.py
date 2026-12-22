@@ -8,10 +8,6 @@ def report():
     return "Call the tokenizer instead of 'encode_plus()'"
 
 
-def _is_tokenizer(node):
-    return is_simple(node) and 'tokenizer' in str(extract(node)).lower()
-
-
 def match():
     return {
         ENCODE: lambda variables, path: (
@@ -20,9 +16,13 @@ def match():
     }
 
 
-def transform(variables, path):
-    path.node.func = variables['__a']
-
-
 def replace():
     return {ENCODE: transform}
+
+
+def _is_tokenizer(node):
+    return is_simple(node) and 'tokenizer' in str(extract(node)).lower()
+
+
+def transform(variables, path):
+    path.node.func = variables['__a']

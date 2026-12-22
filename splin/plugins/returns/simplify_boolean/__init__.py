@@ -18,6 +18,29 @@ def report():
     return 'Simplify boolean return'
 
 
+def include():
+    return ['If']
+
+
+def filter(path):
+    if isIf(path.parent.node):
+        return False
+    first = _only(path.node.body)
+    return first is not None and _other(path) not in (None, first)
+
+
+def fix(path):
+    node = path.node
+    first = _only(node.body)
+    value = _expression(node.test, first)
+    statement = template('return __a', {'__a': value}, statement=True)
+    if not node.orelse:
+        statements = path.parent.node.body
+        following = statements.index(node) + 1
+        remove(path.parent.get(f'body.{following}'))
+    replace_with(path, statement)
+
+
 def _returned(statement):
     """'True' or 'False' when the statement returns one of them."""
     if not isSimpleStatementLine(statement) or len(statement.body) != 1:
@@ -45,32 +68,9 @@ def _other(path):
     return _returned(statements[index + 1]) if index + 1 < len(statements) else None
 
 
-def include():
-    return ['If']
-
-
-def filter(path):
-    if isIf(path.parent.node):
-        return False
-    first = _only(path.node.body)
-    return first is not None and _other(path) not in (None, first)
-
-
 def _expression(test, first):
     if first == 'False':
         is_plain = type_of(test) in ('Name', 'Call', 'Attribute', 'Comparison')
         return template('not __a' if is_plain else 'not (__a)', {'__a': test})
     is_bool = type_of(test) in BOOLEANS and not isMinus(getattr(test, 'operator', test))
     return test if is_bool else template('bool(__a)', {'__a': test})
-
-
-def fix(path):
-    node = path.node
-    first = _only(node.body)
-    value = _expression(node.test, first)
-    statement = template('return __a', {'__a': value}, statement=True)
-    if not node.orelse:
-        statements = path.parent.node.body
-        following = statements.index(node) + 1
-        remove(path.parent.get(f'body.{following}'))
-    replace_with(path, statement)

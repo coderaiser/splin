@@ -23,6 +23,36 @@ def include():
     return ['For']
 
 
+def filter(path):
+    loop = path.node
+    found = _added(loop)
+    if not found or loop.orelse or loop.asynchronous or not isName(loop.target):
+        return False
+    scope = scope_of(path)
+    if not isFunctionDef(scope.node) or _start(path, found[0]) is None:
+        return False
+    blockers = []
+    walk(path, dict.fromkeys(BLOCKERS, blockers.append))
+    item = loop.target.value
+    is_local = _count(scope, item) == _count(path, item)
+    return (
+        not blockers and is_local and _count(path, found[0]) == 1 and not get_binding(path, 'sum')
+    )
+
+
+def fix(path):
+    loop = path.node
+    name, value, condition = _added(loop)
+    start = path.parent.get(f'body.{_start(path, name)}')
+    variables = {'__a': value, '__b': loop.target, '__c': loop.iter, '__d': condition}
+    tail = ' if __d' if condition else ''
+    total = template(f'sum(__a for __b in __c{tail})', variables)
+    statement = template(f'{name} = __a', {'__a': total}, statement=True)
+    statement.leading_lines = start.node.leading_lines
+    remove(start)
+    replace_with(path, statement)
+
+
 def _only(body):
     return body.body[0] if isIndentedBlock(body) and len(body.body) == 1 else None
 
@@ -61,33 +91,3 @@ def _start(path, name):
     target, value = assign.targets[0].target, assign.value
     is_zero = getattr(value, 'value', None) == '0'
     return index - 1 if is_zero and isName(target) and target.value == name else None
-
-
-def filter(path):
-    loop = path.node
-    found = _added(loop)
-    if not found or loop.orelse or loop.asynchronous or not isName(loop.target):
-        return False
-    scope = scope_of(path)
-    if not isFunctionDef(scope.node) or _start(path, found[0]) is None:
-        return False
-    blockers = []
-    walk(path, dict.fromkeys(BLOCKERS, blockers.append))
-    item = loop.target.value
-    is_local = _count(scope, item) == _count(path, item)
-    return (
-        not blockers and is_local and _count(path, found[0]) == 1 and not get_binding(path, 'sum')
-    )
-
-
-def fix(path):
-    loop = path.node
-    name, value, condition = _added(loop)
-    start = path.parent.get(f'body.{_start(path, name)}')
-    variables = {'__a': value, '__b': loop.target, '__c': loop.iter, '__d': condition}
-    tail = ' if __d' if condition else ''
-    total = template(f'sum(__a for __b in __c{tail})', variables)
-    statement = template(f'{name} = __a', {'__a': total}, statement=True)
-    statement.leading_lines = start.node.leading_lines
-    remove(start)
-    replace_with(path, statement)

@@ -2,6 +2,34 @@ from splin import template
 from splin.operator import extract, is_simple, replace_with
 from splin.types import isBooleanOperation, isCall, isName, isOr, type_of
 
+ARGUMENTS = 2
+BUILTINS = ('bool', 'bytes', 'dict', 'float', 'int', 'list', 'set', 'str', 'tuple')
+
+
+def report():
+    return "Merge 'isinstance()' calls"
+
+
+def include():
+    return ['BooleanOperation']
+
+
+def filter(path):
+    if not isOr(path.node.operator) or _is_inner(path, 'Or'):
+        return False
+    parts = _parts(path.node, 'Or')
+    if not all(_is_check(part) for part in parts):
+        return False
+    return len({extract(part.args[0].value) for part in parts}) == 1
+
+
+def fix(path):
+    parts = _parts(path.node, 'Or')
+    kinds = [part.args[1].value for part in parts]
+    variables = {'__a': parts[0].args[0].value, **{f'__k{i}': kind for i, kind in enumerate(kinds)}}
+    union = ' | '.join(f'__k{i}' for i in range(len(kinds)))
+    replace_with(path, template(f'isinstance(__a, {union})', variables))
+
 
 def _parts(node, operator):
     """'a', 'b' and 'c' of 'a or b or c'."""
@@ -13,18 +41,6 @@ def _parts(node, operator):
 def _is_inner(path, operator):
     parent = path.parent.node
     return isBooleanOperation(parent) and type_of(parent.operator) == operator
-
-
-ARGUMENTS = 2
-BUILTINS = ('bool', 'bytes', 'dict', 'float', 'int', 'list', 'set', 'str', 'tuple')
-
-
-def report():
-    return "Merge 'isinstance()' calls"
-
-
-def include():
-    return ['BooleanOperation']
 
 
 def _is_named(node):
@@ -46,20 +62,3 @@ def _is_check(node):
     if len(node.args) != ARGUMENTS:
         return False
     return _is_named(node.args[0].value) and _is_class(node.args[1].value)
-
-
-def filter(path):
-    if not isOr(path.node.operator) or _is_inner(path, 'Or'):
-        return False
-    parts = _parts(path.node, 'Or')
-    if not all(_is_check(part) for part in parts):
-        return False
-    return len({extract(part.args[0].value) for part in parts}) == 1
-
-
-def fix(path):
-    parts = _parts(path.node, 'Or')
-    kinds = [part.args[1].value for part in parts]
-    variables = {'__a': parts[0].args[0].value, **{f'__k{i}': kind for i, kind in enumerate(kinds)}}
-    union = ' | '.join(f'__k{i}' for i in range(len(kinds)))
-    replace_with(path, template(f'isinstance(__a, {union})', variables))

@@ -9,6 +9,18 @@ def include():
     return ['Assign']
 
 
+def report(path):
+    return f"Reuse '{_first(path)}' instead of the same call"
+
+
+def filter(path):
+    return isFunctionDef(scope_of(path).node) and bool(_first(path))
+
+
+def fix(path):
+    replace_with(path.get('value'), template(_first(path)))
+
+
 def _assign(line):
     if not isSimpleStatementLine(line) or len(line.body) != 1:
         return None
@@ -38,15 +50,3 @@ def _first(path):
     if name in used or current.targets[0].target.value in (name, *used):
         return None
     return name if is_identical(previous.value, current.value) else None
-
-
-def report(path):
-    return f"Reuse '{_first(path)}' instead of the same call"
-
-
-def filter(path):
-    return isFunctionDef(scope_of(path).node) and bool(_first(path))
-
-
-def fix(path):
-    replace_with(path.get('value'), template(_first(path)))

@@ -9,6 +9,27 @@ from splin.types import (
 )
 
 
+def report(path):
+    return f"Merge duplicate imports of '{_module_of(path.node.body[0])}'"
+
+
+def include():
+    return ['SimpleStatementLine']
+
+
+def filter(path):
+    return _is_mergeable(path) and _first(path) is not None
+
+
+def fix(path):
+    target = _first(path).node.body[0]
+    names = list(target.names)
+    seen = {_key(alias) for alias in names}
+    names += [alias for alias in path.node.body[0].names if _key(alias) not in seen]
+    target.names = names
+    remove(path)
+
+
 def _module_of(node):
     name = node.module
     parts = []
@@ -18,10 +39,6 @@ def _module_of(node):
     if name:
         parts.insert(0, name.value)
     return '.' * len(node.relative) + '.'.join(parts)
-
-
-def report(path):
-    return f"Merge duplicate imports of '{_module_of(path.node.body[0])}'"
 
 
 def _comments(line):
@@ -69,22 +86,5 @@ def _first(line):
     return found
 
 
-def include():
-    return ['SimpleStatementLine']
-
-
-def filter(path):
-    return _is_mergeable(path) and _first(path) is not None
-
-
 def _key(alias):
     return alias.name.value
-
-
-def fix(path):
-    target = _first(path).node.body[0]
-    names = list(target.names)
-    seen = {_key(alias) for alias in names}
-    names += [alias for alias in path.node.body[0].names if _key(alias) not in seen]
-    target.names = names
-    remove(path)

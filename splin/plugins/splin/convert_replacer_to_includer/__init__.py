@@ -11,6 +11,23 @@ def report():
     return "Use 'includer' instead of 'replacer'"
 
 
+def traverse(*, push):
+    def visit(module):
+        for index, statement in enumerate(module.node.body):
+            if _keys(statement) is not None:
+                push(module.get(f'body.{index}'))
+
+    return {'Module': visit}
+
+
+def fix(path):
+    include = template(INCLUDE, {'__a': _keys(path.node)}, statement=True)
+    if _has_fix(path.parent.node.body):
+        return replace_with(path, include)
+    replace_with(path, template(FIX, statement=True))
+    return insert_after(path, include)
+
+
 def _is_same(element):
     key = getattr(element, 'key', None)
     value = getattr(element, 'value', None)
@@ -29,22 +46,5 @@ def _keys(statement):
     return [element.key for element in elements]
 
 
-def traverse(*, push):
-    def visit(module):
-        for index, statement in enumerate(module.node.body):
-            if _keys(statement) is not None:
-                push(module.get(f'body.{index}'))
-
-    return {'Module': visit}
-
-
 def _has_fix(statements):
     return any(compare(statement, 'def fix(__a):\n    __body') for statement in statements)
-
-
-def fix(path):
-    include = template(INCLUDE, {'__a': _keys(path.node)}, statement=True)
-    if _has_fix(path.parent.node.body):
-        return replace_with(path, include)
-    replace_with(path, template(FIX, statement=True))
-    return insert_after(path, include)

@@ -11,6 +11,20 @@ def report():
     return "Use 'replace' instead of 'traverse' when it only replaces templates"
 
 
+def match():
+    return {
+        TRAVERSE: _only_templates,
+        TRAVERSE_WITH_OPTIONS: _only_templates,
+    }
+
+
+def replace():
+    return {
+        TRAVERSE: 'def replace():\n    __body',
+        TRAVERSE_WITH_OPTIONS: 'def replace(*, options):\n    __body',
+    }
+
+
 def _is_string(node):
     return isSimpleString(node) and isinstance(node.evaluated_value, str)
 
@@ -30,17 +44,3 @@ def _only_templates(variables, path):
     if returned is None or not isDict(returned['__a']):
         return False
     return all(_is_template(element) for element in returned['__a'].elements)
-
-
-def match():
-    return {
-        TRAVERSE: _only_templates,
-        TRAVERSE_WITH_OPTIONS: _only_templates,
-    }
-
-
-def replace():
-    return {
-        TRAVERSE: 'def replace():\n    __body',
-        TRAVERSE_WITH_OPTIONS: 'def replace(*, options):\n    __body',
-    }

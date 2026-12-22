@@ -13,17 +13,6 @@ def include():
     return ['For']
 
 
-def _is_assigned(body, name):
-    augmented = []
-
-    def visit(use):
-        target = use.node.target
-        augmented.append(isName(target) and target.value == name)
-
-    walk(body, {'AugAssign': visit})
-    return any(augmented) or count(body, name) != len(references(body, name))
-
-
 def filter(path):
     loop = path.node
     items = length_of(range_of(loop))
@@ -57,3 +46,14 @@ def fix(path):
         remove(line)
     else:
         replace_with(line.get('body.0'), template('pass', statement=True).body[0])
+
+
+def _is_assigned(body, name):
+    augmented = []
+
+    def visit(use):
+        target = use.node.target
+        augmented.append(isName(target) and target.value == name)
+
+    walk(body, {'AugAssign': visit})
+    return any(augmented) or count(body, name) != len(references(body, name))

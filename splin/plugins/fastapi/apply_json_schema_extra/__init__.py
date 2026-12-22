@@ -43,10 +43,6 @@ def report():
     return "Use 'json_schema_extra' instead of unknown arguments"
 
 
-def _unknown(args):
-    return [arg for arg in args if keyword_of(arg) and keyword_of(arg) not in KNOWN]
-
-
 def match():
     return {
         CALL: lambda variables, path: (
@@ -57,6 +53,14 @@ def match():
     }
 
 
+def replace():
+    return {CALL: transform}
+
+
+def _unknown(args):
+    return [arg for arg in args if keyword_of(arg) and keyword_of(arg) not in KNOWN]
+
+
 def transform(_variables, path):
     args = list(path.node.args)
     moved = _unknown(args)
@@ -64,7 +68,3 @@ def transform(_variables, path):
     items = ', '.join(f"'{keyword_of(arg)}': __v{index}" for index, arg in enumerate(moved))
     text = 'json_schema_extra={' + items + '}'
     path.node.args = replace_args(args, moved, text, values)
-
-
-def replace():
-    return {CALL: transform}

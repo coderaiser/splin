@@ -27,6 +27,21 @@ def report():
     return "Use 'include' instead of 'traverse'"
 
 
+def traverse(*, push):
+    def visit(path):
+        if _keys(path) is not None or _visitor(path) is not None:
+            push(path)
+
+    return {TRAVERSE: visit}
+
+
+def fix(path):
+    keys = _keys(path)
+    if keys is not None:
+        return replace_with(path, template(INCLUDE, {'__a': keys}, statement=True))
+    return _fix_visitor(path, *_visitor(path))
+
+
 def _is_push(value):
     if compare(value, 'push'):
         return True
@@ -112,14 +127,6 @@ def _visitor(path):
     return (key, function) if _is_guarded(function, inner) else None
 
 
-def traverse(*, push):
-    def visit(path):
-        if _keys(path) is not None or _visitor(path) is not None:
-            push(path)
-
-    return {TRAVERSE: visit}
-
-
 def _fix_visitor(path, key, function):
     last = len(function.node.body.body) - 1
     for found in _returns(function):
@@ -128,10 +135,3 @@ def _fix_visitor(path, key, function):
     function.node.name = template('filter')
     replace_with(path, template(INCLUDE, {'__a': [key]}, statement=True))
     insert_after(path, function.node)
-
-
-def fix(path):
-    keys = _keys(path)
-    if keys is not None:
-        return replace_with(path, template(INCLUDE, {'__a': keys}, statement=True))
-    return _fix_visitor(path, *_visitor(path))

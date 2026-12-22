@@ -5,6 +5,14 @@ def report():
     return "Use 'super()' without arguments"
 
 
+def match():
+    return {'super(__a, __b)': _is_own}
+
+
+def replace():
+    return {'super(__a, __b)': 'super()'}
+
+
 def _method(path):
     """The function of the call and the class of the function."""
     scopes = (
@@ -35,11 +43,3 @@ def _is_own(variables, path):
     if not params or not isName(kind) or not isName(instance):
         return False
     return kind.value == owner.name.value and instance.value == params[0].name.value
-
-
-def match():
-    return {'super(__a, __b)': _is_own}
-
-
-def replace():
-    return {'super(__a, __b)': 'super()'}

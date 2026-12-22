@@ -11,15 +11,6 @@ def include():
     return ['For', 'CompFor']
 
 
-def _mapping(node):
-    """'d' of 'd.keys()'."""
-    if not isCall(node) or node.args or not isAttribute(node.func):
-        return None
-    value = node.func.value
-    is_self = isName(value) and value.value == 'self'
-    return value if node.func.attr.value == 'keys' and not is_self else None
-
-
 def filter(path):
     mapping = _mapping(path.node.iter)
     if not mapping:
@@ -31,3 +22,12 @@ def filter(path):
 
 def fix(path):
     replace_with(path.get('iter'), path.node.iter.func.value)
+
+
+def _mapping(node):
+    """'d' of 'd.keys()'."""
+    if not isCall(node) or node.args or not isAttribute(node.func):
+        return None
+    value = node.func.value
+    is_self = isName(value) and value.value == 'self'
+    return value if node.func.attr.value == 'keys' and not is_self else None

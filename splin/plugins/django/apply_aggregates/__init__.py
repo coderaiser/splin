@@ -25,6 +25,12 @@ def include():
     return ['ImportFrom']
 
 
+def fix(path):
+    is_new = 'Value' not in imported(path)
+    extra = [('django.db.models', 'Value')] if _wrap_delimiters(path) and is_new else []
+    move_imports(path, TABLE, extra)
+
+
 def _delimiter(path):
     args = path.node.args
     found = find_keyword(args, 'delimiter')
@@ -47,9 +53,3 @@ def _wrap_delimiters(path):
 
     walk(path.find(lambda found: not found.parent), {'Call': visit})
     return wrapped
-
-
-def fix(path):
-    is_new = 'Value' not in imported(path)
-    extra = [('django.db.models', 'Value')] if _wrap_delimiters(path) and is_new else []
-    move_imports(path, TABLE, extra)

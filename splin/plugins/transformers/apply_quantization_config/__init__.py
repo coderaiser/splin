@@ -16,6 +16,20 @@ def report():
     return "Use 'quantization_config' instead of 'load_in_4bit' and 'load_in_8bit'"
 
 
+def match():
+    return {
+        CALL: lambda variables, path: (
+            _is_quantized(path.node.args)
+            and not find_keyword(path.node.args, 'quantization_config')
+            and _is_supported(path, variables['__a'])
+        )
+    }
+
+
+def replace():
+    return {CALL: transform}
+
+
 def _is_quantized(args):
     found = [find_keyword(args, name) for name in LOADS]
     return any(arg and compare(arg.value, 'True') for arg in found)
@@ -28,16 +42,6 @@ def _is_supported(path, func):
     head = name.split('.')[1]
     names = imported(path)
     return 'transformers' in names.values() or f'transformers.{head}' in names.values()
-
-
-def match():
-    return {
-        CALL: lambda variables, path: (
-            _is_quantized(path.node.args)
-            and not find_keyword(path.node.args, 'quantization_config')
-            and _is_supported(path, variables['__a'])
-        )
-    }
 
 
 def _config_name(path):
@@ -60,7 +64,3 @@ def transform(_variables, path):
     inner = ', '.join(f'{keyword_of(arg)}=__v{index}' for index, arg in enumerate(moved))
     text = f'quantization_config={_config_name(path)}({inner})'
     path.node.args = replace_args(args, moved, text, values)
-
-
-def replace():
-    return {CALL: transform}

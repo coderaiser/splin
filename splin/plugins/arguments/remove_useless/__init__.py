@@ -11,6 +11,26 @@ def include():
     return ['Call']
 
 
+def filter(path):
+    args = path.node.args
+    if not args or not isName(path.node.func):
+        return False
+    function = _function(path)
+    limit = _limit(function) if function else None
+    if limit is None or len(args) <= limit:
+        return False
+    if any(arg.keyword or arg.star for arg in args):
+        return False
+    return all(_is_droppable(arg) for arg in args[limit:]) and _is_bound_once(path)
+
+
+def fix(path):
+    args = list(path.node.args)[: _limit(_function(path))]
+    if args:
+        args[-1].comma = None
+    path.node.args = args
+
+
 def _is_variable(use):
     """Is it not 'x.name' or 'f(name=1)'?"""
     kind = type_of(use.parent.node)
@@ -52,23 +72,3 @@ def _limit(function):
 
 def _is_droppable(arg):
     return type_of(arg.value) in ('Float', 'Integer', 'Name', 'SimpleString')
-
-
-def filter(path):
-    args = path.node.args
-    if not args or not isName(path.node.func):
-        return False
-    function = _function(path)
-    limit = _limit(function) if function else None
-    if limit is None or len(args) <= limit:
-        return False
-    if any(arg.keyword or arg.star for arg in args):
-        return False
-    return all(_is_droppable(arg) for arg in args[limit:]) and _is_bound_once(path)
-
-
-def fix(path):
-    args = list(path.node.args)[: _limit(_function(path))]
-    if args:
-        args[-1].comma = None
-    path.node.args = args

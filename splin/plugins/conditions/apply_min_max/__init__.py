@@ -9,6 +9,19 @@ KINDS = {
 }
 
 
+def report(path):
+    kind = next(kind for key, kind in KINDS.items() if compare(path.node, _from(*key)))
+    return f"Use '{kind}()' instead of the condition"
+
+
+def match():
+    return {_from(*key): _guard(kind) for key, kind in KINDS.items()}
+
+
+def replace():
+    return {_from(*key): f'__a = {kind}(__a, __b)' for key, kind in KINDS.items()}
+
+
 def _is_plain(node):
     return isName(node) or isInteger(node) or isFloat(node)
 
@@ -24,16 +37,3 @@ def _guard(kind):
 
 def _from(test, body):
     return f'if {test}:\n    {body}\n'
-
-
-def report(path):
-    kind = next(kind for key, kind in KINDS.items() if compare(path.node, _from(*key)))
-    return f"Use '{kind}()' instead of the condition"
-
-
-def match():
-    return {_from(*key): _guard(kind) for key, kind in KINDS.items()}
-
-
-def replace():
-    return {_from(*key): f'__a = {kind}(__a, __b)' for key, kind in KINDS.items()}

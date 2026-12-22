@@ -38,6 +38,34 @@ def report(path):
     return f"Declare '{path.node.value}' before referencing it"
 
 
+def traverse(*, push):
+    def module(path):
+        _check(path, path, push)
+
+    def function(path):
+        if isIndentedBlock(path.node.body):
+            _check(path.get('body'), path, push)
+
+    return {'Module': module, 'FunctionDef': function}
+
+
+def fix(path):
+    name = path.node.value
+    use = path
+    while not _is_block(use.parent):
+        use = use.parent
+    block = use.parent.node
+    statements = block.body
+    declaration = next(item for item in statements if name in _declared(item))
+    index = statements.index(use.node)
+    if statements.index(declaration) < index or not _is_safe_to_move(declaration):
+        return
+    lines = declaration.leading_lines
+    declaration.leading_lines, use.node.leading_lines = use.node.leading_lines, lines
+    rest = [item for item in statements if item != declaration]
+    block.body = [*rest[:index], declaration, *rest[index:]]
+
+
 def _leftmost(node):
     return node if isName(node) else _leftmost(node.value)
 
@@ -132,17 +160,6 @@ def _check(block, scope, push):
                 push(found)
 
 
-def traverse(*, push):
-    def module(path):
-        _check(path, path, push)
-
-    def function(path):
-        if isIndentedBlock(path.node.body):
-            _check(path.get('body'), path, push)
-
-    return {'Module': module, 'FunctionDef': function}
-
-
 def _is_block(path):
     kind = type_of(path.node)
     if kind == 'Module':
@@ -171,23 +188,6 @@ def _is_plain(small):
     if isName(value):
         return value.value in CONSTANTS
     return type_of(value) in LITERALS
-
-
-def fix(path):
-    name = path.node.value
-    use = path
-    while not _is_block(use.parent):
-        use = use.parent
-    block = use.parent.node
-    statements = block.body
-    declaration = next(item for item in statements if name in _declared(item))
-    index = statements.index(use.node)
-    if statements.index(declaration) < index or not _is_safe_to_move(declaration):
-        return
-    lines = declaration.leading_lines
-    declaration.leading_lines, use.node.leading_lines = use.node.leading_lines, lines
-    rest = [item for item in statements if item != declaration]
-    block.body = [*rest[:index], declaration, *rest[index:]]
 
 
 rules = {

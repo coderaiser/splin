@@ -7,17 +7,6 @@ def report():
     return "Add 't' argument to the test"
 
 
-def _is_test(function):
-    return any(compare_any(item.decorator, TESTS) for item in function.decorators)
-
-
-def _has_args(function):
-    params = function.params
-    named = [*params.kwonly_params, params.star_arg, params.star_kwarg]
-    is_t = any(getattr(getattr(param, 'name', None), 'value', None) == 't' for param in named)
-    return bool(params.params or params.posonly_params) or is_t
-
-
 def traverse(*, push):
     def visit(path):
         function = path.node
@@ -29,3 +18,14 @@ def traverse(*, push):
 
 def fix(path):
     add_args(path, ['t'])
+
+
+def _is_test(function):
+    return any(compare_any(item.decorator, TESTS) for item in function.decorators)
+
+
+def _has_args(function):
+    params = function.params
+    named = [*params.kwonly_params, params.star_arg, params.star_kwarg]
+    is_t = any(getattr(getattr(param, 'name', None), 'value', None) == 't' for param in named)
+    return bool(params.params or params.posonly_params) or is_t

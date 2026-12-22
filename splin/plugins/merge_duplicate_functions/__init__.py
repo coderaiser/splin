@@ -11,6 +11,20 @@ def report(path):
     return f"Merge duplicate function '{path.node.name.value}'"
 
 
+def include():
+    return ['FunctionDef']
+
+
+def filter(path):
+    is_top = isModule(path.parent.node)
+    return is_top and _is_candidate(path) and _original(path) is not None
+
+
+def fix(path):
+    text = f'{path.node.name.value} = {_original(path)}'
+    replace_with(path, template(text, statement=True))
+
+
 def _is_candidate(path):
     node = path.node
     if not isFunctionDef(node) or node.decorators or not isIndentedBlock(node.body):
@@ -35,20 +49,6 @@ def _original(path):
         if _is_candidate(other) and _is_same(other.node, path.node):
             return other.node.name.value
     return None
-
-
-def include():
-    return ['FunctionDef']
-
-
-def filter(path):
-    is_top = isModule(path.parent.node)
-    return is_top and _is_candidate(path) and _original(path) is not None
-
-
-def fix(path):
-    text = f'{path.node.name.value} = {_original(path)}'
-    replace_with(path, template(text, statement=True))
 
 
 rules = {

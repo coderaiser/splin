@@ -7,13 +7,6 @@ def report():
     return "Remove useless 'else'"
 
 
-def _jumps(body):
-    if not isIndentedBlock(body):
-        return False
-    last = body.body[-1]
-    return isSimpleStatementLine(last) and type_of(last.body[-1]) in JUMPS
-
-
 def include():
     return ['If']
 
@@ -34,3 +27,10 @@ def fix(path):
     inner = node.orelse.body.body
     node.orelse = None
     block.body = [*statements[: index + 1], *inner, *statements[index + 1 :]]
+
+
+def _jumps(body):
+    if not isIndentedBlock(body):
+        return False
+    last = body.body[-1]
+    return isSimpleStatementLine(last) and type_of(last.body[-1]) in JUMPS

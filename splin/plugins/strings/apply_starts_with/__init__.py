@@ -14,6 +14,26 @@ from splin.types import (
 )
 
 
+def report(path):
+    return f"Use '{_method(path.node)}()' instead of the slice"
+
+
+def include():
+    return ['Comparison']
+
+
+def filter(path):
+    return bool(_method(path.node)) and is_string(path, path.node.left.value.value)
+
+
+def fix(path):
+    node = path.node
+    target = node.comparisons[0]
+    sign = 'not ' if isNotEqual(target.operator) else ''
+    variables = {'__a': node.left.value, '__b': target.comparator}
+    replace_with(path, template(f'{sign}__a.{_method(node)}(__b)', variables))
+
+
 def _method(node):
     """'startswith' of 's[:2] == 'ab'', and 'endswith' of 's[-2:] == 'ab''."""
     value = node.left
@@ -33,23 +53,3 @@ def _method(node):
     if index.upper or not isUnaryOperation(lower) or not isMinus(lower.operator):
         return None
     return 'endswith' if int(lower.expression.value) == size else None
-
-
-def report(path):
-    return f"Use '{_method(path.node)}()' instead of the slice"
-
-
-def include():
-    return ['Comparison']
-
-
-def filter(path):
-    return bool(_method(path.node)) and is_string(path, path.node.left.value.value)
-
-
-def fix(path):
-    node = path.node
-    target = node.comparisons[0]
-    sign = 'not ' if isNotEqual(target.operator) else ''
-    variables = {'__a': node.left.value, '__b': target.comparator}
-    replace_with(path, template(f'{sign}__a.{_method(node)}(__b)', variables))

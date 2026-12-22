@@ -8,11 +8,6 @@ def report():
     return "Use 'update_repo_settings()' instead of 'update_repo_visibility()'"
 
 
-def _is_supported(args):
-    positional = [arg for arg in args if not keyword_of(arg)]
-    return len(positional) <= 1 and bool(find_keyword(args, 'private'))
-
-
 def match():
     return {
         UPDATE: lambda _variables, path: (
@@ -21,9 +16,14 @@ def match():
     }
 
 
-def transform(_variables, path):
-    path.node.func.attr = template('update_repo_settings')
-
-
 def replace():
     return {UPDATE: transform}
+
+
+def _is_supported(args):
+    positional = [arg for arg in args if not keyword_of(arg)]
+    return len(positional) <= 1 and bool(find_keyword(args, 'private'))
+
+
+def transform(_variables, path):
+    path.node.func.attr = template('update_repo_settings')

@@ -15,6 +15,24 @@ def include():
     return ['ExceptHandler']
 
 
+def filter(path):
+    node = path.node
+    if not node.type or not _raises(path):
+        return False
+    return bool(node.name) or _is_free(path)
+
+
+def fix(path):
+    node = path.node
+    if not node.name:
+        text = f'try:\n    pass\nexcept E as {NAME}:\n    pass\n'
+        node.name = template(text, statement=True).handlers[0].name
+    name = node.name.name.value
+    cause = template(f'raise a from {name}', statement=True).body[0].cause
+    for statement in _raises(path):
+        statement.cause = cause
+
+
 def _is_owner(path):
     return type_of(path.node) in OWNERS
 
@@ -40,21 +58,3 @@ def _is_free(path):
     found = []
     walk(scope_of(path), {'Name': lambda use: found.append(use.node.value == NAME)})
     return not any(found)
-
-
-def filter(path):
-    node = path.node
-    if not node.type or not _raises(path):
-        return False
-    return bool(node.name) or _is_free(path)
-
-
-def fix(path):
-    node = path.node
-    if not node.name:
-        text = f'try:\n    pass\nexcept E as {NAME}:\n    pass\n'
-        node.name = template(text, statement=True).handlers[0].name
-    name = node.name.name.value
-    cause = template(f'raise a from {name}', statement=True).body[0].cause
-    for statement in _raises(path):
-        statement.cause = cause

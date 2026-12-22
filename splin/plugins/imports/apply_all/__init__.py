@@ -18,6 +18,28 @@ def report():
     return "Add public names to '__all__'"
 
 
+def traverse(*, push):
+    def module(path):
+        if _missing(path.node) is not None:
+            push(path)
+
+    return {'Module': module}
+
+
+def fix(path):
+    module = path.node
+    names = _missing(module)
+    _drop_aliases(list(_smalls(module.body)))
+    found = [line for line in module.body if _is_all_line(line)]
+    returns_tuple = found and isTuple(found[0].body[0].value)
+    statement = _statement(names, '()' if returns_tuple else '[]')
+    for line in found:
+        line.body[0].value = statement.body[0].value
+        return
+    statement.leading_lines = _blank_lines()
+    module.body = [*module.body, statement]
+
+
 def _is_alias_of_itself(alias):
     name, asname = alias.name, alias.asname
     return bool(asname) and isName(name) and name.value == asname.name.value
@@ -103,14 +125,6 @@ def _missing(module):
     return (listed + missing) if missing else None
 
 
-def traverse(*, push):
-    def module(path):
-        if _missing(path.node) is not None:
-            push(path)
-
-    return {'Module': module}
-
-
 def _drop_aliases(smalls):
     for small in smalls:
         if type_of(small) in ('Import', 'ImportFrom') and not isImportStar(small.names):
@@ -140,17 +154,3 @@ def _is_all_line(line):
 def _blank_lines():
     block = template('if x:\n    pass\n\n\n    pass\n', statement=True).body
     return block.body[1].leading_lines
-
-
-def fix(path):
-    module = path.node
-    names = _missing(module)
-    _drop_aliases(list(_smalls(module.body)))
-    found = [line for line in module.body if _is_all_line(line)]
-    returns_tuple = found and isTuple(found[0].body[0].value)
-    statement = _statement(names, '()' if returns_tuple else '[]')
-    for line in found:
-        line.body[0].value = statement.body[0].value
-        return
-    statement.leading_lines = _blank_lines()
-    module.body = [*module.body, statement]

@@ -3,26 +3,9 @@ from splin.operator import extract, get_binding
 from splin.types import isSimpleString
 
 
-def _checker(variables):
-    kind = variables['__b']
-    if not isSimpleString(kind):
-        return None
-    name = f'is{extract(kind)}'
-    return name if hasattr(types, name) else None
-
-
 def report(path):
     kind = path.node.comparisons[0].comparator
     return f"Use '{_checker({'__b': kind})}()' to check the type"
-
-
-def _is_checkable(variables, path):
-    """A local name as the checker would hide it."""
-    name = _checker(variables)
-    if not name:
-        return False
-    binding = get_binding(path, name)
-    return not binding or binding.kind == 'module'
 
 
 def match():
@@ -41,3 +24,20 @@ def replace():
             f'not {_checker(variables)}(__a)', variables
         ),
     }
+
+
+def _checker(variables):
+    kind = variables['__b']
+    if not isSimpleString(kind):
+        return None
+    name = f'is{extract(kind)}'
+    return name if hasattr(types, name) else None
+
+
+def _is_checkable(variables, path):
+    """A local name as the checker would hide it."""
+    name = _checker(variables)
+    if not name:
+        return False
+    binding = get_binding(path, name)
+    return not binding or binding.kind == 'module'

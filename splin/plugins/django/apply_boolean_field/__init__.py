@@ -17,13 +17,6 @@ def include():
     return [*_include(), 'Call']
 
 
-def _is_migration(path):
-    found = []
-    root = path.find(lambda node: not node.parent)
-    walk(root, {'ClassDef': lambda node: found.append(node.node.name.value)})
-    return 'Migration' in found
-
-
 def filter(path):
     is_old = qualified(path, path.node.func) == OLD if isCall(path.node) else _filter(path)
     return is_old and not _is_migration(path)
@@ -34,3 +27,10 @@ def fix(path):
         _fix(path)
     elif not find_keyword(path.node.args, 'null'):
         path.node.args = [*path.node.args, keyword_arg('null=True')]
+
+
+def _is_migration(path):
+    found = []
+    root = path.find(lambda node: not node.parent)
+    walk(root, {'ClassDef': lambda node: found.append(node.node.name.value)})
+    return 'Migration' in found

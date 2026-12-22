@@ -11,6 +11,20 @@ def include():
     return ['If', 'Match']
 
 
+def filter(path):
+    if isMatch(path.node):
+        return len(_cases(path.node)) != len(path.node.cases)
+    return not isIf(path.parent.node) and bool(_links(path))
+
+
+def fix(path):
+    if isMatch(path.node):
+        path.node.cases = _cases(path.node)
+        return
+    for previous, duplicate in reversed(_links(path)):
+        previous.node.orelse = duplicate.node.orelse
+
+
 def _is_pure(path):
     calls = []
     walk(path, {'Call': calls.append})
@@ -43,17 +57,3 @@ def _cases(node):
         if not any(_is_same(other, case) for other in kept):
             kept.append(case)
     return kept
-
-
-def filter(path):
-    if isMatch(path.node):
-        return len(_cases(path.node)) != len(path.node.cases)
-    return not isIf(path.parent.node) and bool(_links(path))
-
-
-def fix(path):
-    if isMatch(path.node):
-        path.node.cases = _cases(path.node)
-        return
-    for previous, duplicate in reversed(_links(path)):
-        previous.node.orelse = duplicate.node.orelse

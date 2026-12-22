@@ -12,12 +12,6 @@ def include():
     return ['AnnAssign']
 
 
-def _count(path, name):
-    found = []
-    walk(path, {'Name': lambda use: found.append(use.node.value == name)})
-    return sum(found)
-
-
 def filter(path):
     """An alias of 'type' can not be used as a value, as in 'isinstance()'."""
     node = path.node
@@ -40,3 +34,9 @@ def fix(path):
     statement = template('type __a = __b', variables, statement=True)
     statement.leading_lines = path.parent.node.leading_lines
     replace_with(path.parent, statement)
+
+
+def _count(path, name):
+    found = []
+    walk(path, {'Name': lambda use: found.append(use.node.value == name)})
+    return sum(found)

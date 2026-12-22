@@ -4,16 +4,34 @@ from splin.operator import traverse as walk
 from splin.types import isAttribute, isCall, isName, isSimpleStatementLine
 
 
-def _name(path):
-    return path.node.targets[0].target.value
-
-
 def report(path):
     return f"Use 'with' to close '{_name(path)}'"
 
 
 def include():
     return ['Assign']
+
+
+def filter(path):
+    return bool(_range(path))
+
+
+def fix(path):
+    start, end = _range(path)
+    block = path.parent.parent
+    statements = list(block.node.body)
+    variables = {'__a': path.node.value, '__b': path.node.targets[0].target}
+    text = 'with __a as __b:\n    pass\n'
+    statement = template(text, variables, statement=True)
+    body = statement.body
+    body.body = statements[start + 1 : end]
+    statement.body = body
+    statement.leading_lines = statements[start].leading_lines
+    block.node.body = [*statements[:start], statement, *statements[end + 1 :]]
+
+
+def _name(path):
+    return path.node.targets[0].target.value
 
 
 def _is_open(node):
@@ -65,21 +83,3 @@ def _range(path):
     scope = scope_of(path)
     is_once = used == _count(scope, name) and _closes(scope, name) == 1
     return (start, ends[0]) if is_once else None
-
-
-def filter(path):
-    return bool(_range(path))
-
-
-def fix(path):
-    start, end = _range(path)
-    block = path.parent.parent
-    statements = list(block.node.body)
-    variables = {'__a': path.node.value, '__b': path.node.targets[0].target}
-    text = 'with __a as __b:\n    pass\n'
-    statement = template(text, variables, statement=True)
-    body = statement.body
-    body.body = statements[start + 1 : end]
-    statement.body = body
-    statement.leading_lines = statements[start].leading_lines
-    block.node.body = [*statements[:start], statement, *statements[end + 1 :]]

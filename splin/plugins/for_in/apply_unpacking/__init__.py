@@ -15,6 +15,31 @@ def include():
     return [*LISTS, 'DictComp']
 
 
+def filter(path):
+    found = _source(path)
+    if not found:
+        return False
+    source, names = found
+    outer, _ = _last_two(path)
+    if outer.node.ifs and isDictComp(path.node):
+        return False
+    used = _names(source)
+    for index in range(len(outer.node.ifs)):
+        used += _names(outer.get(f'ifs.{index}.test'))
+    return not any(name in used for name in names)
+
+
+def fix(path):
+    source, _ = _source(path)
+    outer, _ = _last_two(path)
+    if isDictComp(path.node):
+        variables = {'__a': source.node, '__b': outer.node.target, '__c': outer.node.iter}
+        replace_with(path, template('{**__a for __b in __c}', variables))
+        return
+    path.node.elt = template('[*__a for _ in _]', {'__a': source.node}).elt
+    outer.node.inner_for_in = None
+
+
 def _last_two(path):
     """The paths of the last two 'for' of the comprehension."""
     outer = path.get('for_in')
@@ -55,28 +80,3 @@ def _items(node, inner):
     given = [getattr(element.value, 'value', None) for element in target.elements]
     is_items = call.func.attr.value == 'items' and given == names
     return (inner.get('iter.func.value'), names) if is_items else None
-
-
-def filter(path):
-    found = _source(path)
-    if not found:
-        return False
-    source, names = found
-    outer, _ = _last_two(path)
-    if outer.node.ifs and isDictComp(path.node):
-        return False
-    used = _names(source)
-    for index in range(len(outer.node.ifs)):
-        used += _names(outer.get(f'ifs.{index}.test'))
-    return not any(name in used for name in names)
-
-
-def fix(path):
-    source, _ = _source(path)
-    outer, _ = _last_two(path)
-    if isDictComp(path.node):
-        variables = {'__a': source.node, '__b': outer.node.target, '__c': outer.node.iter}
-        replace_with(path, template('{**__a for __b in __c}', variables))
-        return
-    path.node.elt = template('[*__a for _ in _]', {'__a': source.node}).elt
-    outer.node.inner_for_in = None

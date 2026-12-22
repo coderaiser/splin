@@ -7,12 +7,6 @@ def report():
     return "Use 'dtype' instead of 'torch_dtype'"
 
 
-def _is_loader(name):
-    return name.startswith('transformers.') and (
-        name.endswith('.from_pretrained') or name == 'transformers.pipeline'
-    )
-
-
 def match():
     return {
         CALL: lambda variables, path: (
@@ -23,3 +17,9 @@ def match():
 
 def replace():
     return {CALL: lambda _variables, path: rename_keywords(path.node.args, NAMES)}
+
+
+def _is_loader(name):
+    return name.startswith('transformers.') and (
+        name.endswith('.from_pretrained') or name == 'transformers.pipeline'
+    )

@@ -14,6 +14,14 @@ def report():
     return "Argument 't' is missing"
 
 
+def match():
+    return dict.fromkeys(TEMPLATES, _uses_t)
+
+
+def replace():
+    return dict.fromkeys(TEMPLATES, _transform)
+
+
 def _uses_t(_variables, path):
     uses = []
     _traverse(path, {'Name': lambda name: uses.append(name.node.value == 't')})
@@ -22,11 +30,3 @@ def _uses_t(_variables, path):
 
 def _transform(_variables, path):
     _add_args(path, ['t'])
-
-
-def match():
-    return dict.fromkeys(TEMPLATES, _uses_t)
-
-
-def replace():
-    return dict.fromkeys(TEMPLATES, _transform)

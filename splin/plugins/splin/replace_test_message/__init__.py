@@ -32,6 +32,14 @@ def report(path):
     return f"Use ': {kind}' in test message when using 't.{name}()'"
 
 
+def match():
+    return {code: _is_wrong(kind) for code, (_, kind) in CALLS.items()}
+
+
+def replace():
+    return {code: _fix(kind) for code, (_, kind) in CALLS.items()}
+
+
 def _is_wrong(kind):
     def check(_variables, path):
         title = test_title(path)
@@ -52,11 +60,3 @@ def _fix(kind):
         replace_with(title, template(repr(': '.join(segments))))
 
     return transform
-
-
-def match():
-    return {code: _is_wrong(kind) for code, (_, kind) in CALLS.items()}
-
-
-def replace():
-    return {code: _fix(kind) for code, (_, kind) in CALLS.items()}

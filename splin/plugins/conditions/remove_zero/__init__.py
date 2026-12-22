@@ -2,6 +2,29 @@ from splin.operator import references, scope_of
 from splin.operator import traverse as walk
 from splin.types import isCall, isName, isNot, type_of
 
+CONTAINERS = ('dict', 'frozenset', 'list', 'set', 'str', 'tuple')
+DISPLAYS = ('Dict', 'DictComp', 'List', 'ListComp', 'Set', 'SetComp', 'SimpleString', 'Tuple')
+
+
+def report():
+    return "Use truthiness instead of 'len()' with zero"
+
+
+def match():
+    return {
+        'len(__a) == 0': _is_known,
+        'len(__a) != 0': _is_known_test,
+        'len(__a) > 0': _is_known_test,
+    }
+
+
+def replace():
+    return {
+        'len(__a) == 0': 'not __a',
+        'len(__a) != 0': '__a',
+        'len(__a) > 0': '__a',
+    }
+
 
 def _is_test(path):
     """Is only the truthiness of the value used?"""
@@ -12,14 +35,6 @@ def _is_test(path):
     if kind == 'UnaryOperation':
         return isNot(parent.node.operator)
     return kind == 'BooleanOperation' and _is_test(parent)
-
-
-CONTAINERS = ('dict', 'frozenset', 'list', 'set', 'str', 'tuple')
-DISPLAYS = ('Dict', 'DictComp', 'List', 'ListComp', 'Set', 'SetComp', 'SimpleString', 'Tuple')
-
-
-def report():
-    return "Use truthiness instead of 'len()' with zero"
 
 
 def _is_container(value):
@@ -76,19 +91,3 @@ def _is_known(variables, path):
 
 def _is_known_test(variables, path):
     return _is_test(path) and _is_known(variables, path)
-
-
-def match():
-    return {
-        'len(__a) == 0': _is_known,
-        'len(__a) != 0': _is_known_test,
-        'len(__a) > 0': _is_known_test,
-    }
-
-
-def replace():
-    return {
-        'len(__a) == 0': 'not __a',
-        'len(__a) != 0': '__a',
-        'len(__a) > 0': '__a',
-    }

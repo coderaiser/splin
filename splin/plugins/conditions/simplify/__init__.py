@@ -10,12 +10,6 @@ def include():
     return ['If']
 
 
-def _is_plain(test):
-    if isUnaryOperation(test) and isNot(test.operator):
-        return isName(test.expression)
-    return isName(test)
-
-
 def filter(path):
     node = path.node
     other = node.orelse
@@ -28,3 +22,9 @@ def filter(path):
 
 def fix(path):
     replace_with_multiple(path, list(path.node.body.body))
+
+
+def _is_plain(test):
+    if isUnaryOperation(test) and isNot(test.operator):
+        return isName(test.expression)
+    return isName(test)

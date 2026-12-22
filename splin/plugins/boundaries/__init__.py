@@ -5,6 +5,18 @@ from splin.types import isCall, isImport, isName
 name = 'boundaries'
 
 
+def report(path, options):
+    return '; '.join(_problems(path.node, options))
+
+
+def traverse(*, push, options):
+    def visit(path):
+        if _problems(path.node, options):
+            push(path)
+
+    return {'Import': visit, 'ImportFrom': visit, 'Call': visit}
+
+
 def _dotted(node):
     if isName(node):
         return node.value
@@ -93,18 +105,6 @@ def _problems(node, options):
     if isCall(node):
         return _calls(node, options)
     return [*_problems_of(module, name, options) for module, name in _edges(node)]
-
-
-def report(path, options):
-    return '; '.join(_problems(path.node, options))
-
-
-def traverse(*, push, options):
-    def visit(path):
-        if _problems(path.node, options):
-            push(path)
-
-    return {'Import': visit, 'ImportFrom': visit, 'Call': visit}
 
 
 rules = {

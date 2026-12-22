@@ -15,6 +15,7 @@ Rules for the code of splin.
 - ✅ [apply-declare](#apply-declare)
 - ✅ [apply-fixture-name-to-message](#apply-fixture-name-to-message)
 - ✅ [apply-insert-after](#apply-insert-after)
+- ✅ [apply-plugin-order](#apply-plugin-order)
 - ✅ [apply-remove](#apply-remove)
 - ✅ [apply-type-check](#apply-type-check)
 - ✅ [apply-transform-with-options](#apply-transform-with-options)
@@ -248,6 +249,32 @@ type_of(node) == "ImportStar"
 
 ```py
 isImportStar(node)
+```
+
+## apply-plugin-order
+
+The functions of the plugin come first, utilities come below them. Constants stay at the top. A utility that the module calls on import stays too.
+
+### ❌ Incorrect
+
+```py
+def _is_name(node):
+    return node.value == 'a'
+
+
+def report():
+    return 'Use call'
+```
+
+### ✅ Correct
+
+```py
+def report():
+    return 'Use call'
+
+
+def _is_name(node):
+    return node.value == 'a'
 ```
 
 ## apply-remove

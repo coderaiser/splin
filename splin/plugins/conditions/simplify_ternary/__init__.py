@@ -9,10 +9,6 @@ def report():
 PLAIN = ('Attribute', 'Call', 'Dict', 'Float', 'Integer', 'List', 'Name', 'SimpleString', 'Tuple')
 
 
-def _is_named(node):
-    return type_of(node) in ('Attribute', 'Name') and is_simple(node)
-
-
 def match():
     return {
         'True if __a else False': lambda _variables, path: not get_binding(path, 'bool'),
@@ -29,3 +25,7 @@ def replace():
         'False if __a else True': 'not __a',
         '__a if __a else __b': '__a or __b',
     }
+
+
+def _is_named(node):
+    return type_of(node) in ('Attribute', 'Name') and is_simple(node)

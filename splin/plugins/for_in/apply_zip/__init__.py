@@ -20,34 +20,6 @@ def include():
     return ['For']
 
 
-def _element(line, index):
-    """'x' and 'xs' of 'x = xs[i]'."""
-    if not isSimpleStatementLine(line) or len(line.body) != 1:
-        return None
-    assign = line.body[0]
-    if not isAssign(assign) or len(assign.targets) != 1:
-        return None
-    item, value = assign.targets[0].target, assign.value
-    if not isName(item) or not isSubscript(value) or len(value.slice) != 1:
-        return None
-    used = getattr(value.slice[0].slice, 'value', None)
-    if not isName(value.value) or not used or not isName(used) or used.value != index:
-        return None
-    return item, value.value
-
-
-def _elements(path):
-    items = length_of(range_of(path.node))
-    body = path.node.body
-    if not items or not isIndentedBlock(body) or len(body.body) < HEAD:
-        return None
-    name = path.node.target.value
-    found = [_element(line, name) for line in body.body[:HEAD]]
-    if not all(found) or found[0][1].value != items.value:
-        return None
-    return found
-
-
 def filter(path):
     found = _elements(path)
     if not found:
@@ -76,3 +48,31 @@ def fix(path):
         remove(second)
     else:
         replace_with(second.get('body.0'), template('pass', statement=True).body[0])
+
+
+def _element(line, index):
+    """'x' and 'xs' of 'x = xs[i]'."""
+    if not isSimpleStatementLine(line) or len(line.body) != 1:
+        return None
+    assign = line.body[0]
+    if not isAssign(assign) or len(assign.targets) != 1:
+        return None
+    item, value = assign.targets[0].target, assign.value
+    if not isName(item) or not isSubscript(value) or len(value.slice) != 1:
+        return None
+    used = getattr(value.slice[0].slice, 'value', None)
+    if not isName(value.value) or not used or not isName(used) or used.value != index:
+        return None
+    return item, value.value
+
+
+def _elements(path):
+    items = length_of(range_of(path.node))
+    body = path.node.body
+    if not items or not isIndentedBlock(body) or len(body.body) < HEAD:
+        return None
+    name = path.node.target.value
+    found = [_element(line, name) for line in body.body[:HEAD]]
+    if not all(found) or found[0][1].value != items.value:
+        return None
+    return found

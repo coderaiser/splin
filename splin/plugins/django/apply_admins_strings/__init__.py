@@ -13,14 +13,6 @@ def include():
     return ['Assign']
 
 
-def _is_pair(element):
-    value = element.value
-    if not isTuple(value) or len(value.elements) != PAIR:
-        return False
-    email = value.elements[1].value
-    return isSimpleString(email) and '@' in email.value
-
-
 def filter(path):
     node = path.node
     if not compare_any(node.targets[0].target, list(SETTINGS)) or not isList(node.value):
@@ -32,3 +24,11 @@ def filter(path):
 def fix(path):
     for element in path.node.value.elements:
         element.value = element.value.elements[1].value
+
+
+def _is_pair(element):
+    value = element.value
+    if not isTuple(value) or len(value.elements) != PAIR:
+        return False
+    email = value.elements[1].value
+    return isSimpleString(email) and '@' in email.value

@@ -11,6 +11,21 @@ def include():
     return ['Assign']
 
 
+def filter(path):
+    return _next(path) is not None and not get_binding(path, 'sorted')
+
+
+def fix(path):
+    line = path.parent.parent.get(f'body.{_next(path)}')
+    name = path.node.targets[0].target.value
+    keywords = _sort(line.node, name).args
+    variables = {'__a': path.node.value.args[0].value}
+    variables |= {f'__k{i}': arg.value for i, arg in enumerate(keywords)}
+    extra = ''.join(f', {arg.keyword.value}=__k{i}' for i, arg in enumerate(keywords))
+    replace_with(path.get('value'), template(f'sorted(__a{extra})', variables))
+    remove(line)
+
+
 def _sort(statement, name):
     """The call 'name.sort()'."""
     if not isSimpleStatementLine(statement) or len(statement.body) != 1:
@@ -39,18 +54,3 @@ def _next(path):
     if index == len(statements) or not _sort(statements[index], node.targets[0].target.value):
         return None
     return index
-
-
-def filter(path):
-    return _next(path) is not None and not get_binding(path, 'sorted')
-
-
-def fix(path):
-    line = path.parent.parent.get(f'body.{_next(path)}')
-    name = path.node.targets[0].target.value
-    keywords = _sort(line.node, name).args
-    variables = {'__a': path.node.value.args[0].value}
-    variables |= {f'__k{i}': arg.value for i, arg in enumerate(keywords)}
-    extra = ''.join(f', {arg.keyword.value}=__k{i}' for i, arg in enumerate(keywords))
-    replace_with(path.get('value'), template(f'sorted(__a{extra})', variables))
-    remove(line)

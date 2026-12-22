@@ -4,16 +4,33 @@ from splin.operator import traverse as walk
 from splin.types import isCall, isFunctionDef, isName, isSimpleStatementLine
 
 
-def _name(path):
-    return path.node.targets[0].target.value
-
-
 def report(path):
     return f"Use type parameter '{_name(path)}' instead of 'TypeVar'"
 
 
 def include():
     return ['Assign']
+
+
+def filter(path):
+    line = path.parent.node
+    if not isSimpleStatementLine(line) or len(line.body) != 1:
+        return False
+    return _is_type_var(path.node) and bool(_functions(path))
+
+
+def fix(path):
+    name = _name(path)
+    for function in _functions(path):
+        parameters = function.node.type_parameters
+        names = [param.param.name.value for param in parameters.params] if parameters else []
+        text = f'def f[{", ".join([*names, name])}]():\n    pass'
+        function.node.type_parameters = template(text, statement=True).type_parameters
+    remove(path)
+
+
+def _name(path):
+    return path.node.targets[0].target.value
 
 
 def _is_type_var(node):
@@ -62,20 +79,3 @@ def _functions(path):
             covered += _uses(function, name)
     is_only = covered == _uses(root, name) and _quoted(root, name) == 1
     return functions if is_only else []
-
-
-def filter(path):
-    line = path.parent.node
-    if not isSimpleStatementLine(line) or len(line.body) != 1:
-        return False
-    return _is_type_var(path.node) and bool(_functions(path))
-
-
-def fix(path):
-    name = _name(path)
-    for function in _functions(path):
-        parameters = function.node.type_parameters
-        names = [param.param.name.value for param in parameters.params] if parameters else []
-        text = f'def f[{", ".join([*names, name])}]():\n    pass'
-        function.node.type_parameters = template(text, statement=True).type_parameters
-    remove(path)

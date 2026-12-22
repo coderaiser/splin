@@ -13,6 +13,21 @@ def report():
     return 'Remove unreachable code'
 
 
+def traverse(*, push):
+    def visit(path):
+        index = _dead_index(path.node.body)
+        if index is not None and not _changes_scope(path, index):
+            push(path.get(f'body.{index}'))
+
+    return {'Module': visit, 'IndentedBlock': visit}
+
+
+def fix(path):
+    block = path.parent.node
+    statements = block.body
+    block.body = statements[: statements.index(path.node)]
+
+
 def _jumps(statement):
     return isSimpleStatementLine(statement) and type_of(statement.body[-1]) in JUMPS
 
@@ -31,21 +46,6 @@ def _changes_scope(block, index):
     kept = [block.get(f'body.{position}') for position in range(index)]
     bound = [item.node.target.value for item in names if isName(item.node.target)]
     return bool(found) or any(is_referenced(line, used) for line in kept for used in bound)
-
-
-def traverse(*, push):
-    def visit(path):
-        index = _dead_index(path.node.body)
-        if index is not None and not _changes_scope(path, index):
-            push(path.get(f'body.{index}'))
-
-    return {'Module': visit, 'IndentedBlock': visit}
-
-
-def fix(path):
-    block = path.parent.node
-    statements = block.body
-    block.body = statements[: statements.index(path.node)]
 
 
 rules = {

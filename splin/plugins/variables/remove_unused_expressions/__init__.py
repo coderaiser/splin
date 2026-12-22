@@ -13,10 +13,6 @@ def include():
     return ['Expr']
 
 
-def _is_guard(path):
-    return type_of(path.node) in GUARDS
-
-
 def filter(path):
     if type_of(path.node.value) not in UNUSED or len(path.parent.node.body) != 1:
         return False
@@ -25,3 +21,7 @@ def filter(path):
 
 def fix(path):
     remove(path.parent)
+
+
+def _is_guard(path):
+    return type_of(path.node) in GUARDS

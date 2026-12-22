@@ -7,6 +7,14 @@ def report():
     return "Use 'get()' instead of the condition"
 
 
+def match():
+    return {'__a[__b] if __b in __a else __c': _guard}
+
+
+def replace():
+    return {'__a[__b] if __b in __a else __c': '__a.get(__b, __c)'}
+
+
 def _is_simple(node):
     return isName(node) or isInteger(node) or isFloat(node) or isSimpleString(node)
 
@@ -47,11 +55,3 @@ def _guard(variables, path):
     if not isName(mapping) or not _is_simple(key) or not _is_simple(default):
         return False
     return _is_known(path, mapping.value)
-
-
-def match():
-    return {'__a[__b] if __b in __a else __c': _guard}
-
-
-def replace():
-    return {'__a[__b] if __b in __a else __c': '__a.get(__b, __c)'}

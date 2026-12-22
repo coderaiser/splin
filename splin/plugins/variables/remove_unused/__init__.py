@@ -11,16 +11,28 @@ from splin.types import (
 DYNAMIC = ('locals', 'vars', 'eval', 'exec')
 
 
-def _variable(path):
-    return path.node.targets[0].target.value
-
-
 def report(path):
     return f"'{_variable(path)}' is defined but never used"
 
 
 def include():
     return ['Assign']
+
+
+def filter(path):
+    return _is_single_name(path) and not _variable(path).startswith('_') and _is_unused(path)
+
+
+def fix(path):
+    value = path.node.value
+    if _is_constant(value):
+        remove(path)
+        return
+    replace_with(path, template('__a', {'__a': value}, statement=True).body[0])
+
+
+def _variable(path):
+    return path.node.targets[0].target.value
 
 
 def _is_single_name(path):
@@ -35,17 +47,5 @@ def _is_unused(path):
     )
 
 
-def filter(path):
-    return _is_single_name(path) and not _variable(path).startswith('_') and _is_unused(path)
-
-
 def _is_constant(node):
     return isSimpleString(node) or isInteger(node) or isFloat(node) or isName(node)
-
-
-def fix(path):
-    value = path.node.value
-    if _is_constant(value):
-        remove(path)
-        return
-    replace_with(path, template('__a', {'__a': value}, statement=True).body[0])

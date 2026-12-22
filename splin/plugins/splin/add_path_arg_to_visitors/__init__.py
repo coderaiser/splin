@@ -15,6 +15,14 @@ def report():
     return "Add 'path' argument to 'traverse' visitors"
 
 
+def traverse(*, push):
+    return {'FunctionDef': _check(push)}
+
+
+def fix(path):
+    add_args(path, ['path'])
+
+
 def _has_no_params(node):
     return any(compare(node, template) for template in INCLUDE) and not any(
         compare(node, template) for template in EXCLUDE
@@ -51,11 +59,3 @@ def _check(push):
                 push(visitor)
 
     return visit
-
-
-def traverse(*, push):
-    return {'FunctionDef': _check(push)}
-
-
-def fix(path):
-    add_args(path, ['path'])

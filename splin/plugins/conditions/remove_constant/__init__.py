@@ -25,18 +25,6 @@ def include():
     return ['If']
 
 
-def _constant(node):
-    return node.value if isName(node) and node.value in ('True', 'False') else None
-
-
-def _split(path):
-    """The names of the branch that stays and of the branch that goes."""
-    other = path.node.orelse
-    if _constant(path.node.test) == 'True':
-        return 'body', 'orelse.body' if other else None
-    return 'orelse.body' if other else None, 'body'
-
-
 def filter(path):
     node = path.node
     if not _constant(node.test) or isIf(path.parent.node):
@@ -58,3 +46,15 @@ def fix(path):
     kept, _ = _split(path)
     body = list(path.get(kept).node.body) if kept else []
     replace_with_multiple(path, body)
+
+
+def _constant(node):
+    return node.value if isName(node) and node.value in ('True', 'False') else None
+
+
+def _split(path):
+    """The names of the branch that stays and of the branch that goes."""
+    other = path.node.orelse
+    if _constant(path.node.test) == 'True':
+        return 'body', 'orelse.body' if other else None
+    return 'orelse.body' if other else None, 'body'

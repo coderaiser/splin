@@ -11,6 +11,17 @@ def include():
     return ['If']
 
 
+def filter(path):
+    return _is_empty_else(path.node) or _is_empty(path)
+
+
+def fix(path):
+    if _is_empty_else(path.node):
+        path.node.orelse = None
+        return
+    remove(path)
+
+
 def _is_pass(body):
     if not isIndentedBlock(body) or len(body.body) != 1:
         return False
@@ -31,14 +42,3 @@ def _is_empty(path):
     calls = []
     walk(path.get('test'), {'Call': calls.append})
     return not calls
-
-
-def filter(path):
-    return _is_empty_else(path.node) or _is_empty(path)
-
-
-def fix(path):
-    if _is_empty_else(path.node):
-        path.node.orelse = None
-        return
-    remove(path)

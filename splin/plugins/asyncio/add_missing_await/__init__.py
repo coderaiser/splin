@@ -6,16 +6,33 @@ from splin.types import isAttribute, isExpr, isFunctionDef, isLambda, isName, ty
 ASYNCIO = ('sleep', 'gather', 'wait', 'wait_for')
 
 
+def report(path):
+    return f"Add missing 'await' before '{_dotted(path.node.func)}'"
+
+
+def include():
+    return ['Call']
+
+
+def filter(path):
+    if not isExpr(path.parent.node):
+        return False
+    function = path.find_parent(_is('FunctionDef', 'Lambda'))
+    if function is None or isLambda(function.node):
+        return False
+    return bool(function.node.asynchronous) and _is_awaitable(path, function)
+
+
+def fix(path):
+    replace_with(path, template('await __a', {'__a': path.node}))
+
+
 def _dotted(node):
     if isName(node):
         return node.value
     if isAttribute(node) and isName(node.value):
         return f'{node.value.value}.{node.attr.value}'
     return ''
-
-
-def report(path):
-    return f"Add missing 'await' before '{_dotted(path.node.func)}'"
 
 
 def _is_coroutine(function):
@@ -56,20 +73,3 @@ def _is_awaitable(call, function):
         return False
     root = function.find_parent(_is('Module'))
     return _defines(root, name)
-
-
-def include():
-    return ['Call']
-
-
-def filter(path):
-    if not isExpr(path.parent.node):
-        return False
-    function = path.find_parent(_is('FunctionDef', 'Lambda'))
-    if function is None or isLambda(function.node):
-        return False
-    return bool(function.node.asynchronous) and _is_awaitable(path, function)
-
-
-def fix(path):
-    replace_with(path, template('await __a', {'__a': path.node}))

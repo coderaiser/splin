@@ -7,7 +7,7 @@ from splin.plugins import boundaries
 
 ALLOWED = {
     '': {'_version', 'babel', 'operator', 'runner'},
-    '__main__': {'cli'},
+    '__main__': {'worker'},
     'babel': set(),
     'cli': {'', 'babel', 'config', 'exit_codes', 'formatter', 'runner'},
     'config': set(),
@@ -22,6 +22,7 @@ ALLOWED = {
     'test': {'', 'operator'},
     'traverser': set(),
     'types': {'babel'},
+    'worker': {'', 'cli', 'exit_codes', 'formatter'},
     '_version': set(),
 }
 

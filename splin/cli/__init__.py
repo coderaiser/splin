@@ -33,7 +33,7 @@ Options:
       --plugins LIST  more plugins, comma-separated
       --fresh         write a fresh cache
       --no-cache      turn off the cache
-      --no-worker     accepted, splin has no worker
+      --no-worker     lint in the main process
       --no-config     do not read the config
       --no-ci         turn off the CI detection
       --raw           print the errors without decoration
@@ -53,6 +53,7 @@ class Session:
     args: Any
     out: Any
     err: Any
+    create: Any = create_formatter
     config: Any = None
     formatter: Any = None
     files: list = field(default_factory=list)
@@ -108,7 +109,7 @@ def _formatter_name(session):
 
 def _formatter(session):
     try:
-        session.formatter = create_formatter(
+        session.formatter = session.create(
             _formatter_name(session), stream=session.err, colors=session.is_colored
         )
     except UnknownFormatterError as error:
@@ -233,14 +234,14 @@ STEPS = (
 )
 
 
-def main(argv=None, out=None, err=None):
+def main(argv=None, out=None, err=None, create=create_formatter):
     err = err or sys.stderr
     try:
         args = parse_args(sys.argv[1:] if argv is None else argv)
     except InvalidOptionError as error:
         err.write(f'{error}\n')
         return exit_codes.INVALID_OPTION
-    session = Session(args, out or sys.stdout, err)
+    session = Session(args, out or sys.stdout, err, create)
     for step in STEPS:
         code = step(session)
         if code is not None:

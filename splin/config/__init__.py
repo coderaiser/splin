@@ -30,6 +30,7 @@ DEFAULT: dict[str, Any] = {
         'conditions',
         'returns',
         'remove_unreachable_code',
+        'merge_duplicate_functions',
     ],
     'ignore': ['**/fixture/**'],
     'rules': {'tapify': 'off', 'splin': 'off'},

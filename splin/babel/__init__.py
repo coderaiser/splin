@@ -21,6 +21,7 @@ __all__ = [
     'is_expr',
     'is_float',
     'is_function_def',
+    'is_identical',
     'is_import',
     'is_indented_block',
     'is_integer',
@@ -105,6 +106,14 @@ def keys(node):
 
 def traverse(root, visitors):
     walk(root._table, root, visitors)
+
+
+def is_identical(one, other):
+    """The same code, with the same spaces and comments."""
+    one, other = unwrap(one), unwrap(other)
+    if isinstance(one, cst.CSTNode):
+        return one.deep_equals(other)
+    return one == other
 
 
 def simple_whitespace(value=''):

@@ -16,6 +16,7 @@ __all__ = [
     'get_binding_path',
     'get_template_values',
     'insert_after',
+    'is_identical',
     'is_quoted',
     'is_referenced',
     'references',
@@ -39,6 +40,10 @@ def remove(path):
     ):
         return line.remove()
     return path.remove()
+
+
+def is_identical(one, other):
+    return babel.is_identical(one, other)
 
 
 def replace_with(path, node):

@@ -74,7 +74,6 @@ def _(t):
         'remove_useless_comments',
         'remove_breakpoint',
         'remove_useless_continue',
-        'remove_unused_variables',
         'imports',
         'arguments',
         'variables',

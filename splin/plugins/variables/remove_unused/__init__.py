@@ -1,5 +1,3 @@
-import sys
-
 from splin import template
 from splin.operator import is_referenced, remove, replace_with, scope_of
 from splin.types import (
@@ -9,8 +7,6 @@ from splin.types import (
     is_name,
     is_simple_string,
 )
-
-name = 'remove-unused-variables'
 
 DYNAMIC = ('locals', 'vars', 'eval', 'exec')
 
@@ -53,8 +49,3 @@ def fix(path):
         remove(path)
         return
     replace_with(path, template('__a', {'__a': value}, statement=True).body[0])
-
-
-rules = {
-    'remove-unused-variables': sys.modules[__name__],
-}

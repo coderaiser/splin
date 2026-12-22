@@ -1,4 +1,5 @@
 from splin.plugins.variables import (
+    remove_unused,
     remove_useless,
     remove_useless_duplicate,
     remove_useless_rename,
@@ -12,4 +13,5 @@ rules = {
     'remove-useless-duplicate': remove_useless_duplicate,
     'reuse-duplicate-init': reuse_duplicate_init,
     'remove-useless-rename': remove_useless_rename,
+    'remove-unused': remove_unused,
 }

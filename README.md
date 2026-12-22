@@ -91,7 +91,7 @@ The table of all codes is in `splin/exit_codes.py`.
 Put the config in `.splin.toml`, or in `[tool.splin]` of `pyproject.toml`. The default turns `tapify` on for `*.spec.py`, and `imports/apply-all` on for `__init__.py`, where imports are re-exports:
 
 ```toml
-plugins = ["tapify", "splin", "remove_useless_comments", "remove_breakpoint", "remove_useless_continue", "remove_unused_variables", "imports", "arguments", "variables", "for_in", "declare_before_reference", "asyncio", "conditions", "returns", "remove_unreachable_code", "merge_duplicate_functions"]
+plugins = ["tapify", "splin", "remove_useless_comments", "remove_breakpoint", "remove_useless_continue", "imports", "arguments", "variables", "for_in", "declare_before_reference", "asyncio", "conditions", "returns", "remove_unreachable_code", "merge_duplicate_functions"]
 ignore = ["**/fixture/**"]
 
 [rules]
@@ -128,7 +128,6 @@ Environment:
 - 🌱[remove_useless_comments](https://github.com/coderaiser/splin/tree/master/splin/plugins/remove_useless_comments#readme)
 - 🌱[remove_breakpoint](https://github.com/coderaiser/splin/tree/master/splin/plugins/remove_breakpoint#readme)
 - 🌱[remove_useless_continue](https://github.com/coderaiser/splin/tree/master/splin/plugins/remove_useless_continue#readme)
-- 🌱[remove_unused_variables](https://github.com/coderaiser/splin/tree/master/splin/plugins/remove_unused_variables#readme)
 - 🌱[imports](https://github.com/coderaiser/splin/tree/master/splin/plugins/imports#readme)
 - 🌱[arguments](https://github.com/coderaiser/splin/tree/master/splin/plugins/arguments#readme)
 - 🌱[variables](https://github.com/coderaiser/splin/tree/master/splin/plugins/variables#readme)

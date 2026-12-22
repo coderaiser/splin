@@ -92,9 +92,7 @@ def _problems(node, options):
         return []
     if is_call(node):
         return _calls(node, options)
-    return [
-        problem for module, name in _edges(node) for problem in _problems_of(module, name, options)
-    ]
+    return [*_problems_of(module, name, options) for module, name in _edges(node)]
 
 
 def report(path, options):

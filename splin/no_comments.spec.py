@@ -18,12 +18,12 @@ def _comments(path):
 @test('no_comments: no source file has a comment')
 def _(t):
     expected = []
-    t.deep_equal([c for path in sources(specs=False) for c in _comments(path)], expected)
+    t.deep_equal([*_comments(path) for path in sources(specs=False)], expected)
     t.end()
 
 
 @test('no_comments: no spec file has a comment')
 def _(t):
     expected = []
-    t.deep_equal([c for path in sources(specs=True) for c in _comments(path)], expected)
+    t.deep_equal([*_comments(path) for path in sources(specs=True)], expected)
     t.end()

@@ -86,3 +86,25 @@ class A(Model):
     a = models.BooleanField(null=True)
     b = BooleanField('B', null=True)
 ```
+
+## apply-condition
+
+> `CheckConstraint(check=)` is removed in Django 6.0. Needs Django 5.1 or later.
+
+See [Django 6.0 release notes](https://docs.djangoproject.com/en/6.1/releases/6.0/).
+
+### ❌ Incorrect
+
+```py
+from django.db import models
+
+a = models.CheckConstraint(check=models.Q(age__gte=18), name='a')
+```
+
+### ✅ Correct
+
+```py
+from django.db import models
+
+a = models.CheckConstraint(condition=models.Q(age__gte=18), name='a')
+```

@@ -116,3 +116,24 @@ def f(a):
     g(a)
     return a.c
 ```
+
+## remove-unused-expressions
+
+> The result of a comparison, a name or a number on its own line is thrown away.
+
+See [Expression statements](https://docs.python.org/3/reference/simple_stmts.html#expression-statements).
+
+### ❌ Incorrect
+
+```py
+a == 1
+b
+x = 1
+42
+```
+
+### ✅ Correct
+
+```py
+x = 1
+```

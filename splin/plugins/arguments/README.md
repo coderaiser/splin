@@ -59,3 +59,41 @@ def f(a):
 
 f(x)
 ```
+
+## apply-none-default
+
+> A default is made once and shared by all calls. A parameter named as a cache stays.
+
+See [Default argument values](https://docs.python.org/3/tutorial/controlflow.html#default-argument-values).
+
+### ❌ Incorrect
+
+```py
+def f(a=[], b: dict = {}):
+    """doc"""
+    return a, b
+
+
+class A:
+    def g(self, *, c=set()):
+        return c
+```
+
+### ✅ Correct
+
+```py
+def f(a=None, b: dict | None = None):
+    """doc"""
+    if a is None:
+        a = []
+    if b is None:
+        b = {}
+    return a, b
+
+
+class A:
+    def g(self, *, c=None):
+        if c is None:
+            c = set()
+        return c
+```

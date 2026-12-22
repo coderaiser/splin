@@ -86,6 +86,7 @@ def _(t):
         'merge_duplicate_functions',
         'types',
         'classes',
+        'errors',
     ]
     t.deep_equal(DEFAULT['plugins'], expected)
     t.end()

@@ -91,7 +91,7 @@ The table of all codes is in `splin/exit_codes.py`.
 Put the config in `.splin.toml`, or in `[tool.splin]` of `pyproject.toml`. The default turns `tapify` on for `*.spec.py`, and `imports/apply-all` on for `__init__.py`, where imports are re-exports:
 
 ```toml
-plugins = ["tapify", "splin", "remove_useless_comments", "remove_breakpoint", "remove_useless_continue", "imports", "arguments", "variables", "for_in", "declare_before_reference", "asyncio", "conditions", "returns", "remove_unreachable_code", "merge_duplicate_functions", "types", "classes"]
+plugins = ["tapify", "splin", "remove_useless_comments", "remove_breakpoint", "remove_useless_continue", "imports", "arguments", "variables", "for_in", "declare_before_reference", "asyncio", "conditions", "returns", "remove_unreachable_code", "merge_duplicate_functions", "types", "classes", "errors"]
 ignore = ["**/fixture/**"]
 
 [rules]
@@ -140,6 +140,7 @@ Environment:
 - 🌱[merge_duplicate_functions](https://github.com/coderaiser/splin/tree/master/splin/plugins/merge_duplicate_functions#readme)
 - 🌱[types](https://github.com/coderaiser/splin/tree/master/splin/plugins/types#readme)
 - 🌱[classes](https://github.com/coderaiser/splin/tree/master/splin/plugins/classes#readme)
+- 🌱[errors](https://github.com/coderaiser/splin/tree/master/splin/plugins/errors#readme)
 
 Not default. Import it and pass it to `splin(source, plugins=[...])`:
 

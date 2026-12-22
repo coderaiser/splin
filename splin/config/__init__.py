@@ -32,6 +32,7 @@ DEFAULT: dict[str, Any] = {
         'merge_duplicate_functions',
         'types',
         'classes',
+        'errors',
     ],
     'ignore': ['**/fixture/**'],
     'rules': {'tapify': 'off', 'splin': 'off', 'imports/apply-all': 'off'},

@@ -2,6 +2,7 @@ from splin.plugins.conditions import (
     apply_chain_comparison,
     apply_comparison_order,
     apply_in,
+    apply_match,
     convert_equal_to_strict_equal,
     merge_if_statements,
     merge_if_with_else,
@@ -28,4 +29,5 @@ rules = {
     'apply-in': apply_in,
     'apply-chain-comparison': apply_chain_comparison,
     'merge-isinstance': merge_isinstance,
+    'apply-match': apply_match,
 }

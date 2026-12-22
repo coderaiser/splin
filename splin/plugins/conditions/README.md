@@ -229,3 +229,59 @@ b = isinstance(x.y, Node) or isinstance(x.y, ast.Name)
 a = isinstance(x, int | str)
 b = isinstance(x.y, Node | ast.Name)
 ```
+
+## apply-match
+
+> Use `match` for three or more comparisons of one name with literals.
+
+See [Structural pattern matching](https://peps.python.org/pep-0634/).
+
+### ❌ Incorrect
+
+```py
+def f(command):
+    # choose
+    if command == 'start':
+        start()
+    elif command == 'stop':
+        stop()
+        log()
+    elif command == 'wait':
+        wait()
+    else:
+        help()
+
+
+if a == 1:
+    b()
+elif a == 2:
+    c()
+elif a == 3:
+    d()
+```
+
+### ✅ Correct
+
+```py
+def f(command):
+    # choose
+    match command:
+        case 'start':
+            start()
+        case 'stop':
+            stop()
+            log()
+        case 'wait':
+            wait()
+        case _:
+            help()
+
+
+match a:
+    case 1:
+        b()
+    case 2:
+        c()
+    case 3:
+        d()
+```

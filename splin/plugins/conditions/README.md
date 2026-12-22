@@ -149,3 +149,21 @@ def f(xs: list):
     if not xs:
         g()
 ```
+
+## convert-equal-to-strict-equal
+
+> Use `is` to compare with `None` in a condition. A query as `filter(a == None)` stays.
+
+### ❌ Incorrect
+
+```py
+if a == None:
+    f()
+```
+
+### ✅ Correct
+
+```py
+if a is None:
+    f()
+```

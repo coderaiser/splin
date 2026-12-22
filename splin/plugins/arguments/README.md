@@ -37,3 +37,25 @@ def _run(second):
 
 _run(2)
 ```
+
+## remove-useless
+
+> Remove arguments that a local function can not take.
+
+### ❌ Incorrect
+
+```py
+def f(a):
+    pass
+
+f(x, y)
+```
+
+### ✅ Correct
+
+```py
+def f(a):
+    pass
+
+f(x)
+```

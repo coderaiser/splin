@@ -94,3 +94,25 @@ type Id = int | str
 def f(a: Id) -> list[Id]:
     pass
 ```
+
+## remove-useless-quotes
+
+> Annotations need no quotes.
+
+See [Deferred evaluation of annotations](https://peps.python.org/pep-0649/).
+
+### ❌ Incorrect
+
+```py
+class Node:
+    def parent(self, other: 'Node') -> "list[Node]":
+        pass
+```
+
+### ✅ Correct
+
+```py
+class Node:
+    def parent(self, other: Node) -> list[Node]:
+        pass
+```

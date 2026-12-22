@@ -1,0 +1,1 @@
+createTypeChecker(['Name', isA])

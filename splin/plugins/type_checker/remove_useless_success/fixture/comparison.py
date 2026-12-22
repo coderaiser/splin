@@ -1,0 +1,1 @@
+createTypeChecker([('-: a', '!=', 1), '+ -> +'])

@@ -1,0 +1,1 @@
+createTypeChecker([('-: parent -> ', isA)])

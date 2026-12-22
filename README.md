@@ -139,6 +139,7 @@ Environment:
 - 🌱[remove_unreachable_code](https://github.com/coderaiser/splin/tree/master/splin/plugins/remove_unreachable_code#readme)
 - 🌱[merge_duplicate_functions](https://github.com/coderaiser/splin/tree/master/splin/plugins/merge_duplicate_functions#readme)
 - 🌱[types](https://github.com/coderaiser/splin/tree/master/splin/plugins/types#readme)
+- 🌱[type-checker](https://github.com/coderaiser/splin/tree/master/splin/plugins/type_checker#readme)
 - 🌱[classes](https://github.com/coderaiser/splin/tree/master/splin/plugins/classes#readme)
 - 🌱[errors](https://github.com/coderaiser/splin/tree/master/splin/plugins/errors#readme)
 - 🌱[dicts](https://github.com/coderaiser/splin/tree/master/splin/plugins/dicts#readme)

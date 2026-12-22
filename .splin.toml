@@ -1,6 +1,8 @@
 [rules]
 "splin" = "on"
+"type-checker" = "on"
 
 [match]
+"splin/operator/type_checker/__init__.spec.py" = { "type-checker" = "off" }
 "splin/operator/__init__.py" = { "splin/apply-remove" = "off", "splin/convert-replace-with" = "off" }
 "splin/babel/__init__.spec.py" = { "splin/apply-remove" = "off", "splin/convert-replace-with" = "off" }

@@ -5,12 +5,14 @@ from weakref import WeakKeyDictionary
 from splin import babel
 from splin.babel import get_binding, get_binding_path, rename
 from splin.compare import compare, compare_any, get_template_values, root_name
+from splin.operator.type_checker import createTypeChecker, is_type_exists
 
 __all__ = [
     'add_args',
     'bind',
     'compare',
     'compare_any',
+    'createTypeChecker',
     'declare',
     'extract',
     'get_binding',
@@ -23,6 +25,7 @@ __all__ = [
     'is_quoted',
     'is_referenced',
     'is_simple',
+    'is_type_exists',
     'references',
     'remove',
     'rename',

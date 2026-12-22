@@ -1,0 +1,1 @@
+a.createTypeChecker([1])

@@ -45,9 +45,10 @@ DEFAULT: dict[str, Any] = {
         'unittest',
         'datetime',
         'subprocess',
+        'type_checker',
     ],
     'ignore': ['**/fixture/**'],
-    'rules': {'tapify': 'off', 'splin': 'off', 'imports/apply-all': 'off'},
+    'rules': {'tapify': 'off', 'splin': 'off', 'type-checker': 'off', 'imports/apply-all': 'off'},
     'match': {
         '*.spec.py': {'tapify': 'on'},
         '__init__.py': {

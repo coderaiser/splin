@@ -69,6 +69,7 @@ __all__ = [
     'isWith',
     'is_identical',
     'is_node',
+    'is_node_type',
     'keys',
     'parse',
     'parse_expression',
@@ -118,6 +119,12 @@ def parse_statement(source):
 
 def is_node(value):
     return isinstance(value, Draft)
+
+
+def is_node_type(name):
+    found = getattr(cst, name, None)
+    is_class = isinstance(found, type) and issubclass(found, cst.CSTNode)
+    return is_class and not name.startswith('Base')
 
 
 def table_of(node):
@@ -179,8 +186,11 @@ def _matchers():
 def _predicate(class_name):
     def predicate(node, **fields):
         matchers = _matchers()
-        return matchers.matches(unwrap(node), getattr(matchers, class_name)(**fields))
+        return matchers.matches(
+            unwrap(getattr(node, 'node', node)), getattr(matchers, class_name)(**fields)
+        )
 
+    predicate.__name__ = f'is{class_name}'
     return predicate
 
 

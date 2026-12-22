@@ -102,6 +102,7 @@ def _(t):
         'unittest',
         'datetime',
         'subprocess',
+        'type_checker',
     ]
     result = DEFAULT['plugins']
     t.deep_equal(result, expected)

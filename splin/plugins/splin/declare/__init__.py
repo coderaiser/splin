@@ -4,6 +4,7 @@ DECLARATIONS = {
     'template': 'from splin import template',
     'compare': 'from splin.operator import compare',
     'compare_any': 'from splin.operator import compare_any',
+    'createTypeChecker': 'from splin.operator import createTypeChecker',
     'get_template_values': 'from splin.operator import get_template_values',
     'remove': 'from splin.operator import remove',
     'replace_with_multiple': 'from splin.operator import replace_with_multiple',

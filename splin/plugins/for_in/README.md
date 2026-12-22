@@ -258,3 +258,27 @@ b = {y for y in f()}
 a = list(xs)
 b = set(f())
 ```
+
+## apply-sorted
+
+> `sorted()` makes the list and sorts it.
+
+See [sorted](https://docs.python.org/3/howto/sorting.html).
+
+### ❌ Incorrect
+
+```py
+a = list(x)
+a.sort()
+
+b = list(y)
+b.sort(key=len, reverse=True)
+```
+
+### ✅ Correct
+
+```py
+a = sorted(x)
+
+b = sorted(y, key=len, reverse=True)
+```

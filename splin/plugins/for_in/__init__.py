@@ -1,5 +1,6 @@
 from splin.plugins.for_in import (
     apply_comprehension,
+    apply_sorted,
     apply_unpacking,
     apply_zip,
     for_entries,
@@ -28,4 +29,5 @@ rules = {
     'apply-zip': apply_zip,
     'remove-useless-keys': remove_useless_keys,
     'remove-useless-comprehension': remove_useless_comprehension,
+    'apply-sorted': apply_sorted,
 }

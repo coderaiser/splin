@@ -1,3 +1,13 @@
+2026.12.22, v0.14.1
+
+fix:
+- f458b25 type-checker: unknown type in specs feature: splin: test: fail on uncovered checkers
+
+feature:
+- f458b25 fix: type-checker: unknown type in specs splin: test: fail on uncovered checkers
+- cdeb084 operator: type-checker
+- 5ab1087 plugins: splin: apply-camel-case
+
 2026.12.22, v0.14.0
 
 feature:

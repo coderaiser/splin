@@ -14,9 +14,8 @@ FIX_COUNT = 4
 def _plugin_of(target):
     if hasattr(target, 'rules'):
         return target
-    rule = target
-    *_, plugin_name, rule_name = rule.__name__.split('.')
-    return SimpleNamespace(name=plugin_name, rules={rule_name.replace('_', '-'): rule})
+    *_, plugin_name, rule_name = target.__name__.split('.')
+    return SimpleNamespace(name=plugin_name, rules={rule_name.replace('_', '-'): target})
 
 
 def _read(directory, name):

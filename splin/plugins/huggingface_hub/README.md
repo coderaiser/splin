@@ -47,3 +47,29 @@ from huggingface_hub import hf_hub_download
 hf_hub_download('a', 'b')
 huggingface_hub.snapshot_download('a')
 ```
+
+## apply-get-token
+
+> `HfFolder` is removed in huggingface_hub 1.0.
+
+See [huggingface_hub 1.0 migration guide](https://huggingface.co/docs/huggingface_hub/concepts/migration).
+
+### ❌ Incorrect
+
+```py
+import os
+from huggingface_hub import HfFolder
+
+token = HfFolder.get_token()
+other = HfFolder.get_token()
+```
+
+### ✅ Correct
+
+```py
+import os
+from huggingface_hub import HfFolder, get_token
+
+token = get_token()
+other = get_token()
+```

@@ -90,6 +90,7 @@ def _(t):
         'dicts',
         'strings',
         'functions',
+        'files',
     ]
     t.deep_equal(DEFAULT['plugins'], expected)
     t.end()

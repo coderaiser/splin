@@ -118,6 +118,7 @@ dev = [
 "coverage:lcov" = "coverage lcov -o coverage.lcov"
 "types:api" = "ty check --error all splin/__init__.pyi splin/types/__init__.pyi splin/operator/__init__.pyi"
 "lint:splin" = "splin ."
+"lint:fresh" = "splin . --fresh"
 "lint:memory" = "splin . -f memory"
 "lint:check" = "ruff check ."
 "lint:format" = "ruff format --check ."
@@ -126,7 +127,7 @@ dev = [
 "fix:lint:format" = "ruff format ."
 "wisdom" = ["lint", "coverage", "types"]
 "wisdom:build" = "uv lock && uv build"
-"fresh" = ["lint", "coverage"]
+"fresh" = ["lint:fresh", "coverage"]
 
 [tool.poe.tasks.test]
 help = "Run all specs once"

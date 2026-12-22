@@ -21,3 +21,29 @@ a = []
 b = {}
 c = ()
 ```
+
+## remove-useless-spread
+
+> A display is already a new container.
+
+See [Displays](https://docs.python.org/3/reference/expressions.html#set-displays).
+
+### ❌ Incorrect
+
+```py
+a = list([x, y])
+b = set([x])
+c = dict({k: v})
+d = tuple((x, y))
+e = list([x for x in y if x])
+```
+
+### ✅ Correct
+
+```py
+a = [x, y]
+b = {x}
+c = {k: v}
+d = (x, y)
+e = [x for x in y if x]
+```

@@ -1,0 +1,5 @@
+a = list([x, y])
+b = set([x])
+c = dict({k: v})
+d = tuple((x, y))
+e = list([x for x in y if x])

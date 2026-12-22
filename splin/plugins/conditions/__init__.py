@@ -3,6 +3,7 @@ from splin.plugins.conditions import (
     apply_comparison_order,
     apply_in,
     apply_match,
+    apply_min_max,
     convert_equal_to_strict_equal,
     merge_if_statements,
     merge_if_with_else,
@@ -36,4 +37,5 @@ rules = {
     'simplify-ternary': simplify_ternary,
     'remove-duplicate-case': remove_duplicate_case,
     'remove-empty': remove_empty,
+    'apply-min-max': apply_min_max,
 }

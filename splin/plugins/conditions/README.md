@@ -377,3 +377,32 @@ else:
 if b == 1:
     c()
 ```
+
+## apply-min-max
+
+> Bound a value with `min()` or `max()`.
+
+See [min](https://docs.python.org/3/library/functions.html#min).
+
+### ❌ Incorrect
+
+```py
+if a > limit:
+    a = limit
+
+if a < 0:
+    a = 0
+
+if top < size:
+    size = top
+```
+
+### ✅ Correct
+
+```py
+a = min(a, limit)
+
+a = max(a, 0)
+
+size = min(size, top)
+```

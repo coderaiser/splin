@@ -282,3 +282,34 @@ a = sorted(x)
 
 b = sorted(y, key=len, reverse=True)
 ```
+
+## apply-sum
+
+> Add up with `sum()`. Only inside a function.
+
+See [sum](https://docs.python.org/3/library/functions.html#sum).
+
+### ❌ Incorrect
+
+```py
+def f(xs):
+    total = 0
+    for x in xs:
+        total += x.size
+
+    count = 0
+    for x in xs:
+        if x:
+            count += 1
+    return total, count
+```
+
+### ✅ Correct
+
+```py
+def f(xs):
+    total = sum(x.size for x in xs)
+
+    count = sum(1 for x in xs if x)
+    return total, count
+```

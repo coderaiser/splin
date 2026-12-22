@@ -583,3 +583,42 @@ def _(t):
     result = len(found)
     t.equal(result, 2)
     t.end()
+
+
+@test('babel: a statement added to a block that was moved goes with the block')
+def _(t):
+    root = babel.parse('if a:\n    b()\n    c()\n')
+    found = []
+    babel.traverse(root, {'Module': found.append, 'If': found.append})
+    module, check = found
+    statements = check.node.body.body
+    module.node.body = [*statements]
+    check.node.body.body = [statements[0], babel.template('d()', statement=True), statements[1]]
+    result = babel.generate(root)
+    t.equal(result, 'b()\nd()\nc()\n')
+    t.end()
+
+
+@test('babel: a block that was moved only in part is left as it is')
+def _(t):
+    root = babel.parse('if a:\n    b()\n    c()\n')
+    found = []
+    babel.traverse(root, {'Module': found.append, 'If': found.append})
+    module, check = found
+    statements = check.node.body.body
+    module.node.body = [statements[0]]
+    check.node.body.body = [statements[1]]
+    result = babel.generate(root)
+    t.equal(result, 'b()\n')
+    t.end()
+
+
+@test('babel: a change keeps a star import as it is')
+def _(t):
+    root = babel.parse('from a import *\nx = 1\n')
+    found = []
+    babel.traverse(root, {'Integer': found.append})
+    found[0].replace_with(babel.template('2'))
+    result = babel.generate(root)
+    t.equal(result, 'from a import *\nx = 2\n')
+    t.end()

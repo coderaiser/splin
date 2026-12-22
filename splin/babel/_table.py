@@ -28,6 +28,21 @@ class Table:
         change = self.changes.setdefault(id(node), {})
         if isinstance(change, dict):
             change[name] = value
+        if name == 'body' and isinstance(value, list):
+            self._follow(list(node.body), value)
+
+    def _follow(self, old, new):
+        """The statements of a block could be moved to another block already."""
+        for change in self.changes.values():
+            body = change.get('body') if isinstance(change, dict) else None
+            if not isinstance(body, list) or body is new:
+                continue
+            start = next((i for i, item in enumerate(body) if old and item is old[0]), None)
+            if start is None:
+                continue
+            end = start + len(old)
+            if [*map(id, body[start:end])] == [*map(id, old)]:
+                change['body'] = [*body[:start], *new, *body[end:]]
 
     def replace(self, node, new_node):
         if id(node) in self.changes:
@@ -91,7 +106,7 @@ class Apply(cst.CSTTransformer):
         return True
 
     def _close(self, items):
-        if not items or not self._removed(items[-1]):
+        if isinstance(items, cst.ImportStar) or not items or not self._removed(items[-1]):
             return
         kept = [item for item in items if not self._removed(item)]
         if kept and isinstance(self.changes.get(id(kept[-1]), {}), dict):

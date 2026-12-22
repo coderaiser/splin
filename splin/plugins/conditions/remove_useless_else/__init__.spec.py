@@ -27,3 +27,9 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('conditions/remove-useless-else: transform: nested')
+def _(t):
+    t.transform('nested')
+    t.end()

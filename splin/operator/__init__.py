@@ -317,6 +317,16 @@ def _declare_traverse(declarations):
 _DECLARED = WeakKeyDictionary()
 
 
+def _is_head(statement):
+    """The docstring and the imports from '__future__' stay the first."""
+    if babel.type_of(statement) != 'SimpleStatementLine':
+        return False
+    small = statement.body[0]
+    if babel.type_of(small) == 'ImportFrom':
+        return getattr(small.module, 'value', None) == '__future__'
+    return babel.type_of(small) == 'Expr' and babel.type_of(small.value) == 'SimpleString'
+
+
 def _declare_fix(declarations):
     def fix(path):
         name = path.node.value
@@ -326,7 +336,11 @@ def _declare_fix(declarations):
             return
         seen.add(name)
         statement = babel.template(declarations[name], statement=True)
-        module.node.body = [statement, *module.node.body]
+        body = list(module.node.body)
+        index = 0
+        while index < len(body) and _is_head(body[index]):
+            index += 1
+        module.node.body = [*body[:index], statement, *body[index:]]
 
     return fix
 

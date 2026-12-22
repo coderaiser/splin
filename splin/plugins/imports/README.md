@@ -94,3 +94,33 @@ import os
 
 os.getcwd()
 ```
+
+## declare
+
+> Add the missing import of a well known name of the standard library.
+
+See [The import system](https://docs.python.org/3/reference/import.html).
+
+### ❌ Incorrect
+
+```py
+"""doc"""
+
+from __future__ import annotations
+
+os.getcwd()
+Path('.')
+```
+
+### ✅ Correct
+
+```py
+"""doc"""
+
+from __future__ import annotations
+from pathlib import Path
+import os
+
+os.getcwd()
+Path('.')
+```

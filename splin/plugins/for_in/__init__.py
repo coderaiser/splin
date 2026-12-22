@@ -2,6 +2,7 @@ from splin.plugins.for_in import (
     for_entries,
     for_length,
     for_n,
+    from_while,
     remove_useless,
     remove_useless_variables,
 )
@@ -12,6 +13,7 @@ rules = {
     'for-entries': for_entries,
     'for-length': for_length,
     'for-n': for_n,
+    'from-while': from_while,
     'remove-useless': remove_useless,
     'remove-useless-variables': remove_useless_variables,
 }

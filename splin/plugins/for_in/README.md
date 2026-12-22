@@ -79,6 +79,27 @@ for x in xs:
     f(x)
 ```
 
+## from-while
+
+> Use `for` instead of a `while` with a counter.
+
+### ❌ Incorrect
+
+```py
+i = 0
+while i < len(xs):
+    x = xs[i]
+    f(x)
+    i += 1
+```
+
+### ✅ Correct
+
+```py
+for x in xs:
+    f(x)
+```
+
 ## remove-useless
 
 > Remove a loop over one item. A loop with `break`, `continue` or `else` stays.

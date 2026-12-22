@@ -17,6 +17,7 @@ class Table:
         self.changes = {}
         self._resolved = {}
         self.renamed = set()
+        self.reads = {}
 
     def pending(self, node, name):
         change = self.changes.get(id(node))

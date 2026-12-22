@@ -1,3 +1,5 @@
+import gc
+import weakref
 from types import SimpleNamespace
 
 from tapify import test
@@ -569,4 +571,20 @@ def _(t):
     result = [name for name in names if operator.references(found[0], name)]
     expected = ['d', 'f', 'g', 'h', 'i', 'k']
     t.deep_equal(result, expected)
+    t.end()
+
+
+@test('operator: references: the parsed module is freed')
+def _(t):
+    def read():
+        root = babel.parse('a = 1\nprint(a)\n')
+        found = []
+        babel.traverse(root, {'Module': found.append})
+        operator.references(found[0], 'a')
+        return weakref.ref(babel.table_of(found[0].node))
+
+    table = read()
+    gc.collect()
+
+    t.not_ok(table())
     t.end()

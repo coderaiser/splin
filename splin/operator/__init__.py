@@ -228,11 +228,8 @@ def _is_read(found):
     return role == 'read' or (role == 'bind' and babel.type_of(found.parent.node) == 'AugAssign')
 
 
-_READS = WeakKeyDictionary()
-
-
 def _reads(path):
-    cache = _READS.setdefault(babel.table_of(path.node), {})
+    cache = babel.table_of(path.node).reads
     if path.node not in cache:
         found = {}
 

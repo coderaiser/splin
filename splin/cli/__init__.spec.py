@@ -34,19 +34,22 @@ def _(t):
 
 @test('cli: an unknown flag gives INVALID_OPTION')
 def _(t):
-    t.equal(_run(['--unknown'])[0], exit_codes.INVALID_OPTION)
+    result = _run(['--unknown'])[0]
+    t.equal(result, exit_codes.INVALID_OPTION)
     t.end()
 
 
 @test('cli: no path gives OK')
 def _(t):
-    t.equal(_run([])[0], exit_codes.OK)
+    result = _run([])[0]
+    t.equal(result, exit_codes.OK)
     t.end()
 
 
 @test('cli: a place gives PLACE')
 def _(t):
-    t.equal(_spec([])[0], exit_codes.PLACE)
+    result = _spec([])[0]
+    t.equal(result, exit_codes.PLACE)
     t.end()
 
 
@@ -90,39 +93,43 @@ def _(t):
 
 @test('cli: an unknown formatter gives NO_FORMATTER')
 def _(t):
-    t.equal(_spec(['-f', 'nope'])[0], exit_codes.NO_FORMATTER)
+    result = _spec(['-f', 'nope'])[0]
+    t.equal(result, exit_codes.NO_FORMATTER)
     t.end()
 
 
 @test('cli: check mode does not change the file')
 def _(t):
-    t.equal(_spec([])[3]['a.spec.py'], SOURCE)
+    result = _spec([])[3]['a.spec.py']
+    t.equal(result, SOURCE)
     t.end()
 
 
 @test('cli: --fix changes the file')
 def _(t):
-    t.equal(_spec(['--fix'])[3]['a.spec.py'], FIXED)
+    result = _spec(['--fix'])[3]['a.spec.py']
+    t.equal(result, FIXED)
     t.end()
 
 
 @test('cli: --fix gives OK when nothing stays')
 def _(t):
-    t.equal(_spec(['--fix'])[0], exit_codes.OK)
+    result = _spec(['--fix'])[0]
+    t.equal(result, exit_codes.OK)
     t.end()
 
 
 @test('cli: a file that does not match the config has no place')
 def _(t):
-    t.equal(_run(['a.py'], {'a.py': SOURCE})[0], exit_codes.OK)
+    result = _run(['a.py'], {'a.py': SOURCE})[0]
+    t.equal(result, exit_codes.OK)
     t.end()
 
 
 @test('cli: --no-config turns all rules on')
 def _(t):
-    t.equal(
-        _run(['--no-config', '--plugins', 'tapify', 'a.py'], {'a.py': SOURCE})[0], exit_codes.PLACE
-    )
+    result = _run(['--no-config', '--plugins', 'tapify', 'a.py'], {'a.py': SOURCE})[0]
+    t.equal(result, exit_codes.PLACE)
     t.end()
 
 
@@ -136,27 +143,29 @@ def _(t):
 @test('cli: the config can turn a rule off')
 def _(t):
     config = {'.splin.toml': '[rules]\n"tapify/switch-expected-with-result" = "off"\n'}
-    t.equal(_run(['a.spec.py'], {'a.spec.py': SOURCE, **config})[0], exit_codes.OK)
+    result = _run(['a.spec.py'], {'a.spec.py': SOURCE, **config})[0]
+    t.equal(result, exit_codes.OK)
     t.end()
 
 
 @test('cli: a bad config gives INVALID_CONFIG')
 def _(t):
-    t.equal(
-        _run(['a.py'], {'a.py': SOURCE, '.splin.toml': 'plugins = ['})[0], exit_codes.INVALID_CONFIG
-    )
+    result = _run(['a.py'], {'a.py': SOURCE, '.splin.toml': 'plugins = ['})[0]
+    t.equal(result, exit_codes.INVALID_CONFIG)
     t.end()
 
 
 @test('cli: a missing plugin gives CANNOT_LOAD_PROCESSOR')
 def _(t):
-    t.equal(_spec(['--plugins', 'nope'])[0], exit_codes.CANNOT_LOAD_PROCESSOR)
+    result = _spec(['--plugins', 'nope'])[0]
+    t.equal(result, exit_codes.CANNOT_LOAD_PROCESSOR)
     t.end()
 
 
 @test('cli: a syntax error gives UNHANDLED')
 def _(t):
-    t.equal(_run(['a.py'], {'a.py': 'x = (\n'})[0], exit_codes.UNHANDLED)
+    result = _run(['a.py'], {'a.py': 'x = (\n'})[0]
+    t.equal(result, exit_codes.UNHANDLED)
     t.end()
 
 
@@ -166,7 +175,8 @@ def _(t):
     path.write_text('x = 1\n')
     before = path.stat().st_mtime_ns
     main(['--fix', str(path)], out=io.StringIO(), err=io.StringIO())
-    t.equal(path.stat().st_mtime_ns, before)
+    result = path.stat().st_mtime_ns
+    t.equal(result, before)
     t.end()
 
 
@@ -187,5 +197,6 @@ def _(t):
 @test('cli: a file that the config ignores is not linted')
 def _(t):
     files = {'a.spec.py': SOURCE, '.splin.toml': 'ignore = ["a.*"]'}
-    t.equal(_run(['a.spec.py'], files)[0], exit_codes.OK)
+    result = _run(['a.spec.py'], files)[0]
+    t.equal(result, exit_codes.OK)
     t.end()

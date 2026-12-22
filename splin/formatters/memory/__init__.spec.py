@@ -27,21 +27,24 @@ def _formatter(stream=None, colors=False, *, heap=True):
 @test('memory: format_size gives bytes')
 def _(t):
     result = format_size(12)
-    t.equal(result, '12b')
+    expected = '12b'
+    t.equal(result, expected)
     t.end()
 
 
 @test('memory: format_size gives megabytes with two digits')
 def _(t):
     result = format_size(65 * MEGABYTE + 300000)
-    t.equal(result, '65.29mb')
+    expected = '65.29mb'
+    t.equal(result, expected)
     t.end()
 
 
 @test('memory: format_time pads the minutes and the seconds')
 def _(t):
     result = format_time(65)
-    t.equal(result, '01:05')
+    expected = '01:05'
+    t.equal(result, expected)
     t.end()
 
 
@@ -79,7 +82,8 @@ def _(t):
 @test('memory: report skips the heap by default')
 def _(t):
     result = _formatter(heap=False).report(FileEvent('a.py', '', [], 0, 1, 0, 0))
-    t.equal(result, '\r\nrss: 65mb\ntime: 00:00\n\n')
+    expected = '\r\nrss: 65mb\ntime: 00:00\n\n'
+    t.equal(result, expected)
     t.end()
 
 

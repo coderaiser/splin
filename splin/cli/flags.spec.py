@@ -33,7 +33,8 @@ def _spec(argv, **kwargs):
 
 @test('flags: a pattern with no match gives NO_FILES')
 def _(t):
-    t.equal(run(['nothing*'])[0], exit_codes.NO_FILES)
+    result = run(['nothing*'])[0]
+    t.equal(result, exit_codes.NO_FILES)
     t.end()
 
 
@@ -58,19 +59,24 @@ def _(t):
 
 @test('flags: --raw prints an error without decoration')
 def _(t):
-    t.equal(_spec(['--raw', '-f', 'nope'])[2], 'Unknown formatter: nope\n')
+    result = _spec(['--raw', '-f', 'nope'])[2]
+    expected = 'Unknown formatter: nope\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('flags: an error has a prefix without --raw')
 def _(t):
-    t.equal(_spec(['-f', 'nope'])[2], 'splin: Unknown formatter: nope\n')
+    result = _spec(['-f', 'nope'])[2]
+    expected = 'splin: Unknown formatter: nope\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('flags: --no-worker is accepted')
 def _(t):
-    t.equal(_spec(['--no-worker', '-f', 'stream'])[0], exit_codes.PLACE)
+    result = _spec(['--no-worker', '-f', 'stream'])[0]
+    t.equal(result, exit_codes.PLACE)
     t.end()
 
 
@@ -92,7 +98,8 @@ def _(t):
 @test('flags: a stop of the user gives WAS_STOP')
 def _(t):
     files = {'rules/stop.py': STOP, 'a.py': 'f(1)\n'}
-    t.equal(run(['--rulesdir', 'rules', 'a.py'], files)[0], exit_codes.WAS_STOP)
+    result = run(['--rulesdir', 'rules', 'a.py'], files)[0]
+    t.equal(result, exit_codes.WAS_STOP)
     t.end()
 
 
@@ -136,25 +143,30 @@ def _(t):
 @test('flags: --transform with --fix changes the file')
 def _(t):
     content = run(['-t', 'f(__a) -> g(__a)', '--fix', 'a.py'], {'a.py': 'f(1)\n'})[3]
-    t.equal(content['a.py'], 'g(1)\n')
+    result = content['a.py']
+    expected = 'g(1)\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('flags: a transform with no arrow gives INVALID_OPTION')
 def _(t):
-    t.equal(run(['-t', 'f(__a)', 'a.py'], {'a.py': 'f(1)\n'})[0], exit_codes.INVALID_OPTION)
+    result = run(['-t', 'f(__a)', 'a.py'], {'a.py': 'f(1)\n'})[0]
+    t.equal(result, exit_codes.INVALID_OPTION)
     t.end()
 
 
 @test('flags: --staged lints the staged files')
 def _(t):
-    t.equal(_spec(['--staged', '-f', 'stream'], setup=_git)[0], exit_codes.PLACE)
+    result = _spec(['--staged', '-f', 'stream'], setup=_git)[0]
+    t.equal(result, exit_codes.PLACE)
     t.end()
 
 
 @test('flags: --staged outside a repository gives CANNOT_LINT_STAGED')
 def _(t):
-    t.equal(run(['--staged'], {'a.spec.py': SOURCE})[0], exit_codes.CANNOT_LINT_STAGED)
+    result = run(['--staged'], {'a.spec.py': SOURCE})[0]
+    t.equal(result, exit_codes.CANNOT_LINT_STAGED)
     t.end()
 
 

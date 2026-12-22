@@ -92,7 +92,8 @@ def _(t):
     directory, _, cache = _setup()
     cache.set(directory / 'missing.py', [PLACE])
     expected = {}
-    t.deep_equal(cache.entries, expected)
+    result = cache.entries
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -116,7 +117,8 @@ def _(t):
     directory, _, cache = _setup()
     cache.save()
     result = (directory / '.splin_cache' / '.gitignore').read_text()
-    t.equal(result, '*\n')
+    expected = '*\n'
+    t.equal(result, expected)
     t.end()
 
 

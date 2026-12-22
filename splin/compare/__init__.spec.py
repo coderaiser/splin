@@ -255,13 +255,17 @@ def _(t):
 
 @test('compare: get_template_values: argument')
 def _(t):
-    t.equal(get_template_values('f(1)', 'f(__a)')['__a'].value.value, '1')
+    result = get_template_values('f(1)', 'f(__a)')['__a'].value.value
+    expected = '1'
+    t.equal(result, expected)
     t.end()
 
 
 @test('compare: get_template_values: name in an expression')
 def _(t):
-    t.equal(get_template_values('t.equal(1)', 't.__a(1)')['__a'].value, 'equal')
+    result = get_template_values('t.equal(1)', 't.__a(1)')['__a'].value
+    expected = 'equal'
+    t.equal(result, expected)
     t.end()
 
 
@@ -290,7 +294,8 @@ def _(t):
 @test('compare: get_template_values: after __args')
 def _(t):
     result = get_template_values('f(1, 2, 3)', 'f(__args, __a)')
-    t.equal(result['__a'].value.value, '3')
+    expected = '3'
+    t.equal(result['__a'].value.value, expected)
     t.end()
 
 
@@ -311,7 +316,9 @@ def _(t):
 
 @test('compare: get_template_values: name in a statement')
 def _(t):
-    t.equal(get_template_values(SOURCE, DEF)['__name'].value, 'f')
+    result = get_template_values(SOURCE, DEF)['__name'].value
+    expected = 'f'
+    t.equal(result, expected)
     t.end()
 
 
@@ -325,14 +332,16 @@ def _(t):
 @test('compare: get_template_values: *__a')
 def _(t):
     result = get_template_values('def f(*args):\n    pass', 'def f(*__a):\n    __body')
-    t.equal(result['__a'].name.value, 'args')
+    expected = 'args'
+    t.equal(result['__a'].name.value, expected)
     t.end()
 
 
 @test('compare: get_template_values: **__b')
 def _(t):
     result = get_template_values('def f(**k):\n    pass', 'def f(**__b):\n    __body')
-    t.equal(result['__b'].name.value, 'k')
+    expected = 'k'
+    t.equal(result['__b'].name.value, expected)
     t.end()
 
 
@@ -347,14 +356,16 @@ def _(t):
 @test('compare: root_name: expression')
 def _(t):
     result = root_name('f(__a)')
-    t.equal(result, 'Call')
+    expected = 'Call'
+    t.equal(result, expected)
     t.end()
 
 
 @test('compare: root_name: statement')
 def _(t):
     result = root_name(DEF)
-    t.equal(result, 'FunctionDef')
+    expected = 'FunctionDef'
+    t.equal(result, expected)
     t.end()
 
 

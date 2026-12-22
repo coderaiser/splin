@@ -62,3 +62,15 @@ def _(t):
 def _(t):
     t.no_transform('not_ok_sentinel')
     t.end()
+
+
+@test('tapify/extract-result-from-assertion: transform: chain')
+def _(t):
+    t.transform('chain')
+    t.end()
+
+
+@test('tapify/extract-result-from-assertion: transform: attribute')
+def _(t):
+    t.transform('attribute')
+    t.end()

@@ -12,5 +12,6 @@ def _(t):
 
 @test('exit_codes: INVALID_OPTION is 7')
 def _(t):
-    t.equal(exit_codes.INVALID_OPTION, 7)
+    result = exit_codes.INVALID_OPTION
+    t.equal(result, 7)
     t.end()

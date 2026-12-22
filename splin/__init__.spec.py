@@ -11,7 +11,8 @@ SOURCE = 't.equal(expected, a)\nt.equal(expected, f(1))\n'
 
 @test('splin: check mode returns the input source')
 def _(t):
-    t.equal(splin(SOURCE, fix=False, plugins=[tapify_plugin])[0], SOURCE)
+    result = splin(SOURCE, fix=False, plugins=[tapify_plugin])[0]
+    t.equal(result, SOURCE)
     t.end()
 
 
@@ -25,15 +26,18 @@ def _(t):
 @test('splin: with no plugin there is no place')
 def _(t):
     expected = []
-    t.deep_equal(splin(SOURCE, fix=False)[1], expected)
+    result = splin(SOURCE, fix=False)[1]
+    t.deep_equal(result, expected)
     t.end()
 
 
 @test('splin: fix mode changes the code')
 def _(t):
+    result = splin(SOURCE, fix=True, plugins=[tapify_plugin])[0]
+    expected = 't.equal(a, expected)\nt.equal(f(1), expected)\n'
     t.equal(
-        splin(SOURCE, fix=True, plugins=[tapify_plugin])[0],
-        't.equal(a, expected)\nt.equal(f(1), expected)\n',
+        result,
+        expected,
     )
     t.end()
 
@@ -52,9 +56,11 @@ def _(t):
 @test('splin: the default makes more than one pass')
 def _(t):
     code = 't.equal(expected, t.equal(expected, a))\n'
+    result = splin(code, fix=True, plugins=[tapify_plugin])[0]
+    expected = 't.equal(t.equal(a, expected), expected)\n'
     t.equal(
-        splin(code, fix=True, plugins=[tapify_plugin])[0],
-        't.equal(t.equal(a, expected), expected)\n',
+        result,
+        expected,
     )
     t.end()
 
@@ -62,9 +68,11 @@ def _(t):
 @test('splin: fix_count 2 makes two passes')
 def _(t):
     code = 't.equal(expected, t.equal(expected, a))\n'
+    result = splin(code, fix=True, plugins=[tapify_plugin], fix_count=2)[0]
+    expected = 't.equal(t.equal(a, expected), expected)\n'
     t.equal(
-        splin(code, fix=True, plugins=[tapify_plugin], fix_count=2)[0],
-        't.equal(t.equal(a, expected), expected)\n',
+        result,
+        expected,
     )
     t.end()
 

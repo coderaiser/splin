@@ -35,13 +35,15 @@ def _(t):
 
 @test('babel: path position has a line')
 def _(t):
-    t.equal(_calls(SOURCE)[1][1].position['line'], 2)
+    result = _calls(SOURCE)[1][1].position['line']
+    t.equal(result, 2)
     t.end()
 
 
 @test('babel: path position has a column')
 def _(t):
-    t.equal(_calls(SOURCE)[1][1].position['column'], 4)
+    result = _calls(SOURCE)[1][1].position['column']
+    t.equal(result, 4)
     t.end()
 
 
@@ -50,7 +52,8 @@ def _(t):
     root, calls = _calls(SOURCE)
     calls[0].node.func.value = 'g'
     result = babel.generate(root)
-    t.equal(result, 'x = g(a, b)  # c\ny = t.equal(expected, a)\n')
+    expected = 'x = g(a, b)  # c\ny = t.equal(expected, a)\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -58,21 +61,27 @@ def _(t):
 def _(t):
     _, calls = _calls(SOURCE)
     calls[0].node.func.value = 'g'
-    t.equal(calls[0].node.func.value, 'g')
+    expected = 'g'
+    result = calls[0].node.func.value
+    t.equal(result, expected)
     t.end()
 
 
 @test('babel: a node reads the value of the source')
 def _(t):
     _, calls = _calls(SOURCE)
-    t.equal(calls[0].node.func.value, 'f')
+    expected = 'f'
+    result = calls[0].node.func.value
+    t.equal(result, expected)
     t.end()
 
 
 @test('babel: a list field reads as a list of nodes')
 def _(t):
     _, calls = _calls(SOURCE)
-    t.equal(calls[0].node.args[1].value.value, 'b')
+    expected = 'b'
+    result = calls[0].node.args[1].value.value
+    t.equal(result, expected)
     t.end()
 
 
@@ -81,7 +90,8 @@ def _(t):
     root, calls = _calls(SOURCE)
     calls[0].replace_with(babel.template('g(__a)', {'__a': calls[1].node.args[1]}))
     result = babel.generate(root)
-    t.equal(result, 'x = g(a)  # c\ny = t.equal(expected, a)\n')
+    expected = 'x = g(a)  # c\ny = t.equal(expected, a)\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -107,7 +117,8 @@ def _(t):
     calls[0].replace_with(babel.template('g()'))
     calls[0].node.func = babel.template('h')
     result = babel.generate(root)
-    t.equal(result, 'x = g()  # c\ny = t.equal(expected, a)\n')
+    expected = 'x = g()  # c\ny = t.equal(expected, a)\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -138,7 +149,8 @@ def _(t):
     variables = {'__a': calls[0].node.args[1], '__b': calls[0].node.args[2]}
     calls[0].replace_with(babel.template('t.equal(__a, expected, __b)', variables))
     result = babel.generate(root)
-    t.equal(result, "t.equal(a, expected, 'm')\n")
+    expected = "t.equal(a, expected, 'm')\n"
+    t.equal(result, expected)
     t.end()
 
 
@@ -148,7 +160,8 @@ def _(t):
     variables = {'__a': calls[0].node.args[0].value.value}
     calls[0].replace_with(babel.template('g(__a)', variables))
     result = babel.generate(root)
-    t.equal(result, 'g(x)\n')
+    expected = 'g(x)\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -158,7 +171,8 @@ def _(t):
     variables = {'__args': calls[0].node.args}
     calls[0].replace_with(babel.template('g(0, __args)', variables))
     result = babel.generate(root)
-    t.equal(result, 'g(0, 1, b=2)\n')
+    expected = 'g(0, 1, b=2)\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -167,7 +181,8 @@ def _(t):
     root, calls = _calls('f()\n')
     calls[0].replace_with(babel.template('g(__args)', {'__args': calls[0].node.args}))
     result = babel.generate(root)
-    t.equal(result, 'g()\n')
+    expected = 'g()\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -196,7 +211,9 @@ def _(t):
 @test('babel: path get reads a dotted name')
 def _(t):
     _, calls = _calls('f(a, b)\n')
-    t.equal(calls[0].get('args.1.value').node.value, 'b')
+    result = calls[0].get('args.1.value').node.value
+    expected = 'b'
+    t.equal(result, expected)
     t.end()
 
 
@@ -228,7 +245,8 @@ def _(t):
     babel.traverse(root, {'SimpleStatementLine': found.append})
     found[0].replace_with(babel.template('import y'))
     result = babel.generate(root)
-    t.equal(result, 'import y\n')
+    expected = 'import y\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -247,7 +265,8 @@ def _(t):
     babel.traverse(root, {'SimpleStatementLine': found.append})
     found[0].replace_with(babel.template('t.end()', statement=True))
     result = babel.generate(root)
-    t.equal(result, 't.end()\n')
+    expected = 't.end()\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -258,7 +277,8 @@ def _(t):
     babel.traverse(root, {'SimpleStatementLine': found.append})
     found[1].replace_with(babel.template('def f():\n    pass', statement=True))
     result = babel.generate(root)
-    t.equal(result, 'import os\n\n\ndef f():\n    pass\n')
+    expected = 'import os\n\n\ndef f():\n    pass\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -269,7 +289,8 @@ def _(t):
     babel.traverse(root, {'SimpleStatementLine': found.append})
     found[1].replace_with(babel.template('\ndef f():\n    pass', statement=True))
     result = babel.generate(root)
-    t.equal(result, 'import os\n\ndef f():\n    pass\n')
+    expected = 'import os\n\ndef f():\n    pass\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -280,7 +301,8 @@ def _(t):
     calls[0].node.args[0].value.value = 'z'
     root.body = [block[1], block[0]]
     result = babel.generate(root)
-    t.equal(result, 'g(b)\nf(z)\n')
+    expected = 'g(b)\nf(z)\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -289,7 +311,9 @@ def _(t):
     root = babel.parse('f(a)\n')
     found = []
     babel.traverse(root, {'Name': found.append})
-    t.equal(found[0].parent.node.func.value, 'f')
+    expected = 'f'
+    result = found[0].parent.node.func.value
+    t.equal(result, expected)
     t.end()
 
 
@@ -300,7 +324,8 @@ def _(t):
     babel.traverse(root, {'SimpleStatementLine': found.append})
     found[0].remove()
     result = babel.generate(root)
-    t.equal(result, 'y = 2\n')
+    expected = 'y = 2\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -315,105 +340,120 @@ def _removed(source, node_type, index=0):
 @test('babel: remove drops blank lines before the new first statement')
 def _(t):
     result = _removed('x = 1\n\n\ndef f():\n    pass\n', 'SimpleStatementLine')
-    t.equal(result, 'def f():\n    pass\n')
+    expected = 'def f():\n    pass\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('babel: remove keeps a comment before the new first statement')
 def _(t):
     result = _removed('x = 1\n\n# keep\ny = 2\n', 'SimpleStatementLine')
-    t.equal(result, '# keep\ny = 2\n')
+    expected = '# keep\ny = 2\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('babel: remove drops blank lines before the new first statement of a block')
 def _(t):
     result = _removed('def f():\n    a()\n\n    b()\n', 'SimpleStatementLine')
-    t.equal(result, 'def f():\n    b()\n')
+    expected = 'def f():\n    b()\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('babel: remove of the only statement leaves an empty module')
 def _(t):
     result = _removed('x = 1\n', 'SimpleStatementLine')
-    t.equal(result, '\n')
+    expected = '\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('babel: remove of a not first statement keeps the blank lines')
 def _(t):
     result = _removed('x = 1\n\n\ny = 2\n\n\nz = 3\n', 'SimpleStatementLine', 1)
-    t.equal(result, 'x = 1\n\n\nz = 3\n')
+    expected = 'x = 1\n\n\nz = 3\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('babel: remove of the last dict element moves the closing whitespace')
 def _(t):
     result = _removed('x = {\n    1: 2,\n    3: 4,\n}\n', 'DictElement', 1)
-    t.equal(result, 'x = {\n    1: 2,\n}\n')
+    expected = 'x = {\n    1: 2,\n}\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('babel: remove of the last dict element keeps no trailing comma if it had none')
 def _(t):
     result = _removed('x = {1: 2, 3: 4}\n', 'DictElement', 1)
-    t.equal(result, 'x = {1: 2}\n')
+    expected = 'x = {1: 2}\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('babel: remove of a not last dict element keeps the commas')
 def _(t):
     result = _removed('x = {\n    1: 2,\n    3: 4,\n}\n', 'DictElement', 0)
-    t.equal(result, 'x = {\n    3: 4,\n}\n')
+    expected = 'x = {\n    3: 4,\n}\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('babel: remove of the only dict element leaves an empty dict')
 def _(t):
     result = _removed('x = {1: 2}\n', 'DictElement')
-    t.equal(result, 'x = {}\n')
+    expected = 'x = {}\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('babel: remove of the last import name keeps no trailing comma')
 def _(t):
     result = _removed('from a import b, c\n', 'ImportAlias', 1)
-    t.equal(result, 'from a import b\n')
+    expected = 'from a import b\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('babel: remove of the last name of an import in parens keeps the parens')
 def _(t):
     result = _removed('from a import (\n    b,\n    c,\n)\n', 'ImportAlias', 1)
-    t.equal(result, 'from a import (\n    b,\n)\n')
+    expected = 'from a import (\n    b,\n)\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('babel: remove of the last name of a plain import keeps no trailing comma')
 def _(t):
     result = _removed('import a, b\n', 'ImportAlias', 1)
-    t.equal(result, 'import a\n')
+    expected = 'import a\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('babel: remove of the last param keeps no trailing comma')
 def _(t):
     result = _removed('def f(a, b):\n    pass\n', 'Param', 1)
-    t.equal(result, 'def f(a):\n    pass\n')
+    expected = 'def f(a):\n    pass\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('babel: remove of the last argument keeps no trailing comma')
 def _(t):
     result = _removed('f(a, b)\n', 'Arg', 1)
-    t.equal(result, 'f(a)\n')
+    expected = 'f(a)\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('babel: remove of a not last argument keeps the commas')
 def _(t):
     result = _removed('f(a, b)\n', 'Arg', 0)
-    t.equal(result, 'f(b)\n')
+    expected = 'f(b)\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -435,14 +475,16 @@ def _(t):
     found[0].node.comment = None
     found[0].node.whitespace = babel.SimpleWhitespace()
     result = babel.generate(root)
-    t.equal(result, 'x = 1\n')
+    expected = 'x = 1\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('babel: parse_expression gives a node')
 def _(t):
     result = babel.type_of(babel.parse_expression('f(a)'))
-    t.equal(result, 'Call')
+    expected = 'Call'
+    t.equal(result, expected)
     t.end()
 
 
@@ -465,7 +507,8 @@ def _(t):
 @test('babel: parse_statement gives a node of a statement')
 def _(t):
     result = babel.type_of(babel.parse_statement('@a\ndef f(t):\n    pass\n'))
-    t.equal(result, 'FunctionDef')
+    expected = 'FunctionDef'
+    t.equal(result, expected)
     t.end()
 
 
@@ -512,7 +555,8 @@ def _(t):
     body = found[0].node.body.body
     found[0].replace_with(babel.template('def g():\n    __body', {'__body': body}, statement=True))
     result = babel.generate(root)
-    t.equal(result, 'def g():\n    if x:\n        y = 1\n    return y\n')
+    expected = 'def g():\n    if x:\n        y = 1\n    return y\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -523,7 +567,8 @@ def _(t):
     added.leading_lines = root.body[1].leading_lines
     root.body = [root.body[0], added, root.body[1]]
     result = babel.generate(root)
-    t.equal(result, 'import os\n\n\ndef g():\n    pass\n\n\ndef f():\n    pass\n')
+    expected = 'import os\n\n\ndef g():\n    pass\n\n\ndef f():\n    pass\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -595,7 +640,8 @@ def _(t):
     module.node.body = [*statements]
     check.node.body.body = [statements[0], babel.template('d()', statement=True), statements[1]]
     result = babel.generate(root)
-    t.equal(result, 'b()\nd()\nc()\n')
+    expected = 'b()\nd()\nc()\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -609,7 +655,8 @@ def _(t):
     module.node.body = [statements[0]]
     check.node.body.body = [statements[1]]
     result = babel.generate(root)
-    t.equal(result, 'b()\n')
+    expected = 'b()\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -620,7 +667,8 @@ def _(t):
     babel.traverse(root, {'Integer': found.append})
     found[0].replace_with(babel.template('2'))
     result = babel.generate(root)
-    t.equal(result, 'from a import *\nx = 2\n')
+    expected = 'from a import *\nx = 2\n'
+    t.equal(result, expected)
     t.end()
 
 

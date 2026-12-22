@@ -17,27 +17,31 @@ def _(t):
 
 @test('parse_args: --fix-count is 4 by default')
 def _(t):
-    t.equal(parse_args([]).fix_count, 4)
+    result = parse_args([]).fix_count
+    t.equal(result, 4)
     t.end()
 
 
 @test('parse_args: --fix-count takes a number')
 def _(t):
-    t.equal(parse_args(['--fix-count', '2']).fix_count, 2)
+    result = parse_args(['--fix-count', '2']).fix_count
+    t.equal(result, 2)
     t.end()
 
 
 @test('parse_args: --plugins is a list')
 def _(t):
     expected = ['a', 'b']
-    t.deep_equal(parse_args(['--plugins', 'a,b']).plugins, expected)
+    result = parse_args(['--plugins', 'a,b']).plugins
+    t.deep_equal(result, expected)
     t.end()
 
 
 @test('parse_args: --plugins is empty by default')
 def _(t):
     expected = []
-    t.deep_equal(parse_args([]).plugins, expected)
+    result = parse_args([]).plugins
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -52,7 +56,8 @@ def _(t):
 @test('parse_args: the paths are the rest')
 def _(t):
     expected = ['a.py', 'b.py']
-    t.deep_equal(parse_args(['a.py', '--fix', 'b.py']).paths, expected)
+    result = parse_args(['a.py', '--fix', 'b.py']).paths
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -69,7 +74,9 @@ def _(t):
 
 @test('parse_args: -f takes a formatter name')
 def _(t):
-    t.equal(parse_args(['-f', 'dump']).format, 'dump')
+    result = parse_args(['-f', 'dump']).format
+    expected = 'dump'
+    t.equal(result, expected)
     t.end()
 
 

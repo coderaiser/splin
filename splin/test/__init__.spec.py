@@ -113,7 +113,8 @@ def _(t):
     finally:
         os.environ.pop('UPDATE')
     result = (directory / 'fixture' / 'a-fix.py').read_text()
-    t.equal(result, 'g(1)\n')
+    expected = 'g(1)\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -207,7 +208,8 @@ def _(t):
     finally:
         os.environ.pop('UPDATE')
     result = (directory / 'fixture' / 'a-fix.py').read_text()
-    t.equal(result, 'h(1)\n')
+    expected = 'h(1)\n'
+    t.equal(result, expected)
     t.end()
 
 

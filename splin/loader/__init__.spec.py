@@ -12,7 +12,9 @@ def _rule(**extra):
 @test('loader: load names a rule with the name of its plugin')
 def _(t):
     plugin = SimpleNamespace(name='p', rules={'r': _rule()})
-    t.equal(loader.load([plugin])[0].name, 'p/r')
+    result = loader.load([plugin])[0].name
+    expected = 'p/r'
+    t.equal(result, expected)
     t.end()
 
 

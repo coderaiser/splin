@@ -36,7 +36,8 @@ def _(t):
 
 @test('progress_bar: report returns the dump on the last file')
 def _(t):
-    t.equal(_run(ProgressBarFormatter(io.StringIO()))[1], '\r' + DUMP)
+    result = _run(ProgressBarFormatter(io.StringIO()))[1]
+    t.equal(result, '\r' + DUMP)
     t.end()
 
 

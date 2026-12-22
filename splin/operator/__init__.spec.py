@@ -14,7 +14,8 @@ def _(t):
     babel.traverse(root, {'Call': found.append})
     operator.replace_with(found[0], babel.template('g(a)'))
     result = babel.generate(root)
-    t.equal(result, 'g(a)\n')
+    expected = 'g(a)\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -35,7 +36,8 @@ def _(t):
     babel.traverse(root, {'SimpleStatementLine': found.append})
     operator.remove(found[0])
     result = babel.generate(root)
-    t.equal(result, 'y = 2\n')
+    expected = 'y = 2\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -50,14 +52,16 @@ def _removed_small(source, node_type):
 @test('operator: remove of a statement alone on its line removes the line')
 def _(t):
     result = _removed_small('def f():\n    import os\n\n    return 1\n', 'Import')
-    t.equal(result, 'def f():\n    return 1\n')
+    expected = 'def f():\n    return 1\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('operator: remove of a statement on a shared line keeps the line')
 def _(t):
     result = _removed_small('import os; x = 1\n', 'Import')
-    t.equal(result, 'x = 1\n')
+    expected = 'x = 1\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -307,28 +311,32 @@ def _insert_after(source, code, node_type):
 @test('operator: insert_after adds a statement after the node')
 def _(t):
     result = _insert_after('x = 1\nz = 3\n', 'y = 2', 'SimpleStatementLine')
-    t.equal(result, 'x = 1\ny = 2\nz = 3\n')
+    expected = 'x = 1\ny = 2\nz = 3\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('operator: insert_after puts two blank lines around a function in a module')
 def _(t):
     result = _insert_after('x = 1\n', 'def f():\n    pass', 'SimpleStatementLine')
-    t.equal(result, 'x = 1\n\n\ndef f():\n    pass\n')
+    expected = 'x = 1\n\n\ndef f():\n    pass\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('operator: insert_after puts two blank lines after a function in a module')
 def _(t):
     result = _insert_after('def f():\n    pass\n', 'x = 1', 'FunctionDef')
-    t.equal(result, 'def f():\n    pass\n\n\nx = 1\n')
+    expected = 'def f():\n    pass\n\n\nx = 1\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('operator: insert_after puts one blank line around a function in a block')
 def _(t):
     result = _insert_after('def f():\n    x = 1\n', 'def g():\n    pass', 'SimpleStatementLine')
-    t.equal(result, 'def f():\n    x = 1\n\n    def g():\n        pass\n')
+    expected = 'def f():\n    x = 1\n\n    def g():\n        pass\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -339,7 +347,8 @@ def _(t):
     babel.traverse(root, {'FunctionDef': found.append})
     operator.insert_after(found[0].get('body.body.0'), babel.template('y = 2', statement=True))
     result = babel.generate(root)
-    t.equal(result, 'def f():\n    x = 1\n    y = 2\n')
+    expected = 'def f():\n    x = 1\n    y = 2\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -354,21 +363,24 @@ def _insert_before(source, code, node_type, index):
 @test('operator: insert_before adds a statement before the node')
 def _(t):
     result = _insert_before('x = 1\nz = 3\n', 'y = 2', 'SimpleStatementLine', 1)
-    t.equal(result, 'x = 1\ny = 2\nz = 3\n')
+    expected = 'x = 1\ny = 2\nz = 3\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('operator: insert_before keeps the comment with its statement')
 def _(t):
     result = _insert_before('new = 0\n\n# about old\nold()\n', 'x = 1', 'SimpleStatementLine', 1)
-    t.equal(result, 'new = 0\nx = 1\n\n# about old\nold()\n')
+    expected = 'new = 0\nx = 1\n\n# about old\nold()\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('operator: insert_before puts two blank lines around a function in a module')
 def _(t):
     result = _insert_before('x = 1\n', 'def f():\n    pass', 'SimpleStatementLine', 0)
-    t.equal(result, 'def f():\n    pass\n\n\nx = 1\n')
+    expected = 'def f():\n    pass\n\n\nx = 1\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -377,21 +389,24 @@ def _(t):
     result = _insert_before(
         'a = 1\n\n\n# about b\nb = 2\n', 'def f():\n    pass', 'SimpleStatementLine', 1
     )
-    t.equal(result, 'a = 1\n\n\ndef f():\n    pass\n\n\n# about b\nb = 2\n')
+    expected = 'a = 1\n\n\ndef f():\n    pass\n\n\n# about b\nb = 2\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('operator: insert_before puts one blank line around a function in a block')
 def _(t):
     result = _insert_before('def f():\n    x = 1\n', 'def g():\n    pass', 'SimpleStatementLine', 0)
-    t.equal(result, 'def f():\n    def g():\n        pass\n\n    x = 1\n')
+    expected = 'def f():\n    def g():\n        pass\n\n    x = 1\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('operator: insert_before puts two blank lines before a function after a statement')
 def _(t):
     result = _insert_before('x = 1\ny = 2\n', 'def f():\n    pass', 'SimpleStatementLine', 1)
-    t.equal(result, 'x = 1\n\n\ndef f():\n    pass\n\n\ny = 2\n')
+    expected = 'x = 1\n\n\ndef f():\n    pass\n\n\ny = 2\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -404,7 +419,8 @@ def _(t):
 @test('operator: syntax_error gives the message and the position')
 def _(t):
     result = operator.syntax_error('x = 1\nfrom a import\n')
-    t.equal(result, 'Expected one or more symbol names after import (2:13)')
+    expected = 'Expected one or more symbol names after import (2:13)'
+    t.equal(result, expected)
     t.end()
 
 
@@ -520,21 +536,24 @@ def _scope_type(source, kind):
 @test('operator: scope_of gives the function around a node')
 def _(t):
     result = _scope_type('def f():\n    x = 1\n', 'Assign')
-    t.equal(result, 'FunctionDef')
+    expected = 'FunctionDef'
+    t.equal(result, expected)
     t.end()
 
 
 @test('operator: scope_of gives the class around a node')
 def _(t):
     result = _scope_type('def f():\n    class A:\n        x = 1\n', 'Assign')
-    t.equal(result, 'ClassDef')
+    expected = 'ClassDef'
+    t.equal(result, expected)
     t.end()
 
 
 @test('operator: scope_of gives the module around a top-level node')
 def _(t):
     result = _scope_type('x = 1\n', 'Assign')
-    t.equal(result, 'Module')
+    expected = 'Module'
+    t.equal(result, expected)
     t.end()
 
 

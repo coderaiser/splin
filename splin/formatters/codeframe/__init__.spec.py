@@ -13,9 +13,10 @@ LAST = FileEvent('b.py', '', [], 1, 2, 1, 1)
 @test('codeframe: report shows the line and a caret')
 def _(t):
     result = create_formatter().report(FIRST)
+    expected = 'a.py:2:3 bad (p/r)\n  2 | y = (\n    |    ^\n\n'
     t.equal(
         result,
-        'a.py:2:3 bad (p/r)\n  2 | y = (\n    |    ^\n\n',
+        expected,
     )
     t.end()
 

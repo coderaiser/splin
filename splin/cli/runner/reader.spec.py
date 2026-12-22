@@ -7,7 +7,9 @@ from splin.cli.runner.reader import read
 
 @test('reader: read gives the source of a file')
 def _(t):
-    t.equal(read(Path(__file__))[0][:4], 'from')
+    result = read(Path(__file__))[0][:4]
+    expected = 'from'
+    t.equal(result, expected)
     t.end()
 
 

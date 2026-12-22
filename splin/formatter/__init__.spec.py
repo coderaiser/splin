@@ -22,7 +22,8 @@ def _(t):
         create_formatter('nope')
     except UnknownFormatterError as error:
         result = str(error)
-        t.equal(result, 'nope')
+        expected = 'nope'
+        t.equal(result, expected)
     t.end()
 
 
@@ -40,7 +41,8 @@ def _(t):
         result = error.name
     finally:
         vars(formatter.importlib)['import_module'] = saved
-    t.equal(result, 'other')
+    expected = 'other'
+    t.equal(result, expected)
     t.end()
 
 
@@ -51,5 +53,6 @@ def _(t):
         event.__setattr__('name', 'b')
     except AttributeError as error:
         result = type(error).__name__
-    t.equal(result, 'FrozenInstanceError')
+    expected = 'FrozenInstanceError'
+    t.equal(result, expected)
     t.end()

@@ -33,5 +33,6 @@ def _(t):
 @test('json: report returns an empty list for a clean run')
 def _(t):
     result = create_formatter().report(CLEAN)
-    t.equal(result, '[]\n')
+    expected = '[]\n'
+    t.equal(result, expected)
     t.end()

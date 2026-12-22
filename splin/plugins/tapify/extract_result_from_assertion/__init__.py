@@ -3,13 +3,21 @@ from splin.operator import get_template_values
 from splin.operator import traverse as _traverse
 from splin.plugins.tapify._guards import is_collection, is_not_ok_sentinel
 from splin.plugins.tapify._statements import expression_of
-from splin.types import is_call
+from splin.types import is_call, is_simple_string, type_of
 
 OPERATORS = ('equal', 'deep_equal')
 
 
 def report():
     return 'Extract result from assertion'
+
+
+def _is_result(node):
+    return is_call(node) or type_of(node) in ('Attribute', 'Subscript')
+
+
+def _is_expected(argument):
+    return is_collection(argument) or is_simple_string(argument.value)
 
 
 def _plan(statement, names):
@@ -20,9 +28,9 @@ def _plan(statement, names):
         found = get_template_values(expression, f't.{name}(__a, __b)')
         if found and is_not_ok_sentinel(found['__b']):
             continue
-        if found and is_call(found['__a'].value) and 'result' not in names:
+        if found and _is_result(found['__a'].value) and 'result' not in names:
             return 'result', found['__a']
-        if found and is_collection(found['__b']) and 'expected' not in names:
+        if found and _is_expected(found['__b']) and 'expected' not in names:
             return 'expected', found['__b']
     return None
 

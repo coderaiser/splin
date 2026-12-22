@@ -24,11 +24,13 @@ def _run_main():
 
 @test('__main__: runs the CLI and exits')
 def _(t):
-    t.equal(_run_main()[0], 0)
+    result = _run_main()[0]
+    t.equal(result, 0)
     t.end()
 
 
 @test('__main__: prints the version to stdout')
 def _(t):
-    t.equal(_run_main()[1], f'v{__version__}\n')
+    result = _run_main()[1]
+    t.equal(result, f'v{__version__}\n')
     t.end()

@@ -22,7 +22,9 @@ def _(t):
 
 @test('extra_rules: rules_dir_plugin is called rulesdir')
 def _(t):
-    t.equal(rules_dir_plugin(_directory()).name, 'rulesdir')
+    result = rules_dir_plugin(_directory()).name
+    expected = 'rulesdir'
+    t.equal(result, expected)
     t.end()
 
 
@@ -38,7 +40,8 @@ def _(t):
 @test('extra_rules: transform_plugin has a report')
 def _(t):
     result = transform_plugin('a -> b').rules['transform'].report()
-    t.equal(result, 'Transform')
+    expected = 'Transform'
+    t.equal(result, expected)
     t.end()
 
 
@@ -48,5 +51,6 @@ def _(t):
         transform_plugin('a')
     except InvalidTransformError as error:
         result = str(error)
-    t.equal(result, 'a')
+    expected = 'a'
+    t.equal(result, expected)
     t.end()

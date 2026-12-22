@@ -19,7 +19,9 @@ def _plugin(**kwargs):
 
 @test('runner: run in check mode returns the source')
 def _(t):
-    t.equal(runner.run('f(1)\n', [_plugin()], fix=False, fix_count=1)[0], 'f(1)\n')
+    result = runner.run('f(1)\n', [_plugin()], fix=False, fix_count=1)[0]
+    expected = 'f(1)\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -36,14 +38,17 @@ def _(t):
 
 @test('runner: run in fix mode returns the fixed source')
 def _(t):
-    t.equal(runner.run('f(1)  # c\n', [_plugin()], fix=True, fix_count=1)[0], 'g(1)  # c\n')
+    result = runner.run('f(1)  # c\n', [_plugin()], fix=True, fix_count=1)[0]
+    expected = 'g(1)  # c\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('runner: run in fix mode returns no place after the fix')
 def _(t):
     expected = []
-    t.deep_equal(runner.run('f(1)\n', [_plugin()], fix=True, fix_count=1)[1], expected)
+    result = runner.run('f(1)\n', [_plugin()], fix=True, fix_count=1)[1]
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -51,7 +56,8 @@ def _(t):
 def _(t):
     plugin = _plugin(match=lambda: {'f(__a)': lambda variables, path: False})
     expected = []
-    t.deep_equal(runner.run('f(1)\n', [plugin], fix=False, fix_count=1)[1], expected)
+    result = runner.run('f(1)\n', [plugin], fix=False, fix_count=1)[1]
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -65,19 +71,25 @@ def _(t):
 
 @test('runner: one pass fixes one level')
 def _(t):
-    t.equal(runner.run('f(f(1))\n', [_plugin()], fix=True, fix_count=1)[0], 'g(f(1))\n')
+    result = runner.run('f(f(1))\n', [_plugin()], fix=True, fix_count=1)[0]
+    expected = 'g(f(1))\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('runner: more passes fix the next level')
 def _(t):
-    t.equal(runner.run('f(f(1))\n', [_plugin()], fix=True, fix_count=2)[0], 'g(g(1))\n')
+    result = runner.run('f(f(1))\n', [_plugin()], fix=True, fix_count=2)[0]
+    expected = 'g(g(1))\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('runner: passes stop when nothing changes')
 def _(t):
-    t.equal(runner.run('x = 1\n', [_plugin()], fix=True, fix_count=9)[0], 'x = 1\n')
+    result = runner.run('x = 1\n', [_plugin()], fix=True, fix_count=9)[0]
+    expected = 'x = 1\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -130,7 +142,8 @@ def _(t):
 def _(t):
     plugin = _includer(exclude=lambda: ['Call'])
     expected = []
-    t.deep_equal(runner.run('f(1)\n', [plugin], fix=False, fix_count=1)[1], expected)
+    result = runner.run('f(1)\n', [plugin], fix=False, fix_count=1)[1]
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -146,7 +159,9 @@ def _(t):
 @test('runner: an Includer does not fix the nodes that match an exclude template')
 def _(t):
     plugin = _includer(exclude=lambda: ['f(__a)'])
-    t.equal(runner.run('f(1)\n', [plugin], fix=True, fix_count=1)[0], 'f(1)\n')
+    result = runner.run('f(1)\n', [plugin], fix=True, fix_count=1)[0]
+    expected = 'f(1)\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -154,7 +169,8 @@ def _(t):
 def _(t):
     plugin = _includer(filter=lambda path: False)
     expected = []
-    t.deep_equal(runner.run('f(1)\n', [plugin], fix=False, fix_count=1)[1], expected)
+    result = runner.run('f(1)\n', [plugin], fix=False, fix_count=1)[1]
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -169,13 +185,17 @@ def _(t):
 
 @test('runner: an Includer in check mode does not call fix')
 def _(t):
-    t.equal(runner.run('f(1)\n', [_includer()], fix=False, fix_count=1)[0], 'f(1)\n')
+    result = runner.run('f(1)\n', [_includer()], fix=False, fix_count=1)[0]
+    expected = 'f(1)\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('runner: an Includer in fix mode calls fix')
 def _(t):
-    t.equal(runner.run('f(1)  # c\n', [_includer()], fix=True, fix_count=1)[0], 'g(1)  # c\n')
+    result = runner.run('f(1)  # c\n', [_includer()], fix=True, fix_count=1)[0]
+    expected = 'g(1)  # c\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -190,14 +210,18 @@ def _build(variables, path):
 @test('runner: run calls a replacement function with the values and the path')
 def _(t):
     plugin = _plugin_of(replace=lambda: {'f(__a)': _rename})
-    t.equal(runner.run('f(1)  # c\n', [plugin], fix=True, fix_count=1)[0], 'g(1)  # c\n')
+    result = runner.run('f(1)  # c\n', [plugin], fix=True, fix_count=1)[0]
+    expected = 'g(1)  # c\n'
+    t.equal(result, expected)
     t.end()
 
 
 @test('runner: run replaces the node with the node a replacement function gives')
 def _(t):
     plugin = _plugin_of(replace=lambda: {'f(__a)': _build})
-    t.equal(runner.run('f(1)\n', [plugin], fix=True, fix_count=1)[0], 'h(1)\n')
+    result = runner.run('f(1)\n', [plugin], fix=True, fix_count=1)[0]
+    expected = 'h(1)\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -208,7 +232,9 @@ def _template_of(variables, path):
 @test('runner: run replaces the node with the template a replacement function gives')
 def _(t):
     plugin = _plugin_of(replace=lambda: {'f(__a)': _template_of})
-    t.equal(runner.run('f(1)  # c\n', [plugin], fix=True, fix_count=1)[0], 'g(1)  # c\n')
+    result = runner.run('f(1)  # c\n', [plugin], fix=True, fix_count=1)[0]
+    expected = 'g(1)  # c\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -224,7 +250,9 @@ def _(t):
 @test('runner: run does not call a replacement function in check mode')
 def _(t):
     plugin = _plugin_of(replace=lambda: {'f(__a)': _rename})
-    t.equal(runner.run('f(1)\n', [plugin], fix=False, fix_count=1)[0], 'f(1)\n')
+    result = runner.run('f(1)\n', [plugin], fix=False, fix_count=1)[0]
+    expected = 'f(1)\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -237,7 +265,9 @@ def _(t):
     first = _includer().rules['r']
     second = SimpleNamespace(report=lambda: 'use h', replace=lambda: {'g(__a)': 'h(__a)'})
     plugin = SimpleNamespace(name='p', rules={'first': first, 'second': second})
-    t.equal(runner.run('f(1)\n', [plugin], fix=True, fix_count=1)[0], 'h(1)\n')
+    result = runner.run('f(1)\n', [plugin], fix=True, fix_count=1)[0]
+    expected = 'h(1)\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -334,7 +364,9 @@ def _(t):
 
     plugin = _options_plugin(fix=fix)
     rules = {'p/r': ['on', {'name': 'b'}]}
-    t.equal(runner.run('a\n', [plugin], fix=True, fix_count=1, rules=rules)[0], 'b\n')
+    result = runner.run('a\n', [plugin], fix=True, fix_count=1, rules=rules)[0]
+    expected = 'b\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -343,7 +375,10 @@ def _(t):
     def fix(path):
         path.node.value = 'c'
 
-    t.equal(runner.run('a\n', [_options_plugin(fix=fix)], fix=True, fix_count=1)[0], 'c\n')
+    result = runner.run('a\n', [_options_plugin(fix=fix)], fix=True, fix_count=1)[0]
+    expected = 'c\n'
+
+    t.equal(result, expected)
     t.end()
 
 

@@ -41,20 +41,23 @@ def _(t):
 @test('config: load reads .splin.toml')
 def _(t):
     expected = ['x']
-    t.deep_equal(_load({'.splin.toml': 'plugins = ["x"]'})['plugins'], expected)
+    result = _load({'.splin.toml': 'plugins = ["x"]'})['plugins']
+    t.deep_equal(result, expected)
     t.end()
 
 
 @test('config: load keeps the default rules')
 def _(t):
-    t.deep_equal(_load({'.splin.toml': 'plugins = ["x"]'})['rules'], DEFAULT['rules'])
+    result = _load({'.splin.toml': 'plugins = ["x"]'})['rules']
+    t.deep_equal(result, DEFAULT['rules'])
     t.end()
 
 
 @test('config: load reads the tool.splin table of pyproject.toml')
 def _(t):
     expected = ['y']
-    t.deep_equal(_load({'pyproject.toml': '[tool.splin]\nplugins = ["y"]'})['plugins'], expected)
+    result = _load({'pyproject.toml': '[tool.splin]\nplugins = ["y"]'})['plugins']
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -97,7 +100,8 @@ def _(t):
         'fastapi',
         'django',
     ]
-    t.deep_equal(DEFAULT['plugins'], expected)
+    result = DEFAULT['plugins']
+    t.deep_equal(result, expected)
     t.end()
 
 

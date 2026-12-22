@@ -74,7 +74,8 @@ def _(t):
             get_files(['nothing'])
         except NoFilesError as error:
             result = str(error)
-    t.equal(result, 'nothing')
+    expected = 'nothing'
+    t.equal(result, expected)
     t.end()
 
 

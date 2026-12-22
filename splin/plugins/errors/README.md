@@ -150,3 +150,27 @@ def f():
 def g():
     raise NotImplementedError('g')
 ```
+
+## remove-useless-raise-name
+
+A bare `raise` keeps the traceback as it is.
+
+### ❌ Incorrect
+
+```py
+try:
+    a()
+except E as error:
+    log(error)
+    raise error
+```
+
+### ✅ Correct
+
+```py
+try:
+    a()
+except E as error:
+    log(error)
+    raise
+```

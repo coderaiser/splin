@@ -229,7 +229,7 @@ def _(t):
 
 @test('operator: type-checker: is_type_exists')
 def _(t):
-    result = [is_type_exists(name) for name in ('Name', 'BaseExpression', 'Nmae')]
+    result = [is_type_exists(name) for name in ('Name', 'BaseExpression', 'Name')]
     expected = [True, False, False]
     t.deep_equal(result, expected)
     t.end()

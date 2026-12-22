@@ -129,7 +129,7 @@ Report a type name that is not a `libcst` node. No autofix.
 
 ```py
 createTypeChecker([
-    '+: -> Nmae',
+    '+: -> Name',
 ])
 ```
 

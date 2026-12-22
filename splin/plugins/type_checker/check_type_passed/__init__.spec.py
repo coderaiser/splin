@@ -6,19 +6,19 @@ test = create_test(__file__, rule)
 
 @test('type-checker: check-type-passed: report: check_type_passed')
 def _(t):
-    t.report('check_type_passed', "Unknown type detected: 'Nmae'")
+    t.report('check_type_passed', "Unknown type detected: 'Name'")
     t.end()
 
 
 @test('type-checker: check-type-passed: report: not')
 def _(t):
-    t.report('not', "Unknown type detected: 'Nmae'")
+    t.report('not', "Unknown type detected: 'Name'")
     t.end()
 
 
 @test('type-checker: check-type-passed: report: bare')
 def _(t):
-    t.report('bare', "Unknown type detected: 'Nmae'")
+    t.report('bare', "Unknown type detected: 'Name'")
     t.end()
 
 

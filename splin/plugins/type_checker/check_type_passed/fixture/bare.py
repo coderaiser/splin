@@ -1,1 +1,1 @@
-createTypeChecker(['Nmae'])
+createTypeChecker(['Name'])

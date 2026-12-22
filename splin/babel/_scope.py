@@ -64,6 +64,17 @@ def _name_of(assignment):
     return None
 
 
+class _Everything:
+    def __init__(self, paths):
+        self.paths = paths
+
+    def get(self, _type):
+        return self._record
+
+    def _record(self, path):
+        self.paths[id(unwrap(path.node))] = path
+
+
 class _Lookup:
     def __init__(self, path, name):
         table = path.node._table
@@ -81,7 +92,7 @@ class _Lookup:
         found = [item for item in scope[name] if isinstance(item, meta.Assignment)]
         self.assignments = sorted(found, key=lambda item: table.position(item.node))
         self.paths = {}
-        walk(table, table.module, lambda path, node: self.paths.__setitem__(id(node), path))
+        walk(table, table.module, _Everything(self.paths))
 
     def references(self):
         nodes = {

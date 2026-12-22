@@ -104,12 +104,7 @@ def keys(node):
 
 
 def traverse(root, visitors):
-    def enter(path, node):
-        visitor = visitors.get(type(node).__name__)
-        if visitor:
-            visitor(path)
-
-    walk(root._table, root, enter)
+    walk(root._table, root, visitors)
 
 
 def simple_whitespace(value=''):

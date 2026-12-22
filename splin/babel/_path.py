@@ -27,20 +27,34 @@ class NodePath:
 
 
 class _Walker(cst.CSTVisitor):
-    def __init__(self, table, enter):
+    def __init__(self, table, visitors):
         self.table = table
-        self.enter = enter
-        self.stack = []
+        self.visitors = visitors
+        self.nodes = []
+        self.paths = []
 
     def on_visit(self, node):
-        path = NodePath(Draft(node, self.table), self.stack[-1] if self.stack else None)
-        self.stack.append(path)
-        self.enter(path, node)
+        self.nodes.append(node)
+        self.paths.append(None)
+        visitor = self.visitors.get(type(node).__name__)
+        if visitor:
+            visitor(self._path())
         return True
 
     def on_leave(self, _node):
-        self.stack.pop()
+        self.nodes.pop()
+        self.paths.pop()
+
+    def _path(self):
+        last = len(self.nodes) - 1
+        first = last
+        while first >= 0 and self.paths[first] is None:
+            first -= 1
+        for index in range(first + 1, last + 1):
+            parent = self.paths[index - 1] if index else None
+            self.paths[index] = NodePath(Draft(self.nodes[index], self.table), parent)
+        return self.paths[last]
 
 
-def walk(table, root, enter):
-    unwrap(root).visit(_Walker(table, enter))
+def walk(table, root, visitors):
+    unwrap(root).visit(_Walker(table, visitors))

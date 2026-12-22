@@ -38,6 +38,13 @@ def _run(second):
 _run(2)
 ```
 
+The argument goes away even when it computes something, as in `_run(save())`. When a file needs that, for example a test of the evaluation itself, turn the rule off for it with `[match]` in `.splin.toml`:
+
+```toml
+[match]
+"test_assertrewrite.py" = { "arguments/remove-unused" = "off" }
+```
+
 ## remove-useless
 
 > Remove arguments that a local function can not take.

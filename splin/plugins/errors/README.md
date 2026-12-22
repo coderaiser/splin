@@ -124,3 +124,29 @@ except (KeyError, IndexError) as e:
     if b:
         raise ValueError('y') from e
 ```
+
+## apply-not-implemented-error
+
+`NotImplemented` is not an exception.
+
+### ❌ Incorrect
+
+```py
+def f():
+    raise NotImplemented
+
+
+def g():
+    raise NotImplemented('g')
+```
+
+### ✅ Correct
+
+```py
+def f():
+    raise NotImplementedError
+
+
+def g():
+    raise NotImplementedError('g')
+```

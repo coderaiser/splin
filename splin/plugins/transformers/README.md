@@ -192,3 +192,27 @@ from transformers import AutoTokenizer
 a = tokenizer(text, max_length=5)
 b = self.tokenizer(text)
 ```
+
+## remove-safe-serialization
+
+> `safe_serialization` is removed in transformers 5.0.
+
+See [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md).
+
+### ❌ Incorrect
+
+```py
+import transformers
+
+model.save_pretrained('out', safe_serialization=True)
+model.push_to_hub('a', safe_serialization=True, private=True)
+```
+
+### ✅ Correct
+
+```py
+import transformers
+
+model.save_pretrained('out')
+model.push_to_hub('a', private=True)
+```

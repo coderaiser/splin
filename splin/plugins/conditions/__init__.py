@@ -5,6 +5,7 @@ from splin.plugins.conditions import (
     remove_boolean,
     remove_constant,
     remove_useless_else,
+    remove_zero,
     simplify,
 )
 
@@ -18,4 +19,5 @@ rules = {
     'remove-constant': remove_constant,
     'apply-comparison-order': apply_comparison_order,
     'remove-boolean': remove_boolean,
+    'remove-zero': remove_zero,
 }

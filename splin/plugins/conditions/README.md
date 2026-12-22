@@ -129,3 +129,23 @@ isinstance(x, int) == True
 ```py
 isinstance(x, int)
 ```
+
+## remove-zero
+
+> Use truthiness, when the value is known to be a container.
+
+### ❌ Incorrect
+
+```py
+def f(xs: list):
+    if len(xs) == 0:
+        g()
+```
+
+### ✅ Correct
+
+```py
+def f(xs: list):
+    if not xs:
+        g()
+```

@@ -190,3 +190,27 @@ def f(xs):
 
     return result, odd
 ```
+
+## apply-zip
+
+> Loop over two lists together. `strict=True` raises when the lengths differ.
+
+See [zip() with strict](https://peps.python.org/pep-0618/).
+
+### ❌ Incorrect
+
+```py
+def f(xs, ys):
+    for i in range(len(xs)):
+        x = xs[i]
+        y = ys[i]
+        g(x, y)
+```
+
+### ✅ Correct
+
+```py
+def f(xs, ys):
+    for x, y in zip(xs, ys, strict=True):
+        g(x, y)
+```

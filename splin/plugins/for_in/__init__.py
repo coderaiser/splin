@@ -1,6 +1,7 @@
 from splin.plugins.for_in import (
     apply_comprehension,
     apply_unpacking,
+    apply_zip,
     for_entries,
     for_length,
     for_n,
@@ -22,4 +23,5 @@ rules = {
     'remove-useless-array-from': remove_useless_array_from,
     'remove-useless-variables': remove_useless_variables,
     'apply-comprehension': apply_comprehension,
+    'apply-zip': apply_zip,
 }

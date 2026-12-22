@@ -198,3 +198,9 @@ def _(t):
 def _(t):
     t.no_report('conditional')
     t.end()
+
+
+@test('imports/remove-unused: no report: with_guard')
+def _(t):
+    t.no_report('with_guard')
+    t.end()

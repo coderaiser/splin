@@ -57,10 +57,10 @@ def _is_reexport(alias):
 
 
 def _is_guarded(path):
-    """An import inside of 'try' checks that a module is there, or falls back."""
+    """An import inside of 'try' or 'with' checks that a module is there, or falls back."""
     while path.parent:
         path = path.parent
-        if type_of(path.node) in ('Try', 'TryStar'):
+        if type_of(path.node) in ('Try', 'TryStar', 'With'):
             return True
     return False
 

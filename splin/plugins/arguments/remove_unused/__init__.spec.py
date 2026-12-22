@@ -189,3 +189,9 @@ def _(t):
 def _(t):
     t.no_transform('quoted')
     t.end()
+
+
+@test('arguments/remove-unused: no report: rebound')
+def _(t):
+    t.no_report('rebound')
+    t.end()

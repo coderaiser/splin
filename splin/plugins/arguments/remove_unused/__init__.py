@@ -1,4 +1,11 @@
-from splin.operator import is_quoted, is_referenced, references, remove, scope_of
+from splin.operator import (
+    get_binding,
+    is_quoted,
+    is_referenced,
+    references,
+    remove,
+    scope_of,
+)
 from splin.types import is_call, is_function_def
 
 DYNAMIC = ('locals', 'vars', 'eval', 'exec')
@@ -32,7 +39,8 @@ def _calls(function):
         use.parent for use in uses if is_call(use.parent.node) and use.parent.node.func == use.node
     ]
     plain = all(not arg.keyword and not arg.star for call in calls for arg in call.node.args)
-    escapes = len(calls) != len(uses) or is_quoted(scope, name)
+    rebound = bool(getattr(get_binding(scope, name), 'constant_violations', None))
+    escapes = rebound or len(calls) != len(uses) or is_quoted(scope, name)
     return calls if calls and plain and not escapes else None
 
 

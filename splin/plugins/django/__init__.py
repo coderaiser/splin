@@ -1,4 +1,5 @@
 from splin.plugins.django import (
+    apply_admins_strings,
     apply_boolean_field,
     apply_condition,
     apply_gettext,
@@ -14,4 +15,5 @@ rules = {
     'apply-boolean-field': apply_boolean_field,
     'apply-condition': apply_condition,
     'apply-mail-keywords': apply_mail_keywords,
+    'apply-admins-strings': apply_admins_strings,
 }

@@ -136,3 +136,27 @@ send_mail('s', 'm', 'a@b.c', to, fail_silently=True)
 mail.mail_admins('s', 'm', fail_silently=True, connection=connection)
 EmailMessage('s', 'b', 'a@b.c', to, bcc=hidden)
 ```
+
+## apply-admins-strings
+
+> Tuples in `ADMINS` and `MANAGERS` are deprecated in Django 6.0. Strings need Django 6.0 or later.
+
+See [Django 6.0 release notes](https://docs.djangoproject.com/en/6.1/releases/6.0/).
+
+### ❌ Incorrect
+
+```py
+ADMINS = [('John', 'john@example.com'), ('Mary', 'mary@example.com')]
+MANAGERS = [
+    ('John', 'john@example.com'),
+]
+```
+
+### ✅ Correct
+
+```py
+ADMINS = ['john@example.com', 'mary@example.com']
+MANAGERS = [
+    'john@example.com',
+]
+```

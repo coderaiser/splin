@@ -1,3 +1,54 @@
+2026.12.22, v0.12.0
+
+fix:
+- a7e814e splin: references: free the parsed module
+- c0236a4 splin: plugins: imports: remove-unused: keep an import inside of 'with'
+- e59bd29 splin: plugins: arguments: remove-unused: keep arguments of a rebound function
+
+feature:
+- abfe055 plugins: strings: apply-f-string: add percent, concatenation and named fields
+- 166aa3e plugins: classes: apply-str-enum: add
+- ed4a240 plugins: strings: apply-negative-index: add
+- a606a4f plugins: conditions: apply-min-max: add
+- 35e897c plugins: for_in: apply-sum: add
+- a25e8eb plugins: literals: remove-useless-spread: add
+- d704cf6 plugins: for_in: apply-sorted: add
+- 6b106c6 plugins: classes: apply-dot-notation: add
+- 83a7c4b plugins: variables: remove-unused-expressions: add
+- 43a56eb plugins: conditions: remove-empty: add
+- fb4fec0 plugins: conditions: remove-duplicate-case: add
+- ede0eec plugins: strings: remove-useless-escape: add
+- f4d048b plugins: conditions: simplify-ternary: add
+- 3695fa1 plugins: imports: declare: add
+- a19fefb plugins: for_in: remove-useless-comprehension: add
+- f9005ef plugins: strings: apply-in: add
+- 99d9a91 plugins: strings: apply-starts-with: add
+- 144686d plugins: errors: apply-cause: add
+- 6b86415 plugins: literals: apply-literal: add
+- a8db705 plugins: types: remove-typing-aliases: add
+- 2adbff1 plugins: for_in: remove-useless-keys: add
+- 8e56d35 plugins: for_in: apply-zip: add
+- c4edba5 plugins: for_in: apply-comprehension: add
+- 2fd2c91 plugins: conditions: apply-match: add
+- abcb7ae plugins: conditions: merge-isinstance: add
+- 90daacc plugins: conditions: apply-chain-comparison: add
+- f05e560 plugins: conditions: apply-in: add
+- d258152 plugins: arguments: apply-none-default: add
+- 12613d0 plugins: files: apply-with: add
+- daea537 plugins: functions: remove-useless-lambda: add
+- 21a8138 plugins: strings: apply-f-string: add
+- d58aaa1 plugins: dicts: remove-duplicate-keys: add
+- 315cc20 plugins: dicts: apply-get: add
+- 027a4b7 plugins: errors: apply-suppress: add
+- 53ab552 plugins: errors: remove-useless-try: add
+- 81fd2a7 plugins: classes: remove-useless-constructor: add
+- 671f75f plugins: classes: remove-useless-object: add
+- 81a6f79 plugins: classes: apply-super: add
+- a8d03ea plugins: types: remove-useless-quotes: add
+- 0e67b15 plugins: types: apply-type-alias: add
+- 5a466d0 plugins: types: apply-type-parameters: add
+- 93d2cea plugins: types: apply-union-operator: add
+
 2026.12.22, v0.11.0
 
 fix:

@@ -55,3 +55,20 @@ __all__ = [
     'Circle',
 ]
 ```
+
+## merge-duplicate-imports
+
+> Merge `from` imports of one module that stand together. Imports with comments or parentheses are left as they are, and `as` imports are not merged, as isort keeps them apart.
+
+### ❌ Incorrect
+
+```py
+from a import b
+from a import c
+```
+
+### ✅ Correct
+
+```py
+from a import b, c
+```

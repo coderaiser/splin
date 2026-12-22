@@ -73,6 +73,8 @@ from a import c
 from a import b, c
 ```
 
+An import inside `if` with `else` stays: it is one of two definitions of the name, and other modules can import it.
+
 ## remove-useless-alias
 
 > Remove `x as x` when the file reads `x`. With no read it is a re-export, and it stays.

@@ -192,3 +192,9 @@ def _(t):
 def _(t):
     t.transform('other_code')
     t.end()
+
+
+@test('imports/remove-unused: no report: conditional')
+def _(t):
+    t.no_report('conditional')
+    t.end()

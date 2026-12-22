@@ -65,6 +65,15 @@ def _is_guarded(path):
     return False
 
 
+def _is_conditional(path):
+    """An import of one branch of 'if' stands in for what the other one defines."""
+    while path.parent:
+        path = path.parent
+        if type_of(path.node) == 'If' and path.node.orelse:
+            return True
+    return False
+
+
 def _is_off(path):
     while path.parent:
         path = path.parent
@@ -73,8 +82,8 @@ def _is_off(path):
 
 def filter(path):
     statement = path.parent
-    kept = _is_future(statement) or _is_reexport(path) or _is_guarded(path)
-    if kept or not _is_unused(path):
+    kept = _is_future(statement) or _is_reexport(path)
+    if kept or _is_guarded(path) or _is_conditional(path) or not _is_unused(path):
         return False
     return not (_has_noqa(statement) or _is_off(path))
 

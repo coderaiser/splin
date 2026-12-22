@@ -702,3 +702,19 @@ def _():
 def _(t):
     t.end()
 ```
+
+## apply-insert-before
+
+> Use the `insert_before` operator.
+
+### ❌ Incorrect
+
+```py
+path.insert_before(node)
+```
+
+### ✅ Correct
+
+```py
+insert_before(path, node)
+```

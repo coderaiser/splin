@@ -16,6 +16,7 @@ __all__ = [
     'get_binding_path',
     'get_template_values',
     'insert_after',
+    'insert_before',
     'is_identical',
     'is_quoted',
     'is_referenced',
@@ -71,14 +72,42 @@ def _blank_lines(count):
     return block.body[1].leading_lines
 
 
-def insert_after(path, node):
+def _place(path):
     holder = path.parent.node
     if not isinstance(holder.body, list):
         holder = holder.body
     statements = holder.body
     index = next(i for i, statement in enumerate(statements) if statement == path.node)
-    if not (babel.is_simple_statement_line(node) and babel.is_simple_statement_line(path.node)):
-        node.leading_lines = _blank_lines(2 if babel.type_of(holder) == 'Module' else 1)
+    return holder, statements, index
+
+
+def _spacing(holder, path, node):
+    if babel.is_simple_statement_line(node) and babel.is_simple_statement_line(path.node):
+        return []
+    return _blank_lines(2 if babel.type_of(holder) == 'Module' else 1)
+
+
+def insert_before(path, node):
+    """The comments above 'path' stay with 'path'."""
+    holder, statements, index = _place(path)
+    spacing = _spacing(holder, path, node)
+    if spacing:
+        lines = list(path.node.leading_lines)
+        blank = 0
+        while blank < len(lines) and not lines[blank].comment:
+            blank += 1
+        node.leading_lines = spacing if index else lines[:blank]
+        path.node.leading_lines = [*spacing, *lines[blank:]]
+    else:
+        node.leading_lines = []
+    holder.body = [*statements[:index], node, *statements[index:]]
+
+
+def insert_after(path, node):
+    holder, statements, index = _place(path)
+    spacing = _spacing(holder, path, node)
+    if spacing:
+        node.leading_lines = spacing
     holder.body = [*statements[: index + 1], node, *statements[index + 1 :]]
 
 

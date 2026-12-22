@@ -341,6 +341,58 @@ def _(t):
     t.end()
 
 
+def _insert_before(source, code, node_type, index):
+    root = babel.parse(source)
+    found = []
+    babel.traverse(root, {node_type: found.append})
+    operator.insert_before(found[index], babel.template(code, statement=True))
+    return babel.generate(root)
+
+
+@test('operator: insert_before adds a statement before the node')
+def _(t):
+    result = _insert_before('x = 1\nz = 3\n', 'y = 2', 'SimpleStatementLine', 1)
+    t.equal(result, 'x = 1\ny = 2\nz = 3\n')
+    t.end()
+
+
+@test('operator: insert_before keeps the comment with its statement')
+def _(t):
+    result = _insert_before('new = 0\n\n# about old\nold()\n', 'x = 1', 'SimpleStatementLine', 1)
+    t.equal(result, 'new = 0\nx = 1\n\n# about old\nold()\n')
+    t.end()
+
+
+@test('operator: insert_before puts two blank lines around a function in a module')
+def _(t):
+    result = _insert_before('x = 1\n', 'def f():\n    pass', 'SimpleStatementLine', 0)
+    t.equal(result, 'def f():\n    pass\n\n\nx = 1\n')
+    t.end()
+
+
+@test('operator: insert_before moves the blank lines to the new function')
+def _(t):
+    result = _insert_before(
+        'a = 1\n\n\n# about b\nb = 2\n', 'def f():\n    pass', 'SimpleStatementLine', 1
+    )
+    t.equal(result, 'a = 1\n\n\ndef f():\n    pass\n\n\n# about b\nb = 2\n')
+    t.end()
+
+
+@test('operator: insert_before puts one blank line around a function in a block')
+def _(t):
+    result = _insert_before('def f():\n    x = 1\n', 'def g():\n    pass', 'SimpleStatementLine', 0)
+    t.equal(result, 'def f():\n    def g():\n        pass\n\n    x = 1\n')
+    t.end()
+
+
+@test('operator: insert_before puts two blank lines before a function after a statement')
+def _(t):
+    result = _insert_before('x = 1\ny = 2\n', 'def f():\n    pass', 'SimpleStatementLine', 1)
+    t.equal(result, 'x = 1\n\n\ndef f():\n    pass\n\n\ny = 2\n')
+    t.end()
+
+
 @test('operator: syntax_error gives nothing for valid code')
 def _(t):
     t.not_ok(operator.syntax_error('import x\n'))

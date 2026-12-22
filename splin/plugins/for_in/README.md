@@ -20,3 +20,21 @@ for a in b:
 for c, d in b:
     f(c, d)
 ```
+
+## remove-useless
+
+> Remove a loop over one item. A loop with `break`, `continue` or `else` stays.
+
+### ❌ Incorrect
+
+```py
+for a in ['hello']:
+    print(a)
+```
+
+### ✅ Correct
+
+```py
+a = 'hello'
+print(a)
+```

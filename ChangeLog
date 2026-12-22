@@ -1,3 +1,22 @@
+2026.12.22, v0.9.0
+
+feature:
+- 64ec637 splin: babel: traverse: find the nodes of a part of the tree in an index of the file
+- 36be6f2 plugins: imports: remove-useless-alias: add
+- 6f1af49 plugins: imports: merge-duplicate-imports: add
+- 433d025 plugins: imports: apply-all: add
+- 022c690 plugins: merge_duplicate_functions: add
+- 49c8da4 plugins: remove_unreachable_code: add
+- 8d39689 plugins: returns: add
+- f46d422 plugins: conditions: add
+- cc9fc96 plugins: asyncio: add
+- d7fa2bb splin: babel: traverse: build a path only for a node that has a visitor
+- 55a43cd splin: babel: traverse: walk the tree with a libcst visitor instead of node.children
+- 8d9f309 plugins: imports: remove-unused: improve
+- 88a6093 plugins: declare-before-reference: add
+- 1fc6b51 splin: cli: cache: share the cache between a run with fix and a plain run
+- a86bb24 splin: runner, operator: speed up the check of a file
+
 2026.12.21, v0.8.0
 
 feature:

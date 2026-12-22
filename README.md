@@ -266,6 +266,8 @@ def declare():
 
 `splin.operator` has the same functions as `putout.operator`: `compare(path, template)` gives `True` or `False`, and `get_template_values(path, template)` gives a dict with the nodes of the placeholders, or `None` when the template does not match.
 
+As in `putout.operator`: `extract(node)` gives the name, the value or the dotted name, `is_simple(node)` is true for a name, a literal and an attribute, `replace_with_multiple(path, nodes)` puts several statements in the place of one, `get_path_after_imports(body)` gives the first statement after the imports. A path has `find`, `find_parent`, `get_prev_sibling` and `get_next_sibling`, as in Babel.
+
 Test it with `splin.test`, which uses [tapify](https://github.com/coderaiser/tapify). Install it with the `test` extra: `pip install "splin[test]"`.
 
 ```py

@@ -28,9 +28,7 @@ def filter(path):
         return False
     if is_class_def(scope_of(path).node):
         return False
-    root = path
-    while root.parent:
-        root = root.parent
+    root = path.find(lambda found: not found.parent)
     shadowed = []
     func = call.func.value
     walk(root, {'Param': lambda use: shadowed.append(use.node.name.value == func)})

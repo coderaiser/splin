@@ -13,19 +13,14 @@ def include():
     return ['Expr']
 
 
-def _is_guarded(path):
-    """An error of the expression can be what the code is after."""
-    while path.parent:
-        path = path.parent
-        if type_of(path.node) in GUARDS:
-            return True
-    return False
+def _is_guard(path):
+    return type_of(path.node) in GUARDS
 
 
 def filter(path):
     if type_of(path.node.value) not in UNUSED or len(path.parent.node.body) != 1:
         return False
-    return not _is_guarded(path)
+    return not path.find_parent(_is_guard)
 
 
 def fix(path):

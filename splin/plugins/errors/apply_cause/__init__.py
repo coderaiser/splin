@@ -15,11 +15,8 @@ def include():
     return ['ExceptHandler']
 
 
-def _is_own(path, handler):
-    path = path.parent
-    while type_of(path.node) not in OWNERS:
-        path = path.parent
-    return path.node == handler
+def _is_owner(path):
+    return type_of(path.node) in OWNERS
 
 
 def _raises(path):
@@ -31,7 +28,7 @@ def _raises(path):
             use.node.exc
             and type_of(use.node.exc) == 'Call'
             and not use.node.cause
-            and _is_own(use, path.node)
+            and use.find_parent(_is_owner).node == path.node
         ):
             found.append(use.node)
 

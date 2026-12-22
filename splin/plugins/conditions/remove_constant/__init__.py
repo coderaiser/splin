@@ -1,20 +1,6 @@
-from splin import template
-from splin.operator import scope_of
+from splin.operator import replace_with_multiple, scope_of
 from splin.operator import traverse as walk
 from splin.types import is_function_def, is_indented_block, is_name, type_of
-
-
-def _splice(path, body):
-    """Put 'body' in the place of the statement."""
-    node = path.node
-    statements = path.parent.node.body
-    index = next(i for i, statement in enumerate(statements) if statement == node)
-    if body:
-        is_top = not index and type_of(path.parent.node) == 'Module'
-        body[0].leading_lines = [] if is_top else node.leading_lines
-    new = [*statements[:index], *body, *statements[index + 1 :]]
-    path.parent.node.body = new or [template('pass', statement=True)]
-
 
 KEPT = ('Global', 'Nonlocal', 'Yield')
 BINDINGS = (
@@ -70,4 +56,5 @@ def filter(path):
 
 def fix(path):
     kept, _ = _split(path)
-    _splice(path, list(path.get(kept).node.body) if kept else [])
+    body = list(path.get(kept).node.body) if kept else []
+    replace_with_multiple(path, body)

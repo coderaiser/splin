@@ -35,12 +35,6 @@ def include():
     return ['ImportFrom']
 
 
-def _root(path):
-    while path.parent:
-        path = path.parent
-    return path
-
-
 def _is_old(root, alias):
     name = alias.name.value
     if alias.asname or name not in (*BUILTINS, *ABC):
@@ -54,7 +48,7 @@ def _aliases(path):
     node = path.node
     if getattr(node.module, 'value', None) != 'typing' or type_of(node.names) == 'ImportStar':
         return []
-    root = _root(path)
+    root = path.find(lambda found: not found.parent)
     return [alias for alias in node.names if _is_old(root, alias)]
 
 
@@ -69,7 +63,7 @@ def report(path):
 
 def fix(path):
     old = _aliases(path)
-    root = _root(path)
+    root = path.find(lambda found: not found.parent)
     names = [alias.name.value for alias in old]
     for name in names:
         if name in BUILTINS:

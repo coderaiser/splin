@@ -19,18 +19,12 @@ def _is_variable(use):
     return kind != 'Arg' or use.parent.node.keyword != use.node
 
 
-def _root(path):
-    while type_of(path.node) != 'Module':
-        path = path.parent
-    return path
-
-
 def _function(path):
     """The only function of the module with the name of the call."""
     name = path.node.func.value
     functions = [
         statement
-        for statement in _root(path).node.body
+        for statement in path.find(lambda found: not found.parent).node.body
         if type_of(statement) == 'FunctionDef' and statement.name.value == name
     ]
     return functions[0] if len(functions) == 1 else None
@@ -41,7 +35,7 @@ def _is_bound_once(path):
 
     It walks the whole module, so ask it last.
     """
-    root = _root(path)
+    root = path.find(lambda found: not found.parent)
     name = path.node.func.value
     used = []
     walk(root, {'Name': lambda use: used.append(use.node.value == name and _is_variable(use))})

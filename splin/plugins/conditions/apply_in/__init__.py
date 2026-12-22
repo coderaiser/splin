@@ -1,6 +1,6 @@
 from splin import template
-from splin.operator import replace_with
-from splin.types import is_float, is_integer, is_name, is_simple_string, type_of
+from splin.operator import extract, is_simple, replace_with
+from splin.types import is_float, is_integer, is_simple_string, type_of
 
 
 def _parts(node, operator):
@@ -13,15 +13,6 @@ def _parts(node, operator):
 def _is_inner(path, operator):
     parent = path.parent.node
     return type_of(parent) == 'BooleanOperation' and type_of(parent.operator) == operator
-
-
-def _dotted(node):
-    if is_name(node):
-        return node.value
-    if type_of(node) != 'Attribute':
-        return None
-    value = _dotted(node.value)
-    return f'{value}.{node.attr.value}' if value else None
 
 
 def report():
@@ -38,7 +29,8 @@ def _is_equal(node):
     target = node.comparisons[0]
     value = target.comparator
     is_literal = is_integer(value) or is_float(value) or is_simple_string(value)
-    return type_of(target.operator) == 'Equal' and is_literal and bool(_dotted(node.left))
+    is_named = type_of(node.left) in ('Attribute', 'Name') and is_simple(node.left)
+    return type_of(target.operator) == 'Equal' and is_literal and is_named
 
 
 def filter(path):
@@ -47,7 +39,7 @@ def filter(path):
     parts = _parts(path.node, 'Or')
     if not all(_is_equal(part) for part in parts):
         return False
-    return len({_dotted(part.left) for part in parts}) == 1
+    return len({extract(part.left) for part in parts}) == 1
 
 
 def fix(path):

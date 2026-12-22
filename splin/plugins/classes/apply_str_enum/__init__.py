@@ -13,12 +13,6 @@ def include():
     return ['ClassDef']
 
 
-def _root(path):
-    while path.parent:
-        path = path.parent
-    return path
-
-
 def _imports_enum(line):
     """Is it 'from enum import Enum'?"""
     if not is_simple_statement_line(line):
@@ -38,12 +32,15 @@ def _enum_import(root):
 def filter(path):
     bases = path.node.bases
     names = [getattr(base.value, 'value', None) for base in bases]
-    return names == ['str', 'Enum'] and _enum_import(_root(path)) is not None
+    return (
+        names == ['str', 'Enum']
+        and _enum_import(path.find(lambda found: not found.parent)) is not None
+    )
 
 
 def fix(path):
     node = path.node
     node.bases = template('class A(StrEnum):\n    pass', statement=True).bases
-    root = _root(path)
+    root = path.find(lambda found: not found.parent)
     if not any(compare(line, IMPORT) for line in root.node.body):
         insert_after(root.get(f'body.{_enum_import(root)}'), template(IMPORT, statement=True))

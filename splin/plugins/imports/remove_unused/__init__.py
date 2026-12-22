@@ -56,34 +56,30 @@ def _is_reexport(alias):
     return bool(asname) and is_name(name) and name.value == asname.name.value
 
 
-def _is_guarded(path):
+def _is_guard(path):
     """An import inside of 'try' or 'with' checks that a module is there, or falls back."""
-    while path.parent:
-        path = path.parent
-        if type_of(path.node) in ('Try', 'TryStar', 'With'):
-            return True
-    return False
+    return type_of(path.node) in ('Try', 'TryStar', 'With')
 
 
-def _is_conditional(path):
+def _is_condition(path):
     """An import of one branch of 'if' stands in for what the other one defines."""
-    while path.parent:
-        path = path.parent
-        if type_of(path.node) == 'If' and path.node.orelse:
-            return True
-    return False
+    return type_of(path.node) == 'If' and bool(path.node.orelse)
 
 
 def _is_off(path):
-    while path.parent:
-        path = path.parent
-    return any(OFF.match(comment) for comment in _comments(path))
+    root = path.find(lambda found: not found.parent)
+    return any(OFF.match(comment) for comment in _comments(root))
 
 
 def filter(path):
     statement = path.parent
     kept = _is_future(statement) or _is_reexport(path)
-    if kept or _is_guarded(path) or _is_conditional(path) or not _is_unused(path):
+    if (
+        kept
+        or path.find_parent(_is_guard)
+        or path.find_parent(_is_condition)
+        or not _is_unused(path)
+    ):
         return False
     return not (_has_noqa(statement) or _is_off(path))
 

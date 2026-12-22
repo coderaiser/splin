@@ -4,12 +4,6 @@ from splin.operator import traverse as walk
 from splin.types import is_name, is_simple_statement_line, type_of
 
 
-def _root(path):
-    while path.parent:
-        path = path.parent
-    return path
-
-
 def _name(path):
     return path.node.targets[0].target.value
 
@@ -56,7 +50,7 @@ def _quoted(path, name):
 def _functions(path):
     """The functions that take the type, when nothing else uses it."""
     name = _name(path)
-    root = _root(path)
+    root = path.find(lambda found: not found.parent)
     functions = []
     covered = 1
     for index, statement in enumerate(root.node.body):

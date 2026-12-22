@@ -1,8 +1,5 @@
+from splin.operator import replace_with_multiple
 from splin.types import is_indented_block, is_simple_statement_line, type_of
-
-
-def _index(statements, node):
-    return next(i for i, statement in enumerate(statements) if statement == node)
 
 
 def report():
@@ -32,9 +29,4 @@ def filter(path):
 
 
 def fix(path):
-    node = path.node
-    statements = path.parent.node.body
-    index = _index(statements, node)
-    body = list(node.body.body)
-    body[0].leading_lines = node.leading_lines
-    path.parent.node.body = [*statements[:index], *body, *statements[index + 1 :]]
+    replace_with_multiple(path, list(path.node.body.body))

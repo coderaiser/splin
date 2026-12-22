@@ -11,18 +11,17 @@ def include():
     return ['FunctionDef']
 
 
-def _owner(path):
-    path = path.parent
-    while type_of(path.node) not in ('FunctionDef', 'Lambda'):
-        path = path.parent
-    return path
+def _is_scope(path):
+    return type_of(path.node) in ('FunctionDef', 'Lambda')
 
 
 def filter(path):
     if path.node.asynchronous:
         return False
     owners = []
-    walk(path, {'Await': lambda found: owners.append(_owner(found).node == path.node)})
+    walk(
+        path, {'Await': lambda found: owners.append(found.find_parent(_is_scope).node == path.node)}
+    )
     return any(owners)
 
 

@@ -1,15 +1,5 @@
-from splin.operator import is_identical
+from splin.operator import is_identical, replace_with_multiple
 from splin.types import is_indented_block, is_name, type_of
-
-
-def _splice(path, body):
-    """Put 'body' in the place of the statement."""
-    node = path.node
-    statements = path.parent.node.body
-    index = next(i for i, statement in enumerate(statements) if statement == node)
-    is_top = not index and type_of(path.parent.node) == 'Module'
-    body[0].leading_lines = [] if is_top else node.leading_lines
-    path.parent.node.body = [*statements[:index], *body, *statements[index + 1 :]]
 
 
 def report():
@@ -37,4 +27,4 @@ def filter(path):
 
 
 def fix(path):
-    _splice(path, list(path.node.body.body))
+    replace_with_multiple(path, list(path.node.body.body))

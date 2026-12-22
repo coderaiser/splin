@@ -27,9 +27,7 @@ def filter(path):
     line = path.parent.node
     if not node.value or not is_name(node.target) or not is_simple_statement_line(line):
         return False
-    root = path
-    while root.parent:
-        root = root.parent
+    root = path.find(lambda found: not found.parent)
     annotated = []
     name = node.target.value
     walk(root, {'Annotation': lambda use: annotated.append(_count(use, name))})

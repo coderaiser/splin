@@ -16,8 +16,7 @@ def include():
 
 def _imported(path):
     """The names that the module takes from 'typing'."""
-    while path.parent:
-        path = path.parent
+    root = path.find(lambda found: not found.parent)
     found = []
 
     def visit(use):
@@ -25,7 +24,7 @@ def _imported(path):
         if getattr(node.module, 'value', None) == 'typing' and type_of(node.names) != 'ImportStar':
             found.extend(alias.name.value for alias in node.names if not alias.asname)
 
-    walk(path, {'ImportFrom': visit})
+    walk(root, {'ImportFrom': visit})
     return found
 
 

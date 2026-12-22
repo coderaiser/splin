@@ -1,14 +1,7 @@
 from splin import template
-from splin.operator import compare, replace_with
+from splin.operator import compare, get_path_after_imports, replace_with
 from splin.operator import traverse as walk
 from splin.types import is_indented_block, is_simple_statement_line, type_of
-
-
-def _root(path):
-    while path.parent:
-        path = path.parent
-    return path
-
 
 IMPORT = 'from contextlib import suppress'
 
@@ -37,7 +30,7 @@ def filter(path):
     handler = node.handlers[0]
     if not handler.type or handler.name or not _is_pass(handler.body):
         return False
-    return not _is_taken(_root(path))
+    return not _is_taken(path.find(lambda found: not found.parent))
 
 
 def _is_taken(root):
@@ -77,26 +70,10 @@ def _is_imported(root):
     return any(found) or any(lines)
 
 
-def _is_head(statement):
-    """The docstring and the imports stay before the new import."""
-    if not is_simple_statement_line(statement):
-        return False
-    small = statement.body[0]
-    if type_of(small) in ('Import', 'ImportFrom'):
-        return True
-    return type_of(small) == 'Expr' and type_of(small.value) == 'SimpleString'
-
-
 def _import(root):
-    statements = list(root.node.body)
-    index = 0
-    while index < len(statements) and _is_head(statements[index]):
-        index += 1
-    line = template(IMPORT, statement=True)
-    if index:
-        root.node.body = [*statements[:index], line, *statements[index:]]
-    else:
-        root.node.body = [line, *statements]
+    body = list(root.node.body)
+    index = body.index(get_path_after_imports(root.node.body))
+    root.node.body = [*body[:index], template(IMPORT, statement=True), *body[index:]]
 
 
 def fix(path):
@@ -109,6 +86,6 @@ def fix(path):
     statement.body = node.body
     statement.leading_lines = node.leading_lines
     replace_with(path, statement)
-    root = _root(path)
+    root = path.find(lambda found: not found.parent)
     if not _is_imported(root):
         _import(root)

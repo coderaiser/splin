@@ -29,3 +29,31 @@ class A(B):
     def g(cls):
         return super().g()
 ```
+
+## remove-useless-object
+
+> Every class is a subclass of `object`.
+
+See [New-style classes](https://docs.python.org/3/glossary.html#term-new-style-class).
+
+### ❌ Incorrect
+
+```py
+class A(object):
+    pass
+
+
+class B(C, object):
+    pass
+```
+
+### ✅ Correct
+
+```py
+class A:
+    pass
+
+
+class B(C):
+    pass
+```

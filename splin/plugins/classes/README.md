@@ -109,3 +109,38 @@ b = getattr(self.x, 'y')
 a = x.name
 b = self.x.y
 ```
+
+## apply-str-enum
+
+> `str()` of a `StrEnum` member gives its value, not `A.X`, so check the code that relies on it.
+
+See [StrEnum](https://docs.python.org/3/library/enum.html#enum.StrEnum).
+
+### ❌ Incorrect
+
+```py
+from enum import Enum
+
+
+class A(str, Enum):
+    X = 'x'
+
+
+class B(str, Enum):
+    Y = 'y'
+```
+
+### ✅ Correct
+
+```py
+from enum import Enum
+from enum import StrEnum
+
+
+class A(StrEnum):
+    X = 'x'
+
+
+class B(StrEnum):
+    Y = 'y'
+```

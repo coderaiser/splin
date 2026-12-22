@@ -1,0 +1,28 @@
+from splin.operator import extract, is_simple
+from splin.plugins._library import uses
+
+ENCODE = '__a.encode_plus(__args)'
+
+
+def report():
+    return "Call the tokenizer instead of 'encode_plus()'"
+
+
+def _is_tokenizer(node):
+    return is_simple(node) and 'tokenizer' in str(extract(node)).lower()
+
+
+def match():
+    return {
+        ENCODE: lambda variables, path: (
+            _is_tokenizer(variables['__a']) and uses(path, 'transformers')
+        )
+    }
+
+
+def transform(variables, path):
+    path.node.func = variables['__a']
+
+
+def replace():
+    return {ENCODE: transform}

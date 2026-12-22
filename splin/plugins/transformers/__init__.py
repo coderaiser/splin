@@ -5,6 +5,7 @@ from splin.plugins.transformers import (
     apply_quantization_config,
     apply_token,
     apply_training_arguments,
+    remove_encode_plus,
 )
 
 name = 'transformers'
@@ -16,4 +17,5 @@ rules = {
     'apply-image-text-to-text': apply_image_text_to_text,
     'apply-training-arguments': apply_training_arguments,
     'apply-processing-class': apply_processing_class,
+    'remove-encode-plus': remove_encode_plus,
 }

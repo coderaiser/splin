@@ -168,3 +168,27 @@ from transformers import Seq2SeqTrainer, Trainer
 trainer = Trainer(model=model, processing_class=tokenizer)
 other = Seq2SeqTrainer(model=model, processing_class=tokenizer)
 ```
+
+## remove-encode-plus
+
+> `encode_plus()` is deprecated in transformers 5.0. The rule checks objects with `tokenizer` in the name.
+
+See [Transformers v5 migration guide](https://github.com/huggingface/transformers/blob/main/MIGRATION_GUIDE_V5.md).
+
+### ❌ Incorrect
+
+```py
+from transformers import AutoTokenizer
+
+a = tokenizer.encode_plus(text, max_length=5)
+b = self.tokenizer.encode_plus(text)
+```
+
+### ✅ Correct
+
+```py
+from transformers import AutoTokenizer
+
+a = tokenizer(text, max_length=5)
+b = self.tokenizer(text)
+```

@@ -29,3 +29,57 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('strings/apply-f-string: report: numbered')
+def _(t):
+    t.report(
+        'numbered',
+        [
+            "Use an f-string instead of 'format()'",
+            "Use an f-string instead of 'format()'",
+        ],
+    )
+    t.end()
+
+
+@test('strings/apply-f-string: transform: numbered')
+def _(t):
+    t.transform('numbered')
+    t.end()
+
+
+@test('strings/apply-f-string: report: percent')
+def _(t):
+    t.report(
+        'percent',
+        [
+            "Use an f-string instead of '%'",
+            "Use an f-string instead of '%'",
+        ],
+    )
+    t.end()
+
+
+@test('strings/apply-f-string: transform: percent')
+def _(t):
+    t.transform('percent')
+    t.end()
+
+
+@test('strings/apply-f-string: report: concat')
+def _(t):
+    t.report(
+        'concat',
+        [
+            "Use an f-string instead of '+'",
+            "Use an f-string instead of '+'",
+        ],
+    )
+    t.end()
+
+
+@test('strings/apply-f-string: transform: concat')
+def _(t):
+    t.transform('concat')
+    t.end()

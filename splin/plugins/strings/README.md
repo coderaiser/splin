@@ -111,3 +111,11 @@ b = self.items[len(self.items) - 2]
 a = items[-1]
 b = self.items[-2]
 ```
+
+`apply-f-string` also takes numbered and named fields, `%s` and `+` with `str()`:
+
+```py
+'{name}'.format(name=x)
+'%s and %s' % (x, y)
+'id: ' + str(x)
+```

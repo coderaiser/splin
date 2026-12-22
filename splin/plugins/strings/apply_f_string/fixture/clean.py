@@ -1,4 +1,3 @@
-a = 'hello {0}'.format(x)
 b = 'hello {}'.format(x, y)
 c = 'hello {}'.format(g())
 d = 'hello {}'.format(name=x)
@@ -8,3 +7,21 @@ g = 'hello {:>3}'.format(x)
 h = 'hello'.format()
 i = 'hello {}'.upper(x)
 j = 'hello {}'.format(*x)
+
+a = '{0} {2}'.format(x, y)
+b = '{a}'.format(a=x, b=y)
+c = '{} {0}'.format(x, y)
+d = '{0:>3}'.format(x)
+e = '{0}'.format(x, y)
+f = '%s' % x
+g = '%d' % (x,)
+h = '%s %s' % (x,)
+i = '%s' % (f(),)
+j = '%(a)s' % (x,)
+k = 'a' + x
+m = str(x) + str(y)
+n = 'a' + 'b'
+o = 'a' + str(x, 'utf8')
+p = b'%s' % (x,)
+r = x % (y,)
+s = '100%' % ()

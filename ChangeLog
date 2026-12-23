@@ -1,3 +1,13 @@
+2026.12.23, v0.17.1
+
+fix:
+- f8a77f0 operator: get_path_after_imports: skip lazy imports
+
+feature:
+- 336a7ce splin: compare: move to operator
+- 540fa6b plugins: splin: apply-type-check: simplify
+- 9499532 splin: actions: add Lint AI with nezumi
+
 2026.12.23, v0.17.0
 
 feature:

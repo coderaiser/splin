@@ -4,6 +4,7 @@ from splin.plugins.torch import (
     apply_linalg_cholesky,
     apply_linalg_qr,
     apply_linalg_solve,
+    apply_multi_dot,
     apply_outer,
 )
 
@@ -16,4 +17,5 @@ rules = {
     'apply-linalg-cholesky': apply_linalg_cholesky,
     'apply-linalg-qr': apply_linalg_qr,
     'apply-linalg-solve': apply_linalg_solve,
+    'apply-multi-dot': apply_multi_dot,
 }

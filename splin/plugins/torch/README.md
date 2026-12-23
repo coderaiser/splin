@@ -141,3 +141,27 @@ import torch
 
 x = torch.linalg.solve(a, b)
 ```
+
+## apply-multi-dot
+
+`torch.chain_matmul` is deprecated.
+
+> `torch.chain_matmul()` is deprecated and will be removed in a future PyTorch release. Use `torch.linalg.multi_dot()` instead, which accepts a list of two or more tensors rather than multiple arguments.
+>
+> (c) [PyTorch docs](https://docs.pytorch.org/docs/2.14/generated/torch.chain_matmul.html)
+
+### ❌ Incorrect
+
+```py
+import torch
+
+torch.chain_matmul(a, b, c)
+```
+
+### ✅ Correct
+
+```py
+import torch
+
+torch.linalg.multi_dot([a, b, c])
+```

@@ -91,7 +91,7 @@ The table of all codes is in `splin/exit_codes.py`.
 Put the config in `.splin.toml`, or in `[tool.splin]` of `pyproject.toml`. The default turns `tapify` on for `*.spec.py`, and `imports/apply-all` on for `__init__.py`, where imports are re-exports:
 
 ```toml
-plugins = ["tapify", "splin", "remove_useless_comments", "remove_breakpoint", "remove_useless_continue", "imports", "arguments", "variables", "for_in", "declare_before_reference", "asyncio", "conditions", "returns", "remove_unreachable_code", "merge_duplicate_functions", "types", "classes", "errors", "dicts", "strings", "functions", "files", "literals", "transformers", "huggingface_hub", "fastapi", "django", "unittest", "datetime", "subprocess", "numpy"]
+plugins = ["tapify", "splin", "remove_useless_comments", "remove_breakpoint", "remove_useless_continue", "imports", "arguments", "variables", "for_in", "declare_before_reference", "asyncio", "conditions", "returns", "remove_unreachable_code", "merge_duplicate_functions", "types", "classes", "errors", "dicts", "strings", "functions", "files", "literals", "transformers", "huggingface_hub", "fastapi", "django", "unittest", "datetime", "subprocess", "numpy", "torch"]
 ignore = ["**/fixture/**"]
 
 [rules]
@@ -155,6 +155,7 @@ Environment:
 - 🌱[datetime](https://github.com/coderaiser/splin/tree/master/splin/plugins/datetime#readme)
 - 🌱[subprocess](https://github.com/coderaiser/splin/tree/master/splin/plugins/subprocess#readme)
 - 🌱[numpy](https://github.com/coderaiser/splin/tree/master/splin/plugins/numpy#readme)
+- 🌱[torch](https://github.com/coderaiser/splin/tree/master/splin/plugins/torch#readme)
 
 Not default. Import it and pass it to `splin(source, plugins=[...])`:
 

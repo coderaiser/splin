@@ -103,6 +103,7 @@ def _(t):
         'datetime',
         'subprocess',
         'numpy',
+        'torch',
         'type_checker',
     ]
     result = DEFAULT['plugins']

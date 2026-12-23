@@ -1,8 +1,8 @@
 import sys
 
 from splin import template
-from splin.operator import is_identical, is_referenced, replace_with
-from splin.types import isFunctionDef, isIndentedBlock, isModule, isSimpleStatementLine
+from splin.operator import createTypeChecker, is_identical, is_referenced, replace_with
+from splin.types import isModule
 
 name = 'merge-duplicate-functions'
 
@@ -17,21 +17,12 @@ def include():
 
 def filter(path):
     is_top = isModule(path.parent.node)
-    return is_top and _is_candidate(path) and _original(path) is not None
+    return is_top and isCandidate(path) and _original(path) is not None
 
 
 def fix(path):
     text = f'{path.node.name.value} = {_original(path)}'
     replace_with(path, template(text, statement=True))
-
-
-def _is_candidate(path):
-    node = path.node
-    if not isFunctionDef(node) or node.decorators or not isIndentedBlock(node.body):
-        return False
-    body = node.body.body
-    is_short = len(body) == 1 and isSimpleStatementLine(body[0])
-    return not is_short and not is_referenced(path, node.name.value)
 
 
 def _is_same(one, other):
@@ -46,9 +37,32 @@ def _original(path):
     index = module.node.body.index(path.node)
     for before in range(index):
         other = module.get(f'body.{before}')
-        if _is_candidate(other) and _is_same(other.node, path.node):
+        if isCandidate(other) and _is_same(other.node, path.node):
             return other.node.name.value
     return None
+
+
+isOneLine = createTypeChecker(
+    [
+        ('-: length', '!=', 1),
+        ('+: 0 -> SimpleStatementLine',),
+    ]
+)
+
+
+def isUnused(path):
+    return not is_referenced(path, path.node.name.value)
+
+
+isCandidate = createTypeChecker(
+    [
+        ('-: node -> !FunctionDef',),
+        ('-: node.decorators -> +',),
+        ('-: node.body -> !IndentedBlock',),
+        ('-: node.body.body', isOneLine),
+        ('+', isUnused),
+    ]
+)
 
 
 rules = {

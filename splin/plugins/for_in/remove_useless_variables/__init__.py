@@ -1,5 +1,5 @@
 from splin import template
-from splin.operator import get_binding, remove, replace_with, scope_of
+from splin.operator import createTypeChecker, get_binding, remove, replace_with, scope_of
 from splin.types import (
     isAssign,
     isClassDef,
@@ -16,20 +16,6 @@ def report(path):
 
 def include():
     return ['For']
-
-
-def filter(path):
-    loop = path.node
-    assign = _unpacking(path)
-    if not assign or not isName(loop.target) or isClassDef(scope_of(path).node):
-        return False
-    value = assign.value
-    if len(assign.targets) != 1 or not isName(value) or value.value != loop.target.value:
-        return False
-    if not _is_names(assign.targets[0].target):
-        return False
-    binding = get_binding(path, loop.target)
-    return binding.constant and binding.references == 1
 
 
 def fix(path):
@@ -57,3 +43,34 @@ def _unpacking(path):
     if len(statements) != 1 or not isAssign(statements[0]):
         return None
     return statements[0]
+
+
+def isInClass(path):
+    return isClassDef(scope_of(path).node)
+
+
+def isOtherValue(path):
+    value = _unpacking(path).value
+    return not isName(value) or value.value != path.node.target.value
+
+
+def isOtherTargets(path):
+    targets = _unpacking(path).targets
+    return len(targets) != 1 or not _is_names(targets[0].target)
+
+
+def isUsedOnce(path):
+    binding = get_binding(path, path.node.target)
+    return binding.constant and binding.references == 1
+
+
+filter = createTypeChecker(
+    [
+        ('-: -> !', _unpacking),
+        ('-: node.target -> !Name',),
+        ('-', isInClass),
+        ('-', isOtherValue),
+        ('-', isOtherTargets),
+        ('+', isUsedOnce),
+    ]
+)

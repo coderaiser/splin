@@ -71,3 +71,15 @@ def _(t):
 def _(t):
     t.no_transform('checker_routes')
     t.end()
+
+
+@test('declare-before-reference: report: nineteen_routes')
+def _(t):
+    t.report('nineteen_routes', ["Declare 'b' before referencing it"])
+    t.end()
+
+
+@test('declare-before-reference: transform: nineteen_routes')
+def _(t):
+    t.transform('nineteen_routes')
+    t.end()

@@ -1,5 +1,5 @@
 from splin import template
-from splin.operator import remove, replace_with, scope_of
+from splin.operator import createTypeChecker, remove, replace_with, scope_of
 from splin.operator import traverse as walk
 from splin.types import (
     isAssign,
@@ -22,21 +22,6 @@ def report():
 
 def include():
     return ['For']
-
-
-def filter(path):
-    loop = path.node
-    found = _appended(loop)
-    if not found or loop.orelse or loop.asynchronous or not isName(loop.target):
-        return False
-    scope = scope_of(path)
-    if not isFunctionDef(scope.node) or _start(path, found[0]) is None:
-        return False
-    blockers = []
-    walk(path, dict.fromkeys(BLOCKERS, blockers.append))
-    item = loop.target.value
-    is_local = _count(scope, item) == _count(path, item)
-    return not blockers and is_local and _count(path, found[0]) == 1
 
 
 def fix(path):
@@ -94,3 +79,33 @@ def _start(path, name):
     target, value = assign.targets[0].target, assign.value
     is_empty = isList(value) and not value.elements
     return index - 1 if is_empty and isName(target) and target.value == name else None
+
+
+def isOutsideFunction(path):
+    return not isFunctionDef(scope_of(path).node)
+
+
+def hasNoStart(path):
+    return _start(path, _appended(path.node)[0]) is None
+
+
+def isSafeLoop(path):
+    name = _appended(path.node)[0]
+    blockers = []
+    walk(path, dict.fromkeys(BLOCKERS, blockers.append))
+    item = path.node.target.value
+    is_local = _count(scope_of(path), item) == _count(path, item)
+    return not blockers and is_local and _count(path, name) == 1
+
+
+filter = createTypeChecker(
+    [
+        ('-: node -> !', _appended),
+        ('-: node.orelse -> +',),
+        ('-: node.asynchronous -> +',),
+        ('-: node.target -> !Name',),
+        ('-', isOutsideFunction),
+        ('-', hasNoStart),
+        ('+', isSafeLoop),
+    ]
+)

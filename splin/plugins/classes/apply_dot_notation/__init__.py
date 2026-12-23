@@ -1,8 +1,7 @@
 import keyword
 
 from splin import template
-from splin.operator import get_binding
-from splin.types import isSimpleString, type_of
+from splin.operator import createTypeChecker, get_binding
 
 
 def report():
@@ -10,22 +9,40 @@ def report():
 
 
 def match():
-    return {'getattr(__a, __b)': _is_dot}
+    return {'getattr(__a, __b)': isDot}
 
 
 def replace():
     return {'getattr(__a, __b)': _dot}
 
 
-def _is_dot(variables, path):
-    value, attribute = variables['__a'].value, variables['__b'].value
-    if type_of(value) not in ('Attribute', 'Call', 'Name') or not isSimpleString(attribute):
-        return False
-    name = attribute.evaluated_value
-    is_plain = name.isidentifier() and not keyword.iskeyword(name) and not name.startswith('__')
-    return is_plain and not get_binding(path, 'getattr')
-
-
 def _dot(variables, _path):
     name = variables['__b'].value.evaluated_value
     return template(f'__a.{name}', {'__a': variables['__a'].value})
+
+
+isTarget = createTypeChecker(
+    [
+        '+: -> Attribute',
+        '+: -> Call',
+        '+: -> Name',
+    ]
+)
+
+
+def isPlainName(name):
+    return name.isidentifier() and not keyword.iskeyword(name) and not name.startswith('__')
+
+
+def isGetattrBuiltin(_variables, path):
+    return not get_binding(path, 'getattr')
+
+
+isDot = createTypeChecker(
+    [
+        ('-: __a.value -> !', isTarget),
+        ('-: __b.value -> !SimpleString',),
+        ('-: __b.value.evaluated_value -> !', isPlainName),
+        ('+', isGetattrBuiltin),
+    ]
+)

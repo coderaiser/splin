@@ -1,12 +1,6 @@
-from splin.operator import remove
+from splin.operator import createTypeChecker, remove
 from splin.operator import traverse as walk
-from splin.types import (
-    isAttribute,
-    isImportFrom,
-    isImportStar,
-    isSimpleStatementLine,
-    type_of,
-)
+from splin.types import isAttribute, isSimpleStatementLine, type_of
 
 
 def report(path):
@@ -18,7 +12,7 @@ def include():
 
 
 def filter(path):
-    return _is_mergeable(path) and _first(path) is not None
+    return isMergeable(path) and _first(path) is not None
 
 
 def fix(path):
@@ -52,15 +46,6 @@ def _is_aliased(node):
     return any(alias.asname for alias in node.names)
 
 
-def _is_mergeable(line):
-    if not isSimpleStatementLine(line.node) or len(line.node.body) != 1:
-        return False
-    node = line.node.body[0]
-    if not isImportFrom(node) or isImportStar(node.names):
-        return False
-    return not (node.lpar or _is_aliased(node) or _comments(line))
-
-
 def _is_import(statement):
     return isSimpleStatementLine(statement) and all(
         type_of(small) in ('Import', 'ImportFrom') for small in statement.body
@@ -81,10 +66,26 @@ def _first(line):
         if not _is_import(statements[before]):
             break
         other = block.get(f'body.{before}')
-        if _is_mergeable(other) and _is_same(other.node.body[0], line.node.body[0]):
+        if isMergeable(other) and _is_same(other.node.body[0], line.node.body[0]):
             found = other
     return found
 
 
 def _key(alias):
     return alias.name.value
+
+
+def hasNoComments(line):
+    return not _comments(line)
+
+
+isMergeable = createTypeChecker(
+    [
+        ('-: node.body.length', '!=', 1),
+        ('-: node.body.0 -> !ImportFrom',),
+        ('-: node.body.0.names -> ImportStar',),
+        ('-: node.body.0.lpar -> +',),
+        ('-: node.body.0', _is_aliased),
+        ('+', hasNoComments),
+    ]
+)

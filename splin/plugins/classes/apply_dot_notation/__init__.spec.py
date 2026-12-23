@@ -32,3 +32,15 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('classes: apply-dot-notation: report: nineteen_routes')
+def _(t):
+    t.report('nineteen_routes', ['Use dot notation', 'Use dot notation'])
+    t.end()
+
+
+@test('classes: apply-dot-notation: transform: nineteen_routes')
+def _(t):
+    t.transform('nineteen_routes')
+    t.end()

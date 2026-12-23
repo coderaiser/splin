@@ -48,20 +48,8 @@ isSingle = createTypeChecker(
 )
 
 
-def _is_set_just_before(path):
-    value = path.node.value
-    if value is None or not isName(value) or not isSingle(path.parent.node):
-        return False
-    previous = _previous(path.parent)
-    if previous is None or not isSingle(previous):
-        return False
-    targets = getattr(previous.body[0], 'targets', [])
-    target = targets[0].target if len(targets) == 1 else None
-    return bool(target) and isName(target) and target.value == value.value
-
-
 def _declaration(path):
-    if not _is_set_just_before(path):
+    if not isSetJustBefore(path):
         return None
     scope = scope_of(path)
     if not isFunctionDef(scope.node) or any(is_referenced(scope, name) for name in DYNAMIC):
@@ -70,3 +58,21 @@ def _declaration(path):
     if not binding or binding.kind != 'var' or not binding.constant or binding.references != 1:
         return None
     return binding.path
+
+
+def isAssignedBefore(path):
+    previous = _previous(path.parent)
+    if previous is None or not isSingle(previous):
+        return False
+    targets = getattr(previous.body[0], 'targets', [])
+    target = targets[0].target if len(targets) == 1 else None
+    return bool(target) and isName(target) and target.value == path.node.value.value
+
+
+isSetJustBefore = createTypeChecker(
+    [
+        ('-: node.value -> !Name',),
+        ('-: parent.node -> !', isSingle),
+        ('+', isAssignedBefore),
+    ]
+)

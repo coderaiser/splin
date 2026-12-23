@@ -29,3 +29,9 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('for-in: apply-comprehension: no transform: nineteen_routes')
+def _(t):
+    t.no_transform('nineteen_routes')
+    t.end()

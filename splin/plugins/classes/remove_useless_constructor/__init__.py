@@ -1,6 +1,6 @@
 from splin import template
 from splin.operator import createTypeChecker, remove, replace_with
-from splin.types import isAttribute, isCall, isIndentedBlock, isParam, isSimpleStatementLine
+from splin.types import isAttribute, isCall, isIndentedBlock, isSimpleStatementLine
 
 
 def report():
@@ -35,20 +35,26 @@ def _call(node):
     return call if getattr(owner.func, 'value', None) == 'super' else None
 
 
-def isPlain(params):
-    """Only names, without defaults, annotations and stars."""
-    if params.kwonly_params or params.posonly_params or params.star_kwarg:
-        return False
-    if isParam(params.star_arg):
-        return False
-    return not any(param.default or param.annotation for param in params.params)
-
-
 def passesParams(node):
     call = _call(node)
     names = [param.name.value for param in node.params.params][1:]
     given = [getattr(arg.value, 'value', None) for arg in call.args]
     return given == names and not any(arg.star or arg.keyword for arg in call.args)
+
+
+def hasNoDetail(params):
+    return not any(param.default or param.annotation for param in params)
+
+
+isPlain = createTypeChecker(
+    [
+        ('-: kwonly_params -> +',),
+        ('-: posonly_params -> +',),
+        ('-: star_kwarg -> +',),
+        ('-: star_arg -> Param',),
+        ('+: params ->', hasNoDetail),
+    ]
+)
 
 
 filter = createTypeChecker(

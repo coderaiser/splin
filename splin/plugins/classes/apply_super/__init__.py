@@ -1,4 +1,5 @@
-from splin.types import isClassDef, isFunctionDef, isName, type_of
+from splin.operator import createTypeChecker
+from splin.types import isClassDef, isFunctionDef, type_of
 
 
 def report():
@@ -6,7 +7,7 @@ def report():
 
 
 def match():
-    return {'super(__a, __b)': _is_own}
+    return {'super(__a, __b)': isOwn}
 
 
 def replace():
@@ -33,13 +34,22 @@ def _method(path):
     return found.node, holder.node
 
 
-def _is_own(variables, path):
+def hasSelf(_variables, path):
     found = _method(path)
-    if not found:
-        return False
-    function, owner = found
-    params = function.params.params
+    return bool(found) and bool(found[0].params.params)
+
+
+def isOwnerInstance(variables, path):
+    function, owner = _method(path)
     kind, instance = variables['__a'].value, variables['__b'].value
-    if not params or not isName(kind) or not isName(instance):
-        return False
-    return kind.value == owner.name.value and instance.value == params[0].name.value
+    return kind.value == owner.name.value and instance.value == function.params.params[0].name.value
+
+
+isOwn = createTypeChecker(
+    [
+        ('-: __a.value -> !Name',),
+        ('-: __b.value -> !Name',),
+        ('-: -> !', hasSelf),
+        ('+', isOwnerInstance),
+    ]
+)

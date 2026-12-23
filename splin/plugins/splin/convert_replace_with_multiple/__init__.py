@@ -1,6 +1,13 @@
 from splin import template
-from splin.operator import compare, get_template_values, references, remove, replace_with, scope_of
-from splin.types import isAssign, isSimpleStatementLine
+from splin.operator import (
+    compare,
+    createTypeChecker,
+    get_template_values,
+    references,
+    remove,
+    replace_with,
+    scope_of,
+)
 
 LIST = '[*__s[:__i], *__new, *__s[__i + 1 :]]'
 STEPS = 2
@@ -35,15 +42,6 @@ def _spliced(node):
     return get_template_values(node.value, LIST)
 
 
-def _source(line, name, text):
-    """Is the line 'name = <text>'?"""
-    if not isSimpleStatementLine(line) or len(line.body) != 1 or not isAssign(line.body[0]):
-        return False
-    assign = line.body[0]
-    target = assign.targets[0].target
-    return getattr(target, 'value', None) == name.value and compare(assign.value, text)
-
-
 def _found(path):
     values = _spliced(path.node)
     if not values:
@@ -61,3 +59,20 @@ def _found(path):
     scope = scope_of(path)
     uses = len(references(scope, values['__s'].value)), len(references(scope, values['__i'].value))
     return (values, (index - 1, index - 2)) if uses == (3, 2) else None
+
+
+isSingleAssign = createTypeChecker(
+    [
+        ('-: -> !SimpleStatementLine',),
+        ('-: body.length', '!=', 1),
+        ('+: body.0 -> Assign',),
+    ]
+)
+
+
+def _source(line, name, text):
+    if not isSingleAssign(line):
+        return False
+    assign = line.body[0]
+    target = assign.targets[0].target
+    return getattr(target, 'value', None) == name.value and compare(assign.value, text)

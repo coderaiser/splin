@@ -28,3 +28,9 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('classes: remove-useless-constructor: no transform: nineteen_routes')
+def _(t):
+    t.no_transform('nineteen_routes')
+    t.end()

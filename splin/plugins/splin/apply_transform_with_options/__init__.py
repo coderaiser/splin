@@ -1,5 +1,4 @@
 from splin.operator import createTypeChecker
-from splin.types import isDict
 
 
 def report():
@@ -7,7 +6,7 @@ def report():
 
 
 def match():
-    return {'t.transform(__a, __b)': _has_literal_option}
+    return {'t.transform(__a, __b)': hasLiteralOption}
 
 
 def replace():
@@ -26,8 +25,10 @@ isLiteral = createTypeChecker(
 )
 
 
-def _has_literal_option(variables, _path):
-    options = variables['__b'].value
-    if not isDict(options) or not options.elements:
-        return False
-    return isLiteral(getattr(options.elements[0], 'value', None))
+hasLiteralOption = createTypeChecker(
+    [
+        ('-: __b.value -> !Dict',),
+        ('-: __b.value.elements -> -',),
+        ('+: __b.value.elements.0.value', isLiteral),
+    ]
+)

@@ -2,7 +2,7 @@ import builtins
 import copy
 import sys
 
-from splin.operator import references
+from splin.operator import createTypeChecker, references
 from splin.operator import traverse as walk
 from splin.types import (
     isFunctionDef,
@@ -175,19 +175,34 @@ def _is_safe_to_move(statement):
         return plain and not any(item.default or item.annotation for item in params.params)
     if kind == 'ClassDef':
         return False
-    return all(_is_plain(small) for small in statement.body)
+    return all(isPlain(small) for small in statement.body)
 
 
-def _is_plain(small):
-    kind = type_of(small)
-    if kind in ('Import', 'ImportFrom'):
-        return True
-    if kind != 'Assign':
-        return False
-    value = small.value
-    if isName(value):
-        return value.value in CONSTANTS
+def isConstantName(value):
+    return value.value in CONSTANTS
+
+
+def isLiteralValue(value):
     return type_of(value) in LITERALS
+
+
+isConstant = createTypeChecker(
+    [
+        ('-: -> !Name',),
+        ('+', isConstantName),
+    ]
+)
+
+
+isPlain = createTypeChecker(
+    [
+        ('+: -> Import',),
+        ('+: -> ImportFrom',),
+        ('-: -> !Assign',),
+        ('+: value', isConstant),
+        ('+: value', isLiteralValue),
+    ]
+)
 
 
 rules = {

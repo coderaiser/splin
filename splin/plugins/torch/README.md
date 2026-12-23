@@ -119,3 +119,25 @@ import torch
 
 q, r = torch.linalg.qr(a, mode='complete')
 ```
+
+## apply-linalg-solve
+
+`torch.solve` is removed. The arguments of `torch.linalg.solve` have the opposite order.
+
+See [TorchFix, TOR001](https://pypi.org/project/torchfix).
+
+### ❌ Incorrect
+
+```py
+import torch
+
+x = torch.solve(b, a).solution
+```
+
+### ✅ Correct
+
+```py
+import torch
+
+x = torch.linalg.solve(a, b)
+```

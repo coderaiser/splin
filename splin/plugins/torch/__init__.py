@@ -3,6 +3,7 @@ from splin.plugins.torch import (
     apply_amp_grad_scaler,
     apply_linalg_cholesky,
     apply_linalg_qr,
+    apply_linalg_solve,
     apply_outer,
 )
 
@@ -14,4 +15,5 @@ rules = {
     'apply-outer': apply_outer,
     'apply-linalg-cholesky': apply_linalg_cholesky,
     'apply-linalg-qr': apply_linalg_qr,
+    'apply-linalg-solve': apply_linalg_solve,
 }

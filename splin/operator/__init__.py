@@ -139,7 +139,7 @@ def _is_import_head(statement):
     if not isSimpleStatementLine(statement):
         return False
     small = statement.body[0]
-    if babel.type_of(small) in ('Import', 'ImportFrom'):
+    if babel.type_of(small).removeprefix('Lazy') in ('Import', 'ImportFrom'):
         return True
     return isExpr(small) and isSimpleString(small.value)
 

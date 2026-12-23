@@ -101,6 +101,15 @@ def _(t):
     t.end()
 
 
+@test('operator: get_path_after_imports: after the lazy imports')
+def _(t):
+    body = babel.parse('import a\nlazy import b\nlazy from c import d\nx = 1\ny = 2\n').body
+    result = get_path_after_imports(body)
+    expected = body[3]
+    t.ok(result == expected)
+    t.end()
+
+
 @test('operator: get_path_after_imports: the last statement, when all are imports, as in putout')
 def _(t):
     body = babel.parse('import a\nimport b\n').body

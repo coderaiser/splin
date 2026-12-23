@@ -31,8 +31,8 @@ def _has_same_body(node):
 
 filter = createTypeChecker(
     [
-        '-: node.orelse -> !If',
-        '-: node.orelse.leading_lines -> +',
+        ('-: node.orelse -> !If',),
+        ('-: node.orelse.leading_lines -> +',),
         ('+: node', _has_same_body),
     ]
 )

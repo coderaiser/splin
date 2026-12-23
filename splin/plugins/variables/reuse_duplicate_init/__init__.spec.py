@@ -26,3 +26,9 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('variables: reuse-duplicate-init: no transform: branch_routes')
+def _(t):
+    t.no_transform('branch_routes')
+    t.end()

@@ -1,1 +1,0 @@
-createTypeChecker([(isA,)])

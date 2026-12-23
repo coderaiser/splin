@@ -37,9 +37,9 @@ def _name(path):
 _is_open = createTypeChecker(
     [
         ('-: targets.length', '!=', 1),
-        '-: targets.0.target -> !Name',
-        '-: value -> !Call',
-        '-: value.func -> !Name',
+        ('-: targets.0.target -> !Name',),
+        ('-: value -> !Call',),
+        ('-: value.func -> !Name',),
         ('+: value.func.value', '=', 'open'),
     ]
 )
@@ -86,11 +86,11 @@ def _is_named(owner, name):
 
 _is_close = createTypeChecker(
     [
-        '-: -> !SimpleStatementLine',
+        ('-: -> !SimpleStatementLine',),
         ('-: body.length', '!=', 1),
-        '-: body.0.value -> !Call',
-        '-: body.0.value.args -> +',
-        '-: body.0.value.func -> !Attribute',
+        ('-: body.0.value -> !Call',),
+        ('-: body.0.value.args -> +',),
+        ('-: body.0.value.func -> !Attribute',),
         ('-: body.0.value.func.attr.value', '!=', 'close'),
         ('+: body.0.value.func.value', _is_named),
     ]

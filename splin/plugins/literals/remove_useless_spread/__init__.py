@@ -40,11 +40,11 @@ def _is_builtin(path):
 
 filter = createTypeChecker(
     [
-        '-: node.func -> !Name',
+        ('-: node.func -> !Name',),
         ('-: node.func.value -> !', USELESS.__contains__),
         ('-: node.args.length', '!=', 1),
-        '-: node.args.0.star -> +',
-        '-: node.args.0.keyword -> +',
+        ('-: node.args.0.star -> +',),
+        ('-: node.args.0.keyword -> +',),
         ('-: node', _is_kept),
         ('+', _is_builtin),
     ]

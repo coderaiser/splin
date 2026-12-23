@@ -34,9 +34,9 @@ def _names_itself(node):
 _is_type_var = createTypeChecker(
     [
         ('-: targets.length', '!=', 1),
-        '-: targets.0.target -> !Name',
-        '-: value -> !Call',
-        '-: value.func -> !Name',
+        ('-: targets.0.target -> !Name',),
+        ('-: value -> !Call',),
+        ('-: value.func -> !Name',),
         ('-: value.func.value', '!=', 'TypeVar'),
         ('-: value.args.length', '!=', 1),
         ('+', _names_itself),
@@ -87,7 +87,7 @@ def _has_functions(path):
 
 filter = createTypeChecker(
     [
-        '-: parent.node -> !SimpleStatementLine',
+        ('-: parent.node -> !SimpleStatementLine',),
         ('-: parent.node.body.length', '!=', 1),
         ('-: node -> !', _is_type_var),
         ('+', _has_functions),

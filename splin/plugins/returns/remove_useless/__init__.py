@@ -31,8 +31,8 @@ def fix(path):
 
 _is_empty = createTypeChecker(
     [
-        '+: value -> -',
-        '-: value -> !Name',
+        ('+: value -> -',),
+        ('-: value -> !Name',),
         ('+: value.value', '=', 'None'),
     ]
 )

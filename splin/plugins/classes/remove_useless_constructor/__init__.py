@@ -53,10 +53,10 @@ def _passes_params(node):
 
 filter = createTypeChecker(
     [
-        '-: parent.parent.node -> !ClassDef',
-        '-: parent.parent.node.bases -> -',
+        ('-: parent.parent.node -> !ClassDef',),
+        ('-: parent.parent.node.bases -> -',),
         ('-: node.name.value', '!=', '__init__'),
-        '-: node.decorators -> +',
+        ('-: node.decorators -> +',),
         ('-: node -> !', _call),
         ('-: node.params -> !', _is_plain),
         ('+: node', _passes_params),

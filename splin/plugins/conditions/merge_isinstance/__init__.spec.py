@@ -36,7 +36,7 @@ def _(t):
 
 @test('conditions: merge-isinstance: report: checker_routes')
 def _(t):
-    t.report('checker_routes', ["Merge 'isinstance()' calls"])
+    t.report('checker_routes', "Merge 'isinstance()' calls")
     t.end()
 
 

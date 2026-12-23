@@ -1,1 +1,1 @@
-createTypeChecker(['+: -> Name', isA])
+createTypeChecker(['+: -> Name', ('+', isA)])

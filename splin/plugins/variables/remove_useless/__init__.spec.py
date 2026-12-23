@@ -18,7 +18,7 @@ def _(t):
 
 @test('variables/remove-useless: report: comment')
 def _(t):
-    t.report('comment', ["Avoid useless variable 'x'"])
+    t.report('comment', "Avoid useless variable 'x'")
     t.end()
 
 

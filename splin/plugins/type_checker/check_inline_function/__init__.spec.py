@@ -14,7 +14,7 @@ def _(t):
 
 @test('type-checker: check-inline-function: report: bare')
 def _(t):
-    t.report('bare', [MESSAGE])
+    t.report('bare', MESSAGE)
     t.end()
 
 

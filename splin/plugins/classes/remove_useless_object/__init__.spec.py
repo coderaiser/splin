@@ -33,7 +33,7 @@ def _(t):
 
 @test('classes: remove-useless-object: report: routes')
 def _(t):
-    t.report('routes', ["Remove useless 'object' base class"])
+    t.report('routes', "Remove useless 'object' base class")
     t.end()
 
 

@@ -29,7 +29,7 @@ def fix(path):
 
 _is_object = createTypeChecker(
     [
-        '-: value -> !Name',
+        ('-: value -> !Name',),
         ('+: value.value', '=', 'object'),
     ]
 )

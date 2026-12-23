@@ -48,7 +48,7 @@ def fix(path):
 def traverse(*, push):
     def visit(_path, array):
         rules = checker_rules(array)
-        if len(rules) < _SHORTEST or not _SUCCESS.match(text_of(rules[-1]) or ''):
+        if len(rules) < _SHORTEST or not _SUCCESS.match(text_of(_string_of(rules[-1])) or ''):
             return
         if _inverted(rules[-2]):
             push(array)

@@ -33,8 +33,8 @@ filter = createTypeChecker(
     [
         ('-: node.targets.length', '!=', 1),
         ('-: parent.node.body.length', '!=', 1),
-        '-: node.targets.0.target -> !Name',
-        '-: node.value -> !Name',
+        ('-: node.targets.0.target -> !Name',),
+        ('-: node.value -> !Name',),
         ('-', _is_other_value),
         ('+', _is_param),
     ]

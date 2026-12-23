@@ -35,3 +35,9 @@ def _(t):
 def _(t):
     t.no_report_after_transform('comparison')
     t.end()
+
+
+@test('type-checker: remove-useless-arrow: transform: one_tuple')
+def _(t):
+    t.transform('one_tuple')
+    t.end()

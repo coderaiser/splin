@@ -24,19 +24,19 @@ def fix(path):
 
 _is_pass = createTypeChecker(
     [
-        '-: -> !IndentedBlock',
+        ('-: -> !IndentedBlock',),
         ('-: body.length', '!=', 1),
-        '-: body.0 -> !SimpleStatementLine',
+        ('-: body.0 -> !SimpleStatementLine',),
         ('-: body.0.leading_lines.length', '>', 0),
         ('-: body.0.body.length', '!=', 1),
-        '+: body.0.body.0 -> Pass',
+        ('+: body.0.body.0 -> Pass',),
     ]
 )
 
 
 _is_empty_else = createTypeChecker(
     [
-        '-: orelse -> !Else',
+        ('-: orelse -> !Else',),
         ('+: orelse.body', _is_pass),
     ]
 )

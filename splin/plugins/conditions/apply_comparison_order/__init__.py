@@ -16,13 +16,17 @@ def replace():
     return {f'__a {sign} __b': f'__b {mirrored} __a' for sign, mirrored in MIRRORED.items()}
 
 
+def _is_constant(name):
+    return name in ('True', 'False', 'None')
+
+
 _is_value = createTypeChecker(
     [
-        '+: -> Integer',
-        '+: -> Float',
-        '+: -> SimpleString',
-        '-: -> !Name',
-        ('+: value ->', ('True', 'False', 'None').__contains__),
+        ('+: -> Integer',),
+        ('+: -> Float',),
+        ('+: -> SimpleString',),
+        ('-: -> !Name',),
+        ('+: value ->', _is_constant),
     ]
 )
 

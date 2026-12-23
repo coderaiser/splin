@@ -30,7 +30,7 @@ def _(t):
 
 @test('dicts: remove-duplicate-keys: report: routes')
 def _(t):
-    t.report('routes', ['Remove duplicate key 1.5'])
+    t.report('routes', 'Remove duplicate key 1.5')
     t.end()
 
 

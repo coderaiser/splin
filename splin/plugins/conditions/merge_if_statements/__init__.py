@@ -55,8 +55,8 @@ def _is_single_level(node):
 
 filter = createTypeChecker(
     [
-        '-: parent.node -> If',
-        '-: node.orelse -> +',
+        ('-: parent.node -> If',),
+        ('-: node.orelse -> +',),
         ('-: node -> !', _inner),
         ('-: node', _has_extra),
         ('+: node', _is_single_level),

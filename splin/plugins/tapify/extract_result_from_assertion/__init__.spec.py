@@ -78,7 +78,7 @@ def _(t):
 
 @test('tapify: extract-result-from-assertion: report: routes')
 def _(t):
-    t.report('routes', ['Extract result from assertion'])
+    t.report('routes', 'Extract result from assertion')
     t.end()
 
 

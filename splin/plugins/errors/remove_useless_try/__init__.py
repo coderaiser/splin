@@ -15,12 +15,12 @@ def fix(path):
 
 _is_raise = createTypeChecker(
     [
-        '-: body -> !IndentedBlock',
+        ('-: body -> !IndentedBlock',),
         ('-: body.body.length', '!=', 1),
-        '-: body.body.0 -> !SimpleStatementLine',
+        ('-: body.body.0 -> !SimpleStatementLine',),
         ('-: body.body.0.body.length', '!=', 1),
-        '-: body.body.0.body.0 -> !Raise',
-        '+: body.body.0.body.0.exc -> -',
+        ('-: body.body.0.body.0 -> !Raise',),
+        ('+: body.body.0.body.0.exc -> -',),
     ]
 )
 
@@ -31,9 +31,9 @@ def _all_raise(handlers):
 
 filter = createTypeChecker(
     [
-        '-: node.orelse -> +',
-        '-: node.finalbody -> +',
-        '-: node.body -> !IndentedBlock',
+        ('-: node.orelse -> +',),
+        ('-: node.finalbody -> +',),
+        ('-: node.body -> !IndentedBlock',),
         ('+: node.handlers', _all_raise),
     ]
 )

@@ -24,8 +24,8 @@ def _is_used(path):
 
 filter = createTypeChecker(
     [
-        '-: node.asname -> -',
-        '-: node.name -> !Name',
+        ('-: node.asname -> -',),
+        ('-: node.name -> !Name',),
         ('-: node -> !', _keeps_name),
         ('+', _is_used),
     ]

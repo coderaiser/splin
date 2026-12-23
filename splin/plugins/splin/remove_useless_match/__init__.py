@@ -31,9 +31,9 @@ def fix(path):
 
 _is_useless = createTypeChecker(
     [
-        '-: key -> -',
-        '-: value -> !Lambda',
-        '-: value.body -> !Name',
+        ('-: key -> -',),
+        ('-: value -> !Lambda',),
+        ('-: value.body -> !Name',),
         ('+: value.body.value', '=', 'True'),
     ]
 )

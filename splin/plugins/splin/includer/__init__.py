@@ -1,6 +1,7 @@
 from splin import template
+from splin.operator import createTypeChecker
 from splin.plugins.splin._to_function import is_top_level
-from splin.types import isList, isSimpleString
+from splin.types import isList
 
 ASSIGN = 'include = __a'
 RETURNS = 'def include():\n    return __a'
@@ -20,15 +21,27 @@ def replace():
     return {ASSIGN: _wrap, RETURNS: RETURNS_ARRAY}
 
 
-def _is_array_or_string(variables, path):
-    value = variables['__a']
-    return is_top_level(path) and (isList(value) or isSimpleString(value))
-
-
-def _is_string(variables, path):
-    return is_top_level(path) and isSimpleString(variables['__a'])
-
-
 def _wrap(variables, _path):
     code = RETURNS_LIST if isList(variables['__a']) else RETURNS_ARRAY
     return template(code, variables, statement=True)
+
+
+def _is_nested(_variables, path):
+    return not is_top_level(path)
+
+
+_is_array_or_string = createTypeChecker(
+    [
+        ('-', _is_nested),
+        ('+: __a -> List',),
+        ('+: __a -> SimpleString',),
+    ]
+)
+
+
+_is_string = createTypeChecker(
+    [
+        ('-', _is_nested),
+        ('+: __a -> SimpleString',),
+    ]
+)

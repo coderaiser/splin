@@ -36,7 +36,7 @@ def _(t):
 
 @test('errors: apply-cause: report: routes')
 def _(t):
-    t.report('routes', ["Use 'from' to keep the cause of the error"])
+    t.report('routes', "Use 'from' to keep the cause of the error")
     t.end()
 
 

@@ -1,7 +1,6 @@
 import sys
 
-from splin.operator import remove
-from splin.types import isExpr
+from splin.operator import createTypeChecker, remove
 
 name = 'remove-breakpoint'
 
@@ -14,8 +13,11 @@ def include():
     return ['breakpoint()', 'pdb.set_trace()', 'ipdb.set_trace()']
 
 
-def filter(path):
-    return isExpr(path.parent.node)
+filter = createTypeChecker(
+    [
+        '+: parent.node -> Expr',
+    ]
+)
 
 
 def fix(path):

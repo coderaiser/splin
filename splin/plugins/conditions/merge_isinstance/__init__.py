@@ -36,8 +36,8 @@ def _is_inner(path, operator):
 
 _is_named = createTypeChecker(
     [
-        '+: -> Name',
-        '-: -> !Attribute',
+        ('+: -> Name',),
+        ('-: -> !Attribute',),
         ('+', is_simple),
     ]
 )
@@ -54,8 +54,8 @@ def _is_class(node):
 
 _is_check = createTypeChecker(
     [
-        '-: -> !Call',
-        '-: func -> !Name',
+        ('-: -> !Call',),
+        ('-: func -> !Name',),
         ('-: func.value', '!=', 'isinstance'),
         ('-: args.length', '!=', ARGUMENTS),
         ('-: args.0.value -> !', _is_named),
@@ -78,7 +78,7 @@ def _has_one_value(node):
 
 filter = createTypeChecker(
     [
-        '-: node.operator -> !Or',
+        ('-: node.operator -> !Or',),
         ('-', _is_inner_or),
         ('-: node -> !', _checks_types),
         ('+: node', _has_one_value),

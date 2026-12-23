@@ -98,3 +98,9 @@ def _(t):
 def _(t):
     t.no_report_after_transform('type')
     t.end()
+
+
+@test('type-checker: remove-useless-success: transform: one_tuple')
+def _(t):
+    t.transform('one_tuple')
+    t.end()

@@ -74,8 +74,8 @@ _is_alias = createTypeChecker(
     [
         ('-: node.targets.length', '!=', 1),
         ('-: parent.node.body.length', '!=', 1),
-        '-: node.targets.0.target -> !Name',
-        '-: node.value -> !Name',
+        ('-: node.targets.0.target -> !Name',),
+        ('-: node.value -> !Name',),
         ('+: node.targets.0.target.value ->', _is_public),
     ]
 )

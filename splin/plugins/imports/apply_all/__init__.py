@@ -78,8 +78,8 @@ def _public(smalls):
 
 _is_all = createTypeChecker(
     [
-        '-: -> !Assign',
-        '-: targets.0.target -> !Name',
+        ('-: -> !Assign',),
+        ('-: targets.0.target -> !Name',),
         ('+: targets.0.target.value', '=', '__all__'),
     ]
 )
@@ -133,7 +133,7 @@ def _statement(names, brackets):
 
 _is_all_line = createTypeChecker(
     [
-        '-: -> !SimpleStatementLine',
+        ('-: -> !SimpleStatementLine',),
         ('+: body.0', _is_all),
     ]
 )
@@ -155,7 +155,7 @@ def _has_self_alias(names):
 _is_own = createTypeChecker(
     [
         ('-', _is_not_import),
-        '+: relative -> +',
+        ('+: relative -> +',),
         ('+: names', _has_self_alias),
     ]
 )

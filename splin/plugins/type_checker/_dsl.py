@@ -21,10 +21,10 @@ _DSL = re.compile(r'^([+-])(?::\s*(.*?))??\s*(?:->\s*(!?))?$')
 
 _isCheckerCall = createTypeChecker(
     [
-        '-: node.func -> !Name',
+        ('-: node.func -> !Name',),
         ('-: node.func.value', '!=', 'createTypeChecker'),
         ('-: node.args.length', '=', 0),
-        '+: node.args.0.value -> List',
+        ('+: node.args.0.value -> List',),
     ]
 )
 

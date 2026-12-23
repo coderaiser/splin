@@ -16,21 +16,21 @@ def _(t):
     t.end()
 
 
-@test('type-checker: remove-useless-tuples: no transform: no_type')
+@test('type-checker: remove-useless-tuples: no transform: comparison')
 def _(t):
-    t.no_transform('no_type')
+    t.no_transform('comparison')
     t.end()
 
 
-@test('type-checker: remove-useless-tuples: no transform: no_pair')
+@test('type-checker: remove-useless-tuples: no transform: consistent')
 def _(t):
-    t.no_transform('no_pair')
+    t.no_transform('consistent')
     t.end()
 
 
-@test('type-checker: remove-useless-tuples: no transform: no_function')
+@test('type-checker: remove-useless-tuples: no transform: no_arrow')
 def _(t):
-    t.no_transform('no_function')
+    t.no_transform('no_arrow')
     t.end()
 
 

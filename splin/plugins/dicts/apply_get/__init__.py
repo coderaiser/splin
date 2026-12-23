@@ -27,10 +27,10 @@ _is_simple = createTypeChecker(
 
 _is_dict = createTypeChecker(
     [
-        '+: -> Dict',
-        '+: -> DictComp',
-        '-: -> !Call',
-        '-: func -> !Name',
+        ('+: -> Dict',),
+        ('+: -> DictComp',),
+        ('-: -> !Call',),
+        ('-: func -> !Name',),
         ('+: func.value', '=', 'dict'),
     ]
 )

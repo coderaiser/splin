@@ -42,8 +42,8 @@ _isLiteral = createTypeChecker(
 
 _isNamed = createTypeChecker(
     [
-        '+: -> Name',
-        '-: -> !Attribute',
+        ('+: -> Name',),
+        ('-: -> !Attribute',),
         ('+', is_simple),
     ]
 )
@@ -51,9 +51,9 @@ _isNamed = createTypeChecker(
 
 _is_equal = createTypeChecker(
     [
-        '-: -> !Comparison',
+        ('-: -> !Comparison',),
         ('-: comparisons.length', '!=', 1),
-        '-: comparisons.0.operator -> !Equal',
+        ('-: comparisons.0.operator -> !Equal',),
         ('-: comparisons.0.comparator -> !', _isLiteral),
         ('+: left', _isNamed),
     ]
@@ -74,7 +74,7 @@ def _has_one_left(node):
 
 filter = createTypeChecker(
     [
-        '-: node.operator -> !Or',
+        ('-: node.operator -> !Or',),
         ('-', _is_inner_or),
         ('-: node -> !', _compares_equal),
         ('+: node', _has_one_left),

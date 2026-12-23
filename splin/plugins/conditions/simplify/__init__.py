@@ -29,10 +29,10 @@ def _has_same_body(node):
 
 filter = createTypeChecker(
     [
-        '-: parent.node -> If',
-        '-: node.orelse -> !Else',
+        ('-: parent.node -> If',),
+        ('-: node.orelse -> !Else',),
         ('-: node.test -> !', _is_plain),
-        '-: node.body -> !IndentedBlock',
+        ('-: node.body -> !IndentedBlock',),
         ('+: node', _has_same_body),
     ]
 )

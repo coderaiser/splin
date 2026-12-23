@@ -1,5 +1,5 @@
 from splin import template
-from splin.operator import remove, replace_with, scope_of
+from splin.operator import createTypeChecker, remove, replace_with, scope_of
 from splin.operator import traverse as walk
 from splin.plugins.for_in._index import count, element, length_of
 from splin.types import (
@@ -62,14 +62,6 @@ def _is_step(line, name):
     return step.target.value == name and getattr(step.value, 'value', None) == '1'
 
 
-def _is_start(line, name):
-    assign = _small(line, 'Assign')
-    if not assign or len(assign.targets) != 1:
-        return False
-    target = assign.targets[0].target
-    return isName(target) and target.value == name and getattr(assign.value, 'value', None) == '0'
-
-
 def _found(path):
     loop = path.node
     found = _condition(loop.test)
@@ -90,3 +82,20 @@ def _found(path):
     uses = count(path, name), count(scope_of(path), name), count(path, items.value)
     is_same = used.value == items.value and index.value == name
     return (position - 1, found_line) if is_same and not jumps and uses == (3, 4, 2) else None
+
+
+def _is_other_name(target, name):
+    return target.value != name
+
+
+_is_start = createTypeChecker(
+    [
+        ('-: -> !SimpleStatementLine',),
+        ('-: body.length', '!=', 1),
+        ('-: body.0 -> !Assign',),
+        ('-: body.0.targets.length', '!=', 1),
+        ('-: body.0.targets.0.target -> !Name',),
+        ('-: body.0.targets.0.target', _is_other_name),
+        ('+: body.0.value.value', '=', '0'),
+    ]
+)

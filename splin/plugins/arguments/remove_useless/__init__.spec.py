@@ -37,7 +37,7 @@ def _(t):
 
 @test('arguments: remove-useless: report: routes')
 def _(t):
-    t.report('routes', ["Remove useless arguments of 'f'"])
+    t.report('routes', "Remove useless arguments of 'f'")
     t.end()
 
 

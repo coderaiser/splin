@@ -29,7 +29,7 @@ def _ends_with_jump(body):
 
 _jumps = createTypeChecker(
     [
-        '-: -> !IndentedBlock',
+        ('-: -> !IndentedBlock',),
         ('+', _ends_with_jump),
     ]
 )
@@ -37,9 +37,9 @@ _jumps = createTypeChecker(
 
 filter = createTypeChecker(
     [
-        '-: node.orelse -> !Else',
-        '-: node.orelse.body -> !IndentedBlock',
-        '-: parent.node -> If',
+        ('-: node.orelse -> !Else',),
+        ('-: node.orelse.body -> !IndentedBlock',),
+        ('-: parent.node -> If',),
         ('+: node.body', _jumps),
     ]
 )

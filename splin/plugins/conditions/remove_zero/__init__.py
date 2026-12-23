@@ -39,16 +39,16 @@ def _is_test(path):
 
 _is_container = createTypeChecker(
     [
-        '+: -> Dict',
-        '+: -> DictComp',
-        '+: -> List',
-        '+: -> ListComp',
-        '+: -> Set',
-        '+: -> SetComp',
-        '+: -> SimpleString',
-        '+: -> Tuple',
-        '-: -> !Call',
-        '-: func -> !Name',
+        ('+: -> Dict',),
+        ('+: -> DictComp',),
+        ('+: -> List',),
+        ('+: -> ListComp',),
+        ('+: -> Set',),
+        ('+: -> SetComp',),
+        ('+: -> SimpleString',),
+        ('+: -> Tuple',),
+        ('-: -> !Call',),
+        ('-: func -> !Name',),
         ('+: func.value ->', CONTAINERS.__contains__),
     ]
 )

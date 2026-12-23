@@ -1,1 +1,0 @@
-createTypeChecker(['Name', isA])

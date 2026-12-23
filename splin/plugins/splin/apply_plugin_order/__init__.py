@@ -37,7 +37,7 @@ def fix(path):
 
 _is_signature = createTypeChecker(
     [
-        '-: -> !FunctionDef',
+        ('-: -> !FunctionDef',),
         ('+: name.value ->', SIGNATURE.__contains__),
     ]
 )
@@ -46,8 +46,8 @@ _is_signature = createTypeChecker(
 _is_utility = createTypeChecker(
     [
         ('-', _is_signature),
-        '+: -> FunctionDef',
-        '+: -> ClassDef',
+        ('+: -> FunctionDef',),
+        ('+: -> ClassDef',),
     ]
 )
 

@@ -109,13 +109,13 @@ def _(t):
 
 @test('imports/apply-all: report: tuple')
 def _(t):
-    t.report('tuple', [MESSAGE])
+    t.report('tuple', MESSAGE)
     t.end()
 
 
 @test('imports: apply-all: report: routes')
 def _(t):
-    t.report('routes', ["Add public names to '__all__'"])
+    t.report('routes', "Add public names to '__all__'")
     t.end()
 
 
@@ -127,7 +127,7 @@ def _(t):
 
 @test('imports: apply-all: report: checker_routes')
 def _(t):
-    t.report('checker_routes', ["Add public names to '__all__'"])
+    t.report('checker_routes', "Add public names to '__all__'")
     t.end()
 
 

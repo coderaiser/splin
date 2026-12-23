@@ -71,7 +71,7 @@ def _has_chain(node):
 
 filter = createTypeChecker(
     [
-        '-: parent.node -> If',
+        ('-: parent.node -> If',),
         ('+: node', _has_chain),
     ]
 )

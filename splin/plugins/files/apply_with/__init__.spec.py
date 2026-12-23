@@ -6,7 +6,7 @@ test = create_test(__file__, rule)
 
 @test('files/apply-with: report: apply_with')
 def _(t):
-    t.report('apply_with', ["Use 'with' to close 'f'"])
+    t.report('apply_with', "Use 'with' to close 'f'")
     t.end()
 
 

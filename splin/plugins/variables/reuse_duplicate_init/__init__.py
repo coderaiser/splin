@@ -1,6 +1,6 @@
 from splin import template
-from splin.operator import is_identical, replace_with, scope_of
-from splin.types import isAssign, isCall, isFunctionDef, isName, isSimpleStatementLine
+from splin.operator import createTypeChecker, is_identical, replace_with, scope_of
+from splin.types import isAssign, isFunctionDef, isName, isSimpleStatementLine
 
 PURE = ('abs', 'bool', 'isinstance', 'len')
 
@@ -30,12 +30,6 @@ def _assign(line):
     return assign if isName(assign.targets[0].target) else None
 
 
-def _is_pure(value):
-    if not isCall(value) or not isName(value.func) or value.func.value not in PURE:
-        return False
-    return all(isName(arg.value) for arg in value.args)
-
-
 def _first(path):
     """The name that already has the same value."""
     block = path.parent.parent.node
@@ -50,3 +44,17 @@ def _first(path):
     if name in used or current.targets[0].target.value in (name, *used):
         return None
     return name if is_identical(previous.value, current.value) else None
+
+
+def _are_names(args):
+    return all(isName(arg.value) for arg in args)
+
+
+_is_pure = createTypeChecker(
+    [
+        ('-: -> !Call',),
+        ('-: func -> !Name',),
+        ('-: func.value -> !', PURE.__contains__),
+        ('+: args', _are_names),
+    ]
+)

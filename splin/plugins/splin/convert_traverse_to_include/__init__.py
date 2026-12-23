@@ -43,11 +43,6 @@ def _is_push(value):
     return found is not None and compare(found['__b'].value, found['__a'].value)
 
 
-def _is_entry(element):
-    key = getattr(element, 'key', None)
-    return key is not None and isSimpleString(key) and _is_push(element.value)
-
-
 def _dict_of(statement):
     returned = get_template_values(statement, 'return __a')
     if returned is None or not isDict(returned['__a']):
@@ -127,9 +122,18 @@ def _fix_visitor(path, key, function):
 
 _is_call = createTypeChecker(
     [
-        '-: -> !SimpleStatementLine',
+        ('-: -> !SimpleStatementLine',),
         ('-: body.length', '!=', 1),
-        '-: body.0 -> !Expr',
+        ('-: body.0 -> !Expr',),
         ('+: body.0.value', compare),
+    ]
+)
+
+
+_is_entry = createTypeChecker(
+    [
+        ('-: key -> -',),
+        ('-: key -> !SimpleString',),
+        ('+: value', _is_push),
     ]
 )

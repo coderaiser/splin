@@ -50,3 +50,21 @@ def _(t):
 def _(t):
     t.no_transform('no_includer')
     t.end()
+
+
+@test('splin: includer: no transform: branch_routes')
+def _(t):
+    t.no_transform('branch_routes')
+    t.end()
+
+
+@test('splin: includer: no transform: nested_routes')
+def _(t):
+    t.no_transform('nested_routes')
+    t.end()
+
+
+@test('splin: includer: no transform: inner_routes')
+def _(t):
+    t.no_transform('inner_routes')
+    t.end()

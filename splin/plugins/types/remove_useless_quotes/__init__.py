@@ -20,8 +20,8 @@ def _is_annotation(text):
 
 filter = createTypeChecker(
     [
-        '-: node.annotation -> !SimpleString',
-        '-: node.annotation.prefix -> +',
+        ('-: node.annotation -> !SimpleString',),
+        ('-: node.annotation.prefix -> +',),
         ('+: node.annotation.raw_value', _is_annotation),
     ]
 )

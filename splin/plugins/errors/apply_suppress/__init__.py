@@ -43,11 +43,11 @@ def fix(path):
 
 _is_pass = createTypeChecker(
     [
-        '-: -> !IndentedBlock',
+        ('-: -> !IndentedBlock',),
         ('-: body.length', '!=', 1),
-        '-: body.0 -> !SimpleStatementLine',
+        ('-: body.0 -> !SimpleStatementLine',),
         ('-: body.0.body.length', '!=', 1),
-        '+: body.0.body.0 -> Pass',
+        ('+: body.0.body.0 -> Pass',),
     ]
 )
 

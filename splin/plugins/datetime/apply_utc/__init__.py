@@ -32,7 +32,7 @@ def _is_utc_free(path):
 filter = createTypeChecker(
     [
         ('-', _is_not_utc),
-        '+: node.value.value -> Name',
+        ('+: node.value.value -> Name',),
         ('+', _is_utc_free),
     ]
 )

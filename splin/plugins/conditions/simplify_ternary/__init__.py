@@ -29,8 +29,8 @@ def replace():
 
 _is_named = createTypeChecker(
     [
-        '+: -> Name',
-        '-: -> !Attribute',
+        ('+: -> Name',),
+        ('-: -> !Attribute',),
         ('+', is_simple),
     ]
 )

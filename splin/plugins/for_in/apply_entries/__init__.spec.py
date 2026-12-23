@@ -36,7 +36,7 @@ def _(t):
 
 @test('for-in: apply-entries: report: routes')
 def _(t):
-    t.report('routes', ["Use 'items()' to get the key and the value"])
+    t.report('routes', "Use 'items()' to get the key and the value")
     t.end()
 
 

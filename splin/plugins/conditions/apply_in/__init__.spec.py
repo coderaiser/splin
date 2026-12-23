@@ -32,7 +32,7 @@ def _(t):
 
 @test('conditions: apply-in: report: routes')
 def _(t):
-    t.report('routes', ["Use 'in' instead of a chain of '=='"])
+    t.report('routes', "Use 'in' instead of a chain of '=='")
     t.end()
 
 

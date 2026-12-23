@@ -1,6 +1,6 @@
 from splin.operator import createTypeChecker, extract, is_simple, scope_of
 from splin.operator import traverse as walk
-from splin.types import isInteger, type_of
+from splin.types import type_of
 
 
 def report():
@@ -17,8 +17,8 @@ def replace():
 
 _is_named = createTypeChecker(
     [
-        '+: -> Name',
-        '-: -> !Attribute',
+        ('+: -> Name',),
+        ('-: -> !Attribute',),
         ('+', is_simple),
     ]
 )
@@ -41,8 +41,15 @@ def _is_mapping(path, name):
     return any(found)
 
 
-def _is_from_end(variables, path):
-    items, number = variables['__a'], variables['__b']
-    if not _is_named(items) or not isInteger(number) or number.value == '0':
-        return False
-    return not _is_mapping(path, extract(items))
+def _is_sequence(variables, path):
+    return not _is_mapping(path, extract(variables['__a']))
+
+
+_is_from_end = createTypeChecker(
+    [
+        ('-: __a -> !', _is_named),
+        ('-: __b -> !Integer',),
+        ('-: __b.value', '=', '0'),
+        ('+', _is_sequence),
+    ]
+)

@@ -32,9 +32,9 @@ def _is_email(text):
 
 _is_pair = createTypeChecker(
     [
-        '-: value -> !Tuple',
+        ('-: value -> !Tuple',),
         ('-: value.elements.length', '!=', PAIR),
-        '-: value.elements.1.value -> !SimpleString',
+        ('-: value.elements.1.value -> !SimpleString',),
         ('+: value.elements.1.value.value ->', _is_email),
     ]
 )

@@ -54,7 +54,7 @@ def _(t):
 
 @test('tapify: remove-useless-prefix: report: routes')
 def _(t):
-    t.report('routes', ["Remove the useless 'tapify.' prefix"])
+    t.report('routes', "Remove the useless 'tapify.' prefix")
     t.end()
 
 

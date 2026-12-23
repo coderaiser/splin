@@ -40,9 +40,9 @@ def _has_enum(names):
 
 _imports_enum = createTypeChecker(
     [
-        '-: -> !SimpleStatementLine',
-        '-: body.0 -> !ImportFrom',
-        '-: body.0.names -> ImportStar',
+        ('-: -> !SimpleStatementLine',),
+        ('-: body.0 -> !ImportFrom',),
+        ('-: body.0.names -> ImportStar',),
         ('-: body.0.module.value', '!=', 'enum'),
         ('+: body.0.names', _has_enum),
     ]

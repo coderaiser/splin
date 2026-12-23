@@ -1,33 +1,55 @@
 from splin import template
-from splin.operator import extract, is_type_exists, replace_with
+from splin.operator import createTypeChecker, extract, is_type_exists, replace_with
 from splin.plugins.type_checker._dsl import checker_rules, text_of, traverse_checkers
-from splin.types import isName, isTuple
+from splin.types import isTuple, type_of
 
 
 def report(path):
-    return f"Add missing tuple or arrow: '{_fixed(path)}'"
+    name = extract(path.node) if _is_named(path) else type_of(path.node)
+    return f"Add missing tuple around: '{name}'"
 
 
 def fix(path):
-    replace_with(path, template(_fixed(path)))
+    replace_with(path, _wrapped(path))
 
 
 def traverse(*, push):
     def visit(_path, array):
         rules = checker_rules(array)
-        if not any(isTuple(rule) or ' -> ' in (text_of(rule) or '') for rule in rules):
+        if _is_consistent(rules):
             return
         for rule in rules:
-            if _fixed(rule):
+            if not isTuple(rule):
                 push(rule)
 
     return traverse_checkers(visit)
 
 
-def _fixed(rule):
-    if isName(rule):
-        return f"('+', {extract(rule.node)})"
+def _is_consistent(rules):
+    return any(all(map(check, rules)) for check in (isTuple, _is_simple, _is_dsl))
+
+
+def _is_dsl(rule):
+    return (text_of(rule) or '').startswith(('+', '-'))
+
+
+def _is_simple(rule):
+    return not isTuple(rule) and not _is_dsl(rule)
+
+
+_is_named = createTypeChecker(
+    [
+        '+: -> SimpleString',
+        '+: -> Name',
+        '+: -> Attribute',
+    ]
+)
+
+
+def _wrapped(rule):
     text = text_of(rule)
-    if text and is_type_exists(text):
-        return f"'+: -> {text}'"
-    return None
+    if text is None:
+        return template("('+', __a)", {'__a': rule.node})
+    if not _is_dsl(rule) and is_type_exists(text):
+        return template(f"('+: -> {text}',)")
+    return template('(__a,)', {'__a': rule.node})

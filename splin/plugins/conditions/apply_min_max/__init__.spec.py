@@ -37,7 +37,7 @@ def _(t):
 
 @test('conditions: apply-min-max: report: routes')
 def _(t):
-    t.report('routes', ["Use 'min()' instead of the condition"])
+    t.report('routes', "Use 'min()' instead of the condition")
     t.end()
 
 

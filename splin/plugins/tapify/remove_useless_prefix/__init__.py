@@ -37,12 +37,12 @@ class Scan:
 
 _is_import = createTypeChecker(
     [
-        '-: -> !SimpleStatementLine',
-        '-: body.0 -> !Import',
+        ('-: -> !SimpleStatementLine',),
+        ('-: body.0 -> !Import',),
         ('-: body.0.names.length', '!=', 1),
-        '-: body.0.names.0.name -> !Name',
+        ('-: body.0.names.0.name -> !Name',),
         ('-: body.0.names.0.name.value', '!=', MODULE),
-        '+: body.0.names.0.asname -> -',
+        ('+: body.0.names.0.asname -> -',),
     ]
 )
 

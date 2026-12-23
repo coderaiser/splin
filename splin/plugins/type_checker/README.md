@@ -69,7 +69,7 @@ createTypeChecker([
 
 ## add-missing-tuples
 
-Add a tuple around a function, and `->` before a type name, when the other rules use the DSL.
+Use tuples for all rules of a mixed type checker: tuples, DSL strings and functions must not be mixed.
 
 ### ❌ Incorrect
 
@@ -84,7 +84,7 @@ createTypeChecker([
 
 ```py
 createTypeChecker([
-    '+: -> Name',
+    ('+: -> Name',),
     ('+', isA),
 ])
 ```
@@ -107,6 +107,28 @@ createTypeChecker([
 createTypeChecker([
     '-: node.value -> +',
 ])
+```
+
+## apply-type-checker
+
+Convert a function which only checks types to a type checker.
+
+### ❌ Incorrect
+
+```py
+def _is_droppable(arg):
+    return type_of(arg.value) in ('Float', 'Integer')
+```
+
+### ✅ Correct
+
+```py
+_is_droppable = createTypeChecker(
+    [
+        '+: value -> Float',
+        '+: value -> Integer',
+    ]
+)
 ```
 
 ## check-if-success-possible
@@ -385,7 +407,7 @@ createTypeChecker([
 
 ## remove-useless-tuples
 
-Remove a tuple with one DSL string.
+Remove a tuple with one DSL string, when no other rule needs a tuple.
 
 ### ❌ Incorrect
 

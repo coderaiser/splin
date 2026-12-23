@@ -26,3 +26,15 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('conditions: apply-chain-comparison: report: branch_routes')
+def _(t):
+    t.report('branch_routes', ['Chain the comparisons'])
+    t.end()
+
+
+@test('conditions: apply-chain-comparison: transform: branch_routes')
+def _(t):
+    t.transform('branch_routes')
+    t.end()

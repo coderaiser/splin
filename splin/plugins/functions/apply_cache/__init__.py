@@ -35,7 +35,7 @@ def _is_cache_free(path):
 
 filter = createTypeChecker(
     [
-        '-: node.decorator -> !Call',
+        ('-: node.decorator -> !Call',),
         ('-: node.decorator.args.length', '!=', 1),
         ('-', _is_not_lru_cache),
         ('-: node.decorator.args.0', _is_other_keyword),

@@ -5,6 +5,7 @@ from splin.plugins.type_checker._dsl import (
     text_of,
     traverse_checkers,
 )
+from splin.types import isTuple
 
 
 def report(path):
@@ -20,7 +21,7 @@ def traverse(*, push):
     def visit(_path, array):
         for rule in checker_rules(array):
             comparison = is_tuple_of(rule, 3)
-            string = rule.get('elements.0.value') if comparison else rule
+            string = rule.get('elements.0.value') if isTuple(rule) else rule
             text = text_of(string)
             if text and _change(text, comparison) != text:
                 push(string)

@@ -328,3 +328,9 @@ def _(t):
 def _(t):
     t.no_transform('last_call_routes')
     t.end()
+
+
+@test('splin: convert-traverse-to-include: no transform: branch_routes')
+def _(t):
+    t.no_transform('branch_routes')
+    t.end()

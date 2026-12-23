@@ -42,7 +42,7 @@ def _previous(statement):
 
 _is_single = createTypeChecker(
     [
-        '-: -> !SimpleStatementLine',
+        ('-: -> !SimpleStatementLine',),
         ('+: body.length', '=', 1),
     ]
 )

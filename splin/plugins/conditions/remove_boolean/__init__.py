@@ -34,10 +34,10 @@ def _negate(variables, _path):
 
 _is_boolean = createTypeChecker(
     [
-        '+: __a -> Comparison',
-        '+: __a.operator -> Not',
-        '-: __a -> !Call',
-        '-: __a.func -> !Name',
+        ('+: __a -> Comparison',),
+        ('+: __a.operator -> Not',),
+        ('-: __a -> !Call',),
+        ('-: __a.func -> !Name',),
         ('+: __a.func.value ->', BOOLEANS.__contains__),
     ]
 )

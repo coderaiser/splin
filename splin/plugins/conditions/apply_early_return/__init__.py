@@ -51,9 +51,9 @@ def _is_followed(path):
 
 filter = createTypeChecker(
     [
-        '-: node.orelse -> !Else',
-        '-: node.orelse.body -> !IndentedBlock',
-        '-: parent.parent.node -> !FunctionDef',
+        ('-: node.orelse -> !Else',),
+        ('-: node.orelse.body -> !IndentedBlock',),
+        ('-: parent.parent.node -> !FunctionDef',),
         ('-', _is_followed),
         ('-: node.body', _jumps),
         ('-', _is_returning),

@@ -76,3 +76,30 @@ import numpy as np
 np.prod(a)
 np.any(a)
 ```
+
+## apply-constants
+
+`np.NaN` and `np.Inf` are removed in NumPy 2.0.
+
+> `Inf`: Use `np.inf` instead.
+> `NaN`: Use `np.nan` instead.
+>
+> (c) [NumPy 2.0 migration guide](https://numpy.org/devdocs/numpy_2_0_migration_guide.html#main-namespace)
+
+### ❌ Incorrect
+
+```py
+import numpy as np
+
+a = np.NaN
+b = np.Inf
+```
+
+### ✅ Correct
+
+```py
+import numpy as np
+
+a = np.nan
+b = np.inf
+```

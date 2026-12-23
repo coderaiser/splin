@@ -76,7 +76,7 @@ class _Painter:
                 self._write(self.out if kind == 'out' else self.err, data)
 
     def stop(self):
-        getattr(self.formatter, 'stop', lambda: None)()
+        self._write(self.out, getattr(self.formatter, 'stop', lambda: None)())
 
     def tick(self):
         getattr(self.formatter, 'tick', lambda: None)()

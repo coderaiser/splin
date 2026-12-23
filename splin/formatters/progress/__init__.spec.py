@@ -38,3 +38,13 @@ def _(t):
     expected = '.\n'
     t.equal(result, expected)
     t.end()
+
+
+@test('progress: stop gives the errors found before the end')
+def _(t):
+    formatter = create_formatter()
+    formatter.report(FIRST)
+    result = formatter.stop()
+    expected = '\n' + 'a.py\n  2:3  error   bad  p/r\n\n'
+    t.equal(result, expected)
+    t.end()

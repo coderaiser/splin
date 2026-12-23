@@ -3,11 +3,13 @@ import os
 import subprocess
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 from tapify import test
 
 from splin import cli, exit_codes
 from splin.cli._harness import run
+from splin.runner import Place, Position
 
 SOURCE = 't.equal(expected, a)\n'
 FIXED = 't.equal(a, expected)\n'
@@ -122,6 +124,16 @@ def _(t):
         finally:
             os.chdir(previous)
     t.ok(err.getvalue().endswith('\r\x1b[2K\x1b[?7h\x1b[?25h'))
+    t.end()
+
+
+@test('flags: a stop of the user prints the errors found before')
+def _(t):
+    found = ('f(1)\n', [Place('p/r', 'bad', Position(1, 0))])
+    files = {'a.py': 'f(1)\n', 'b.py': 'f(1)\n'}
+    with mock.patch('splin.cli.runner.writer.splin', side_effect=[found, KeyboardInterrupt]):
+        out = run(['-f', 'progress_bar', 'a.py', 'b.py'], files)[1]
+    t.match(out, r'a\.py\n  1:0  error   bad')
     t.end()
 
 

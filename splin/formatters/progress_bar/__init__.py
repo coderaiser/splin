@@ -102,6 +102,8 @@ class ProgressBarFormatter:
         if self.is_started and _is_tty(self.stream):
             self.stream.write('\r\x1b[2K\x1b[?7h\x1b[?25h')
         self.is_started = False
+        texts, self.texts = self.texts, []
+        return '\r' + ''.join(texts) if texts else None
 
     def report(self, event: FileEvent):
         text = self.dump.report(event)
@@ -118,8 +120,7 @@ class ProgressBarFormatter:
             return None
         self.drawn = float('-inf')
         self.tick()
-        self.stop()
-        return '\r' + ''.join(self.texts) if self.texts else None
+        return self.stop()
 
 
 def create_formatter(stream, colors=False, **_):

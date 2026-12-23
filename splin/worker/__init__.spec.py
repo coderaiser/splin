@@ -109,13 +109,15 @@ def _(t):
     t.end()
 
 
-@test('worker: painter stops the formatter')
+@test('worker: painter prints the errors on a stop of the formatter')
 def _(t):
-    painter = _Painter(io.StringIO(), io.StringIO())
+    out = io.StringIO()
+    painter = _Painter(out, io.StringIO())
     painter.formatter = mock.Mock()
+    painter.formatter.stop.return_value = 'errors'
     painter.paint('stop', None)
-    result = painter.formatter.stop.call_count
-    expected = 1
+    result = out.getvalue()
+    expected = 'errors'
     t.equal(result, expected)
     t.end()
 

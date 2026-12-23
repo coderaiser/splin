@@ -198,7 +198,9 @@ def _run(session):
         session.fail(str(error))
         return exit_codes.UNHANDLED
     except KeyboardInterrupt:
-        getattr(session.formatter, 'stop', lambda: None)()
+        text = getattr(session.formatter, 'stop', lambda: None)()
+        if text:
+            session.out.write(text)
         return exit_codes.WAS_STOP
     cache.save()
     if os.environ.get('SPLIN_TIME', '0') != '0':

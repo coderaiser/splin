@@ -359,3 +359,13 @@ def _(t):
     expected = 'frame 0;frame 2;'
     t.equal(result, expected)
     t.end()
+
+
+@test('progress_bar: stop gives the errors found before the end')
+def _(t):
+    formatter = ProgressBarFormatter(io.StringIO())
+    formatter.report(_events()[0])
+    result = formatter.stop()
+    expected = '\r' + 'a.py\n  2:3  error   bad  p/r\n\n'
+    t.equal(result, expected)
+    t.end()

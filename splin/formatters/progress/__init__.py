@@ -14,7 +14,11 @@ class ProgressFormatter:
             self.texts.append(text)
         if event.index + 1 < event.count:
             return mark
-        return mark + '\n' + ''.join(self.texts)
+        return mark + self.stop()
+
+    def stop(self):
+        texts, self.texts = self.texts, []
+        return '\n' + ''.join(texts)
 
 
 def create_formatter(colors=False, **_):

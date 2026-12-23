@@ -1,6 +1,7 @@
 from tapify import test
 
 from splin import babel
+from splin.operator import remove, replace_with
 
 SOURCE = 'x = f(a, b)  # c\ny = t.equal(expected, a)\n'
 
@@ -88,7 +89,7 @@ def _(t):
 @test('babel: a replace changes the generated code')
 def _(t):
     root, calls = _calls(SOURCE)
-    calls[0].replace_with(babel.template('g(__a)', {'__a': calls[1].node.args[1]}))
+    replace_with(calls[0], babel.template('g(__a)', {'__a': calls[1].node.args[1]}))
     result = babel.generate(root)
     expected = 'x = g(a)  # c\ny = t.equal(expected, a)\n'
     t.equal(result, expected)
@@ -98,8 +99,8 @@ def _(t):
 @test('babel: a second replace of one node does not win')
 def _(t):
     _, calls = _calls(SOURCE)
-    calls[0].replace_with(babel.template('g()'))
-    t.not_ok(calls[0].replace_with(babel.template('h()')))
+    replace_with(calls[0], babel.template('g()'))
+    t.not_ok(replace_with(calls[0], babel.template('h()')))
     t.end()
 
 
@@ -107,14 +108,14 @@ def _(t):
 def _(t):
     _, calls = _calls(SOURCE)
     calls[0].node.func = babel.template('h')
-    t.not_ok(calls[0].replace_with(babel.template('g()')))
+    t.not_ok(replace_with(calls[0], babel.template('g()')))
     t.end()
 
 
 @test('babel: a field write after a replace is ignored')
 def _(t):
     root, calls = _calls(SOURCE)
-    calls[0].replace_with(babel.template('g()'))
+    replace_with(calls[0], babel.template('g()'))
     calls[0].node.func = babel.template('h')
     result = babel.generate(root)
     expected = 'x = g()  # c\ny = t.equal(expected, a)\n'
@@ -147,7 +148,7 @@ def _(t):
 def _(t):
     root, calls = _calls("t.equal(expected, a, 'm')\n")
     variables = {'__a': calls[0].node.args[1], '__b': calls[0].node.args[2]}
-    calls[0].replace_with(babel.template('t.equal(__a, expected, __b)', variables))
+    replace_with(calls[0], babel.template('t.equal(__a, expected, __b)', variables))
     result = babel.generate(root)
     expected = "t.equal(a, expected, 'm')\n"
     t.equal(result, expected)
@@ -158,7 +159,7 @@ def _(t):
 def _(t):
     root, calls = _calls('f(x.b)\n')
     variables = {'__a': calls[0].node.args[0].value.value}
-    calls[0].replace_with(babel.template('g(__a)', variables))
+    replace_with(calls[0], babel.template('g(__a)', variables))
     result = babel.generate(root)
     expected = 'g(x)\n'
     t.equal(result, expected)
@@ -169,7 +170,7 @@ def _(t):
 def _(t):
     root, calls = _calls('f(1, b=2)\n')
     variables = {'__args': calls[0].node.args}
-    calls[0].replace_with(babel.template('g(0, __args)', variables))
+    replace_with(calls[0], babel.template('g(0, __args)', variables))
     result = babel.generate(root)
     expected = 'g(0, 1, b=2)\n'
     t.equal(result, expected)
@@ -179,7 +180,7 @@ def _(t):
 @test('babel: template puts the empty list of arguments in the text')
 def _(t):
     root, calls = _calls('f()\n')
-    calls[0].replace_with(babel.template('g(__args)', {'__args': calls[0].node.args}))
+    replace_with(calls[0], babel.template('g(__args)', {'__args': calls[0].node.args}))
     result = babel.generate(root)
     expected = 'g()\n'
     t.equal(result, expected)
@@ -243,7 +244,7 @@ def _(t):
     root = babel.parse('import x\n')
     found = []
     babel.traverse(root, {'SimpleStatementLine': found.append})
-    found[0].replace_with(babel.template('import y'))
+    replace_with(found[0], babel.template('import y'))
     result = babel.generate(root)
     expected = 'import y\n'
     t.equal(result, expected)
@@ -263,7 +264,7 @@ def _(t):
     root = babel.parse('x = 1\n')
     found = []
     babel.traverse(root, {'SimpleStatementLine': found.append})
-    found[0].replace_with(babel.template('t.end()', statement=True))
+    replace_with(found[0], babel.template('t.end()', statement=True))
     result = babel.generate(root)
     expected = 't.end()\n'
     t.equal(result, expected)
@@ -275,7 +276,7 @@ def _(t):
     root = babel.parse('import os\n\n\nx = 1\n')
     found = []
     babel.traverse(root, {'SimpleStatementLine': found.append})
-    found[1].replace_with(babel.template('def f():\n    pass', statement=True))
+    replace_with(found[1], babel.template('def f():\n    pass', statement=True))
     result = babel.generate(root)
     expected = 'import os\n\n\ndef f():\n    pass\n'
     t.equal(result, expected)
@@ -287,7 +288,7 @@ def _(t):
     root = babel.parse('import os\n\n\nx = 1\n')
     found = []
     babel.traverse(root, {'SimpleStatementLine': found.append})
-    found[1].replace_with(babel.template('\ndef f():\n    pass', statement=True))
+    replace_with(found[1], babel.template('\ndef f():\n    pass', statement=True))
     result = babel.generate(root)
     expected = 'import os\n\ndef f():\n    pass\n'
     t.equal(result, expected)
@@ -322,7 +323,7 @@ def _(t):
     root = babel.parse('x = 1\ny = 2\n')
     found = []
     babel.traverse(root, {'SimpleStatementLine': found.append})
-    found[0].remove()
+    remove(found[0])
     result = babel.generate(root)
     expected = 'y = 2\n'
     t.equal(result, expected)
@@ -333,7 +334,7 @@ def _removed(source, node_type, index=0):
     root = babel.parse(source)
     found = []
     babel.traverse(root, {node_type: found.append})
-    found[index].remove()
+    remove(found[index])
     return babel.generate(root)
 
 
@@ -462,8 +463,8 @@ def _(t):
     root = babel.parse('x = 1\n')
     found = []
     babel.traverse(root, {'SimpleStatementLine': found.append})
-    found[0].remove()
-    t.not_ok(found[0].remove())
+    remove(found[0])
+    t.not_ok(remove(found[0]))
     t.end()
 
 
@@ -553,7 +554,7 @@ def _(t):
     found = []
     babel.traverse(root, {'FunctionDef': found.append})
     body = found[0].node.body.body
-    found[0].replace_with(babel.template('def g():\n    __body', {'__body': body}, statement=True))
+    replace_with(found[0], babel.template('def g():\n    __body', {'__body': body}, statement=True))
     result = babel.generate(root)
     expected = 'def g():\n    if x:\n        y = 1\n    return y\n'
     t.equal(result, expected)
@@ -665,7 +666,7 @@ def _(t):
     root = babel.parse('from a import *\nx = 1\n')
     found = []
     babel.traverse(root, {'Integer': found.append})
-    found[0].replace_with(babel.template('2'))
+    replace_with(found[0], babel.template('2'))
     result = babel.generate(root)
     expected = 'from a import *\nx = 2\n'
     t.equal(result, expected)

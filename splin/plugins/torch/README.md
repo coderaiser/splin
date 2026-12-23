@@ -95,3 +95,27 @@ import torch
 
 torch.linalg.cholesky(a)
 ```
+
+## apply-linalg-qr
+
+`torch.qr` is removed in PyTorch 2.14. The `some` argument is `mode` now.
+
+> Remove the deprecated `torch.qr()` and `Tensor.qr()` APIs.
+>
+> (c) [PyTorch 2.14 release notes](https://github.com/pytorch/pytorch/releases/tag/v2.14.0)
+
+### ❌ Incorrect
+
+```py
+import torch
+
+q, r = torch.qr(a, some=False)
+```
+
+### ✅ Correct
+
+```py
+import torch
+
+q, r = torch.linalg.qr(a, mode='complete')
+```

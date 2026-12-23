@@ -5,6 +5,7 @@ from splin.plugins.torch import (
     apply_linalg_cholesky,
     apply_linalg_qr,
     apply_linalg_solve,
+    apply_meshgrid_indexing,
     apply_multi_dot,
     apply_outer,
 )
@@ -20,4 +21,5 @@ rules = {
     'apply-linalg-solve': apply_linalg_solve,
     'apply-multi-dot': apply_multi_dot,
     'apply-clip-grad-norm': apply_clip_grad_norm,
+    'apply-meshgrid-indexing': apply_meshgrid_indexing,
 }

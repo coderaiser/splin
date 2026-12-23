@@ -189,3 +189,27 @@ import torch
 
 torch.nn.utils.clip_grad_norm_(p, 1.0)
 ```
+
+## apply-meshgrid-indexing
+
+The default of `indexing` in `torch.meshgrid` will change. `indexing='ij'` keeps the current behavior.
+
+> In the future `torch.meshgrid` will transition to `indexing='xy'` as the default.
+>
+> (c) [PyTorch docs](https://docs.pytorch.org/docs/2.16/generated/torch.meshgrid.html)
+
+### ❌ Incorrect
+
+```py
+import torch
+
+torch.meshgrid(x, y)
+```
+
+### ✅ Correct
+
+```py
+import torch
+
+torch.meshgrid(x, y, indexing='ij')
+```

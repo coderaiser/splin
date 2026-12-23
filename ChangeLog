@@ -1,3 +1,8 @@
+2026.12.23, v0.17.2
+
+fix:
+- 20e72f7 progress-bar: print the errors on ctrl+c
+
 2026.12.23, v0.17.1
 
 fix:

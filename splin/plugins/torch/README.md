@@ -71,3 +71,27 @@ import torch
 
 torch.outer(a, b)
 ```
+
+## apply-linalg-cholesky
+
+`torch.cholesky` is removed in PyTorch 2.14. The rule does not change calls with `upper`.
+
+> Remove the deprecated `torch.cholesky()` and `Tensor.cholesky()` APIs.
+>
+> (c) [PyTorch 2.14 release notes](https://github.com/pytorch/pytorch/releases/tag/v2.14.0)
+
+### ❌ Incorrect
+
+```py
+import torch
+
+torch.cholesky(a)
+```
+
+### ✅ Correct
+
+```py
+import torch
+
+torch.linalg.cholesky(a)
+```

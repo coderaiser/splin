@@ -1,6 +1,7 @@
 from splin.plugins.torch import (
     apply_amp_autocast,
     apply_amp_grad_scaler,
+    apply_linalg_cholesky,
     apply_outer,
 )
 
@@ -10,4 +11,5 @@ rules = {
     'apply-amp-autocast': apply_amp_autocast,
     'apply-amp-grad-scaler': apply_amp_grad_scaler,
     'apply-outer': apply_outer,
+    'apply-linalg-cholesky': apply_linalg_cholesky,
 }

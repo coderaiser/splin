@@ -1,4 +1,5 @@
 from splin.plugins.numpy import (
+    apply_builtin_types,
     apply_constants,
     apply_reductions,
     apply_trapezoid,
@@ -12,4 +13,5 @@ rules = {
     'apply-vstack': apply_vstack,
     'apply-reductions': apply_reductions,
     'apply-constants': apply_constants,
+    'apply-builtin-types': apply_builtin_types,
 }

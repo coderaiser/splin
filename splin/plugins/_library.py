@@ -1,5 +1,5 @@
 from splin import template
-from splin.operator import extract, insert_after, is_simple
+from splin.operator import extract, get_binding, insert_after, is_simple, remove, replace_with
 from splin.operator import traverse as walk
 from splin.types import isAttribute, isImport, isImportFrom, isImportStar, type_of
 
@@ -221,3 +221,41 @@ def mover(table):
         move_imports(path, table)
 
     return include, is_moved, fix
+
+
+def builtin_aliases(table):
+    def include():
+        return ['ImportFrom', 'Attribute']
+
+    def is_alias(path):
+        if isAttribute(path.node):
+            name = qualified(path, path.node)
+            return name in table and _is_builtin(path, table[name])
+        return bool(_aliases(path, table))
+
+    def fix(path):
+        if isAttribute(path.node):
+            replace_with(path, template(table[qualified(path, path.node)]))
+            return
+        found = _aliases(path, table)
+        kept = [alias for alias in path.node.names if alias not in found]
+        if not kept:
+            remove(path)
+            return
+        kept[-1].comma = path.node.names[-1].comma
+        path.node.names = kept
+
+    return include, is_alias, fix
+
+
+def _is_builtin(path, name):
+    return imported(path).get(name) == f'numpy.{name}' or not get_binding(path, name)
+
+
+def _aliases(path, table):
+    module = _module_of(path)
+    return [
+        alias
+        for alias in path.node.names
+        if not alias.asname and f'{module}.{extract(alias.name)}' in table
+    ]

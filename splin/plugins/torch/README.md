@@ -165,3 +165,27 @@ import torch
 
 torch.linalg.multi_dot([a, b, c])
 ```
+
+## apply-clip-grad-norm
+
+`torch.nn.utils.clip_grad_norm` is deprecated.
+
+> This method is now deprecated in favor of `torch.nn.utils.clip_grad_norm_()`.
+>
+> (c) [PyTorch docs](https://docs.pytorch.org/docs/2.14/generated/torch.nn.utils.clip_grad_norm.html)
+
+### ❌ Incorrect
+
+```py
+import torch
+
+torch.nn.utils.clip_grad_norm(p, 1.0)
+```
+
+### ✅ Correct
+
+```py
+import torch
+
+torch.nn.utils.clip_grad_norm_(p, 1.0)
+```

@@ -34,11 +34,17 @@ class Checker:
 
     def matches(self, path, options):
         value = _select(path, self.selector) if self.selector else path
-        if value is None and self.negate:
+        if self.negate and _is_falsy(value):
             return True
         if isinstance(self.check, str):
             return value is not None and (_type_of(value) == self.check) != self.negate
+        if not callable(self.check):
+            return False
         return bool(_call(self.check, value, options)) != self.negate
+
+
+def _is_falsy(value):
+    return value is None or (isinstance(value, int | float | str) and not value)
 
 
 def parse(rules):
@@ -119,12 +125,8 @@ def _takes_options(function):
         parameters = inspect.signature(function).parameters.values()
     except ValueError:
         return False
-    required = [
-        parameter
-        for parameter in parameters
-        if parameter.kind in _POSITIONAL and parameter.default is parameter.empty
-    ]
-    return len(required) > 1
+    positional = [parameter for parameter in parameters if parameter.kind in _POSITIONAL]
+    return len(positional) > 1
 
 
 def _select(value, selector):

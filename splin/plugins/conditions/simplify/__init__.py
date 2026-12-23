@@ -13,7 +13,7 @@ def fix(path):
     replace_with_multiple(path, list(path.node.body.body))
 
 
-_is_plain = createTypeChecker(
+isPlain = createTypeChecker(
     [
         '+: -> Name',
         '-: -> !UnaryOperation',
@@ -23,7 +23,7 @@ _is_plain = createTypeChecker(
 )
 
 
-def _has_same_body(node):
+def hasSameBody(node):
     return is_identical(node.body, node.orelse.body)
 
 
@@ -31,8 +31,8 @@ filter = createTypeChecker(
     [
         ('-: parent.node -> If',),
         ('-: node.orelse -> !Else',),
-        ('-: node.test -> !', _is_plain),
+        ('-: node.test -> !', isPlain),
         ('-: node.body -> !IndentedBlock',),
-        ('+: node', _has_same_body),
+        ('+: node', hasSameBody),
     ]
 )

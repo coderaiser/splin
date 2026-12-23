@@ -21,7 +21,7 @@ def fix(path):
     module = path.node
     names = _missing(module)
     _drop_aliases(list(_smalls(module.body)))
-    found = [line for line in module.body if _is_all_line(line)]
+    found = [line for line in module.body if isAllLine(line)]
     returns_tuple = found and isTuple(found[0].body[0].value)
     statement = _statement(names, '()' if returns_tuple else '[]')
     for line in found:
@@ -76,7 +76,7 @@ def _public(smalls):
     return list(dict.fromkeys(names))
 
 
-_is_all = createTypeChecker(
+isAll = createTypeChecker(
     [
         ('-: -> !Assign',),
         ('-: targets.0.target -> !Name',),
@@ -87,7 +87,7 @@ _is_all = createTypeChecker(
 
 def _listed(smalls):
     """Names of '__all__', or None when it is not a plain list of strings."""
-    found = [small for small in smalls if _is_all(small)]
+    found = [small for small in smalls if isAll(small)]
     if not found:
         return []
     value = found[0].value
@@ -103,7 +103,7 @@ def _missing(module):
     smalls = list(_smalls(module.body))
     listed = _listed(smalls)
     star = any(isImportFrom(small) and isImportStar(small.names) for small in smalls)
-    if listed is None or star or not any(_is_own(small) for small in smalls):
+    if listed is None or star or not any(isOwn(small) for small in smalls):
         return None
     missing = [name for name in _public(smalls) if name not in listed]
     return (listed + missing) if missing else None
@@ -131,10 +131,10 @@ def _statement(names, brackets):
     return template(text, variables, statement=True)
 
 
-_is_all_line = createTypeChecker(
+isAllLine = createTypeChecker(
     [
         ('-: -> !SimpleStatementLine',),
-        ('+: body.0', _is_all),
+        ('+: body.0', isAll),
     ]
 )
 
@@ -144,18 +144,18 @@ def _blank_lines():
     return block.body[1].leading_lines
 
 
-def _is_not_import(small):
+def isNotImport(small):
     return type_of(small) not in ('Import', 'ImportFrom') or isImportStar(small.names)
 
 
-def _has_self_alias(names):
+def hasSelfAlias(names):
     return any(_is_alias_of_itself(alias) for alias in names)
 
 
-_is_own = createTypeChecker(
+isOwn = createTypeChecker(
     [
-        ('-', _is_not_import),
+        ('-', isNotImport),
         ('+: relative -> +',),
-        ('+: names', _has_self_alias),
+        ('+: names', hasSelfAlias),
     ]
 )

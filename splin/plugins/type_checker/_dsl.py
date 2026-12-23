@@ -19,7 +19,7 @@ __all__ = [
 _DSL = re.compile(r'^([+-])(?::\s*(.*?))??\s*(?:->\s*(!?))?$')
 
 
-_isCheckerCall = createTypeChecker(
+isCheckerCall = createTypeChecker(
     [
         ('-: node.func -> !Name',),
         ('-: node.func.value', '!=', 'createTypeChecker'),
@@ -35,7 +35,7 @@ def is_tuple_of(rule, size):
 
 def traverse_checkers(visit):
     def on_call(path):
-        if _isCheckerCall(path):
+        if isCheckerCall(path):
             visit(path, path.get('args.0.value'))
 
     return {'Call': on_call}

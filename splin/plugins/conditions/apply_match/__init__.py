@@ -65,13 +65,13 @@ def _chain(node):
     return names.pop(), cases, node.body.body if node else None
 
 
-def _has_chain(node):
+def hasChain(node):
     return bool(_chain(node))
 
 
 filter = createTypeChecker(
     [
         ('-: parent.node -> If',),
-        ('+: node', _has_chain),
+        ('+: node', hasChain),
     ]
 )

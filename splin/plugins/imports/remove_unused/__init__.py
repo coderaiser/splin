@@ -21,12 +21,7 @@ def include():
 def filter(path):
     statement = path.parent
     kept = _is_future(statement) or _is_reexport(path)
-    if (
-        kept
-        or path.find_parent(_is_guard)
-        or path.find_parent(_is_condition)
-        or not _is_unused(path)
-    ):
+    if kept or path.find_parent(isGuard) or path.find_parent(isCondition) or not _is_unused(path):
         return False
     return not (_has_noqa(statement) or _is_off(path))
 
@@ -76,7 +71,7 @@ def _is_reexport(alias):
     return bool(asname) and isName(name) and name.value == asname.name.value
 
 
-_is_guard = createTypeChecker(
+isGuard = createTypeChecker(
     [
         '+: node -> Try',
         '+: node -> TryStar',
@@ -85,7 +80,7 @@ _is_guard = createTypeChecker(
 )
 
 
-_is_condition = createTypeChecker(
+isCondition = createTypeChecker(
     [
         '-: node -> !If',
         '+: node.orelse -> +',

@@ -13,7 +13,7 @@ def include():
 def filter(path):
     """'object' before another base changes the order of methods, so only the last goes."""
     bases = path.node.bases
-    return bool(bases) and _is_object(bases[-1])
+    return bool(bases) and isObject(bases[-1])
 
 
 def fix(path):
@@ -27,7 +27,7 @@ def fix(path):
     node.bases = bases
 
 
-_is_object = createTypeChecker(
+isObject = createTypeChecker(
     [
         ('-: value -> !Name',),
         ('+: value.value', '=', 'object'),

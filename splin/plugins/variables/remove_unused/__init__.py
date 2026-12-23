@@ -19,7 +19,7 @@ def filter(path):
 
 def fix(path):
     value = path.node.value
-    if _is_constant(value):
+    if isConstant(value):
         remove(path)
         return
     replace_with(path, template('__a', {'__a': value}, statement=True).body[0])
@@ -41,7 +41,7 @@ def _is_unused(path):
     )
 
 
-_is_constant = createTypeChecker(
+isConstant = createTypeChecker(
     [
         '+: -> Integer',
         '+: -> Float',

@@ -7,10 +7,15 @@ def report(coverage):
         for index, rule in enumerate(rules):
             if index not in covered:
                 lines += [f'🧨 Uncovered Checkers found at index: {index + 1}', _show(rule)]
-                lines.append(f'at {location}\n')
+                lines.append(f'at {_line_of(location, index)}\n')
     if lines:
         return 1, '\n'.join(lines)
     return 0, '# 🌴 Checkers Covered'
+
+
+def _line_of(location, index):
+    path, _, line = location.rpartition(':')
+    return f'{path}:{int(line) + index + 1}'
 
 
 def _show(rule):

@@ -34,7 +34,7 @@ def _is_inner(path, operator):
     return isBooleanOperation(parent) and type_of(parent.operator) == operator
 
 
-_is_named = createTypeChecker(
+isNamed = createTypeChecker(
     [
         ('+: -> Name',),
         ('-: -> !Attribute',),
@@ -43,44 +43,44 @@ _is_named = createTypeChecker(
 )
 
 
-def _is_class(node):
+def isClass(node):
     """A name as 'TYPES' can be a tuple, that has no '|'."""
-    if not _is_named(node):
+    if not isNamed(node):
         return False
     name = extract(node)
     last = name.rpartition('.')[2]
     return name in BUILTINS or (last[0].isupper() and not last.isupper())
 
 
-_is_check = createTypeChecker(
+isCheck = createTypeChecker(
     [
         ('-: -> !Call',),
         ('-: func -> !Name',),
         ('-: func.value', '!=', 'isinstance'),
         ('-: args.length', '!=', ARGUMENTS),
-        ('-: args.0.value -> !', _is_named),
-        ('+: args.1.value', _is_class),
+        ('-: args.0.value -> !', isNamed),
+        ('+: args.1.value', isClass),
     ]
 )
 
 
-def _is_inner_or(path):
+def isInnerOr(path):
     return _is_inner(path, 'Or')
 
 
-def _checks_types(node):
-    return all(_is_check(part) for part in _parts(node, 'Or'))
+def checksTypes(node):
+    return all(isCheck(part) for part in _parts(node, 'Or'))
 
 
-def _has_one_value(node):
+def hasOneValue(node):
     return len({extract(part.args[0].value) for part in _parts(node, 'Or')}) == 1
 
 
 filter = createTypeChecker(
     [
         ('-: node.operator -> !Or',),
-        ('-', _is_inner_or),
-        ('-: node -> !', _checks_types),
-        ('+: node', _has_one_value),
+        ('-', isInnerOr),
+        ('-: node -> !', checksTypes),
+        ('+: node', hasOneValue),
     ]
 )

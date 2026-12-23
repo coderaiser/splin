@@ -40,7 +40,7 @@ def _previous(statement):
     return body[index - 1] if index else None
 
 
-_is_single = createTypeChecker(
+isSingle = createTypeChecker(
     [
         ('-: -> !SimpleStatementLine',),
         ('+: body.length', '=', 1),
@@ -50,10 +50,10 @@ _is_single = createTypeChecker(
 
 def _is_set_just_before(path):
     value = path.node.value
-    if value is None or not isName(value) or not _is_single(path.parent.node):
+    if value is None or not isName(value) or not isSingle(path.parent.node):
         return False
     previous = _previous(path.parent)
-    if previous is None or not _is_single(previous):
+    if previous is None or not isSingle(previous):
         return False
     targets = getattr(previous.body[0], 'targets', [])
     target = targets[0].target if len(targets) == 1 else None

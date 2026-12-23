@@ -16,7 +16,7 @@ def include():
 
 
 def filter(path):
-    if not _is_alias(path):
+    if not isAlias(path):
         return False
     new, old = _names(path)
     scope = scope_of(path)
@@ -66,16 +66,16 @@ def _is_dynamic(scope):
     return bool(found) or any(references(scope, name) for name in DYNAMIC)
 
 
-def _is_public(name):
+def isPublic(name):
     return not name.startswith('_')
 
 
-_is_alias = createTypeChecker(
+isAlias = createTypeChecker(
     [
         ('-: node.targets.length', '!=', 1),
         ('-: parent.node.body.length', '!=', 1),
         ('-: node.targets.0.target -> !Name',),
         ('-: node.value -> !Name',),
-        ('+: node.targets.0.target.value ->', _is_public),
+        ('+: node.targets.0.target.value ->', isPublic),
     ]
 )

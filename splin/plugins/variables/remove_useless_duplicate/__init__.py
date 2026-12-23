@@ -19,7 +19,7 @@ def fix(path):
     replace_with(path, template('pass', statement=True).body[0])
 
 
-def _is_other_value(path):
+def isOtherValue(path):
     return path.node.targets[0].target.value != path.node.value.value
 
 
@@ -35,7 +35,7 @@ filter = createTypeChecker(
         ('-: parent.node.body.length', '!=', 1),
         ('-: node.targets.0.target -> !Name',),
         ('-: node.value -> !Name',),
-        ('-', _is_other_value),
+        ('-', isOtherValue),
         ('+', _is_param),
     ]
 )

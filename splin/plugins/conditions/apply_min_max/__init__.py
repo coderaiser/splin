@@ -22,7 +22,7 @@ def replace():
     return {_from(*key): f'__a = {kind}(__a, __b)' for key, kind in KINDS.items()}
 
 
-_is_plain = createTypeChecker(
+isPlain = createTypeChecker(
     [
         '+: -> Name',
         '+: -> Integer',
@@ -33,7 +33,7 @@ _is_plain = createTypeChecker(
 
 def _guard(kind):
     def guard(variables, path):
-        is_plain = isName(variables['__a']) and _is_plain(variables['__b'])
+        is_plain = isName(variables['__a']) and isPlain(variables['__b'])
         is_elif = isIf(path.parent.node)
         return is_plain and not is_elif and not get_binding(path, kind)
 

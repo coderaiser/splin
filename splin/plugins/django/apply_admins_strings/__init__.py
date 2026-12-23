@@ -18,7 +18,7 @@ def filter(path):
     if not compare_any(node.targets[0].target, list(SETTINGS)) or not isList(node.value):
         return False
     elements = node.value.elements
-    return bool(elements) and all(map(_is_pair, elements))
+    return bool(elements) and all(map(isPair, elements))
 
 
 def fix(path):
@@ -26,15 +26,15 @@ def fix(path):
         element.value = element.value.elements[1].value
 
 
-def _is_email(text):
+def isEmail(text):
     return '@' in text
 
 
-_is_pair = createTypeChecker(
+isPair = createTypeChecker(
     [
         ('-: value -> !Tuple',),
         ('-: value.elements.length', '!=', PAIR),
         ('-: value.elements.1.value -> !SimpleString',),
-        ('+: value.elements.1.value.value ->', _is_email),
+        ('+: value.elements.1.value.value ->', isEmail),
     ]
 )

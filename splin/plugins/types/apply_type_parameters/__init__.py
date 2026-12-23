@@ -26,7 +26,7 @@ def _name(path):
     return path.node.targets[0].target.value
 
 
-def _names_itself(node):
+def namesItself(node):
     name = getattr(node.value.args[0].value, 'raw_value', None)
     return name == node.targets[0].target.value
 
@@ -39,7 +39,7 @@ _is_type_var = createTypeChecker(
         ('-: value.func -> !Name',),
         ('-: value.func.value', '!=', 'TypeVar'),
         ('-: value.args.length', '!=', 1),
-        ('+', _names_itself),
+        ('+', namesItself),
     ]
 )
 
@@ -81,7 +81,7 @@ def _functions(path):
     return functions if is_only else []
 
 
-def _has_functions(path):
+def hasFunctions(path):
     return bool(_functions(path))
 
 
@@ -90,6 +90,6 @@ filter = createTypeChecker(
         ('-: parent.node -> !SimpleStatementLine',),
         ('-: parent.node.body.length', '!=', 1),
         ('-: node -> !', _is_type_var),
-        ('+', _has_functions),
+        ('+', hasFunctions),
     ]
 )

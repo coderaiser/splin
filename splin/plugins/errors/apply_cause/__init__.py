@@ -32,7 +32,7 @@ def fix(path):
         statement.cause = cause
 
 
-_is_owner = createTypeChecker(
+isOwner = createTypeChecker(
     [
         '+: node -> ClassDef',
         '+: node -> ExceptHandler',
@@ -51,7 +51,7 @@ def _raises(path):
             use.node.exc
             and isCall(use.node.exc)
             and not use.node.cause
-            and use.find_parent(_is_owner).node == path.node
+            and use.find_parent(isOwner).node == path.node
         ):
             found.append(use.node)
 

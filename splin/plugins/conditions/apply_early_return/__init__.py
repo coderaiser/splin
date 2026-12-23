@@ -25,11 +25,11 @@ def fix(path):
     block.body = [*block.body, *inner]
 
 
-def _is_noted(body):
+def isNoted(body):
     return bool(body.header.comment or body.footer)
 
 
-def _is_returning(path):
+def isReturning(path):
     found = []
     walk(path, {'Return': found.append})
     return bool(found)
@@ -40,12 +40,12 @@ def _blank_line():
     return block.body[1].leading_lines
 
 
-def _jumps(body):
+def jumps(body):
     last = body.body[-1]
     return isSimpleStatementLine(last) and type_of(last.body[-1]) in JUMPS
 
 
-def _is_followed(path):
+def isFollowed(path):
     return path.parent.node.body[-1] != path.node
 
 
@@ -54,9 +54,9 @@ filter = createTypeChecker(
         ('-: node.orelse -> !Else',),
         ('-: node.orelse.body -> !IndentedBlock',),
         ('-: parent.parent.node -> !FunctionDef',),
-        ('-', _is_followed),
-        ('-: node.body', _jumps),
-        ('-', _is_returning),
-        ('+: node.orelse.body -> !', _is_noted),
+        ('-', isFollowed),
+        ('-: node.body', jumps),
+        ('-', isReturning),
+        ('+: node.orelse.body -> !', isNoted),
     ]
 )

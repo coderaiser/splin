@@ -13,7 +13,7 @@ def traverse(*, push):
             if found is None:
                 continue
             last, node = found
-            useless = [i for i, element in enumerate(node.elements) if _is_useless(element)]
+            useless = [i for i, element in enumerate(node.elements) if isUseless(element)]
             function = module.get(f'body.{index}')
             if len(useless) == len(node.elements):
                 push(function)
@@ -29,7 +29,7 @@ def fix(path):
     remove(path)
 
 
-_is_useless = createTypeChecker(
+isUseless = createTypeChecker(
     [
         ('-: key -> -',),
         ('-: value -> !Lambda',),

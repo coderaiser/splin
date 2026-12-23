@@ -9,8 +9,8 @@ def report():
 def match():
     return {
         CALL: lambda variables, path: (
-            any(map(_is_useless, path.node.args))
-            and _is_saver(variables['__a'])
+            any(map(isUseless, path.node.args))
+            and isSaver(variables['__a'])
             and uses(path, 'transformers')
             and not uses(path, 'diffusers')
         )
@@ -21,35 +21,35 @@ def replace():
     return {CALL: transform}
 
 
-def _is_other_keyword(arg):
+def isOtherKeyword(arg):
     return keyword_of(arg) != 'safe_serialization'
 
 
-def _is_true(value):
+def isTrue(value):
     return compare(value, 'True')
 
 
-def _names_saver(node):
+def namesSaver(node):
     return str(extract(node)).endswith(('.save_pretrained', '.push_to_hub'))
 
 
-_is_useless = createTypeChecker(
+isUseless = createTypeChecker(
     [
-        ('-', _is_other_keyword),
-        ('+: value', _is_true),
+        ('-', isOtherKeyword),
+        ('+: value', isTrue),
     ]
 )
 
 
-_is_saver = createTypeChecker(
+isSaver = createTypeChecker(
     [
         ('-: -> !', is_simple),
-        ('+', _names_saver),
+        ('+', namesSaver),
     ]
 )
 
 
 def transform(_variables, path):
     for index, arg in enumerate(path.node.args):
-        if _is_useless(arg):
+        if isUseless(arg):
             remove(path.get(f'args.{index}'))

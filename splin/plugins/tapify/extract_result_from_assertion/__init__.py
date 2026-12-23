@@ -32,7 +32,7 @@ def fix(path):
     block.node.body = [*body[:index], assignment, *body[index:]]
 
 
-_is_result = createTypeChecker(
+isResult = createTypeChecker(
     [
         '+: -> Call',
         '+: -> Attribute',
@@ -53,7 +53,7 @@ def _plan(statement, names):
         found = get_template_values(expression, f't.{name}(__a, __b)')
         if found and is_not_ok_sentinel(found['__b']):
             continue
-        if found and _is_result(found['__a'].value) and 'result' not in names:
+        if found and isResult(found['__a'].value) and 'result' not in names:
             return 'result', found['__a']
         if found and _is_expected(found['__b']) and 'expected' not in names:
             return 'expected', found['__b']

@@ -13,11 +13,11 @@ def fix(path):
     path.node.asname = None
 
 
-def _keeps_name(node):
+def keepsName(node):
     return node.name.value == node.asname.name.value
 
 
-def _is_used(path):
+def isUsed(path):
     scope, name = scope_of(path), path.node.name.value
     return is_referenced(scope, name) or is_quoted(scope, name)
 
@@ -26,7 +26,7 @@ filter = createTypeChecker(
     [
         ('-: node.asname -> -',),
         ('-: node.name -> !Name',),
-        ('-: node -> !', _keeps_name),
-        ('+', _is_used),
+        ('-: node -> !', keepsName),
+        ('+', isUsed),
     ]
 )

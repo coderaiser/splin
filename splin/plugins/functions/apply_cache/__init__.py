@@ -21,15 +21,15 @@ def fix(path):
     replace_with(path.get('decorator'), template('cache'))
 
 
-def _is_not_lru_cache(path):
+def isNotLruCache(path):
     return qualified(path, path.node.decorator.func) != 'functools.lru_cache'
 
 
-def _is_other_keyword(arg):
+def isOtherKeyword(arg):
     return bool(arg.keyword) and arg.keyword.value != 'maxsize'
 
 
-def _is_cache_free(path):
+def isCacheFree(path):
     return imported(path).get('cache', 'functools.cache') == 'functools.cache'
 
 
@@ -37,9 +37,9 @@ filter = createTypeChecker(
     [
         ('-: node.decorator -> !Call',),
         ('-: node.decorator.args.length', '!=', 1),
-        ('-', _is_not_lru_cache),
-        ('-: node.decorator.args.0', _is_other_keyword),
+        ('-', isNotLruCache),
+        ('-: node.decorator.args.0', isOtherKeyword),
         ('-: node.decorator.args.0.value.value', '!=', 'None'),
-        ('+', _is_cache_free),
+        ('+', isCacheFree),
     ]
 )

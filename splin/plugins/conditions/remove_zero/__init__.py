@@ -37,7 +37,7 @@ def _is_test(path):
     return kind == 'BooleanOperation' and _is_test(parent)
 
 
-_is_container = createTypeChecker(
+isContainer = createTypeChecker(
     [
         ('+: -> Dict',),
         ('+: -> DictComp',),
@@ -70,7 +70,7 @@ def _kinds(path, name):
         for target in use.node.targets:
             if isName(target.target):
                 if target.target.value == name:
-                    found.append(_is_container(use.node.value))
+                    found.append(isContainer(use.node.value))
                 continue
             walk(
                 use, {'Name': lambda item: found.append(False) if item.node.value == name else None}

@@ -37,7 +37,7 @@ def _first(path):
     index = next(i for i, line in enumerate(statements) if line == path.parent.node)
     previous = _assign(statements[index - 1]) if index else None
     current = _assign(path.parent.node)
-    if not previous or not current or not _is_pure(current.value):
+    if not previous or not current or not isPure(current.value):
         return None
     name = previous.targets[0].target.value
     used = [arg.value.value for arg in current.value.args]
@@ -46,15 +46,15 @@ def _first(path):
     return name if is_identical(previous.value, current.value) else None
 
 
-def _are_names(args):
+def areNames(args):
     return all(isName(arg.value) for arg in args)
 
 
-_is_pure = createTypeChecker(
+isPure = createTypeChecker(
     [
         ('-: -> !Call',),
         ('-: func -> !Name',),
         ('-: func.value -> !', PURE.__contains__),
-        ('+: args', _are_names),
+        ('+: args', areNames),
     ]
 )

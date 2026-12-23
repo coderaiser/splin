@@ -36,7 +36,7 @@ def fix(path):
     return _fix_visitor(path, *_visitor(path))
 
 
-def _is_push(value):
+def isPush(value):
     if compare(value, 'push'):
         return True
     found = get_template_values(value, 'lambda __a: push(__b)')
@@ -55,7 +55,7 @@ def _keys(path):
     if found is None or not is_top_level(path) or len(found['__body']) != 1:
         return None
     elements = _dict_of(found['__body'][0])
-    if not elements or not all(_is_entry(element) for element in elements):
+    if not elements or not all(isEntry(element) for element in elements):
         return None
     return [element.key for element in elements]
 
@@ -130,10 +130,10 @@ _is_call = createTypeChecker(
 )
 
 
-_is_entry = createTypeChecker(
+isEntry = createTypeChecker(
     [
         ('-: key -> -',),
         ('-: key -> !SimpleString',),
-        ('+: value', _is_push),
+        ('+: value', isPush),
     ]
 )

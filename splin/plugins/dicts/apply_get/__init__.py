@@ -15,7 +15,7 @@ def replace():
     return {'__a[__b] if __b in __a else __c': '__a.get(__b, __c)'}
 
 
-_is_simple = createTypeChecker(
+isSimple = createTypeChecker(
     [
         '+: -> Name',
         '+: -> Integer',
@@ -63,6 +63,6 @@ def _is_known(path, name):
 
 def _guard(variables, path):
     key, default, mapping = variables['__b'], variables['__c'], variables['__a']
-    if not isName(mapping) or not _is_simple(key) or not _is_simple(default):
+    if not isName(mapping) or not isSimple(key) or not isSimple(default):
         return False
     return _is_known(path, mapping.value)

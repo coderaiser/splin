@@ -14,7 +14,7 @@ def report():
 
 
 def match():
-    return {ASSIGN: _is_array_or_string, RETURNS: _is_string}
+    return {ASSIGN: isArrayOrString, RETURNS: isString}
 
 
 def replace():
@@ -26,22 +26,22 @@ def _wrap(variables, _path):
     return template(code, variables, statement=True)
 
 
-def _is_nested(_variables, path):
+def isNested(_variables, path):
     return not is_top_level(path)
 
 
-_is_array_or_string = createTypeChecker(
+isArrayOrString = createTypeChecker(
     [
-        ('-', _is_nested),
+        ('-', isNested),
         ('+: __a -> List',),
         ('+: __a -> SimpleString',),
     ]
 )
 
 
-_is_string = createTypeChecker(
+isString = createTypeChecker(
     [
-        ('-', _is_nested),
+        ('-', isNested),
         ('+: __a -> SimpleString',),
     ]
 )

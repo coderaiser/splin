@@ -25,7 +25,7 @@ _is_raise = createTypeChecker(
 )
 
 
-def _all_raise(handlers):
+def allRaise(handlers):
     return all(_is_raise(handler) for handler in handlers)
 
 
@@ -34,6 +34,6 @@ filter = createTypeChecker(
         ('-: node.orelse -> +',),
         ('-: node.finalbody -> +',),
         ('-: node.body -> !IndentedBlock',),
-        ('+: node.handlers', _all_raise),
+        ('+: node.handlers', allRaise),
     ]
 )

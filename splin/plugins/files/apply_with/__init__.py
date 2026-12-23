@@ -34,7 +34,7 @@ def _name(path):
     return path.node.targets[0].target.value
 
 
-_is_open = createTypeChecker(
+isOpen = createTypeChecker(
     [
         ('-: targets.length', '!=', 1),
         ('-: targets.0.target -> !Name',),
@@ -66,12 +66,12 @@ def _range(path):
     """The positions of 'f = open()' and of 'f.close()' in the same block."""
     line = path.parent.node
     block = path.parent.parent
-    if not isSimpleStatementLine(line) or len(line.body) != 1 or not _is_open(path.node):
+    if not isSimpleStatementLine(line) or len(line.body) != 1 or not isOpen(path.node):
         return None
     name = _name(path)
     statements = block.node.body
     start = next(i for i, statement in enumerate(statements) if statement == line)
-    ends = [i for i, item in enumerate(statements) if i > start + 1 and _is_close(item, name)]
+    ends = [i for i, item in enumerate(statements) if i > start + 1 and isClose(item, name)]
     if not ends:
         return None
     used = sum(_count(block.get(f'body.{i}'), name) for i in range(start, ends[0] + 1))
@@ -80,11 +80,11 @@ def _range(path):
     return (start, ends[0]) if is_once else None
 
 
-def _is_named(owner, name):
+def isNamed(owner, name):
     return getattr(owner, 'value', None) == name
 
 
-_is_close = createTypeChecker(
+isClose = createTypeChecker(
     [
         ('-: -> !SimpleStatementLine',),
         ('-: body.length', '!=', 1),
@@ -92,6 +92,6 @@ _is_close = createTypeChecker(
         ('-: body.0.value.args -> +',),
         ('-: body.0.value.func -> !Attribute',),
         ('-: body.0.value.func.attr.value', '!=', 'close'),
-        ('+: body.0.value.func.value', _is_named),
+        ('+: body.0.value.func.value', isNamed),
     ]
 )

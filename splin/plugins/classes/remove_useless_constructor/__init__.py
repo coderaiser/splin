@@ -35,7 +35,7 @@ def _call(node):
     return call if getattr(owner.func, 'value', None) == 'super' else None
 
 
-def _is_plain(params):
+def isPlain(params):
     """Only names, without defaults, annotations and stars."""
     if params.kwonly_params or params.posonly_params or params.star_kwarg:
         return False
@@ -44,7 +44,7 @@ def _is_plain(params):
     return not any(param.default or param.annotation for param in params.params)
 
 
-def _passes_params(node):
+def passesParams(node):
     call = _call(node)
     names = [param.name.value for param in node.params.params][1:]
     given = [getattr(arg.value, 'value', None) for arg in call.args]
@@ -58,7 +58,7 @@ filter = createTypeChecker(
         ('-: node.name.value', '!=', '__init__'),
         ('-: node.decorators -> +',),
         ('-: node -> !', _call),
-        ('-: node.params -> !', _is_plain),
-        ('+: node', _passes_params),
+        ('-: node.params -> !', isPlain),
+        ('+: node', passesParams),
     ]
 )

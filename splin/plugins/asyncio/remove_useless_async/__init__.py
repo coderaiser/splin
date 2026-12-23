@@ -27,7 +27,7 @@ def fix(path):
     path.node.asynchronous = None
 
 
-_is_async = createTypeChecker(
+isAsync = createTypeChecker(
     [
         '+: node.asynchronous -> +',
     ]
@@ -38,7 +38,7 @@ def _waits(function):
     found = []
     visitors = dict.fromkeys(WAITS, found.append)
     for kind in ('For', 'With', 'CompFor'):
-        visitors[kind] = lambda path: _is_async(path) and found.append(path)
+        visitors[kind] = lambda path: isAsync(path) and found.append(path)
     walk(function, visitors)
     return bool(found)
 

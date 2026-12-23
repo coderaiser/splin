@@ -14,7 +14,7 @@ def match():
         'True if __a else False': lambda _variables, path: not get_binding(path, 'bool'),
         'False if __a else True': lambda variables, _path: type_of(variables['__a']) in PLAIN,
         '__a if __a else __b': lambda variables, _path: (
-            _is_named(variables['__a']) and type_of(variables['__b']) in PLAIN
+            isNamed(variables['__a']) and type_of(variables['__b']) in PLAIN
         ),
     }
 
@@ -27,7 +27,7 @@ def replace():
     }
 
 
-_is_named = createTypeChecker(
+isNamed = createTypeChecker(
     [
         ('+: -> Name',),
         ('-: -> !Attribute',),

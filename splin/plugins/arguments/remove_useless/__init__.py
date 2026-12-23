@@ -21,7 +21,7 @@ def filter(path):
         return False
     if any(arg.keyword or arg.star for arg in args):
         return False
-    return all(_is_droppable(arg) for arg in args[limit:]) and _is_bound_once(path)
+    return all(isDroppable(arg) for arg in args[limit:]) and _is_bound_once(path)
 
 
 def fix(path):
@@ -70,7 +70,7 @@ def _limit(function):
     return len(params.posonly_params) + len(params.params)
 
 
-_is_droppable = createTypeChecker(
+isDroppable = createTypeChecker(
     [
         '+: value -> Float',
         '+: value -> Integer',

@@ -31,7 +31,7 @@ def fix(path):
             annotation = param.annotation
             annotation.annotation = template('__a | None', {'__a': annotation.annotation})
     statements = list(node.body.body)
-    start = 1 if _is_docstring(statements[0]) else 0
+    start = 1 if isDocstring(statements[0]) else 0
     node.body.body = [*statements[:start], *checks, *statements[start:]]
 
 
@@ -61,7 +61,7 @@ def _names(node):
     return [param.name.value for param in _params(node) if _is_shared(param)]
 
 
-_is_docstring = createTypeChecker(
+isDocstring = createTypeChecker(
     [
         '-: -> !SimpleStatementLine',
         '-: body.0 -> !Expr',

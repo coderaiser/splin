@@ -20,7 +20,7 @@ def fix(path):
         remove(path.get(f'elements.{index}'))
 
 
-_is_literal = createTypeChecker(
+isLiteral = createTypeChecker(
     [
         '+: -> Integer',
         '+: -> Float',
@@ -30,7 +30,7 @@ _is_literal = createTypeChecker(
 
 
 def _key(element):
-    if not isDictElement(element) or not _is_literal(element.key):
+    if not isDictElement(element) or not isLiteral(element.key):
         return None
     return element.key.value
 
@@ -41,7 +41,7 @@ def _overwritten(node):
     found = []
     for index, key in enumerate(keys):
         value = getattr(node.elements[index], 'value', None)
-        is_quiet = value is not None and (_is_literal(value) or isName(value))
+        is_quiet = value is not None and (isLiteral(value) or isName(value))
         if key is not None and is_quiet and key in keys[index + 1 :]:
             found.append(index)
     return found

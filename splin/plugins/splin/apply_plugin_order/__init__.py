@@ -31,11 +31,11 @@ def filter(path):
 def fix(path):
     moved = _misplaced(path)
     body = [statement for statement in path.node.body if statement not in moved]
-    last = max(index for index, statement in enumerate(body) if _is_signature(statement))
+    last = max(index for index, statement in enumerate(body) if isSignature(statement))
     path.node.body = [*body[: last + 1], *moved, *body[last + 1 :]]
 
 
-_is_signature = createTypeChecker(
+isSignature = createTypeChecker(
     [
         ('-: -> !FunctionDef',),
         ('+: name.value ->', SIGNATURE.__contains__),
@@ -43,9 +43,9 @@ _is_signature = createTypeChecker(
 )
 
 
-_is_utility = createTypeChecker(
+isUtility = createTypeChecker(
     [
-        ('-', _is_signature),
+        ('-', isSignature),
         ('+: -> FunctionDef',),
         ('+: -> ClassDef',),
     ]
@@ -74,11 +74,11 @@ def _needed(path):
     utilities = {
         statement.name.value: (index, statement)
         for index, statement in enumerate(body)
-        if _is_utility(statement)
+        if isUtility(statement)
     }
     names = set()
     for index, statement in enumerate(body):
-        if not _is_utility(statement):
+        if not isUtility(statement):
             names |= _used_on_import(path, index, statement)
     pending = [name for name in names if name in utilities]
     needed = set()
@@ -95,12 +95,12 @@ def _needed(path):
 
 def _misplaced(path):
     body = list(path.node.body)
-    signatures = [index for index, statement in enumerate(body) if _is_signature(statement)]
+    signatures = [index for index, statement in enumerate(body) if isSignature(statement)]
     if not any(body[index].name.value in PLUGINS for index in signatures):
         return []
     needed = _needed(path)
     return [
         statement
         for statement in body[: signatures[-1]]
-        if _is_utility(statement) and statement.name.value not in needed
+        if isUtility(statement) and statement.name.value not in needed
     ]

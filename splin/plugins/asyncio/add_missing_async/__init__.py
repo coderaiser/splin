@@ -23,7 +23,7 @@ def fix(path):
     path.node.asynchronous = Asynchronous()
 
 
-_is_scope = createTypeChecker(
+isScope = createTypeChecker(
     [
         '+: node -> FunctionDef',
         '+: node -> Lambda',
@@ -32,4 +32,4 @@ _is_scope = createTypeChecker(
 
 
 def _is_owner(function, found):
-    return found.find_parent(_is_scope).node == function.node
+    return found.find_parent(isScope).node == function.node

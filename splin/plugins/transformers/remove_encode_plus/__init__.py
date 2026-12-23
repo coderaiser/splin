@@ -10,9 +10,7 @@ def report():
 
 def match():
     return {
-        ENCODE: lambda variables, path: (
-            _is_tokenizer(variables['__a']) and uses(path, 'transformers')
-        )
+        ENCODE: lambda variables, path: isTokenizer(variables['__a']) and uses(path, 'transformers')
     }
 
 
@@ -20,14 +18,14 @@ def replace():
     return {ENCODE: transform}
 
 
-def _names_tokenizer(node):
+def namesTokenizer(node):
     return 'tokenizer' in str(extract(node)).lower()
 
 
-_is_tokenizer = createTypeChecker(
+isTokenizer = createTypeChecker(
     [
         ('-: -> !', is_simple),
-        ('+', _names_tokenizer),
+        ('+', namesTokenizer),
     ]
 )
 

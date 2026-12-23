@@ -25,7 +25,7 @@ def _wrap(name, test):
     return f'({name})' if type_of(test) in LOOSE and not test.lpar else name
 
 
-def _has_same_body(node):
+def hasSameBody(node):
     return is_identical(node.body, node.orelse.body)
 
 
@@ -33,6 +33,6 @@ filter = createTypeChecker(
     [
         ('-: node.orelse -> !If',),
         ('-: node.orelse.leading_lines -> +',),
-        ('+: node', _has_same_body),
+        ('+: node', hasSameBody),
     ]
 )

@@ -21,18 +21,18 @@ def fix(path):
     replace_with(path, template('UTC'))
 
 
-def _is_not_utc(path):
+def isNotUtc(path):
     return qualified(path, path.node) != 'datetime.timezone.utc'
 
 
-def _is_utc_free(path):
+def isUtcFree(path):
     return imported(path).get('UTC', 'datetime.UTC') == 'datetime.UTC'
 
 
 filter = createTypeChecker(
     [
-        ('-', _is_not_utc),
+        ('-', isNotUtc),
         ('+: node.value.value -> Name',),
-        ('+', _is_utc_free),
+        ('+', isUtcFree),
     ]
 )

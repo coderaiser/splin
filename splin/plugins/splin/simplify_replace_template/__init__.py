@@ -15,7 +15,7 @@ def traverse(*, push):
             last, node = found
             elements = module.get(f'body.{index}.body.body.{last}.body.0.value.elements')
             for i, element in enumerate(node.elements):
-                if _is_template(element):
+                if isTemplate(element):
                     push(elements.get(f'{i}.value'))
 
     return {'Module': visit}
@@ -25,7 +25,7 @@ def fix(path):
     replace_with(path, path.node.body)
 
 
-_is_template = createTypeChecker(
+isTemplate = createTypeChecker(
     [
         '-: key -> -',
         '-: value -> !Lambda',

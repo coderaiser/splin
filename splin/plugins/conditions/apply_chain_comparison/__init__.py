@@ -12,7 +12,7 @@ PAIRS = [(one, other) for signs in (LESS, GREATER) for one in signs for other in
 
 
 def match():
-    return {_from(one, other): _is_middle for one, other in PAIRS}
+    return {_from(one, other): isMiddle for one, other in PAIRS}
 
 
 def replace():
@@ -23,7 +23,7 @@ def _from(one, other):
     return f'__a {one} __b and __b {other} __c'
 
 
-_is_plain_value = createTypeChecker(
+isPlainValue = createTypeChecker(
     [
         '+: -> Name',
         '+: -> Integer',
@@ -32,13 +32,13 @@ _is_plain_value = createTypeChecker(
 )
 
 
-def _is_alone(_variables, path):
+def isAlone(_variables, path):
     return not isBooleanOperation(path.parent.node)
 
 
-_is_middle = createTypeChecker(
+isMiddle = createTypeChecker(
     [
-        ('-: __b -> !', _is_plain_value),
-        ('+', _is_alone),
+        ('-: __b -> !', isPlainValue),
+        ('+', isAlone),
     ]
 )

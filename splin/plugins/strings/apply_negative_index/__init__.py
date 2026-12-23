@@ -8,14 +8,14 @@ def report():
 
 
 def match():
-    return {'__a[len(__a) - __b]': _is_from_end}
+    return {'__a[len(__a) - __b]': isFromEnd}
 
 
 def replace():
     return {'__a[len(__a) - __b]': '__a[-__b]'}
 
 
-_is_named = createTypeChecker(
+isNamed = createTypeChecker(
     [
         ('+: -> Name',),
         ('-: -> !Attribute',),
@@ -30,7 +30,7 @@ def _is_mapping(path, name):
 
     def assign(use):
         targets = [target.target for target in use.node.targets]
-        is_target = any(_is_named(target) and extract(target) == name for target in targets)
+        is_target = any(isNamed(target) and extract(target) == name for target in targets)
         found.append(is_target and type_of(use.node.value) in ('Dict', 'DictComp'))
 
     def param(use):
@@ -41,15 +41,15 @@ def _is_mapping(path, name):
     return any(found)
 
 
-def _is_sequence(variables, path):
+def isSequence(variables, path):
     return not _is_mapping(path, extract(variables['__a']))
 
 
-_is_from_end = createTypeChecker(
+isFromEnd = createTypeChecker(
     [
-        ('-: __a -> !', _is_named),
+        ('-: __a -> !', isNamed),
         ('-: __b -> !Integer',),
         ('-: __b.value', '=', '0'),
-        ('+', _is_sequence),
+        ('+', isSequence),
     ]
 )

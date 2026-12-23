@@ -10,7 +10,7 @@ def report():
 
 
 def match():
-    return {ANY_OR_COMPARE: _has_list}
+    return {ANY_OR_COMPARE: hasList}
 
 
 def replace():
@@ -25,7 +25,7 @@ def _append(variables, _path):
     return template('compare_any(__a, [__items, __c])', {**variables, '__items': items})
 
 
-_has_list = createTypeChecker(
+hasList = createTypeChecker(
     [
         '-: __b.value -> !List',
         '+: __b.value.elements -> +',

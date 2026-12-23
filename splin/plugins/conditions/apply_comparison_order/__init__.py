@@ -16,20 +16,20 @@ def replace():
     return {f'__a {sign} __b': f'__b {mirrored} __a' for sign, mirrored in MIRRORED.items()}
 
 
-def _is_constant(name):
+def isConstant(name):
     return name in ('True', 'False', 'None')
 
 
-_is_value = createTypeChecker(
+isValue = createTypeChecker(
     [
         ('+: -> Integer',),
         ('+: -> Float',),
         ('+: -> SimpleString',),
         ('-: -> !Name',),
-        ('+: value ->', _is_constant),
+        ('+: value ->', isConstant),
     ]
 )
 
 
 def _is_reversed(variables, _path):
-    return _is_value(variables['__a']) and not _is_value(variables['__b'])
+    return isValue(variables['__a']) and not isValue(variables['__b'])

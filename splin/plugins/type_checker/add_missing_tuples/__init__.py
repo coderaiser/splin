@@ -5,7 +5,7 @@ from splin.types import isTuple, type_of
 
 
 def report(path):
-    name = extract(path.node) if _is_named(path) else type_of(path.node)
+    name = extract(path.node) if isNamed(path) else type_of(path.node)
     return f"Add missing tuple around: '{name}'"
 
 
@@ -37,7 +37,7 @@ def _is_simple(rule):
     return not isTuple(rule) and not _is_dsl(rule)
 
 
-_is_named = createTypeChecker(
+isNamed = createTypeChecker(
     [
         '+: -> SimpleString',
         '+: -> Name',

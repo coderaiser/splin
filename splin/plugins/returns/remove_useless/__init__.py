@@ -18,10 +18,10 @@ def filter(path):
     if len(statements) < SHORTEST or not isSimpleStatementLine(statements[-1]):
         return False
     last = statements[-1].body
-    if len(last) != 1 or not isReturn(last[0]) or not _is_empty(last[0]):
+    if len(last) != 1 or not isReturn(last[0]) or not isEmpty(last[0]):
         return False
     returns = []
-    walk(path, {'Return': lambda found: returns.append(_is_empty(found.node))})
+    walk(path, {'Return': lambda found: returns.append(isEmpty(found.node))})
     return all(returns)
 
 
@@ -29,7 +29,7 @@ def fix(path):
     remove(path.get(f'body.body.{len(path.node.body.body) - 1}'))
 
 
-_is_empty = createTypeChecker(
+isEmpty = createTypeChecker(
     [
         ('+: value -> -',),
         ('-: value -> !Name',),

@@ -17,7 +17,7 @@ def replace():
     }
 
 
-_is_literal = createTypeChecker(
+isLiteral = createTypeChecker(
     [
         '+: -> Integer',
         '+: -> Float',
@@ -30,4 +30,4 @@ def _has_literal_option(variables, _path):
     options = variables['__b'].value
     if not isDict(options) or not options.elements:
         return False
-    return _is_literal(getattr(options.elements[0], 'value', None))
+    return isLiteral(getattr(options.elements[0], 'value', None))

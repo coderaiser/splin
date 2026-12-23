@@ -13,7 +13,7 @@ EQUAL = ('==', 'is')
 
 
 def match():
-    return {f'__a {sign} {value}': _is_boolean for sign in SIGNS for value in ('True', 'False')}
+    return {f'__a {sign} {value}': isBoolean for sign in SIGNS for value in ('True', 'False')}
 
 
 def replace():
@@ -32,7 +32,7 @@ def _negate(variables, _path):
     return template('not __a' if node.lpar else 'not (__a)', variables)
 
 
-_is_boolean = createTypeChecker(
+isBoolean = createTypeChecker(
     [
         ('+: __a -> Comparison',),
         ('+: __a.operator -> Not',),

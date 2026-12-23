@@ -17,7 +17,7 @@ def fix(path):
     remove(path.parent)
 
 
-_is_guard = createTypeChecker(
+isGuard = createTypeChecker(
     [
         '+: node -> Try',
         '+: node -> TryStar',
@@ -26,18 +26,18 @@ _is_guard = createTypeChecker(
 )
 
 
-def _is_unused(value):
+def isUnused(value):
     return type_of(value) in UNUSED
 
 
-def _is_unguarded(path):
-    return not path.find_parent(_is_guard)
+def isUnguarded(path):
+    return not path.find_parent(isGuard)
 
 
 filter = createTypeChecker(
     [
-        ('-: node.value -> !', _is_unused),
+        ('-: node.value -> !', isUnused),
         ('-: parent.node.body.length', '!=', 1),
-        ('+', _is_unguarded),
+        ('+', isUnguarded),
     ]
 )

@@ -31,19 +31,19 @@ def fix(path):
 
 def _enum_import(root):
     lines = enumerate(root.node.body)
-    return next((index for index, line in lines if _imports_enum(line)), None)
+    return next((index for index, line in lines if importsEnum(line)), None)
 
 
-def _has_enum(names):
+def hasEnum(names):
     return 'Enum' in [alias.name.value for alias in names if not alias.asname]
 
 
-_imports_enum = createTypeChecker(
+importsEnum = createTypeChecker(
     [
         ('-: -> !SimpleStatementLine',),
         ('-: body.0 -> !ImportFrom',),
         ('-: body.0.names -> ImportStar',),
         ('-: body.0.module.value', '!=', 'enum'),
-        ('+: body.0.names', _has_enum),
+        ('+: body.0.names', hasEnum),
     ]
 )

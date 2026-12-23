@@ -8,14 +8,14 @@ def report():
 
 
 def match():
-    return {f'__a = __a {sign} __b': _is_literal for sign in SIGNS}
+    return {f'__a = __a {sign} __b': isLiteral for sign in SIGNS}
 
 
 def replace():
     return {f'__a = __a {sign} __b': f'__a {sign}= __b' for sign in SIGNS}
 
 
-_is_literal = createTypeChecker(
+isLiteral = createTypeChecker(
     [
         '-: __a -> !Name',
         '+: __b -> Integer',

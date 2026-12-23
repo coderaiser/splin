@@ -238,3 +238,27 @@ def _(t):
     result = check(SimpleNamespace(parent=template('a')))
     t.ok(result)
     t.end()
+
+
+@test('operator: type-checker: falsy: not: function is not called')
+def _(t):
+    check = createTypeChecker([('+: a -> !', int)])
+    result = check({'a': ''})
+    t.ok(result)
+    t.end()
+
+
+@test('operator: type-checker: not a function')
+def _(t):
+    check = createTypeChecker([('+', 3)])
+    result = check({})
+    t.not_ok(result)
+    t.end()
+
+
+@test('operator: type-checker: options: default')
+def _(t):
+    check = createTypeChecker([('+', lambda _path, options=None: options)])
+    result = check({}, True)
+    t.ok(result)
+    t.end()

@@ -75,7 +75,7 @@ def _found(path):
     _, used, index = found_line
     statements = path.parent.node.body
     position = next(i for i, statement in enumerate(statements) if statement == loop)
-    if not position or not _is_start(statements[position - 1], name):
+    if not position or not isStart(statements[position - 1], name):
         return None
     jumps = []
     walk(path, {'Continue': jumps.append})
@@ -84,18 +84,18 @@ def _found(path):
     return (position - 1, found_line) if is_same and not jumps and uses == (3, 4, 2) else None
 
 
-def _is_other_name(target, name):
+def isOtherName(target, name):
     return target.value != name
 
 
-_is_start = createTypeChecker(
+isStart = createTypeChecker(
     [
         ('-: -> !SimpleStatementLine',),
         ('-: body.length', '!=', 1),
         ('-: body.0 -> !Assign',),
         ('-: body.0.targets.length', '!=', 1),
         ('-: body.0.targets.0.target -> !Name',),
-        ('-: body.0.targets.0.target', _is_other_name),
+        ('-: body.0.targets.0.target', isOtherName),
         ('+: body.0.value.value', '=', '0'),
     ]
 )

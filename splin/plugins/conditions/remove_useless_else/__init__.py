@@ -22,15 +22,15 @@ def fix(path):
     block.body = [*statements[: index + 1], *inner, *statements[index + 1 :]]
 
 
-def _ends_with_jump(body):
+def endsWithJump(body):
     last = body.body[-1]
     return isSimpleStatementLine(last) and type_of(last.body[-1]) in JUMPS
 
 
-_jumps = createTypeChecker(
+jumps = createTypeChecker(
     [
         ('-: -> !IndentedBlock',),
-        ('+', _ends_with_jump),
+        ('+', endsWithJump),
     ]
 )
 
@@ -40,6 +40,6 @@ filter = createTypeChecker(
         ('-: node.orelse -> !Else',),
         ('-: node.orelse.body -> !IndentedBlock',),
         ('-: parent.node -> If',),
-        ('+: node.body', _jumps),
+        ('+: node.body', jumps),
     ]
 )

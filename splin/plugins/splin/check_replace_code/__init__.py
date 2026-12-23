@@ -23,11 +23,11 @@ def _visit_module(push, module):
         last, node = found
         elements = module.get(f'body.{index}.body.body.{last}.body.0.value.elements')
         for i, element in enumerate(node.elements):
-            if _is_entry(element) and _error(element) is not None:
+            if isEntry(element) and _error(element) is not None:
                 push(elements.get(str(i)))
 
 
-_is_entry = createTypeChecker(
+isEntry = createTypeChecker(
     [
         '-: key -> !SimpleString',
         '+: value -> SimpleString',

@@ -31,7 +31,7 @@ def _is_inner(path, operator):
     return isBooleanOperation(parent) and type_of(parent.operator) == operator
 
 
-_isLiteral = createTypeChecker(
+isLiteral = createTypeChecker(
     [
         '+: -> Integer',
         '+: -> Float',
@@ -40,7 +40,7 @@ _isLiteral = createTypeChecker(
 )
 
 
-_isNamed = createTypeChecker(
+isNamed = createTypeChecker(
     [
         ('+: -> Name',),
         ('-: -> !Attribute',),
@@ -54,29 +54,29 @@ _is_equal = createTypeChecker(
         ('-: -> !Comparison',),
         ('-: comparisons.length', '!=', 1),
         ('-: comparisons.0.operator -> !Equal',),
-        ('-: comparisons.0.comparator -> !', _isLiteral),
-        ('+: left', _isNamed),
+        ('-: comparisons.0.comparator -> !', isLiteral),
+        ('+: left', isNamed),
     ]
 )
 
 
-def _is_inner_or(path):
+def isInnerOr(path):
     return _is_inner(path, 'Or')
 
 
-def _compares_equal(node):
+def comparesEqual(node):
     return all(_is_equal(part) for part in _parts(node, 'Or'))
 
 
-def _has_one_left(node):
+def hasOneLeft(node):
     return len({extract(part.left) for part in _parts(node, 'Or')}) == 1
 
 
 filter = createTypeChecker(
     [
         ('-: node.operator -> !Or',),
-        ('-', _is_inner_or),
-        ('-: node -> !', _compares_equal),
-        ('+: node', _has_one_left),
+        ('-', isInnerOr),
+        ('-: node -> !', comparesEqual),
+        ('+: node', hasOneLeft),
     ]
 )

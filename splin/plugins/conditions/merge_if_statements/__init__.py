@@ -29,7 +29,7 @@ def _inner(node):
     return inner if isIf(inner) else None
 
 
-_is_loose = createTypeChecker(
+isLoose = createTypeChecker(
     [
         '+: -> IfExp',
         '+: -> Lambda',
@@ -41,15 +41,15 @@ _is_loose = createTypeChecker(
 
 
 def _wrap(name, test):
-    return f'({name})' if _is_loose(test) and not test.lpar else name
+    return f'({name})' if isLoose(test) and not test.lpar else name
 
 
-def _has_extra(node):
+def hasExtra(node):
     inner = _inner(node)
     return bool(inner.orelse or inner.leading_lines)
 
 
-def _is_single_level(node):
+def isSingleLevel(node):
     return _inner(_inner(node)) is None
 
 
@@ -58,7 +58,7 @@ filter = createTypeChecker(
         ('-: parent.node -> If',),
         ('-: node.orelse -> +',),
         ('-: node -> !', _inner),
-        ('-: node', _has_extra),
-        ('+: node', _is_single_level),
+        ('-: node', hasExtra),
+        ('+: node', isSingleLevel),
     ]
 )

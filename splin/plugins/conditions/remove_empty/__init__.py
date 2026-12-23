@@ -12,11 +12,11 @@ def include():
 
 
 def filter(path):
-    return _is_empty_else(path.node) or _is_empty(path)
+    return isEmptyElse(path.node) or _is_empty(path)
 
 
 def fix(path):
-    if _is_empty_else(path.node):
+    if isEmptyElse(path.node):
         path.node.orelse = None
         return
     remove(path)
@@ -34,7 +34,7 @@ _is_pass = createTypeChecker(
 )
 
 
-_is_empty_else = createTypeChecker(
+isEmptyElse = createTypeChecker(
     [
         ('-: orelse -> !Else',),
         ('+: orelse.body', _is_pass),

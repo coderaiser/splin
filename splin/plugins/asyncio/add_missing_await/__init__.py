@@ -1,7 +1,7 @@
 from splin import template
-from splin.operator import replace_with
+from splin.operator import createTypeChecker, replace_with
 from splin.operator import traverse as walk
-from splin.types import isAttribute, isExpr, isFunctionDef, isLambda, isName, type_of
+from splin.types import isAttribute, isFunctionDef, isName, type_of
 
 ASYNCIO = ('sleep', 'gather', 'wait', 'wait_for')
 
@@ -12,15 +12,6 @@ def report(path):
 
 def include():
     return ['Call']
-
-
-def filter(path):
-    if not isExpr(path.parent.node):
-        return False
-    function = path.find_parent(_is('FunctionDef', 'Lambda'))
-    if function is None or isLambda(function.node):
-        return False
-    return bool(function.node.asynchronous) and _is_awaitable(path, function)
 
 
 def fix(path):
@@ -73,3 +64,26 @@ def _is_awaitable(call, function):
         return False
     root = function.find_parent(_is('Module'))
     return _defines(root, name)
+
+
+isAsync = createTypeChecker(['+: node.asynchronous -> +'])
+
+
+def isInside(check):
+    def inside(path):
+        return check(path.find_parent(isFunctionDef))
+
+    return inside
+
+
+def isAwaited(path):
+    return _is_awaitable(path, path.find_parent(isFunctionDef))
+
+
+filter = createTypeChecker(
+    [
+        ('-: parent -> !Expr',),
+        ('-: -> !', isInside(isAsync)),
+        ('+', isAwaited),
+    ]
+)

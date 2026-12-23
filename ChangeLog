@@ -1,3 +1,9 @@
+2026.12.23, v0.16.1
+
+fix:
+- 3a509b1 type-checker: report: line of uncovered route
+- 94a3baf type-checker: falsy
+
 2026.12.23, v0.16.0
 
 fix:

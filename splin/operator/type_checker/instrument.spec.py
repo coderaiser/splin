@@ -66,3 +66,21 @@ def _(t):
     expected = {}
     t.deep_equal(coverage, expected)
     t.end()
+
+
+@test('operator: type-checker: report: line of the route')
+def _(t):
+    path = Path(__file__).parent / 'fixture' / 'multiline.py'
+    coverage = {f'{path}:1': ({0}, ['+: -> Name', '+: -> Integer'])}
+    _, message = report(coverage)
+    t.ok(f'at {path}:4\n' in message)
+    t.end()
+
+
+@test('operator: type-checker: report: no call on the line')
+def _(t):
+    path = Path(__file__).parent / 'fixture' / 'multiline.py'
+    coverage = {f'{path}:9': (set(), ['+: -> Name'])}
+    _, message = report(coverage)
+    t.ok(f'at {path}:9\n' in message)
+    t.end()

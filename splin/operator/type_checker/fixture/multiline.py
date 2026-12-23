@@ -1,0 +1,6 @@
+check = createTypeChecker(
+    [
+        '+: -> Name',
+        '+: -> Integer',
+    ]
+)

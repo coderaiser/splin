@@ -1,3 +1,6 @@
+import ast
+from pathlib import Path
+
 __all__ = ['report']
 
 
@@ -15,7 +18,18 @@ def report(coverage):
 
 def _line_of(location, index):
     path, _, line = location.rpartition(':')
-    return f'{path}:{int(line) + index + 1}'
+    rules = _rules_at(Path(path), int(line))
+    found = rules[index].lineno if index < len(rules) else line
+    return f'{path}:{found}'
+
+
+def _rules_at(path, line):
+    if not path.is_file():
+        return []
+    for node in ast.walk(ast.parse(path.read_bytes())):
+        if isinstance(node, ast.Call) and node.lineno == line and node.args:
+            return getattr(node.args[0], 'elts', [])
+    return []
 
 
 def _show(rule):

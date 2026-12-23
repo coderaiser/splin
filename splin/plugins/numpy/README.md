@@ -23,3 +23,27 @@ import numpy as np
 
 np.trapezoid(y, x)
 ```
+
+## apply-vstack
+
+`np.row_stack` is removed in NumPy 2.5.
+
+> `row_stack`: Use `np.vstack` instead (`row_stack` was an alias for `vstack`).
+>
+> (c) [NumPy 2.0 migration guide](https://numpy.org/devdocs/numpy_2_0_migration_guide.html#main-namespace)
+
+### ❌ Incorrect
+
+```py
+import numpy as np
+
+np.row_stack((a, b))
+```
+
+### ✅ Correct
+
+```py
+import numpy as np
+
+np.vstack((a, b))
+```

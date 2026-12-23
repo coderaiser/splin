@@ -119,7 +119,9 @@ __all__ = [
     'is_identical',
     'is_node',
     'is_node_type',
+    'keep_layout',
     'keys',
+    'lines_of',
     'parse',
     'parse_expression',
     'parse_statement',
@@ -156,6 +158,34 @@ _FORMAT_NAMES = (
     'footer',
     'indent',
 )
+
+
+def lines_of(suite):
+    table = suite._table
+    return [
+        Draft(
+            cst.SimpleStatementLine([small.with_changes(semicolon=cst.MaybeSentinel.DEFAULT)]),
+            table,
+        )
+        for small in unwrap(suite).body
+    ]
+
+
+def keep_layout(node, new_node):
+    old = unwrap(getattr(node, 'body', None))
+    new = unwrap(getattr(new_node, 'body', None))
+    if not isinstance(new, cst.IndentedBlock):
+        return
+    if isinstance(old, cst.IndentedBlock):
+        new_node.body = new.with_changes(header=old.header)
+        return
+    if not isinstance(old, cst.SimpleStatementSuite):
+        return
+    if not all(isinstance(line, cst.SimpleStatementLine) for line in new.body):
+        new_node.body = new.with_changes(header=old.trailing_whitespace)
+        return
+    small = [*line.body for line in new.body]
+    new_node.body = old.with_changes(body=small)
 
 
 def parse_expression(source):

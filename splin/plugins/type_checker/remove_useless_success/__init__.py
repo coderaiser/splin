@@ -1,10 +1,10 @@
 import re
 
+from splin.operator import set_literal_value
 from splin.plugins.type_checker._dsl import (
     checker_rules,
     is_tuple_of,
     parse_dsl,
-    set_text,
     text_of,
     traverse_checkers,
 )
@@ -38,8 +38,8 @@ def fix(path):
     string = _string_of(fail)
     if is_tuple_of(fail, 3):
         sign = fail.get('elements.1.value')
-        set_text(sign, _INVERT[text_of(sign)])
-    set_text(string, _inverted(fail))
+        set_literal_value(sign, _INVERT[text_of(sign)])
+    set_literal_value(string, _inverted(fail))
     elements = path.node.elements
     elements[-2].comma = elements[-1].comma
     path.node.elements = elements[:-1]

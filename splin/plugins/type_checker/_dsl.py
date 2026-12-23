@@ -1,7 +1,6 @@
 import re
 
-from splin import template
-from splin.operator import createTypeChecker, extract, replace_with
+from splin.operator import createTypeChecker, extract
 from splin.types import isSimpleString, isTuple
 
 __all__ = [
@@ -9,7 +8,6 @@ __all__ = [
     'format_dsl',
     'is_tuple_of',
     'parse_dsl',
-    'set_text',
     'text_of',
     'traverse_checkers',
     'traverse_dsl',
@@ -67,11 +65,6 @@ def text_of(path):
     raw = path.node.value
     text = extract(path.node)
     return text if isinstance(text, str) and raw[1:-1] == text else None
-
-
-def set_text(path, text):
-    quote = path.node.value[0]
-    replace_with(path, template(f'{quote}{text}{quote}'))
 
 
 def parse_dsl(text):

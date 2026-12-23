@@ -1,4 +1,4 @@
-from splin.operator import extract
+from splin.operator import extract, is_type_exists
 from splin.types import (
     isAttribute,
     isCall,
@@ -6,10 +6,15 @@ from splin.types import (
     isName,
     isNot,
     isSubscript,
+    isTuple,
     isUnaryOperation,
 )
 
-__all__ = ['check_of', 'is_negation', 'selector_of']
+__all__ = ['check_of', 'instance_of', 'is_negation', 'selector_of']
+
+_NODE_MODULES = ('ast', 'cst', 'libcst')
+
+_ISINSTANCE_ARGS = 2
 
 
 def is_negation(path):
@@ -41,6 +46,27 @@ def check_of(path, root):
     if selector is None:
         return None
     return selector, negation, node.func.value
+
+
+def _type_name(node):
+    if not isAttribute(node) or not isName(node.value) or node.value.value not in _NODE_MODULES:
+        return None
+    name = node.attr.value
+    return name if is_type_exists(name) else None
+
+
+def instance_of(node, root):
+    if not isCall(node) or not isName(node.func) or node.func.value != 'isinstance':
+        return None
+    if len(node.args) != _ISINSTANCE_ARGS or any(arg.keyword or arg.star for arg in node.args):
+        return None
+    target, kind = (arg.value for arg in node.args)
+    selector = selector_of(target, root)
+    kinds = [element.value for element in kind.elements] if isTuple(kind) else [kind]
+    names = [_type_name(item) for item in kinds]
+    if selector is None or not names or None in names:
+        return None
+    return selector, names
 
 
 def _is_index(node):

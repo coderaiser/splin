@@ -219,6 +219,12 @@ def _(t):
     t.end()
 
 
+@test('config: is_ignored matches a fixture directory at the root')
+def _(t):
+    t.ok(is_ignored({'ignore': DEFAULT['ignore']}, 'fixture/b.py'))
+    t.end()
+
+
 @test('config: is_ignored does not match another path')
 def _(t):
     t.not_ok(is_ignored({'ignore': ['**/fixture/**']}, 'a/b.py'))

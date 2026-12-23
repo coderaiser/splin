@@ -25,7 +25,7 @@ def fix(path):
 
 def _imported(path):
     """The names that the module takes from 'typing'."""
-    root = path.find(lambda found: not found.parent)
+    root = path.scope.get_program_parent().path
     found = []
 
     def visit(use):

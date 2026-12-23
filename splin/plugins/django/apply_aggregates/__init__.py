@@ -1,7 +1,7 @@
 from splin import template
+from splin.operator import get_property
 from splin.operator import traverse as walk
 from splin.plugins._library import (
-    find_keyword,
     imported,
     keyword_of,
     move_imports,
@@ -33,7 +33,7 @@ def fix(path):
 
 def _delimiter(path):
     args = path.node.args
-    found = find_keyword(args, 'delimiter')
+    found = get_property(args, 'delimiter')
     if not found and len(args) > 1 and not keyword_of(args[1]):
         found = args[1]
     return found if found and isSimpleString(found.value) else None
@@ -51,5 +51,5 @@ def _wrap_delimiters(path):
             arg.value = template('Value(__a)', {'__a': arg.value})
             wrapped.append(arg)
 
-    walk(path.find(lambda found: not found.parent), {'Call': visit})
+    walk(path.scope.get_program_parent().path, {'Call': visit})
     return wrapped

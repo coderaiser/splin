@@ -7,3 +7,4 @@ e = s.find(x) != -1
 f = s.find('l')
 g = s.index('l') != -1
 h = s.find('l') < 0 < 1
+f().find('a') != -1

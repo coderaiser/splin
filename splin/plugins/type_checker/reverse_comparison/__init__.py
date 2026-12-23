@@ -1,8 +1,8 @@
+from splin.operator import set_literal_value
 from splin.plugins.type_checker._dsl import (
     checker_rules,
     is_tuple_of,
     parse_dsl,
-    set_text,
     text_of,
     traverse_checkers,
 )
@@ -17,8 +17,8 @@ def report():
 def fix(path):
     sign, selector, _ = parse_dsl(text_of(path.get('elements.0.value')))
     reversed_sign = _REVERSED[text_of(path.get('elements.1.value'))]
-    set_text(path.get('elements.1.value'), reversed_sign)
-    set_text(path.get('elements.0.value'), f'{sign}: {selector}')
+    set_literal_value(path.get('elements.1.value'), reversed_sign)
+    set_literal_value(path.get('elements.0.value'), f'{sign}: {selector}')
 
 
 def traverse(*, push):

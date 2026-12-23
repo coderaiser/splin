@@ -62,7 +62,7 @@ def fix(path):
 
 
 def _replace_builtins(path, names):
-    root = path.find(lambda found: not found.parent)
+    root = path.scope.get_program_parent().path
     for name in names:
         if name in BUILTINS:
             for use in references(root, name):
@@ -95,5 +95,5 @@ def _aliases(path):
     node = path.node
     if getattr(node.module, 'value', None) != 'typing' or isImportStar(node.names):
         return []
-    root = path.find(lambda found: not found.parent)
+    root = path.scope.get_program_parent().path
     return [alias for alias in node.names if _is_old(root, alias)]

@@ -8,6 +8,7 @@ from splin.plugins.numpy import (
 )
 
 name = 'numpy'
+library = 'numpy'
 
 rules = {
     'apply-trapezoid': apply_trapezoid,

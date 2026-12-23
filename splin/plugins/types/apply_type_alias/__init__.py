@@ -21,7 +21,7 @@ def filter(path):
     line = path.parent.node
     if not node.value or not isName(node.target) or not isSimpleStatementLine(line):
         return False
-    root = path.find(lambda found: not found.parent)
+    root = path.scope.get_program_parent().path
     annotated = []
     name = node.target.value
     walk(root, {'Annotation': lambda use: annotated.append(_count(use, name))})

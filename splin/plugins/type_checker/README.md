@@ -131,6 +131,26 @@ _is_droppable = createTypeChecker(
 )
 ```
 
+`isinstance()` with a node type of `ast`, `cst` or `libcst` is converted too.
+
+### ❌ Incorrect
+
+```py
+def is_target(node):
+    return isinstance(node.func, (ast.Name, ast.Attribute))
+```
+
+### ✅ Correct
+
+```py
+is_target = createTypeChecker(
+    [
+        '+: func -> Name',
+        '+: func -> Attribute',
+    ]
+)
+```
+
 ## check-if-success-possible
 
 A type checker without a `+` route always fails. No autofix.

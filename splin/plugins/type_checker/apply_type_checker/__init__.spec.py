@@ -38,3 +38,15 @@ def _(t):
 def _(t):
     t.transform('one')
     t.end()
+
+
+@test('type-checker: apply-type-checker: transform: isinstance')
+def _(t):
+    t.transform('isinstance')
+    t.end()
+
+
+@test('type-checker: apply-type-checker: no transform: isinstance-other')
+def _(t):
+    t.no_transform('isinstance-other')
+    t.end()

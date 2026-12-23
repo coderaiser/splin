@@ -2,8 +2,10 @@ from splin import template
 from splin.operator import (
     extract,
     get_binding,
+    get_property,
     insert_after,
     is_simple,
+    module_cache,
     references,
     remove,
     replace_with,
@@ -14,13 +16,9 @@ from splin.types import isAttribute, isCall, isImport, isImportFrom, isImportSta
 CALL = '__a(__args)'
 
 
-def root_of(path):
-    return path.find(lambda found: not found.parent)
-
-
 def _import_statements(path):
     found = []
-    walk(root_of(path), {'ImportFrom': found.append, 'Import': found.append})
+    walk(path.scope.get_program_parent().path, {'ImportFrom': found.append, 'Import': found.append})
     return found
 
 
@@ -51,9 +49,14 @@ def _bound(statement):
 
 
 def imported(path):
-    return {
-        local: full for statement in _import_statements(path) for local, full in _bound(statement)
-    }
+    cache = module_cache(path)
+    if 'imports' not in cache:
+        cache['imports'] = {
+            local: full
+            for statement in _import_statements(path)
+            for local, full in _bound(statement)
+        }
+    return cache['imports']
 
 
 def uses(path, library):
@@ -72,20 +75,16 @@ def keyword_of(arg):
     return arg.keyword.value if arg.keyword else ''
 
 
-def find_keyword(args, name):
-    return next((arg for arg in args if keyword_of(arg) == name), None)
-
-
 def can_rename(args, table):
     return any(
-        keyword_of(arg) in table and not find_keyword(args, table[keyword_of(arg)]) for arg in args
+        keyword_of(arg) in table and not get_property(args, table[keyword_of(arg)]) for arg in args
     )
 
 
 def rename_keywords(args, table):
     for arg in args:
         new = table.get(keyword_of(arg))
-        if new and not find_keyword(args, new):
+        if new and not get_property(args, new):
             arg.keyword = template(new)
 
 
@@ -149,7 +148,7 @@ def rename_usages(path, old, new):
         if use.node.value == old:
             use.node.value = new
 
-    walk(root_of(path), {'Name': visit})
+    walk(path.scope.get_program_parent().path, {'Name': visit})
 
 
 def _moves(path, table):
@@ -264,7 +263,7 @@ def _aliases(path, table):
     module = _module_of(path)
     return [
         alias
-        for alias in path.node.names
+        for alias in (path.node.names if module else [])
         if not alias.asname and f'{module}.{extract(alias.name)}' in table
     ]
 
@@ -307,7 +306,7 @@ def _is_callee(use):
 
 def _movable(path, table, accept, keeps_values):
     module = _module_of(path)
-    root = root_of(path)
+    root = path.scope.get_program_parent().path
     found = {}
     for alias in path.node.names if module else []:
         old = f'{module}.{extract(alias.name)}'

@@ -607,3 +607,43 @@ def _(t):
 
     t.not_ok(table())
     t.end()
+
+
+@test('operator: contains: type')
+def _(t):
+    found = []
+    babel.traverse(babel.parse('for a in b:\n    break\n'), {'For': found.append})
+    t.ok(operator.contains(found[0], ['Break']))
+    t.end()
+
+
+@test('operator: contains: template')
+def _(t):
+    found = []
+    babel.traverse(babel.parse('def f():\n    await a\n'), {'FunctionDef': found.append})
+    t.ok(operator.contains(found[0], ['await __a']))
+    t.end()
+
+
+@test('operator: contains: nothing')
+def _(t):
+    found = []
+    babel.traverse(babel.parse('for a in b:\n    pass\n'), {'For': found.append})
+    t.not_ok(operator.contains(found[0], ['Break']))
+    t.end()
+
+
+@test('operator: contains: no items')
+def _(t):
+    found = []
+    babel.traverse(babel.parse('a\n'), {'Name': found.append})
+    t.not_ok(operator.contains(found[0], []))
+    t.end()
+
+
+@test('operator: contains: other template of the same type')
+def _(t):
+    found = []
+    babel.traverse(babel.parse('def f():\n    await a\n'), {'FunctionDef': found.append})
+    t.not_ok(operator.contains(found[0], ['await b']))
+    t.end()

@@ -1,27 +1,25 @@
-from splin.operator import replace_with
 from splin.operator import traverse as walk
-from splin.types import isCall, isName
+from splin.types import isName
+
+FOR = 'for __a in list(__b):\n    __body'
 
 
 def report():
     return "Avoid useless 'list()' in 'for'"
 
 
-def include():
-    return ['For']
+def match():
+    return {FOR: _is_unused}
 
 
-def filter(path):
-    call = path.node.iter
-    if not isCall(call) or not isName(call.func) or call.func.value != 'list':
+def replace():
+    return {FOR: 'for __a in __b:\n    __body'}
+
+
+def _is_unused(variables, path):
+    items = variables['__b'].value
+    if not isName(items):
         return False
-    if len(call.args) != 1 or not isName(call.args[0].value):
-        return False
-    name = call.args[0].value.value
     found = []
-    walk(path.get('body'), {'Name': lambda use: found.append(use.node.value == name)})
+    walk(path.get('body'), {'Name': lambda use: found.append(use.node.value == items.value)})
     return not any(found)
-
-
-def fix(path):
-    replace_with(path.get('iter'), path.node.iter.args[0].value)

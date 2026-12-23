@@ -1,6 +1,6 @@
 from splin import template
 from splin.operator import extract, is_type_exists, replace_with
-from splin.plugins.type_checker._chain import check_of, is_negation, selector_of
+from splin.plugins.type_checker._chain import check_of, instance_of, is_negation, selector_of
 from splin.types import (
     isComparison,
     isIf,
@@ -99,6 +99,10 @@ def _rule(sign, test, root):
     selector = _length_of(inner.node, root)
     if selector is not None:
         return _text(sign, selector, '-' if negation else '+')
+    instance = instance_of(inner.node, root)
+    if instance and len(instance[1]) == 1:
+        selector, names = instance
+        return _text(sign, selector, f'{"!" if negation else ""}{names[0]}')
     found = check_of(test, root)
     if found:
         return _call_rule(sign, *found)

@@ -1,5 +1,6 @@
 from splin import template
-from splin.plugins._library import find_keyword, keyword_of, uses
+from splin.operator import get_property
+from splin.plugins._library import keyword_of, uses
 
 UPDATE = '__a.update_repo_visibility(__args)'
 
@@ -22,7 +23,7 @@ def replace():
 
 def _is_supported(args):
     positional = [arg for arg in args if not keyword_of(arg)]
-    return len(positional) <= 1 and bool(find_keyword(args, 'private'))
+    return len(positional) <= 1 and bool(get_property(args, 'private'))
 
 
 def transform(_variables, path):

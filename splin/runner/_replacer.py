@@ -5,11 +5,12 @@ from splin.runner._traverser import accepted, message_of
 
 
 def _apply(replacement, variables, path):
-    if not callable(replacement):
-        return operator.replace_with(path, babel.template(replacement, variables))
-    result = replacement(variables, path)
+    result = replacement
+    if callable(replacement):
+        result = replacement(variables, path)
     if isinstance(result, str):
         result = babel.template(result, variables)
+        babel.keep_layout(path.node, result)
     if babel.is_node(result):
         return operator.replace_with(path, result)
     return None
@@ -24,7 +25,8 @@ def replacer_visitors(rule, places, fix):
     ).items():
 
         def visit(path, template=template, replacement=replacement):
-            variables = get_template_values(path.node, template)
+            one_line = not callable(replacement)
+            variables = get_template_values(path.node, template, one_line=one_line)
             if variables is None:
                 return
             guard = guards.get(template)

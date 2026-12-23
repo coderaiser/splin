@@ -5,6 +5,7 @@ from splin.plugins.fastapi import (
 )
 
 name = 'fastapi'
+library = 'fastapi'
 
 rules = {
     'apply-pattern': apply_pattern,

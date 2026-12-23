@@ -1,5 +1,5 @@
 from splin import template
-from splin.operator import createTypeChecker, get_binding, remove, replace_with, scope_of
+from splin.operator import contains, createTypeChecker, get_binding, remove, replace_with, scope_of
 from splin.operator import traverse as walk
 from splin.types import (
     isAddAssign,
@@ -90,11 +90,9 @@ def hasOwnSum(path):
 
 def isSafeLoop(path):
     name = _added(path.node)[0]
-    blockers = []
-    walk(path, dict.fromkeys(BLOCKERS, blockers.append))
     item = path.node.target.value
     is_local = _count(scope_of(path), item) == _count(path, item)
-    return not blockers and is_local and _count(path, name) == 1
+    return not contains(path, BLOCKERS) and is_local and _count(path, name) == 1
 
 
 filter = createTypeChecker(

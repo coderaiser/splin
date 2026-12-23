@@ -10,6 +10,7 @@ from splin.plugins.transformers import (
 )
 
 name = 'transformers'
+library = 'transformers'
 
 rules = {
     'apply-token': apply_token,

@@ -1,8 +1,7 @@
-from splin.operator import compare
+from splin.operator import compare, get_property
 from splin.plugins._library import (
     CALL,
     add_import,
-    find_keyword,
     imported,
     keyword_of,
     qualified,
@@ -20,7 +19,7 @@ def match():
     return {
         CALL: lambda variables, path: (
             _is_quantized(path.node.args)
-            and not find_keyword(path.node.args, 'quantization_config')
+            and not get_property(path.node.args, 'quantization_config')
             and _is_supported(path, variables['__a'])
         )
     }
@@ -31,7 +30,7 @@ def replace():
 
 
 def _is_quantized(args):
-    found = [find_keyword(args, name) for name in LOADS]
+    found = [get_property(args, name) for name in LOADS]
     return any(arg and compare(arg.value, 'True') for arg in found)
 
 

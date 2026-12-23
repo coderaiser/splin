@@ -1,6 +1,6 @@
 from splin import template
 from splin.operator import is_type_exists, replace_with
-from splin.plugins.type_checker._chain import selector_of
+from splin.plugins.type_checker._chain import instance_of, selector_of
 from splin.types import (
     isBooleanOperation,
     isCall,
@@ -63,8 +63,22 @@ def _route(selector, name):
 def _types_of(node, root):
     if isComparison(node):
         return _types_of_comparison(node, root)
-    checks = [_type_of_call(part, root) for part in _parts(node)]
-    return None if None in checks else checks
+    checks = []
+    for part in _parts(node):
+        found = _checks_of(part, root)
+        if found is None:
+            return None
+        checks += found
+    return checks
+
+
+def _checks_of(node, root):
+    found = instance_of(node, root)
+    if found:
+        selector, names = found
+        return [(selector, name) for name in names]
+    check = _type_of_call(node, root)
+    return None if check is None else [check]
 
 
 def _parts(node):

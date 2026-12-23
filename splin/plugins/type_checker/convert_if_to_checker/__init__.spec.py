@@ -140,3 +140,15 @@ def _(t):
 def _(t):
     t.transform('inline')
     t.end()
+
+
+@test('type-checker: convert-if-to-checker: transform: isinstance')
+def _(t):
+    t.transform('isinstance')
+    t.end()
+
+
+@test('type-checker: convert-if-to-checker: no transform: isinstance-tuple')
+def _(t):
+    t.no_transform('isinstance-tuple')
+    t.end()

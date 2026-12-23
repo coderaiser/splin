@@ -1,5 +1,6 @@
+from splin.operator import get_property
 from splin.operator import traverse as walk
-from splin.plugins._library import find_keyword, keyword_arg, mover, qualified
+from splin.plugins._library import keyword_arg, mover, qualified
 from splin.types import isCall
 
 OLD = 'django.db.models.NullBooleanField'
@@ -25,12 +26,12 @@ def filter(path):
 def fix(path):
     if not isCall(path.node):
         _fix(path)
-    elif not find_keyword(path.node.args, 'null'):
+    elif not get_property(path.node.args, 'null'):
         path.node.args = [*path.node.args, keyword_arg('null=True')]
 
 
 def _is_migration(path):
     found = []
-    root = path.find(lambda node: not node.parent)
+    root = path.scope.get_program_parent().path
     walk(root, {'ClassDef': lambda node: found.append(node.node.name.value)})
     return 'Migration' in found

@@ -6,6 +6,7 @@ from splin.plugins.huggingface_hub import (
 )
 
 name = 'huggingface_hub'
+library = 'huggingface_hub'
 
 rules = {
     'apply-token': apply_token,

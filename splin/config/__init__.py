@@ -96,8 +96,14 @@ def _validate(config):
     return config
 
 
+def _matches(path, glob):
+    if fnmatch.fnmatch(path, glob):
+        return True
+    return glob.startswith('**/') and fnmatch.fnmatch(path, glob.removeprefix('**/'))
+
+
 def is_ignored(config, filename):
-    return any(fnmatch.fnmatch(Path(filename).as_posix(), glob) for glob in config['ignore'])
+    return any(_matches(Path(filename).as_posix(), glob) for glob in config['ignore'])
 
 
 def load(directory):

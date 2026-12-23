@@ -1,6 +1,5 @@
 from splin import template
-from splin.operator import traverse as walk
-from splin.types import isElement, isIndentedBlock, type_of
+from splin.operator import contains, createTypeChecker
 
 
 def report():
@@ -11,16 +10,21 @@ def include():
     return ['For']
 
 
-def filter(path):
-    loop = path.node
-    items = loop.iter
-    if type_of(items) not in ('List', 'Tuple') or len(items.elements) != 1:
-        return False
-    if not isElement(items.elements[0]) or loop.orelse or not isIndentedBlock(loop.body):
-        return False
-    jumps = []
-    walk(path, dict.fromkeys(('Break', 'Continue'), jumps.append))
-    return not jumps
+def hasNoJumps(path):
+    return not contains(path, ['Break', 'Continue'])
+
+
+filter = createTypeChecker(
+    [
+        ('-: node.iter.elements -> -',),
+        ('-: node.iter.elements.length', '!=', 1),
+        ('-: node.iter.elements.0 -> !Element',),
+        ('-: node.orelse -> +',),
+        ('-: node.body -> !IndentedBlock',),
+        ('-: node.iter -> Set',),
+        ('+', hasNoJumps),
+    ]
+)
 
 
 def fix(path):

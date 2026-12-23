@@ -44,7 +44,7 @@ def _function(path):
     name = path.node.func.value
     functions = [
         statement
-        for statement in path.find(lambda found: not found.parent).node.body
+        for statement in path.scope.get_program_parent().path.node.body
         if isFunctionDef(statement) and statement.name.value == name
     ]
     return functions[0] if len(functions) == 1 else None
@@ -55,7 +55,7 @@ def _is_bound_once(path):
 
     It walks the whole module, so ask it last.
     """
-    root = path.find(lambda found: not found.parent)
+    root = path.scope.get_program_parent().path
     name = path.node.func.value
     used = []
     walk(root, {'Name': lambda use: used.append(use.node.value == name and _is_variable(use))})

@@ -67,7 +67,7 @@ def _quoted(path, name):
 def _functions(path):
     """The functions that take the type, when nothing else uses it."""
     name = _name(path)
-    root = path.find(lambda found: not found.parent)
+    root = path.scope.get_program_parent().path
     functions = []
     covered = 1
     for index, statement in enumerate(root.node.body):

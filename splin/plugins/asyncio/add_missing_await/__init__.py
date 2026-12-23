@@ -1,5 +1,5 @@
 from splin import template
-from splin.operator import createTypeChecker, replace_with
+from splin.operator import createTypeChecker, get_binding, replace_with
 from splin.operator import traverse as walk
 from splin.types import isAttribute, isFunctionDef, isName, type_of
 
@@ -46,12 +46,6 @@ def _defines(body, name):
     return bool(found) and _is_coroutine(body.get(f'body.{found[-1]}'))
 
 
-def _is_param(function, name):
-    params = function.node.params
-    every = [*params.posonly_params, *params.params, *params.kwonly_params]
-    return any(param.name.value == name for param in every)
-
-
 def _is_awaitable(call, function):
     name = _dotted(call.node.func)
     module, _, attr = name.rpartition('.')
@@ -60,7 +54,8 @@ def _is_awaitable(call, function):
     if module == 'self':
         owner = function.find_parent(_is('ClassDef'))
         return owner is not None and _defines(owner.get('body'), attr)
-    if module or not name or _is_param(function, name):
+    binding = None if module or not name else get_binding(function, name)
+    if module or not name or (binding and binding.kind == 'param'):
         return False
     root = function.find_parent(_is('Module'))
     return _defines(root, name)

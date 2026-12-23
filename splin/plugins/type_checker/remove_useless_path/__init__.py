@@ -1,5 +1,5 @@
-from splin.operator import extract, get_binding, is_quoted, references
-from splin.plugins.type_checker._dsl import set_text, text_of, traverse_checkers, traverse_dsl
+from splin.operator import extract, get_binding, is_quoted, references, set_literal_value
+from splin.plugins.type_checker._dsl import text_of, traverse_checkers, traverse_dsl
 from splin.types import isAssign, isCall, isName
 
 
@@ -9,7 +9,7 @@ def report(path):
 
 
 def fix(path):
-    set_text(path, _change(text_of(path)))
+    set_literal_value(path, _change(text_of(path)))
 
 
 def traverse(*, push):
@@ -30,7 +30,7 @@ def _receives_path(call):
         return _is_path(owner)
     if not isAssign(owner):
         return False
-    module = owner.find(lambda found: not found.parent)
+    module = owner.scope.get_program_parent().path
     name = extract(owner.node.targets[0].target) if _has_one_name(owner) else None
     if not name or is_quoted(module, name):
         return False

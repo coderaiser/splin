@@ -1,4 +1,5 @@
-from splin.plugins._library import CALL, find_keyword, keyword_of, qualified, replace_args
+from splin.operator import get_property
+from splin.plugins._library import CALL, keyword_of, qualified, replace_args
 from splin.plugins.fastapi._params import is_param
 
 KNOWN = [
@@ -47,7 +48,7 @@ def match():
     return {
         CALL: lambda variables, path: (
             _unknown(path.node.args)
-            and not find_keyword(path.node.args, 'json_schema_extra')
+            and not get_property(path.node.args, 'json_schema_extra')
             and is_param(qualified(path, variables['__a']))
         )
     }

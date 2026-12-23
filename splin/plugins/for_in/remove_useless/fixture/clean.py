@@ -13,3 +13,5 @@ else:
 for h in [1]: g(h)
 for i in j:
     g(i)
+for s in {1}:
+    g(s)

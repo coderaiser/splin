@@ -16,6 +16,7 @@ class Rule:
     fix: object
     options: dict = field(default_factory=dict)
     declare: object = None
+    library: str = ''
 
 
 def _no_guards():
@@ -42,6 +43,12 @@ def _settings(rules, plugin_name, rule_name):
     return enabled, options
 
 
+def _library_of(plugin, rule_name):
+    if rule_name in getattr(plugin, 'anywhere', ()):
+        return ''
+    return getattr(plugin, 'library', '')
+
+
 def _rule(plugin, rule_name, module, options):
     return Rule(
         name=f'{plugin.name}/{rule_name}',
@@ -55,6 +62,7 @@ def _rule(plugin, rule_name, module, options):
         fix=getattr(module, 'fix', None),
         options=options,
         declare=getattr(module, 'declare', None),
+        library=_library_of(plugin, rule_name),
     )
 
 

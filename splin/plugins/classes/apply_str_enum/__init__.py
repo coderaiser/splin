@@ -16,15 +16,14 @@ def filter(path):
     bases = path.node.bases
     names = [getattr(base.value, 'value', None) for base in bases]
     return (
-        names == ['str', 'Enum']
-        and _enum_import(path.find(lambda found: not found.parent)) is not None
+        names == ['str', 'Enum'] and _enum_import(path.scope.get_program_parent().path) is not None
     )
 
 
 def fix(path):
     node = path.node
     node.bases = template('class A(StrEnum):\n    pass', statement=True).bases
-    root = path.find(lambda found: not found.parent)
+    root = path.scope.get_program_parent().path
     if not any(compare(line, IMPORT) for line in root.node.body):
         insert_after(root.get(f'body.{_enum_import(root)}'), template(IMPORT, statement=True))
 

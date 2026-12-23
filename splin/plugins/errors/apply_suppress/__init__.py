@@ -23,7 +23,7 @@ def filter(path):
     handler = node.handlers[0]
     if not handler.type or handler.name or not _is_pass(handler.body):
         return False
-    return not _is_taken(path.find(lambda found: not found.parent))
+    return not _is_taken(path.scope.get_program_parent().path)
 
 
 def fix(path):
@@ -36,7 +36,7 @@ def fix(path):
     statement.body = node.body
     statement.leading_lines = node.leading_lines
     replace_with(path, statement)
-    root = path.find(lambda found: not found.parent)
+    root = path.scope.get_program_parent().path
     if not _is_imported(root):
         _import(root)
 

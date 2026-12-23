@@ -2,7 +2,7 @@ import functools
 import re
 
 from splin import babel
-from splin.babel.types import isName, isParam, isSimpleString
+from splin.babel.types import isName, isParam, isSimpleStatementLine, isSimpleString
 from splin.operator.type_checker import createTypeChecker
 
 __all__ = ['compare', 'compare_any', 'get_template_values', 'root_name']
@@ -11,6 +11,7 @@ _PLACEHOLDER = re.compile(r'__[A-Za-z]\w*')
 _ARGS = '__args'
 _BODY = '__body'
 _LISTS = (_ARGS, _BODY)
+_ONE_LINE = ':one-line'
 
 
 @functools.cache
@@ -131,6 +132,29 @@ def _compile_string(template):
     return match
 
 
+def _compile_block(template):
+    block = _compile_node(template)
+    lines = list(template.body)
+    slot = _slot(lines[0]) if len(lines) == 1 else None
+    if slot == _BODY:
+        rest = None
+    elif all(isSimpleStatementLine(line) for line in lines):
+        rest = _compile_list([*line.body for line in lines])
+    else:
+        return block
+
+    def match(node, values):
+        is_suite = babel.is_node(node) and babel.type_of(node) == 'SimpleStatementSuite'
+        if not is_suite or _ONE_LINE not in values:
+            return block(node, values)
+        if rest:
+            return rest(node.body, values)
+        values[slot] = babel.lines_of(node)
+        return True
+
+    return match
+
+
 def _compile_node(template):
     kind = babel.type_of(template)
     children = [(key, _compile(getattr(template, key))) for key in babel.keys(template)]
@@ -141,6 +165,9 @@ def _compile_node(template):
         return all(matcher(getattr(node, key), values) for key, matcher in children)
 
     return match
+
+
+_COMPILERS = {'IndentedBlock': _compile_block}
 
 
 def _compile(template):
@@ -155,7 +182,8 @@ def _compile(template):
         return _compile_slot(slot)
     if isSimpleString(template):
         return _compile_string(template)
-    return _compile_node(template)
+    compile_kind = _COMPILERS.get(babel.type_of(template), _compile_node)
+    return compile_kind(template)
 
 
 @functools.cache
@@ -167,13 +195,14 @@ def root_name(template):
     return babel.type_of(_parse(template))
 
 
-def get_template_values(node, template):
-    values = {}
+def get_template_values(node, template, *, one_line=False):
+    values = {_ONE_LINE: True} if one_line else {}
     if isinstance(node, str):
         node = _parse(node)
-    if _matcher(template)(getattr(node, 'node', node), values):
-        return values
-    return None
+    if not _matcher(template)(getattr(node, 'node', node), values):
+        return None
+    values.pop(_ONE_LINE, None)
+    return values
 
 
 def compare(node, template):

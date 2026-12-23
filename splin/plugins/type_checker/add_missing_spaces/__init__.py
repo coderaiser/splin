@@ -1,6 +1,7 @@
 import re
 
-from splin.plugins.type_checker._dsl import set_text, text_of, traverse_dsl
+from splin.operator import set_literal_value
+from splin.plugins.type_checker._dsl import text_of, traverse_dsl
 
 
 def report(path):
@@ -9,7 +10,7 @@ def report(path):
 
 
 def fix(path):
-    set_text(path, _change(text_of(path)))
+    set_literal_value(path, _change(text_of(path)))
 
 
 def traverse(*, push):

@@ -213,3 +213,21 @@ def _(t):
     plugin = SimpleNamespace(name='p', rules={'r': SimpleNamespace(declare=dict)})
     t.not_ok(loader.load([plugin])[0].report)
     t.end()
+
+
+@test('loader: load gives a rule the library of its plugin')
+def _(t):
+    plugin = SimpleNamespace(name='p', library='numpy', rules={'r': _rule()})
+    result = loader.load([plugin])[0].library
+    expected = 'numpy'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('loader: load gives no library to a rule that runs anywhere')
+def _(t):
+    plugin = SimpleNamespace(name='p', library='numpy', anywhere=('r',), rules={'r': _rule()})
+    result = loader.load([plugin])[0].library
+    expected = ''
+    t.equal(result, expected)
+    t.end()

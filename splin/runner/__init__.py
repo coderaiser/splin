@@ -52,7 +52,7 @@ def _fix_round(code, rules):
 
 
 def run(source, plugins, *, fix, fix_count, rules=None):
-    loaded = loader.load(plugins, rules)
+    loaded = [rule for rule in loader.load(plugins, rules) if rule.library in source]
     code = source
     places = _check(code, loaded)
     if fix and places:

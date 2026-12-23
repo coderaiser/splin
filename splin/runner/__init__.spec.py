@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 from tapify import test
 
-from splin import runner, template
+from splin import runner, splin, template
 
 
 def _rule(match=None, **extra):
@@ -466,4 +466,59 @@ def _(t):
     expected = [('match', {'a': 1}), ('replace', {'a': 1})]
     result = sorted(seen)
     t.deep_equal(result, expected)
+    t.end()
+
+
+@test('runner: a replacer keeps the comment of the first line of a block')
+def _(t):
+    template = 'for __a in list(__b):\n    __body'
+    rule = SimpleNamespace(
+        report=lambda: 'm', replace=lambda: {template: 'for __a in __b:\n    __body'}
+    )
+    plugin = SimpleNamespace(name='p', rules={'r': rule})
+    result = splin('for x in list(y):  # c\n    f()\n', plugins=[plugin])[0]
+    expected = 'for x in y:  # c\n    f()\n'
+    t.equal(result, expected)
+    t.end()
+
+
+def _unlisted(source):
+    template = 'for __a in list(__b):\n    __body'
+    rule = SimpleNamespace(
+        report=lambda: 'm', replace=lambda: {template: 'for __a in __b:\n    __body'}
+    )
+    plugin = SimpleNamespace(name='p', rules={'r': rule})
+    return splin(source, plugins=[plugin])[0]
+
+
+@test('runner: a replacer keeps a one-line body on its line')
+def _(t):
+    result = _unlisted('for x in list(y): f(); g()  # c\n')
+    expected = 'for x in y: f(); g()  # c\n'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('runner: a replacer matches a one-line block inside a block')
+def _(t):
+    template = 'try:\n    __body\nexcept __e:\n    pass'
+    rule = SimpleNamespace(
+        report=lambda: 'm', replace=lambda: {template: 'with s(__e):\n    __body'}
+    )
+    plugin = SimpleNamespace(name='p', rules={'r': rule})
+    result = splin('try: a()\nexcept E: pass\n', plugins=[plugin])[0]
+    expected = 'with s(E): a()\n'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('runner: a replacer makes a block of a one-line body for a compound statement')
+def _(t):
+    template = 'for __a in list(__b):\n    __body'
+    replacement = 'for __a in __b:\n    if __a:\n        __body'
+    rule = SimpleNamespace(report=lambda: 'm', replace=lambda: {template: replacement})
+    plugin = SimpleNamespace(name='p', rules={'r': rule})
+    result = splin('for x in list(y): f()  # c\n', plugins=[plugin])[0]
+    expected = 'for x in y:  # c\n    if x:\n        f()\n'
+    t.equal(result, expected)
     t.end()

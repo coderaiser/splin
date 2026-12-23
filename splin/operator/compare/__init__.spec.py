@@ -409,3 +409,24 @@ def _(t):
 def _(t):
     t.not_ok(compare('f(a)', 'f(*__a)'))
     t.end()
+
+
+@test('compare: get_template_values: one line body only when asked')
+def _(t):
+    source = 'for x in y: f()\n'
+    template = 'for __a in __b:\n    __body'
+    result = [
+        bool(get_template_values(source, template)),
+        bool(get_template_values(source, template, one_line=True)),
+    ]
+    expected = [False, True]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('compare: get_template_values: one line body against a compound line')
+def _(t):
+    template = 'for __a in __b:\n    if __c:\n        pass'
+    result = get_template_values('for x in y: f()\n', template, one_line=True)
+    t.not_ok(result)
+    t.end()

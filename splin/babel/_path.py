@@ -5,10 +5,22 @@ import libcst as cst
 from splin.babel._draft import Draft, unwrap
 
 
+class Scope:
+    def __init__(self, path):
+        self.path = path
+
+    def get_program_parent(self):
+        return Scope(self.path.find(lambda found: not found.parent))
+
+
 class NodePath:
     def __init__(self, node, parent=None):
         self.node = node
         self.parent = parent
+
+    @property
+    def scope(self):
+        return Scope(self)
 
     @property
     def position(self):

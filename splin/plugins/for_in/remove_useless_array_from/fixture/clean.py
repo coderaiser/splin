@@ -8,3 +8,5 @@ for z in tuple(w):
     g(z)
 for q in r:
     g(q)
+for v in a.list(b):
+    g(v)

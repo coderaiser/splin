@@ -1,5 +1,4 @@
-from splin.operator import replace_with_multiple, scope_of
-from splin.operator import traverse as walk
+from splin.operator import contains, replace_with_multiple, scope_of
 from splin.types import isElse, isFunctionDef, isIf, isIndentedBlock, isName
 
 KEPT = ('Global', 'Nonlocal', 'Yield')
@@ -37,9 +36,7 @@ def filter(path):
     if not gone:
         return True
     kinds = KEPT + BINDINGS if isFunctionDef(scope_of(path).node) else KEPT
-    found = []
-    walk(path.get(gone), dict.fromkeys(kinds, found.append))
-    return not found
+    return not contains(path.get(gone), kinds)
 
 
 def fix(path):

@@ -1,5 +1,6 @@
 from splin import template
-from splin.plugins._library import call_mover, find_keyword
+from splin.operator import get_property
+from splin.plugins._library import call_mover
 
 TABLE = {
     'pandas.read_table': 'pandas.read_csv',
@@ -16,7 +17,7 @@ def accept(args):
 
 def rewrite(path, _old):
     args = path.node.args
-    if not find_keyword(args, 'sep') and not find_keyword(args, 'delimiter'):
+    if not get_property(args, 'sep') and not get_property(args, 'delimiter'):
         path.node.args = [*args, template(r"f(sep='\t')").args[0]]
 
 

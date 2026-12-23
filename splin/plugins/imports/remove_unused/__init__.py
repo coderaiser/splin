@@ -89,7 +89,7 @@ isCondition = createTypeChecker(
 
 
 def _is_off(path):
-    root = path.find(lambda found: not found.parent)
+    root = path.scope.get_program_parent().path
     return any(OFF.match(comment) for comment in _comments(root))
 
 

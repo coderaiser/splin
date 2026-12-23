@@ -1,6 +1,6 @@
 from splin import template
-from splin.operator import createTypeChecker
-from splin.plugins._library import CALL, find_keyword, qualified
+from splin.operator import createTypeChecker, get_property
+from splin.plugins._library import CALL, qualified
 
 
 def report():
@@ -17,7 +17,7 @@ def replace():
 
 def hasIndexing(_variables, path):
     args = path.node.args
-    return bool(find_keyword(args, 'indexing')) or any(arg.star == '**' for arg in args)
+    return bool(get_property(args, 'indexing')) or any(arg.star == '**' for arg in args)
 
 
 def isTorch(variables, path):

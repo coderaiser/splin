@@ -18,6 +18,7 @@ class Table:
         self._resolved = {}
         self.renamed = set()
         self.reads = {}
+        self.cache = {}
 
     def pending(self, node, name):
         change = self.changes.get(id(node))
@@ -26,6 +27,7 @@ class Table:
         return False, None
 
     def set_field(self, node, name, value):
+        self.cache.clear()
         change = self.changes.setdefault(id(node), {})
         if isinstance(change, dict):
             change[name] = value
@@ -46,12 +48,14 @@ class Table:
                 change['body'] = [*body[:start], *new, *body[end:]]
 
     def replace(self, node, new_node):
+        self.cache.clear()
         if id(node) in self.changes:
             return False
         self.changes[id(node)] = new_node
         return True
 
     def remove(self, node):
+        self.cache.clear()
         if id(node) in self.changes:
             return False
         self.changes[id(node)] = REMOVE

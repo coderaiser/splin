@@ -22,12 +22,14 @@ __all__ = [
     'bind',
     'compare',
     'compare_any',
+    'contains',
     'createTypeChecker',
     'declare',
     'extract',
     'get_binding',
     'get_binding_path',
     'get_path_after_imports',
+    'get_property',
     'get_template_values',
     'insert_after',
     'insert_before',
@@ -36,12 +38,14 @@ __all__ = [
     'is_referenced',
     'is_simple',
     'is_type_exists',
+    'module_cache',
     'references',
     'remove',
     'rename',
     'replace_with',
     'replace_with_multiple',
     'scope_of',
+    'set_literal_value',
     'syntax_error',
     'template_variables',
     'traverse',
@@ -100,6 +104,36 @@ def remove(path):
     if line is not None and isSimpleStatementLine(line.node) and [path.node] == line.node.body:
         return line.remove()
     return path.remove()
+
+
+def contains(path, items):
+    found = []
+    visitors = {}
+    for item in items:
+        if item.isidentifier():
+            visitors[item] = found.append
+            continue
+
+        def visit(use, item=item):
+            if compare(use, item):
+                found.append(use)
+
+        visitors[root_name(item)] = visit
+    traverse(path, visitors)
+    return bool(found)
+
+
+def get_property(args, name):
+    return next((arg for arg in args if arg.keyword and arg.keyword.value == name), None)
+
+
+def set_literal_value(path, value):
+    node = path.node
+    replace_with(path, babel.template(f'{node.prefix}{node.quote}{value}{node.quote}'))
+
+
+def module_cache(path):
+    return babel.table_of(path.node).cache
 
 
 def is_simple(node):

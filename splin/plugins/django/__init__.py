@@ -10,6 +10,8 @@ from splin.plugins.django import (
 )
 
 name = 'django'
+library = 'django'
+anywhere = ('apply-admins-strings',)
 
 rules = {
     'apply-re-path': apply_re_path,

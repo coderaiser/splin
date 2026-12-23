@@ -32,3 +32,9 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('numpy/apply-builtin-types: no report: relative star import')
+def _(t):
+    t.no_report_code('from .a import *\n')
+    t.end()

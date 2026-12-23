@@ -91,8 +91,10 @@ class _Lookup:
             return
         found = [item for item in scope[name] if isinstance(item, meta.Assignment)]
         self.assignments = sorted(found, key=lambda item: table.position(item.node))
-        self.paths = {}
-        walk(table, table.module, _Everything(self.paths))
+        if 'paths' not in table.cache:
+            table.cache['paths'] = {}
+            walk(table, table.module, _Everything(table.cache['paths']))
+        self.paths = table.cache['paths']
 
     def references(self):
         nodes = {

@@ -4,6 +4,7 @@ from splin.plugins.pandas import (
 )
 
 name = 'pandas'
+library = 'pandas'
 
 rules = {
     'apply-read-csv': apply_read_csv,

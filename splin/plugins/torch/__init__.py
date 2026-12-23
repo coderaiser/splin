@@ -11,6 +11,7 @@ from splin.plugins.torch import (
 )
 
 name = 'torch'
+library = 'torch'
 
 rules = {
     'apply-amp-autocast': apply_amp_autocast,

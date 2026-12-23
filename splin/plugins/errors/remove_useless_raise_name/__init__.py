@@ -1,6 +1,6 @@
 from splin import template
-from splin.operator import references, replace_with, scope_of
-from splin.types import isName, type_of
+from splin.operator import createTypeChecker, references, replace_with, scope_of
+from splin.types import type_of
 
 OWNERS = ('ClassDef', 'ExceptHandler', 'ExceptStarHandler', 'FunctionDef', 'Lambda')
 
@@ -13,18 +13,23 @@ def include():
     return ['Raise']
 
 
-def filter(path):
-    node = path.node
-    if node.cause or not node.exc or not isName(node.exc):
-        return False
+def isCaughtName(path):
     owner = path.find_parent(lambda found: type_of(found.node) in OWNERS)
     if not owner or type_of(owner.node) != 'ExceptHandler' or not owner.node.name:
         return False
     name = owner.node.name.name.value
-    if node.exc.value != name:
+    if path.node.exc.value != name:
         return False
-    binding = [use for use in references(scope_of(path), name) if use.node == node.exc]
-    return bool(binding)
+    return any(use.node == path.node.exc for use in references(scope_of(path), name))
+
+
+filter = createTypeChecker(
+    [
+        ('-: node.cause -> +',),
+        ('-: node.exc -> !Name',),
+        ('+', isCaughtName),
+    ]
+)
 
 
 def fix(path):

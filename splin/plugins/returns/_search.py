@@ -1,6 +1,5 @@
 from splin import template
-from splin.operator import remove, replace_with
-from splin.operator import traverse as walk
+from splin.operator import contains, remove, replace_with
 from splin.types import isIf, isIndentedBlock, isName, isReturn, isSimpleStatementLine
 
 BLOCKERS = ('Await', 'NamedExpr', 'Yield')
@@ -34,10 +33,8 @@ def is_search(path, inside, after):
     statements = path.parent.node.body
     index = statements.index(loop)
     following = _returned(statements[index + 1]) if index + 1 < len(statements) else None
-    blockers = []
-    walk(path, dict.fromkeys(BLOCKERS, blockers.append))
     found = _returned(condition(loop).body.body[0])
-    return not blockers and (found, following) == (inside, after)
+    return not contains(path, BLOCKERS) and (found, following) == (inside, after)
 
 
 def replace_search(path, value):

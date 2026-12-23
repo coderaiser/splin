@@ -244,12 +244,14 @@ Use a checker from `splin.types` instead of a comparison of `type_of()` with a s
 
 ```py
 type_of(node) == "ImportStar"
+babel.type_of(node) == "Expr"
 ```
 
 ### ✅ Correct
 
 ```py
 isImportStar(node)
+isExpr(node)
 ```
 
 ## apply-plugin-order

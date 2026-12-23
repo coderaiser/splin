@@ -30,6 +30,7 @@ OPTIONS = {
     'package': 'splin',
     'allowed': ALLOWED,
     'external': {'libcst': ['babel']},
+    'public': {'babel': ['types']},
 }
 
 

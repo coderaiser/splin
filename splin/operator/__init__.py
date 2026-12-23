@@ -4,6 +4,15 @@ from weakref import WeakKeyDictionary
 
 from splin import babel
 from splin.babel import get_binding, get_binding_path, rename
+from splin.babel.types import (
+    isAttribute,
+    isAugAssign,
+    isExpr,
+    isImportFrom,
+    isModule,
+    isSimpleStatementLine,
+    isSimpleString,
+)
 from splin.compare import compare, compare_any, get_template_values, root_name
 from splin.operator.type_checker import createTypeChecker, is_type_exists
 from splin.operator.type_checker.when_tests_ends import when_tests_ends
@@ -88,11 +97,7 @@ def declare(declarations):
 
 def remove(path):
     line = path.parent
-    if (
-        line is not None
-        and babel.isSimpleStatementLine(line.node)
-        and [path.node] == line.node.body
-    ):
+    if line is not None and isSimpleStatementLine(line.node) and [path.node] == line.node.body:
         return line.remove()
     return path.remove()
 
@@ -123,7 +128,7 @@ def extract(node):
 def replace_with_multiple(path, nodes):
     holder, statements, index = _place(path)
     if nodes:
-        is_top = not index and babel.type_of(holder) == 'Module'
+        is_top = not index and isModule(holder)
         nodes[0].leading_lines = [] if is_top else path.node.leading_lines
     body = [*statements[:index], *nodes, *statements[index + 1 :]]
     holder.body = body or [babel.template('pass', statement=True)]
@@ -131,12 +136,12 @@ def replace_with_multiple(path, nodes):
 
 def _is_import_head(statement):
     """A docstring or an import."""
-    if babel.type_of(statement) != 'SimpleStatementLine':
+    if not isSimpleStatementLine(statement):
         return False
     small = statement.body[0]
     if babel.type_of(small) in ('Import', 'ImportFrom'):
         return True
-    return babel.type_of(small) == 'Expr' and babel.type_of(small.value) == 'SimpleString'
+    return isExpr(small) and isSimpleString(small.value)
 
 
 def get_path_after_imports(body):
@@ -182,9 +187,9 @@ def _place(path):
 
 
 def _spacing(holder, path, node):
-    if babel.isSimpleStatementLine(node) and babel.isSimpleStatementLine(path.node):
+    if isSimpleStatementLine(node) and isSimpleStatementLine(path.node):
         return []
-    return _blank_lines(2 if babel.type_of(holder) == 'Module' else 1)
+    return _blank_lines(2 if isModule(holder) else 1)
 
 
 def insert_before(path, node):
@@ -260,7 +265,7 @@ def _is_field(found, field):
 
 def _import_role(found):
     top = found
-    while babel.type_of(top.parent.node) == 'Attribute' and _is_field(top, 'value'):
+    while isAttribute(top.parent.node) and _is_field(top, 'value'):
         top = top.parent
     kind = babel.type_of(top.parent.node)
     if kind == 'ImportAlias' and _is_field(top, 'name'):
@@ -303,7 +308,7 @@ def uses_unbound(path, name):
 
 def _is_read(found):
     role = _role_of(found)
-    return role == 'read' or (role == 'bind' and babel.type_of(found.parent.node) == 'AugAssign')
+    return role == 'read' or (role == 'bind' and isAugAssign(found.parent.node))
 
 
 def _reads(path):
@@ -346,7 +351,7 @@ def scope_of(path):
 
 def _root(path):
     found = path
-    while babel.type_of(found.node) != 'Module':
+    while not isModule(found.node):
         found = found.parent
     return found
 
@@ -388,12 +393,12 @@ def _declare_traverse(declarations):
 
 def _is_head(statement):
     """The docstring and the imports from '__future__' stay the first."""
-    if babel.type_of(statement) != 'SimpleStatementLine':
+    if not isSimpleStatementLine(statement):
         return False
     small = statement.body[0]
-    if babel.type_of(small) == 'ImportFrom':
+    if isImportFrom(small):
         return getattr(small.module, 'value', None) == '__future__'
-    return babel.type_of(small) == 'Expr' and babel.type_of(small.value) == 'SimpleString'
+    return isExpr(small) and isSimpleString(small.value)
 
 
 def _declare_fix(declarations):

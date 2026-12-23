@@ -12,6 +12,8 @@ def match():
     return {
         'type_of(__a) == __b': _is_checkable,
         'type_of(__a) != __b': _is_checkable,
+        'babel.type_of(__a) == __b': _is_checkable,
+        'babel.type_of(__a) != __b': _is_checkable,
     }
 
 
@@ -21,6 +23,12 @@ def replace():
             f'{_checker(variables)}(__a)', variables
         ),
         'type_of(__a) != __b': lambda variables, _path: template(
+            f'not {_checker(variables)}(__a)', variables
+        ),
+        'babel.type_of(__a) == __b': lambda variables, _path: template(
+            f'{_checker(variables)}(__a)', variables
+        ),
+        'babel.type_of(__a) != __b': lambda variables, _path: template(
             f'not {_checker(variables)}(__a)', variables
         ),
     }

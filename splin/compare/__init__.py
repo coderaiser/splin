@@ -2,6 +2,7 @@ import functools
 import re
 
 from splin import babel
+from splin.babel.types import isExpr, isName, isParam, isSimpleString
 
 __all__ = ['compare', 'compare_any', 'get_template_values', 'root_name']
 
@@ -20,7 +21,7 @@ def _parse(template):
 
 
 def _name(node):
-    if babel.type_of(node) == 'Name' and _PLACEHOLDER.fullmatch(node.value):
+    if isName(node) and _PLACEHOLDER.fullmatch(node.value):
         return node.value
     return None
 
@@ -30,7 +31,7 @@ def _slot(template):
     if name:
         return name
     kind = babel.type_of(template)
-    if kind == 'SimpleStatementLine' and babel.type_of(template.body[0]) == 'Expr':
+    if kind == 'SimpleStatementLine' and isExpr(template.body[0]):
         return _name(template.body[0].value)
     if kind == 'Param' and template.star:
         return _name(template.name)
@@ -86,7 +87,7 @@ def _compile_slot(name):
 
 def _compile_star(name, star):
     def match(node, values):
-        if not babel.is_node(node) or babel.type_of(node) != 'Param' or node.star != star:
+        if not babel.is_node(node) or not isParam(node) or node.star != star:
             return False
         values[name] = node
         return True
@@ -122,11 +123,11 @@ def _compile(template):
     if not babel.is_node(template):
         return lambda node, _values: node == template
     slot = _slot(template)
-    if slot and babel.type_of(template) == 'Param':
+    if slot and isParam(template):
         return _compile_star(slot, template.star)
     if slot:
         return _compile_slot(slot)
-    if babel.isSimpleString(template):
+    if isSimpleString(template):
         return _compile_string(template)
     return _compile_node(template)
 

@@ -1,15 +1,6 @@
 from splin import template
-from splin.operator import extract, is_simple, replace_with
-from splin.types import (
-    isBooleanOperation,
-    isComparison,
-    isEqual,
-    isFloat,
-    isInteger,
-    isOr,
-    isSimpleString,
-    type_of,
-)
+from splin.operator import createTypeChecker, extract, is_simple, replace_with
+from splin.types import isBooleanOperation, type_of
 
 
 def report():
@@ -18,15 +9,6 @@ def report():
 
 def include():
     return ['BooleanOperation']
-
-
-def filter(path):
-    if not isOr(path.node.operator) or _is_inner(path, 'Or'):
-        return False
-    parts = _parts(path.node, 'Or')
-    if not all(_is_equal(part) for part in parts):
-        return False
-    return len({extract(part.left) for part in parts}) == 1
 
 
 def fix(path):
@@ -49,11 +31,52 @@ def _is_inner(path, operator):
     return isBooleanOperation(parent) and type_of(parent.operator) == operator
 
 
-def _is_equal(node):
-    if not isComparison(node) or len(node.comparisons) != 1:
-        return False
-    target = node.comparisons[0]
-    value = target.comparator
-    is_literal = isInteger(value) or isFloat(value) or isSimpleString(value)
-    is_named = type_of(node.left) in ('Attribute', 'Name') and is_simple(node.left)
-    return isEqual(target.operator) and is_literal and is_named
+_isLiteral = createTypeChecker(
+    [
+        '+: -> Integer',
+        '+: -> Float',
+        '+: -> SimpleString',
+    ]
+)
+
+
+_isNamed = createTypeChecker(
+    [
+        '+: -> Name',
+        '-: -> !Attribute',
+        ('+', is_simple),
+    ]
+)
+
+
+_is_equal = createTypeChecker(
+    [
+        '-: -> !Comparison',
+        ('-: comparisons.length', '!=', 1),
+        '-: comparisons.0.operator -> !Equal',
+        ('-: comparisons.0.comparator -> !', _isLiteral),
+        ('+: left', _isNamed),
+    ]
+)
+
+
+def _is_inner_or(path):
+    return _is_inner(path, 'Or')
+
+
+def _compares_equal(node):
+    return all(_is_equal(part) for part in _parts(node, 'Or'))
+
+
+def _has_one_left(node):
+    return len({extract(part.left) for part in _parts(node, 'Or')}) == 1
+
+
+filter = createTypeChecker(
+    [
+        '-: node.operator -> !Or',
+        ('-', _is_inner_or),
+        ('-: node -> !', _compares_equal),
+        ('+: node', _has_one_left),
+    ]
+)

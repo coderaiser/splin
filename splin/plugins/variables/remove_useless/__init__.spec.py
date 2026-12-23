@@ -38,3 +38,9 @@ def _(t):
 def _(t):
     t.no_transform('used')
     t.end()
+
+
+@test('variables: remove-useless: no transform: routes')
+def _(t):
+    t.no_transform('routes')
+    t.end()

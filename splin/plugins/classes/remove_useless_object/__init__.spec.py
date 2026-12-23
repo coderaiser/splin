@@ -29,3 +29,15 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('classes: remove-useless-object: report: routes')
+def _(t):
+    t.report('routes', ["Remove useless 'object' base class"])
+    t.end()
+
+
+@test('classes: remove-useless-object: transform: routes')
+def _(t):
+    t.transform('routes')
+    t.end()

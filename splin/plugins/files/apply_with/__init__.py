@@ -1,7 +1,7 @@
 from splin import template
-from splin.operator import scope_of
+from splin.operator import createTypeChecker, scope_of
 from splin.operator import traverse as walk
-from splin.types import isAttribute, isCall, isName, isSimpleStatementLine
+from splin.types import isSimpleStatementLine
 
 
 def report(path):
@@ -34,20 +34,15 @@ def _name(path):
     return path.node.targets[0].target.value
 
 
-def _is_open(node):
-    value = node.value
-    if len(node.targets) != 1 or not isName(node.targets[0].target) or not isCall(value):
-        return False
-    return isName(value.func) and value.func.value == 'open'
-
-
-def _is_close(line, name):
-    if not isSimpleStatementLine(line) or len(line.body) != 1:
-        return False
-    call = getattr(line.body[0], 'value', None)
-    if not call or not isCall(call) or call.args or not isAttribute(call.func):
-        return False
-    return call.func.attr.value == 'close' and getattr(call.func.value, 'value', None) == name
+_is_open = createTypeChecker(
+    [
+        ('-: targets.length', '!=', 1),
+        '-: targets.0.target -> !Name',
+        '-: value -> !Call',
+        '-: value.func -> !Name',
+        ('+: value.func.value', '=', 'open'),
+    ]
+)
 
 
 def _count(path, name):
@@ -83,3 +78,20 @@ def _range(path):
     scope = scope_of(path)
     is_once = used == _count(scope, name) and _closes(scope, name) == 1
     return (start, ends[0]) if is_once else None
+
+
+def _is_named(owner, name):
+    return getattr(owner, 'value', None) == name
+
+
+_is_close = createTypeChecker(
+    [
+        '-: -> !SimpleStatementLine',
+        ('-: body.length', '!=', 1),
+        '-: body.0.value -> !Call',
+        '-: body.0.value.args -> +',
+        '-: body.0.value.func -> !Attribute',
+        ('-: body.0.value.func.attr.value', '!=', 'close'),
+        ('+: body.0.value.func.value', _is_named),
+    ]
+)

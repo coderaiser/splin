@@ -1,6 +1,6 @@
 from splin import template
-from splin.operator import extract, is_simple, replace_with
-from splin.types import isBooleanOperation, isCall, isName, isOr, type_of
+from splin.operator import createTypeChecker, extract, is_simple, replace_with
+from splin.types import isBooleanOperation, type_of
 
 ARGUMENTS = 2
 BUILTINS = ('bool', 'bytes', 'dict', 'float', 'int', 'list', 'set', 'str', 'tuple')
@@ -12,15 +12,6 @@ def report():
 
 def include():
     return ['BooleanOperation']
-
-
-def filter(path):
-    if not isOr(path.node.operator) or _is_inner(path, 'Or'):
-        return False
-    parts = _parts(path.node, 'Or')
-    if not all(_is_check(part) for part in parts):
-        return False
-    return len({extract(part.args[0].value) for part in parts}) == 1
 
 
 def fix(path):
@@ -43,8 +34,13 @@ def _is_inner(path, operator):
     return isBooleanOperation(parent) and type_of(parent.operator) == operator
 
 
-def _is_named(node):
-    return type_of(node) in ('Attribute', 'Name') and is_simple(node)
+_is_named = createTypeChecker(
+    [
+        '+: -> Name',
+        '-: -> !Attribute',
+        ('+', is_simple),
+    ]
+)
 
 
 def _is_class(node):
@@ -56,9 +52,35 @@ def _is_class(node):
     return name in BUILTINS or (last[0].isupper() and not last.isupper())
 
 
-def _is_check(node):
-    if not isCall(node) or not isName(node.func) or node.func.value != 'isinstance':
-        return False
-    if len(node.args) != ARGUMENTS:
-        return False
-    return _is_named(node.args[0].value) and _is_class(node.args[1].value)
+_is_check = createTypeChecker(
+    [
+        '-: -> !Call',
+        '-: func -> !Name',
+        ('-: func.value', '!=', 'isinstance'),
+        ('-: args.length', '!=', ARGUMENTS),
+        ('-: args.0.value -> !', _is_named),
+        ('+: args.1.value', _is_class),
+    ]
+)
+
+
+def _is_inner_or(path):
+    return _is_inner(path, 'Or')
+
+
+def _checks_types(node):
+    return all(_is_check(part) for part in _parts(node, 'Or'))
+
+
+def _has_one_value(node):
+    return len({extract(part.args[0].value) for part in _parts(node, 'Or')}) == 1
+
+
+filter = createTypeChecker(
+    [
+        '-: node.operator -> !Or',
+        ('-', _is_inner_or),
+        ('-: node -> !', _checks_types),
+        ('+: node', _has_one_value),
+    ]
+)

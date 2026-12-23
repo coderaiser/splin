@@ -1,13 +1,7 @@
 from splin import template
-from splin.operator import compare, get_path_after_imports, replace_with
+from splin.operator import compare, createTypeChecker, get_path_after_imports, replace_with
 from splin.operator import traverse as walk
-from splin.types import (
-    isImportStar,
-    isIndentedBlock,
-    isSimpleStatementLine,
-    isTuple,
-    type_of,
-)
+from splin.types import isImportStar, isIndentedBlock, isTuple
 
 IMPORT = 'from contextlib import suppress'
 
@@ -47,11 +41,15 @@ def fix(path):
         _import(root)
 
 
-def _is_pass(body):
-    if not isIndentedBlock(body) or len(body.body) != 1:
-        return False
-    line = body.body[0]
-    return isSimpleStatementLine(line) and [type_of(small) for small in line.body] == ['Pass']
+_is_pass = createTypeChecker(
+    [
+        '-: -> !IndentedBlock',
+        ('-: body.length', '!=', 1),
+        '-: body.0 -> !SimpleStatementLine',
+        ('-: body.0.body.length', '!=', 1),
+        '+: body.0.body.0 -> Pass',
+    ]
+)
 
 
 def _is_taken(root):

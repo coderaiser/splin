@@ -1,4 +1,4 @@
-from splin.operator import references
+from splin.operator import createTypeChecker, references
 from splin.operator import traverse as walk
 from splin.types import isFunctionDef, isName, isParam, type_of
 
@@ -70,5 +70,11 @@ def _limit(function):
     return len(params.posonly_params) + len(params.params)
 
 
-def _is_droppable(arg):
-    return type_of(arg.value) in ('Float', 'Integer', 'Name', 'SimpleString')
+_is_droppable = createTypeChecker(
+    [
+        '+: value -> Float',
+        '+: value -> Integer',
+        '+: value -> Name',
+        '+: value -> SimpleString',
+    ]
+)

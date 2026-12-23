@@ -44,3 +44,9 @@ def _(t):
 def _(t):
     t.transform('imported')
     t.end()
+
+
+@test('errors: apply-suppress: no transform: routes')
+def _(t):
+    t.no_transform('routes')
+    t.end()

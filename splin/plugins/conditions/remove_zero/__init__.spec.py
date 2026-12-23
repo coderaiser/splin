@@ -35,3 +35,27 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('conditions: remove-zero: report: routes')
+def _(t):
+    t.report(
+        'routes',
+        [
+            "Use truthiness instead of 'len()' with zero",
+            "Use truthiness instead of 'len()' with zero",
+            "Use truthiness instead of 'len()' with zero",
+            "Use truthiness instead of 'len()' with zero",
+            "Use truthiness instead of 'len()' with zero",
+            "Use truthiness instead of 'len()' with zero",
+            "Use truthiness instead of 'len()' with zero",
+            "Use truthiness instead of 'len()' with zero",
+        ],
+    )
+    t.end()
+
+
+@test('conditions: remove-zero: transform: routes')
+def _(t):
+    t.transform('routes')
+    t.end()

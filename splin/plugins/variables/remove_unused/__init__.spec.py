@@ -189,3 +189,15 @@ def _(t):
 def _(t):
     t.no_transform('underscore')
     t.end()
+
+
+@test('variables: remove-unused: report: routes')
+def _(t):
+    t.report('routes', ["'a' is defined but never used", "'b' is defined but never used"])
+    t.end()
+
+
+@test('variables: remove-unused: transform: routes')
+def _(t):
+    t.transform('routes')
+    t.end()

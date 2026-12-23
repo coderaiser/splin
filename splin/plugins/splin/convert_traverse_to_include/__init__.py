@@ -1,20 +1,14 @@
 from splin import template
 from splin.operator import (
     compare,
+    createTypeChecker,
     get_template_values,
     insert_after,
     replace_with,
 )
 from splin.operator import traverse as walk
 from splin.plugins.splin._to_function import is_top_level
-from splin.types import (
-    isDict,
-    isExpr,
-    isFunctionDef,
-    isLambda,
-    isSimpleStatementLine,
-    isSimpleString,
-)
+from splin.types import isDict, isFunctionDef, isLambda, isSimpleString
 
 TRAVERSE = 'def traverse(*, push):\n    __body'
 VISITOR = 'def __a(__b):\n    __body'
@@ -95,12 +89,6 @@ def _count(root, name):
     return len(found)
 
 
-def _is_call(statement, code):
-    if not isSimpleStatementLine(statement) or len(statement.body) != 1:
-        return False
-    return isExpr(statement.body[0]) and compare(statement.body[0].value, code)
-
-
 def _is_guarded(inner, variables):
     statements = variables['__body']
     if len(statements) < GUARD_AND_PUSH or not _is_call(
@@ -135,3 +123,13 @@ def _fix_visitor(path, key, function):
     function.node.name = template('filter')
     replace_with(path, template(INCLUDE, {'__a': [key]}, statement=True))
     insert_after(path, function.node)
+
+
+_is_call = createTypeChecker(
+    [
+        '-: -> !SimpleStatementLine',
+        ('-: body.length', '!=', 1),
+        '-: body.0 -> !Expr',
+        ('+: body.0.value', compare),
+    ]
+)

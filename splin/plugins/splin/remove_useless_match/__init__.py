@@ -1,6 +1,5 @@
-from splin.operator import remove
+from splin.operator import createTypeChecker, remove
 from splin.plugins.splin._returned_dict import returned_dict
-from splin.types import isLambda, isName
 
 
 def report():
@@ -30,8 +29,11 @@ def fix(path):
     remove(path)
 
 
-def _is_useless(element):
-    value = getattr(element, 'value', None)
-    if value is None or getattr(element, 'key', None) is None or not isLambda(value):
-        return False
-    return isName(value.body) and value.body.value == 'True'
+_is_useless = createTypeChecker(
+    [
+        '-: key -> -',
+        '-: value -> !Lambda',
+        '-: value.body -> !Name',
+        ('+: value.body.value', '=', 'True'),
+    ]
+)

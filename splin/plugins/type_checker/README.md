@@ -121,6 +121,32 @@ createTypeChecker([
 ])
 ```
 
+## check-inline-function
+
+Declare a function of a type checker outside of `createTypeChecker()`, with a name. No autofix.
+
+### ❌ Incorrect
+
+```py
+createTypeChecker([
+    ('-: path', lambda path, options: options['path'] not in (None, path)),
+    '+: -> +',
+])
+```
+
+### ✅ Correct
+
+```py
+def is_other_path(path, options):
+    return options['path'] not in (None, path)
+
+
+createTypeChecker([
+    ('-: path', is_other_path),
+    '+: -> +',
+])
+```
+
 ## check-type-passed
 
 Report a type name that is not a `libcst` node. No autofix.
@@ -345,7 +371,7 @@ Invert the last fail route and remove `+ -> +`.
 ```py
 createTypeChecker([
     '-: -> !Name',
-    '+ -> +',
+    '+: -> +',
 ])
 ```
 

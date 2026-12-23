@@ -46,5 +46,5 @@ def _merged(rule):
     if negation:
         result = _FLIP[result]
     if not selector:
-        return f'{sign} -> {result}'
+        return f'{sign}: -> {result}'
     return format_dsl(sign, selector, result)

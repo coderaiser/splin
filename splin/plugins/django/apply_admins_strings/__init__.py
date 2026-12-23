@@ -1,5 +1,5 @@
-from splin.operator import compare_any
-from splin.types import isList, isSimpleString, isTuple
+from splin.operator import compare_any, createTypeChecker
+from splin.types import isList
 
 SETTINGS = ('ADMINS', 'MANAGERS')
 PAIR = 2
@@ -26,9 +26,15 @@ def fix(path):
         element.value = element.value.elements[1].value
 
 
-def _is_pair(element):
-    value = element.value
-    if not isTuple(value) or len(value.elements) != PAIR:
-        return False
-    email = value.elements[1].value
-    return isSimpleString(email) and '@' in email.value
+def _is_email(text):
+    return '@' in text
+
+
+_is_pair = createTypeChecker(
+    [
+        '-: value -> !Tuple',
+        ('-: value.elements.length', '!=', PAIR),
+        '-: value.elements.1.value -> !SimpleString',
+        ('+: value.elements.1.value.value ->', _is_email),
+    ]
+)

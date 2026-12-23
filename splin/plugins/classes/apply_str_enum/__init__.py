@@ -1,6 +1,5 @@
 from splin import template
-from splin.operator import compare, insert_after
-from splin.types import isImportFrom, isImportStar, isSimpleStatementLine
+from splin.operator import compare, createTypeChecker, insert_after
 
 IMPORT = 'from enum import StrEnum'
 
@@ -30,17 +29,21 @@ def fix(path):
         insert_after(root.get(f'body.{_enum_import(root)}'), template(IMPORT, statement=True))
 
 
-def _imports_enum(line):
-    """Is it 'from enum import Enum'?"""
-    if not isSimpleStatementLine(line):
-        return False
-    node = line.body[0]
-    if not isImportFrom(node) or isImportStar(node.names):
-        return False
-    names = [alias.name.value for alias in node.names if not alias.asname]
-    return getattr(node.module, 'value', None) == 'enum' and 'Enum' in names
-
-
 def _enum_import(root):
     lines = enumerate(root.node.body)
     return next((index for index, line in lines if _imports_enum(line)), None)
+
+
+def _has_enum(names):
+    return 'Enum' in [alias.name.value for alias in names if not alias.asname]
+
+
+_imports_enum = createTypeChecker(
+    [
+        '-: -> !SimpleStatementLine',
+        '-: body.0 -> !ImportFrom',
+        '-: body.0.names -> ImportStar',
+        ('-: body.0.module.value', '!=', 'enum'),
+        ('+: body.0.names', _has_enum),
+    ]
+)

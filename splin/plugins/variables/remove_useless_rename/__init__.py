@@ -1,7 +1,7 @@
 from splin import template
-from splin.operator import references, remove, replace_with, scope_of
+from splin.operator import createTypeChecker, references, remove, replace_with, scope_of
 from splin.operator import traverse as walk
-from splin.types import isFunctionDef, isName, type_of
+from splin.types import isFunctionDef, type_of
 
 DYNAMIC = ('eval', 'exec', 'locals', 'vars')
 
@@ -66,9 +66,16 @@ def _is_dynamic(scope):
     return bool(found) or any(references(scope, name) for name in DYNAMIC)
 
 
-def _is_alias(path):
-    node = path.node
-    if len(node.targets) != 1 or len(path.parent.node.body) != 1:
-        return False
-    new, old = _names(path)
-    return isName(new) and isName(old) and not new.value.startswith('_')
+def _is_public(name):
+    return not name.startswith('_')
+
+
+_is_alias = createTypeChecker(
+    [
+        ('-: node.targets.length', '!=', 1),
+        ('-: parent.node.body.length', '!=', 1),
+        '-: node.targets.0.target -> !Name',
+        '-: node.value -> !Name',
+        ('+: node.targets.0.target.value ->', _is_public),
+    ]
+)

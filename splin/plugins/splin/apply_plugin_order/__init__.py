@@ -1,5 +1,6 @@
+from splin.operator import createTypeChecker
 from splin.operator import traverse as walk
-from splin.types import isClassDef, isFunctionDef
+from splin.types import isFunctionDef
 
 SIGNATURE = (
     'declare',
@@ -34,13 +35,21 @@ def fix(path):
     path.node.body = [*body[: last + 1], *moved, *body[last + 1 :]]
 
 
-def _is_signature(statement):
-    return isFunctionDef(statement) and statement.name.value in SIGNATURE
+_is_signature = createTypeChecker(
+    [
+        '-: -> !FunctionDef',
+        ('+: name.value ->', SIGNATURE.__contains__),
+    ]
+)
 
 
-def _is_utility(statement):
-    is_definition = isFunctionDef(statement) or isClassDef(statement)
-    return is_definition and not _is_signature(statement)
+_is_utility = createTypeChecker(
+    [
+        ('-', _is_signature),
+        '+: -> FunctionDef',
+        '+: -> ClassDef',
+    ]
+)
 
 
 def _used_on_import(path, index, statement):

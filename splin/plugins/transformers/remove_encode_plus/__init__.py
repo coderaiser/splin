@@ -1,4 +1,4 @@
-from splin.operator import extract, is_simple
+from splin.operator import createTypeChecker, extract, is_simple
 from splin.plugins._library import uses
 
 ENCODE = '__a.encode_plus(__args)'
@@ -20,8 +20,16 @@ def replace():
     return {ENCODE: transform}
 
 
-def _is_tokenizer(node):
-    return is_simple(node) and 'tokenizer' in str(extract(node)).lower()
+def _names_tokenizer(node):
+    return 'tokenizer' in str(extract(node)).lower()
+
+
+_is_tokenizer = createTypeChecker(
+    [
+        ('-: -> !', is_simple),
+        ('+', _names_tokenizer),
+    ]
+)
 
 
 def transform(variables, path):

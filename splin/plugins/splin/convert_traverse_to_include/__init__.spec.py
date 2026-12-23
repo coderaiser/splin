@@ -316,3 +316,15 @@ def _(t):
 def _(t):
     t.no_transform('same_line')
     t.end()
+
+
+@test('splin: convert-traverse-to-include: no transform: checker_routes')
+def _(t):
+    t.no_transform('checker_routes')
+    t.end()
+
+
+@test('splin: convert-traverse-to-include: no transform: last_call_routes')
+def _(t):
+    t.no_transform('last_call_routes')
+    t.end()

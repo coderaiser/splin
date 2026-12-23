@@ -37,3 +37,22 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('conditions: apply-comparison-order: report: routes')
+def _(t):
+    t.report(
+        'routes',
+        [
+            'Put the value on the right side of the comparison',
+            'Put the value on the right side of the comparison',
+            'Put the value on the right side of the comparison',
+        ],
+    )
+    t.end()
+
+
+@test('conditions: apply-comparison-order: transform: routes')
+def _(t):
+    t.transform('routes')
+    t.end()

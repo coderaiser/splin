@@ -50,3 +50,15 @@ def _(t):
 def _(t):
     t.no_transform('collision')
     t.end()
+
+
+@test('tapify: remove-useless-prefix: report: routes')
+def _(t):
+    t.report('routes', ["Remove the useless 'tapify.' prefix"])
+    t.end()
+
+
+@test('tapify: remove-useless-prefix: transform: routes')
+def _(t):
+    t.transform('routes')
+    t.end()

@@ -34,3 +34,9 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('django: apply-admins-strings: no transform: routes')
+def _(t):
+    t.no_transform('routes')
+    t.end()

@@ -1,12 +1,6 @@
 from splin import template
-from splin.types import (
-    isExpr,
-    isIndentedBlock,
-    isName,
-    isSimpleStatementLine,
-    isSimpleString,
-    type_of,
-)
+from splin.operator import createTypeChecker
+from splin.types import isIndentedBlock, isName, type_of
 
 EMPTY = ('[]', '{}', 'set()', 'list()', 'dict()')
 CACHES = ('cache', 'memo')
@@ -67,8 +61,10 @@ def _names(node):
     return [param.name.value for param in _params(node) if _is_shared(param)]
 
 
-def _is_docstring(statement):
-    if not isSimpleStatementLine(statement):
-        return False
-    small = statement.body[0]
-    return isExpr(small) and isSimpleString(small.value)
+_is_docstring = createTypeChecker(
+    [
+        '-: -> !SimpleStatementLine',
+        '-: body.0 -> !Expr',
+        '+: body.0.value -> SimpleString',
+    ]
+)

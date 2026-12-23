@@ -1,5 +1,4 @@
-from splin.operator import is_identical, replace_with_multiple
-from splin.types import isElse, isIf, isIndentedBlock, isName, isNot, isUnaryOperation
+from splin.operator import createTypeChecker, is_identical, replace_with_multiple
 
 
 def report():
@@ -10,21 +9,30 @@ def include():
     return ['If']
 
 
-def filter(path):
-    node = path.node
-    other = node.orelse
-    if isIf(path.parent.node) or not other or not isElse(other):
-        return False
-    if not _is_plain(node.test) or not isIndentedBlock(node.body):
-        return False
-    return is_identical(node.body, other.body)
-
-
 def fix(path):
     replace_with_multiple(path, list(path.node.body.body))
 
 
-def _is_plain(test):
-    if isUnaryOperation(test) and isNot(test.operator):
-        return isName(test.expression)
-    return isName(test)
+_is_plain = createTypeChecker(
+    [
+        '+: -> Name',
+        '-: -> !UnaryOperation',
+        '-: operator -> !Not',
+        '+: expression -> Name',
+    ]
+)
+
+
+def _has_same_body(node):
+    return is_identical(node.body, node.orelse.body)
+
+
+filter = createTypeChecker(
+    [
+        '-: parent.node -> If',
+        '-: node.orelse -> !Else',
+        ('-: node.test -> !', _is_plain),
+        '-: node.body -> !IndentedBlock',
+        ('+: node', _has_same_body),
+    ]
+)

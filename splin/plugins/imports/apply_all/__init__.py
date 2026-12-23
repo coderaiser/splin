@@ -1,15 +1,6 @@
 from splin import template
-from splin.operator import template_variables
-from splin.types import (
-    isAssign,
-    isImportFrom,
-    isImportStar,
-    isName,
-    isSimpleStatementLine,
-    isSimpleString,
-    isTuple,
-    type_of,
-)
+from splin.operator import createTypeChecker, template_variables
+from splin.types import isImportFrom, isImportStar, isName, isSimpleString, isTuple, type_of
 
 LISTS = ('List', 'Tuple')
 
@@ -43,15 +34,6 @@ def fix(path):
 def _is_alias_of_itself(alias):
     name, asname = alias.name, alias.asname
     return bool(asname) and isName(name) and name.value == asname.name.value
-
-
-def _is_own(small):
-    """An import of a name of this package, so it is there for the users."""
-    kind = type_of(small)
-    if kind not in ('Import', 'ImportFrom') or isImportStar(small.names):
-        return False
-    relative = kind == 'ImportFrom' and bool(small.relative)
-    return relative or any(_is_alias_of_itself(alias) for alias in small.names)
 
 
 def _smalls(statements):
@@ -94,11 +76,13 @@ def _public(smalls):
     return list(dict.fromkeys(names))
 
 
-def _is_all(small):
-    if not isAssign(small):
-        return False
-    target = small.targets[0].target
-    return isName(target) and target.value == '__all__'
+_is_all = createTypeChecker(
+    [
+        '-: -> !Assign',
+        '-: targets.0.target -> !Name',
+        ('+: targets.0.target.value', '=', '__all__'),
+    ]
+)
 
 
 def _listed(smalls):
@@ -147,10 +131,31 @@ def _statement(names, brackets):
     return template(text, variables, statement=True)
 
 
-def _is_all_line(line):
-    return isSimpleStatementLine(line) and _is_all(line.body[0])
+_is_all_line = createTypeChecker(
+    [
+        '-: -> !SimpleStatementLine',
+        ('+: body.0', _is_all),
+    ]
+)
 
 
 def _blank_lines():
     block = template('if x:\n    pass\n\n\n    pass\n', statement=True).body
     return block.body[1].leading_lines
+
+
+def _is_not_import(small):
+    return type_of(small) not in ('Import', 'ImportFrom') or isImportStar(small.names)
+
+
+def _has_self_alias(names):
+    return any(_is_alias_of_itself(alias) for alias in names)
+
+
+_is_own = createTypeChecker(
+    [
+        ('-', _is_not_import),
+        '+: relative -> +',
+        ('+: names', _has_self_alias),
+    ]
+)

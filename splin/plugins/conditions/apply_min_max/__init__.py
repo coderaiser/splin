@@ -1,5 +1,5 @@
-from splin.operator import compare, get_binding
-from splin.types import isFloat, isIf, isInteger, isName
+from splin.operator import compare, createTypeChecker, get_binding
+from splin.types import isIf, isName
 
 KINDS = {
     ('__a > __b', '__a = __b'): 'min',
@@ -22,8 +22,13 @@ def replace():
     return {_from(*key): f'__a = {kind}(__a, __b)' for key, kind in KINDS.items()}
 
 
-def _is_plain(node):
-    return isName(node) or isInteger(node) or isFloat(node)
+_is_plain = createTypeChecker(
+    [
+        '+: -> Name',
+        '+: -> Integer',
+        '+: -> Float',
+    ]
+)
 
 
 def _guard(kind):

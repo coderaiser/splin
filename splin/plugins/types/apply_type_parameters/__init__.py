@@ -1,7 +1,7 @@
 from splin import template
-from splin.operator import remove
+from splin.operator import createTypeChecker, remove
 from splin.operator import traverse as walk
-from splin.types import isCall, isFunctionDef, isName, isSimpleStatementLine
+from splin.types import isFunctionDef
 
 
 def report(path):
@@ -10,13 +10,6 @@ def report(path):
 
 def include():
     return ['Assign']
-
-
-def filter(path):
-    line = path.parent.node
-    if not isSimpleStatementLine(line) or len(line.body) != 1:
-        return False
-    return _is_type_var(path.node) and bool(_functions(path))
 
 
 def fix(path):
@@ -33,15 +26,22 @@ def _name(path):
     return path.node.targets[0].target.value
 
 
-def _is_type_var(node):
-    """'T = TypeVar('T')', without bounds and constraints."""
-    target = node.targets[0].target
-    value = node.value
-    if len(node.targets) != 1 or not isName(target) or not isCall(value):
-        return False
-    if not isName(value.func) or value.func.value != 'TypeVar' or len(value.args) != 1:
-        return False
-    return getattr(value.args[0].value, 'raw_value', None) == target.value
+def _names_itself(node):
+    name = getattr(node.value.args[0].value, 'raw_value', None)
+    return name == node.targets[0].target.value
+
+
+_is_type_var = createTypeChecker(
+    [
+        ('-: targets.length', '!=', 1),
+        '-: targets.0.target -> !Name',
+        '-: value -> !Call',
+        '-: value.func -> !Name',
+        ('-: value.func.value', '!=', 'TypeVar'),
+        ('-: value.args.length', '!=', 1),
+        ('+', _names_itself),
+    ]
+)
 
 
 def _uses(path, name):
@@ -79,3 +79,17 @@ def _functions(path):
             covered += _uses(function, name)
     is_only = covered == _uses(root, name) and _quoted(root, name) == 1
     return functions if is_only else []
+
+
+def _has_functions(path):
+    return bool(_functions(path))
+
+
+filter = createTypeChecker(
+    [
+        '-: parent.node -> !SimpleStatementLine',
+        ('-: parent.node.body.length', '!=', 1),
+        ('-: node -> !', _is_type_var),
+        ('+', _has_functions),
+    ]
+)

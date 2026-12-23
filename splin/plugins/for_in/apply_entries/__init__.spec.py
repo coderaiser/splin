@@ -32,3 +32,15 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('for-in: apply-entries: report: routes')
+def _(t):
+    t.report('routes', ["Use 'items()' to get the key and the value"])
+    t.end()
+
+
+@test('for-in: apply-entries: transform: routes')
+def _(t):
+    t.transform('routes')
+    t.end()

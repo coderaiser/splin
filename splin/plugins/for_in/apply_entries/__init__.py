@@ -1,7 +1,7 @@
 from splin import template
-from splin.operator import get_template_values, remove, scope_of
+from splin.operator import createTypeChecker, get_template_values, remove, scope_of
 from splin.operator import traverse as walk
-from splin.types import isCall, isIndentedBlock, isName, isSimpleStatementLine, type_of
+from splin.types import isIndentedBlock, isName, isSimpleStatementLine
 
 
 def report():
@@ -25,10 +25,15 @@ def fix(path):
     remove(path.get('body.body.0'))
 
 
-def _is_dict(value):
-    if isCall(value):
-        return isName(value.func) and value.func.value == 'dict'
-    return type_of(value) in ('Dict', 'DictComp')
+_is_dict = createTypeChecker(
+    [
+        '+: -> Dict',
+        '+: -> DictComp',
+        '-: -> !Call',
+        '-: func -> !Name',
+        ('+: func.value', '=', 'dict'),
+    ]
+)
 
 
 def _is_known(path, name):

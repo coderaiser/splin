@@ -1,4 +1,4 @@
-from splin.operator import references, replace_with
+from splin.operator import createTypeChecker, references, replace_with
 from splin.operator import traverse as walk
 from splin.types import isAwait, isCall, isModule
 
@@ -27,8 +27,11 @@ def fix(path):
     path.node.asynchronous = None
 
 
-def _is_async(path):
-    return bool(getattr(path.node, 'asynchronous', None))
+_is_async = createTypeChecker(
+    [
+        '+: node.asynchronous -> +',
+    ]
+)
 
 
 def _waits(function):

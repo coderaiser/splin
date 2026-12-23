@@ -1,5 +1,6 @@
 from splin import template
-from splin.types import isBooleanOperation, isIf, isIndentedBlock, isOr, type_of
+from splin.operator import createTypeChecker
+from splin.types import isIf, isIndentedBlock
 
 LOOSE = ('IfExp', 'Lambda', 'NamedExpr')
 
@@ -10,14 +11,6 @@ def report():
 
 def include():
     return ['If']
-
-
-def filter(path):
-    node = path.node
-    inner = _inner(node)
-    if isIf(path.parent.node) or node.orelse or not inner or inner.orelse or inner.leading_lines:
-        return False
-    return _inner(inner) is None
 
 
 def fix(path):
@@ -36,11 +29,36 @@ def _inner(node):
     return inner if isIf(inner) else None
 
 
-def _is_loose(test):
-    if isBooleanOperation(test):
-        return isOr(test.operator)
-    return type_of(test) in LOOSE
+_is_loose = createTypeChecker(
+    [
+        '+: -> IfExp',
+        '+: -> Lambda',
+        '+: -> NamedExpr',
+        '-: -> !BooleanOperation',
+        '+: operator -> Or',
+    ]
+)
 
 
 def _wrap(name, test):
     return f'({name})' if _is_loose(test) and not test.lpar else name
+
+
+def _has_extra(node):
+    inner = _inner(node)
+    return bool(inner.orelse or inner.leading_lines)
+
+
+def _is_single_level(node):
+    return _inner(_inner(node)) is None
+
+
+filter = createTypeChecker(
+    [
+        '-: parent.node -> If',
+        '-: node.orelse -> +',
+        ('-: node -> !', _inner),
+        ('-: node', _has_extra),
+        ('+: node', _is_single_level),
+    ]
+)

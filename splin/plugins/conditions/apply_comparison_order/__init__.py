@@ -1,4 +1,4 @@
-from splin.types import isFloat, isInteger, isName, isSimpleString
+from splin.operator import createTypeChecker
 
 
 def report():
@@ -16,10 +16,15 @@ def replace():
     return {f'__a {sign} __b': f'__b {mirrored} __a' for sign, mirrored in MIRRORED.items()}
 
 
-def _is_value(node):
-    if isName(node):
-        return node.value in ('True', 'False', 'None')
-    return isInteger(node) or isFloat(node) or isSimpleString(node)
+_is_value = createTypeChecker(
+    [
+        '+: -> Integer',
+        '+: -> Float',
+        '+: -> SimpleString',
+        '-: -> !Name',
+        ('+: value ->', ('True', 'False', 'None').__contains__),
+    ]
+)
 
 
 def _is_reversed(variables, _path):

@@ -26,3 +26,15 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('dicts: remove-duplicate-keys: report: routes')
+def _(t):
+    t.report('routes', ['Remove duplicate key 1.5'])
+    t.end()
+
+
+@test('dicts: remove-duplicate-keys: transform: routes')
+def _(t):
+    t.transform('routes')
+    t.end()

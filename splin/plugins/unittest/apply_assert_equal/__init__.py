@@ -1,4 +1,5 @@
 from splin import template
+from splin.operator import createTypeChecker
 
 NAMES = {
     'assertEquals': 'assertEqual',
@@ -17,10 +18,13 @@ def include():
     return ['Attribute']
 
 
-def filter(path):
-    node = path.node
-    return node.attr.value in NAMES and getattr(node.value, 'value', None) == 'self'
-
-
 def fix(path):
     path.node.attr = template(NAMES[path.node.attr.value])
+
+
+filter = createTypeChecker(
+    [
+        ('-: node.value.value', '!=', 'self'),
+        ('+: node.attr.value ->', NAMES.__contains__),
+    ]
+)

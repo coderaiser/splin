@@ -111,3 +111,27 @@ def _(t):
 def _(t):
     t.report('tuple', [MESSAGE])
     t.end()
+
+
+@test('imports: apply-all: report: routes')
+def _(t):
+    t.report('routes', ["Add public names to '__all__'"])
+    t.end()
+
+
+@test('imports: apply-all: transform: routes')
+def _(t):
+    t.transform('routes')
+    t.end()
+
+
+@test('imports: apply-all: report: checker_routes')
+def _(t):
+    t.report('checker_routes', ["Add public names to '__all__'"])
+    t.end()
+
+
+@test('imports: apply-all: transform: checker_routes')
+def _(t):
+    t.transform('checker_routes')
+    t.end()

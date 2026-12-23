@@ -29,3 +29,22 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('dicts: apply-get: report: routes')
+def _(t):
+    t.report(
+        'routes',
+        [
+            "Use 'get()' instead of the condition",
+            "Use 'get()' instead of the condition",
+            "Use 'get()' instead of the condition",
+        ],
+    )
+    t.end()
+
+
+@test('dicts: apply-get: transform: routes')
+def _(t):
+    t.transform('routes')
+    t.end()

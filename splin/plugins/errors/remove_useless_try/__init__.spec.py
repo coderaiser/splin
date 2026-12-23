@@ -26,3 +26,9 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('errors: remove-useless-try: no transform: routes')
+def _(t):
+    t.no_transform('routes')
+    t.end()

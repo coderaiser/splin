@@ -1,12 +1,6 @@
 from splin import template
-from splin.operator import is_referenced, remove, replace_with, scope_of
-from splin.types import (
-    isFloat,
-    isFunctionDef,
-    isInteger,
-    isName,
-    isSimpleString,
-)
+from splin.operator import createTypeChecker, is_referenced, remove, replace_with, scope_of
+from splin.types import isFunctionDef, isName
 
 DYNAMIC = ('locals', 'vars', 'eval', 'exec')
 
@@ -47,5 +41,11 @@ def _is_unused(path):
     )
 
 
-def _is_constant(node):
-    return isSimpleString(node) or isInteger(node) or isFloat(node) or isName(node)
+_is_constant = createTypeChecker(
+    [
+        '+: -> Integer',
+        '+: -> Float',
+        '+: -> SimpleString',
+        '+: -> Name',
+    ]
+)

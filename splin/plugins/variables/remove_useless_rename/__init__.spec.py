@@ -27,3 +27,9 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('variables: remove-useless-rename: no transform: checker_routes')
+def _(t):
+    t.no_transform('checker_routes')
+    t.end()

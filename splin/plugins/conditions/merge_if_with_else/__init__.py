@@ -1,6 +1,6 @@
 from splin import template
-from splin.operator import is_identical
-from splin.types import isIf, type_of
+from splin.operator import createTypeChecker, is_identical
+from splin.types import type_of
 
 LOOSE = ('IfExp', 'Lambda', 'NamedExpr')
 
@@ -13,14 +13,6 @@ def include():
     return ['If']
 
 
-def filter(path):
-    node = path.node
-    other = node.orelse
-    if not other or not isIf(other) or other.leading_lines:
-        return False
-    return is_identical(node.body, other.body)
-
-
 def fix(path):
     node = path.node
     other = node.orelse
@@ -31,3 +23,16 @@ def fix(path):
 
 def _wrap(name, test):
     return f'({name})' if type_of(test) in LOOSE and not test.lpar else name
+
+
+def _has_same_body(node):
+    return is_identical(node.body, node.orelse.body)
+
+
+filter = createTypeChecker(
+    [
+        '-: node.orelse -> !If',
+        '-: node.orelse.leading_lines -> +',
+        ('+: node', _has_same_body),
+    ]
+)

@@ -1,13 +1,6 @@
 from splin import template
-from splin.operator import remove, replace_with
-from splin.types import (
-    isAttribute,
-    isCall,
-    isClassDef,
-    isIndentedBlock,
-    isParam,
-    isSimpleStatementLine,
-)
+from splin.operator import createTypeChecker, remove, replace_with
+from splin.types import isAttribute, isCall, isIndentedBlock, isParam, isSimpleStatementLine
 
 
 def report():
@@ -16,19 +9,6 @@ def report():
 
 def include():
     return ['FunctionDef']
-
-
-def filter(path):
-    node = path.node
-    owner = path.parent.parent
-    if not owner or not isClassDef(owner.node) or not owner.node.bases:
-        return False
-    call = _call(node)
-    if node.name.value != '__init__' or node.decorators or not call or not _is_plain(node.params):
-        return False
-    names = [param.name.value for param in node.params.params][1:]
-    given = [getattr(arg.value, 'value', None) for arg in call.args]
-    return given == names and not any(arg.star or arg.keyword for arg in call.args)
 
 
 def fix(path):
@@ -62,3 +42,23 @@ def _is_plain(params):
     if isParam(params.star_arg):
         return False
     return not any(param.default or param.annotation for param in params.params)
+
+
+def _passes_params(node):
+    call = _call(node)
+    names = [param.name.value for param in node.params.params][1:]
+    given = [getattr(arg.value, 'value', None) for arg in call.args]
+    return given == names and not any(arg.star or arg.keyword for arg in call.args)
+
+
+filter = createTypeChecker(
+    [
+        '-: parent.parent.node -> !ClassDef',
+        '-: parent.parent.node.bases -> -',
+        ('-: node.name.value', '!=', '__init__'),
+        '-: node.decorators -> +',
+        ('-: node -> !', _call),
+        ('-: node.params -> !', _is_plain),
+        ('+: node', _passes_params),
+    ]
+)

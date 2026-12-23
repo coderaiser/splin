@@ -32,3 +32,15 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('errors: apply-cause: report: routes')
+def _(t):
+    t.report('routes', ["Use 'from' to keep the cause of the error"])
+    t.end()
+
+
+@test('errors: apply-cause: transform: routes')
+def _(t):
+    t.transform('routes')
+    t.end()

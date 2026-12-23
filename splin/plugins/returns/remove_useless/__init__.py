@@ -1,6 +1,6 @@
-from splin.operator import remove
+from splin.operator import createTypeChecker, remove
 from splin.operator import traverse as walk
-from splin.types import isName, isReturn, isSimpleStatementLine
+from splin.types import isReturn, isSimpleStatementLine
 
 SHORTEST = 2
 
@@ -29,6 +29,10 @@ def fix(path):
     remove(path.get(f'body.body.{len(path.node.body.body) - 1}'))
 
 
-def _is_empty(node):
-    value = node.value
-    return value is None or (isName(value) and value.value == 'None')
+_is_empty = createTypeChecker(
+    [
+        '+: value -> -',
+        '-: value -> !Name',
+        ('+: value.value', '=', 'None'),
+    ]
+)

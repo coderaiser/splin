@@ -1,10 +1,9 @@
 from splin import template
-from splin.operator import scope_of
+from splin.operator import createTypeChecker, scope_of
 from splin.operator import traverse as walk
-from splin.types import isCall, type_of
+from splin.types import isCall
 
 NAME = 'error'
-OWNERS = ('ClassDef', 'ExceptHandler', 'ExceptStarHandler', 'FunctionDef', 'Lambda')
 
 
 def report():
@@ -33,8 +32,14 @@ def fix(path):
         statement.cause = cause
 
 
-def _is_owner(path):
-    return type_of(path.node) in OWNERS
+_is_owner = createTypeChecker(
+    [
+        '+: node -> ClassDef',
+        '+: node -> ExceptHandler',
+        '+: node -> ExceptStarHandler',
+        '+: node -> FunctionDef',
+    ]
+)
 
 
 def _raises(path):

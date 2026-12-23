@@ -1,5 +1,12 @@
-from splin.operator import get_binding, is_referenced, remove, replace_with, scope_of
-from splin.types import isFunctionDef, isName, isSimpleStatementLine
+from splin.operator import (
+    createTypeChecker,
+    get_binding,
+    is_referenced,
+    remove,
+    replace_with,
+    scope_of,
+)
+from splin.types import isFunctionDef, isName
 
 DYNAMIC = ('locals', 'vars', 'eval', 'exec')
 
@@ -33,8 +40,12 @@ def _previous(statement):
     return body[index - 1] if index else None
 
 
-def _is_single(line):
-    return isSimpleStatementLine(line) and len(line.body) == 1
+_is_single = createTypeChecker(
+    [
+        '-: -> !SimpleStatementLine',
+        ('+: body.length', '=', 1),
+    ]
+)
 
 
 def _is_set_just_before(path):

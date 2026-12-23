@@ -1,5 +1,6 @@
 from splin import template
-from splin.types import isComparison, isName, isNot, type_of
+from splin.operator import createTypeChecker
+from splin.types import isComparison
 
 
 def report():
@@ -23,20 +24,20 @@ def replace():
     }
 
 
-def _is_boolean(variables, _path):
-    """Is the value always a 'bool'?"""
-    node = variables['__a']
-    kind = type_of(node)
-    if kind == 'Comparison':
-        return True
-    if kind == 'UnaryOperation':
-        return isNot(node.operator)
-    return kind == 'Call' and isName(node.func) and node.func.value in BOOLEANS
-
-
 def _negate(variables, _path):
     node = variables['__a']
     compared = isComparison(node)
     if not compared:
         return 'not __a'
     return template('not __a' if node.lpar else 'not (__a)', variables)
+
+
+_is_boolean = createTypeChecker(
+    [
+        '+: __a -> Comparison',
+        '+: __a.operator -> Not',
+        '-: __a -> !Call',
+        '-: __a.func -> !Name',
+        ('+: __a.func.value ->', BOOLEANS.__contains__),
+    ]
+)

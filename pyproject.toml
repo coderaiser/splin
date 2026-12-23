@@ -112,8 +112,8 @@ dev = [
 
 [tool.poe.tasks]
 "update"=  "uv sync --upgrade"
-"test:no-worker" = "tapify 'splin/**/*.spec.py' --no-worker"
-"coverage:run" = "coverage run -m tapify 'splin/**/*.spec.py'"
+"test:no-worker" = { cmd = "tapify 'splin/**/*.spec.py' --no-worker", env = { SPLIN_INSTRUMENT = "1" } }
+"coverage:run" = { cmd = "coverage run -m tapify 'splin/**/*.spec.py'", env = { SPLIN_INSTRUMENT = "1" } }
 "coverage:report" = "coverage report"
 "coverage:lcov" = "coverage lcov -o coverage.lcov"
 "types:api" = "ty check --error all splin/__init__.pyi splin/types/__init__.pyi splin/operator/__init__.pyi"
@@ -132,6 +132,7 @@ dev = [
 [tool.poe.tasks.test]
 help = "Run all specs once"
 cmd = "tapify 'splin/**/*.spec.py'"
+env = { SPLIN_INSTRUMENT = "1" }
 
 [tool.poe.tasks.coverage]
 help = "Run specs with coverage, print the report, fail below the limit"

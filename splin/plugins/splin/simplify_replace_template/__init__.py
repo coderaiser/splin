@@ -1,6 +1,5 @@
-from splin.operator import replace_with
+from splin.operator import createTypeChecker, replace_with
 from splin.plugins.splin._returned_dict import returned_dict
-from splin.types import isLambda, isSimpleString
 
 
 def report():
@@ -26,8 +25,10 @@ def fix(path):
     replace_with(path, path.node.body)
 
 
-def _is_template(element):
-    value = getattr(element, 'value', None)
-    if value is None or getattr(element, 'key', None) is None or not isLambda(value):
-        return False
-    return isSimpleString(value.body)
+_is_template = createTypeChecker(
+    [
+        '-: key -> -',
+        '-: value -> !Lambda',
+        '+: value.body -> SimpleString',
+    ]
+)

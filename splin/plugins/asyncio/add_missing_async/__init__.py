@@ -1,5 +1,6 @@
+from splin.operator import createTypeChecker
 from splin.operator import traverse as walk
-from splin.types import Asynchronous, type_of
+from splin.types import Asynchronous
 
 
 def report(path):
@@ -22,8 +23,12 @@ def fix(path):
     path.node.asynchronous = Asynchronous()
 
 
-def _is_scope(path):
-    return type_of(path.node) in ('FunctionDef', 'Lambda')
+_is_scope = createTypeChecker(
+    [
+        '+: node -> FunctionDef',
+        '+: node -> Lambda',
+    ]
+)
 
 
 def _is_owner(function, found):

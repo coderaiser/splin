@@ -33,3 +33,15 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('conditions: apply-min-max: report: routes')
+def _(t):
+    t.report('routes', ["Use 'min()' instead of the condition"])
+    t.end()
+
+
+@test('conditions: apply-min-max: transform: routes')
+def _(t):
+    t.transform('routes')
+    t.end()

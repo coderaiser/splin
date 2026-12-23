@@ -1,6 +1,7 @@
 from splin import template
+from splin.operator import createTypeChecker
 from splin.operator import traverse as walk
-from splin.types import isElse, isFunctionDef, isIndentedBlock, isSimpleStatementLine, type_of
+from splin.types import isSimpleStatementLine, type_of
 
 JUMPS = ('Break', 'Continue', 'Raise', 'Return')
 
@@ -11,18 +12,6 @@ def report():
 
 def include():
     return ['If']
-
-
-def filter(path):
-    node = path.node
-    orelse = node.orelse
-    if not orelse or not isElse(orelse) or not isIndentedBlock(orelse.body):
-        return False
-    block = path.parent.node
-    function = path.parent.parent
-    if not function or not isFunctionDef(function.node) or block.body[-1] != node:
-        return False
-    return not _jumps(node.body) and not _is_returning(path) and not _is_noted(orelse.body)
 
 
 def fix(path):
@@ -54,3 +43,20 @@ def _blank_line():
 def _jumps(body):
     last = body.body[-1]
     return isSimpleStatementLine(last) and type_of(last.body[-1]) in JUMPS
+
+
+def _is_followed(path):
+    return path.parent.node.body[-1] != path.node
+
+
+filter = createTypeChecker(
+    [
+        '-: node.orelse -> !Else',
+        '-: node.orelse.body -> !IndentedBlock',
+        '-: parent.parent.node -> !FunctionDef',
+        ('-', _is_followed),
+        ('-: node.body', _jumps),
+        ('-', _is_returning),
+        ('+: node.orelse.body -> !', _is_noted),
+    ]
+)

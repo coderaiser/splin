@@ -33,3 +33,15 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('arguments: remove-useless: report: routes')
+def _(t):
+    t.report('routes', ["Remove useless arguments of 'f'"])
+    t.end()
+
+
+@test('arguments: remove-useless: transform: routes')
+def _(t):
+    t.transform('routes')
+    t.end()

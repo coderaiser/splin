@@ -1,8 +1,8 @@
 import re
 
-from splin.operator import is_quoted, is_referenced, remove, scope_of
+from splin.operator import createTypeChecker, is_quoted, is_referenced, remove, scope_of
 from splin.operator import traverse as walk
-from splin.types import isClassDef, isIf, isName, type_of
+from splin.types import isClassDef, isName
 
 OFF = re.compile(
     r'#\s*(pyright:.*reportUnusedImport\s*=\s*false|(ruff|flake8):\s*noqa(?!\s*:)'
@@ -76,14 +76,21 @@ def _is_reexport(alias):
     return bool(asname) and isName(name) and name.value == asname.name.value
 
 
-def _is_guard(path):
-    """An import inside of 'try' or 'with' checks that a module is there, or falls back."""
-    return type_of(path.node) in ('Try', 'TryStar', 'With')
+_is_guard = createTypeChecker(
+    [
+        '+: node -> Try',
+        '+: node -> TryStar',
+        '+: node -> With',
+    ]
+)
 
 
-def _is_condition(path):
-    """An import of one branch of 'if' stands in for what the other one defines."""
-    return isIf(path.node) and bool(path.node.orelse)
+_is_condition = createTypeChecker(
+    [
+        '-: node -> !If',
+        '+: node.orelse -> +',
+    ]
+)
 
 
 def _is_off(path):

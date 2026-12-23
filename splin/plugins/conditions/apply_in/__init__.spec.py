@@ -28,3 +28,15 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('conditions: apply-in: report: routes')
+def _(t):
+    t.report('routes', ["Use 'in' instead of a chain of '=='"])
+    t.end()
+
+
+@test('conditions: apply-in: transform: routes')
+def _(t):
+    t.transform('routes')
+    t.end()

@@ -26,3 +26,15 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('files: apply-with: no transform: routes')
+def _(t):
+    t.no_transform('routes')
+    t.end()
+
+
+@test('files: apply-with: no transform: checker_routes')
+def _(t):
+    t.no_transform('checker_routes')
+    t.end()

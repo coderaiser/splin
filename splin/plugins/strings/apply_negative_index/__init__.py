@@ -1,4 +1,4 @@
-from splin.operator import extract, is_simple, scope_of
+from splin.operator import createTypeChecker, extract, is_simple, scope_of
 from splin.operator import traverse as walk
 from splin.types import isInteger, type_of
 
@@ -15,8 +15,13 @@ def replace():
     return {'__a[len(__a) - __b]': '__a[-__b]'}
 
 
-def _is_named(node):
-    return type_of(node) in ('Attribute', 'Name') and is_simple(node)
+_is_named = createTypeChecker(
+    [
+        '+: -> Name',
+        '-: -> !Attribute',
+        ('+', is_simple),
+    ]
+)
 
 
 def _is_mapping(path, name):

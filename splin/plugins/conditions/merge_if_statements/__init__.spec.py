@@ -27,3 +27,22 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('conditions: merge-if-statements: report: routes')
+def _(t):
+    t.report(
+        'routes',
+        [
+            "Merge nested 'if' statements",
+            "Merge nested 'if' statements",
+            "Merge nested 'if' statements",
+        ],
+    )
+    t.end()
+
+
+@test('conditions: merge-if-statements: transform: routes')
+def _(t):
+    t.transform('routes')
+    t.end()

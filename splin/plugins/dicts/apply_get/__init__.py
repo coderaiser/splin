@@ -1,6 +1,6 @@
-from splin.operator import references, scope_of
+from splin.operator import createTypeChecker, references, scope_of
 from splin.operator import traverse as walk
-from splin.types import isCall, isFloat, isInteger, isName, isSimpleString, type_of
+from splin.types import isName
 
 
 def report():
@@ -15,14 +15,25 @@ def replace():
     return {'__a[__b] if __b in __a else __c': '__a.get(__b, __c)'}
 
 
-def _is_simple(node):
-    return isName(node) or isInteger(node) or isFloat(node) or isSimpleString(node)
+_is_simple = createTypeChecker(
+    [
+        '+: -> Name',
+        '+: -> Integer',
+        '+: -> Float',
+        '+: -> SimpleString',
+    ]
+)
 
 
-def _is_dict(value):
-    if isCall(value):
-        return isName(value.func) and value.func.value == 'dict'
-    return type_of(value) in ('Dict', 'DictComp')
+_is_dict = createTypeChecker(
+    [
+        '+: -> Dict',
+        '+: -> DictComp',
+        '-: -> !Call',
+        '-: func -> !Name',
+        ('+: func.value', '=', 'dict'),
+    ]
+)
 
 
 def _is_known(path, name):

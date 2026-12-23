@@ -33,3 +33,9 @@ def _(t):
 def _(t):
     t.transform('nested')
     t.end()
+
+
+@test('conditions: remove-useless-else: no transform: checker_routes')
+def _(t):
+    t.no_transform('checker_routes')
+    t.end()

@@ -26,3 +26,21 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('conditions: merge-isinstance: no transform: routes')
+def _(t):
+    t.no_transform('routes')
+    t.end()
+
+
+@test('conditions: merge-isinstance: report: checker_routes')
+def _(t):
+    t.report('checker_routes', ["Merge 'isinstance()' calls"])
+    t.end()
+
+
+@test('conditions: merge-isinstance: transform: checker_routes')
+def _(t):
+    t.transform('checker_routes')
+    t.end()

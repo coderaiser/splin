@@ -1,5 +1,5 @@
 from splin import template
-from splin.types import isName
+from splin.operator import createTypeChecker
 
 
 def report():
@@ -27,5 +27,9 @@ def fix(path):
     node.bases = bases
 
 
-def _is_object(arg):
-    return isName(arg.value) and arg.value.value == 'object'
+_is_object = createTypeChecker(
+    [
+        '-: value -> !Name',
+        ('+: value.value', '=', 'object'),
+    ]
+)

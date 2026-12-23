@@ -1,5 +1,5 @@
-from splin.operator import remove
-from splin.types import isDictElement, isFloat, isInteger, isName, isSimpleString
+from splin.operator import createTypeChecker, remove
+from splin.types import isDictElement, isName
 
 
 def report(path):
@@ -20,8 +20,13 @@ def fix(path):
         remove(path.get(f'elements.{index}'))
 
 
-def _is_literal(node):
-    return isInteger(node) or isFloat(node) or isSimpleString(node)
+_is_literal = createTypeChecker(
+    [
+        '+: -> Integer',
+        '+: -> Float',
+        '+: -> SimpleString',
+    ]
+)
 
 
 def _key(element):

@@ -1,4 +1,5 @@
-from splin.types import isDict, isFloat, isInteger, isSimpleString
+from splin.operator import createTypeChecker
+from splin.types import isDict
 
 
 def report():
@@ -16,8 +17,13 @@ def replace():
     }
 
 
-def _is_literal(node):
-    return isSimpleString(node) or isInteger(node) or isFloat(node)
+_is_literal = createTypeChecker(
+    [
+        '+: -> Integer',
+        '+: -> Float',
+        '+: -> SimpleString',
+    ]
+)
 
 
 def _has_literal_option(variables, _path):

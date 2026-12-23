@@ -1,6 +1,6 @@
 from splin import template
-from splin.operator import remove, replace_with, scope_of
-from splin.types import isFunctionDef, isName
+from splin.operator import createTypeChecker, remove, replace_with, scope_of
+from splin.types import isFunctionDef
 
 
 def report():
@@ -11,22 +11,31 @@ def include():
     return ['Assign']
 
 
-def filter(path):
-    node = path.node
-    target = node.targets[0].target
-    if len(node.targets) != 1 or len(path.parent.node.body) != 1:
-        return False
-    if not isName(target) or not isName(node.value) or target.value != node.value.value:
-        return False
-    scope = scope_of(path).node
-    return isFunctionDef(scope) and any(
-        param.name.value == target.value for param in scope.params.params
-    )
-
-
 def fix(path):
     block = path.parent.parent.node
     if len(block.body) > 1:
         remove(path)
         return
     replace_with(path, template('pass', statement=True).body[0])
+
+
+def _is_other_value(path):
+    return path.node.targets[0].target.value != path.node.value.value
+
+
+def _is_param(path):
+    scope = scope_of(path).node
+    name = path.node.targets[0].target.value
+    return isFunctionDef(scope) and any(param.name.value == name for param in scope.params.params)
+
+
+filter = createTypeChecker(
+    [
+        ('-: node.targets.length', '!=', 1),
+        ('-: parent.node.body.length', '!=', 1),
+        '-: node.targets.0.target -> !Name',
+        '-: node.value -> !Name',
+        ('-', _is_other_value),
+        ('+', _is_param),
+    ]
+)

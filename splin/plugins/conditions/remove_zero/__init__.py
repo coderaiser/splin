@@ -1,6 +1,6 @@
-from splin.operator import references, scope_of
+from splin.operator import createTypeChecker, references, scope_of
 from splin.operator import traverse as walk
-from splin.types import isCall, isName, isNot, type_of
+from splin.types import isName, isNot, type_of
 
 CONTAINERS = ('dict', 'frozenset', 'list', 'set', 'str', 'tuple')
 DISPLAYS = ('Dict', 'DictComp', 'List', 'ListComp', 'Set', 'SetComp', 'SimpleString', 'Tuple')
@@ -37,10 +37,21 @@ def _is_test(path):
     return kind == 'BooleanOperation' and _is_test(parent)
 
 
-def _is_container(value):
-    if isCall(value):
-        return isName(value.func) and value.func.value in CONTAINERS
-    return type_of(value) in DISPLAYS
+_is_container = createTypeChecker(
+    [
+        '+: -> Dict',
+        '+: -> DictComp',
+        '+: -> List',
+        '+: -> ListComp',
+        '+: -> Set',
+        '+: -> SetComp',
+        '+: -> SimpleString',
+        '+: -> Tuple',
+        '-: -> !Call',
+        '-: func -> !Name',
+        ('+: func.value ->', CONTAINERS.__contains__),
+    ]
+)
 
 
 def _is_variable(use):

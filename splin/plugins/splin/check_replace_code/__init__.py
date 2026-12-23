@@ -1,9 +1,8 @@
 import json
 from functools import partial
 
-from splin.operator import compare_any, syntax_error, template_variables
+from splin.operator import compare_any, createTypeChecker, syntax_error, template_variables
 from splin.plugins.splin._returned_dict import returned_dict
-from splin.types import isSimpleString
 
 
 def report(path):
@@ -28,9 +27,12 @@ def _visit_module(push, module):
                 push(elements.get(str(i)))
 
 
-def _is_entry(element):
-    key = getattr(element, 'key', None)
-    return key is not None and isSimpleString(key) and isSimpleString(element.value)
+_is_entry = createTypeChecker(
+    [
+        '-: key -> !SimpleString',
+        '+: value -> SimpleString',
+    ]
+)
 
 
 def _unlinked(key, value):

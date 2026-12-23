@@ -1,4 +1,4 @@
-from splin.operator import compare, extract, is_simple, remove
+from splin.operator import compare, createTypeChecker, extract, is_simple, remove
 from splin.plugins._library import CALL, keyword_of, uses
 
 
@@ -21,12 +21,32 @@ def replace():
     return {CALL: transform}
 
 
-def _is_useless(arg):
-    return keyword_of(arg) == 'safe_serialization' and compare(arg.value, 'True')
+def _is_other_keyword(arg):
+    return keyword_of(arg) != 'safe_serialization'
 
 
-def _is_saver(node):
-    return is_simple(node) and str(extract(node)).endswith(('.save_pretrained', '.push_to_hub'))
+def _is_true(value):
+    return compare(value, 'True')
+
+
+def _names_saver(node):
+    return str(extract(node)).endswith(('.save_pretrained', '.push_to_hub'))
+
+
+_is_useless = createTypeChecker(
+    [
+        ('-', _is_other_keyword),
+        ('+: value', _is_true),
+    ]
+)
+
+
+_is_saver = createTypeChecker(
+    [
+        ('-: -> !', is_simple),
+        ('+', _names_saver),
+    ]
+)
 
 
 def transform(_variables, path):

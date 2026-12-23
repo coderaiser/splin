@@ -1,6 +1,6 @@
-from splin.operator import remove
+from splin.operator import createTypeChecker, remove
 from splin.operator import traverse as walk
-from splin.types import isElse, isIf, isIndentedBlock, isSimpleStatementLine, type_of
+from splin.types import isIf
 
 
 def report():
@@ -22,17 +22,24 @@ def fix(path):
     remove(path)
 
 
-def _is_pass(body):
-    if not isIndentedBlock(body) or len(body.body) != 1:
-        return False
-    line = body.body[0]
-    if not isSimpleStatementLine(line) or line.leading_lines:
-        return False
-    return [type_of(small) for small in line.body] == ['Pass']
+_is_pass = createTypeChecker(
+    [
+        '-: -> !IndentedBlock',
+        ('-: body.length', '!=', 1),
+        '-: body.0 -> !SimpleStatementLine',
+        ('-: body.0.leading_lines.length', '>', 0),
+        ('-: body.0.body.length', '!=', 1),
+        '+: body.0.body.0 -> Pass',
+    ]
+)
 
 
-def _is_empty_else(node):
-    return bool(node.orelse) and isElse(node.orelse) and _is_pass(node.orelse.body)
+_is_empty_else = createTypeChecker(
+    [
+        '-: orelse -> !Else',
+        ('+: orelse.body', _is_pass),
+    ]
+)
 
 
 def _is_empty(path):

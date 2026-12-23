@@ -1,9 +1,8 @@
 from dataclasses import dataclass
 
 from splin import template
-from splin.operator import replace_with
+from splin.operator import createTypeChecker, replace_with
 from splin.operator import traverse as _traverse
-from splin.types import isImport, isName, isSimpleStatementLine
 
 MODULE = 'tapify'
 
@@ -36,11 +35,16 @@ class Scan:
     has_collision: bool
 
 
-def _is_import(statement):
-    if not isSimpleStatementLine(statement) or not isImport(statement.body[0]):
-        return False
-    names = statement.body[0].names
-    return len(names) == 1 and isName(names[0].name, value=MODULE) and names[0].asname is None
+_is_import = createTypeChecker(
+    [
+        '-: -> !SimpleStatementLine',
+        '-: body.0 -> !Import',
+        ('-: body.0.names.length', '!=', 1),
+        '-: body.0.names.0.name -> !Name',
+        ('-: body.0.names.0.name.value', '!=', MODULE),
+        '+: body.0.names.0.asname -> -',
+    ]
+)
 
 
 def _scan(module):

@@ -1,6 +1,5 @@
 from splin import template
-from splin.operator import replace_with, syntax_error
-from splin.types import isSimpleString
+from splin.operator import createTypeChecker, replace_with, syntax_error
 
 
 def report():
@@ -11,13 +10,18 @@ def include():
     return ['Annotation']
 
 
-def filter(path):
-    node = path.node.annotation
-    if not isSimpleString(node) or node.prefix:
-        return False
-    text = node.raw_value
+def fix(path):
+    replace_with(path.get('annotation'), template(path.node.annotation.raw_value))
+
+
+def _is_annotation(text):
     return '\\' not in text and not syntax_error(f'x: {text}')
 
 
-def fix(path):
-    replace_with(path.get('annotation'), template(path.node.annotation.raw_value))
+filter = createTypeChecker(
+    [
+        '-: node.annotation -> !SimpleString',
+        '-: node.annotation.prefix -> +',
+        ('+: node.annotation.raw_value', _is_annotation),
+    ]
+)

@@ -1,4 +1,4 @@
-from splin.operator import get_binding, is_simple
+from splin.operator import createTypeChecker, get_binding, is_simple
 from splin.types import type_of
 
 
@@ -27,5 +27,10 @@ def replace():
     }
 
 
-def _is_named(node):
-    return type_of(node) in ('Attribute', 'Name') and is_simple(node)
+_is_named = createTypeChecker(
+    [
+        '+: -> Name',
+        '-: -> !Attribute',
+        ('+', is_simple),
+    ]
+)

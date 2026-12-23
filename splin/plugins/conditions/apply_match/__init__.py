@@ -1,5 +1,5 @@
 from splin import template
-from splin.operator import replace_with
+from splin.operator import createTypeChecker, replace_with
 from splin.types import (
     isComparison,
     isEqual,
@@ -19,10 +19,6 @@ def report():
 
 def include():
     return ['If']
-
-
-def filter(path):
-    return not isIf(path.parent.node) and bool(_chain(path.node))
 
 
 def fix(path):
@@ -67,3 +63,15 @@ def _chain(node):
     if len(names) != 1 or len(cases) < BRANCHES:
         return None
     return names.pop(), cases, node.body.body if node else None
+
+
+def _has_chain(node):
+    return bool(_chain(node))
+
+
+filter = createTypeChecker(
+    [
+        '-: parent.node -> If',
+        ('+: node', _has_chain),
+    ]
+)

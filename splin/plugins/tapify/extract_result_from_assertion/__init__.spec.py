@@ -74,3 +74,15 @@ def _(t):
 def _(t):
     t.transform('attribute')
     t.end()
+
+
+@test('tapify: extract-result-from-assertion: report: routes')
+def _(t):
+    t.report('routes', ['Extract result from assertion'])
+    t.end()
+
+
+@test('tapify: extract-result-from-assertion: transform: routes')
+def _(t):
+    t.transform('routes')
+    t.end()

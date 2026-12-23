@@ -104,6 +104,7 @@ def _(t):
         'subprocess',
         'numpy',
         'torch',
+        'pandas',
         'type_checker',
     ]
     result = DEFAULT['plugins']

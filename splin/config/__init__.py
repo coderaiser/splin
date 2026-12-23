@@ -47,6 +47,7 @@ DEFAULT: dict[str, Any] = {
         'subprocess',
         'numpy',
         'torch',
+        'pandas',
         'type_checker',
     ],
     'ignore': ['**/fixture/**'],

@@ -102,6 +102,7 @@ def _(t):
         'unittest',
         'datetime',
         'subprocess',
+        'numpy',
         'type_checker',
     ]
     result = DEFAULT['plugins']

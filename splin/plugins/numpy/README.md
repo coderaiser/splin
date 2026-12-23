@@ -47,3 +47,32 @@ import numpy as np
 
 np.vstack((a, b))
 ```
+
+## apply-reductions
+
+`np.product`, `np.cumproduct`, `np.alltrue` and `np.sometrue` are removed in NumPy 2.0.
+
+> `alltrue`: Use `np.all` instead.
+> `cumproduct`: Use `np.cumprod` instead.
+> `product`: Use `np.prod` instead.
+> `sometrue`: Use `np.any` instead.
+>
+> (c) [NumPy 2.0 migration guide](https://numpy.org/devdocs/numpy_2_0_migration_guide.html#main-namespace)
+
+### ❌ Incorrect
+
+```py
+import numpy as np
+
+np.product(a)
+np.sometrue(a)
+```
+
+### ✅ Correct
+
+```py
+import numpy as np
+
+np.prod(a)
+np.any(a)
+```

@@ -25,3 +25,27 @@ from torch.amp import autocast
 with autocast('cuda'):
     pass
 ```
+
+## apply-amp-grad-scaler
+
+`torch.cuda.amp.GradScaler` is deprecated.
+
+> `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler("cuda", args...)` instead.
+>
+> (c) [PyTorch AMP](https://docs.pytorch.org/docs/2.16/amp.html)
+
+### ❌ Incorrect
+
+```py
+from torch.cuda.amp import GradScaler
+
+scaler = GradScaler()
+```
+
+### ✅ Correct
+
+```py
+from torch.amp import GradScaler
+
+scaler = GradScaler('cuda')
+```

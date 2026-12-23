@@ -231,7 +231,7 @@ def _declare_plugin(declarations):
     return SimpleNamespace(name='declare', rules={'declare': operator.declare(declarations)})
 
 
-_COMPARE = {'compare': 'from splin.compare import compare'}
+_COMPARE = {'compare': 'from splin.operator import compare'}
 
 
 @test('operator: declare reports a name the code references but never defines')
@@ -246,7 +246,7 @@ def _(t):
 @test('operator: declare inserts the declaration once')
 def _(t):
     code, _ = splin('compare(a, b)\n', plugins=[_declare_plugin(_COMPARE)])
-    expected = 'from splin.compare import compare\ncompare(a, b)\n'
+    expected = 'from splin.operator import compare\ncompare(a, b)\n'
     t.equal(code, expected)
     t.end()
 
@@ -279,7 +279,7 @@ def _(t):
 @test('operator: declare inserts a single declaration for repeated uses')
 def _(t):
     code, _ = splin('compare(a)\ncompare(b)\n', plugins=[_declare_plugin(_COMPARE)])
-    expected = 'from splin.compare import compare\ncompare(a)\ncompare(b)\n'
+    expected = 'from splin.operator import compare\ncompare(a)\ncompare(b)\n'
     t.equal(code, expected)
     t.end()
 
@@ -293,7 +293,7 @@ def _(t):
     code, _ = splin('compare(a)\nremove(b)\n', plugins=[_declare_plugin(declarations)])
     expected = (
         'from splin.operator import remove\n'
-        'from splin.compare import compare\n'
+        'from splin.operator import compare\n'
         'compare(a)\nremove(b)\n'
     )
     t.equal(code, expected)

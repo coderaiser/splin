@@ -1,7 +1,7 @@
 from tapify import test
 
 from splin import babel
-from splin.compare import compare, compare_any, get_template_values, root_name
+from splin.operator.compare import compare, compare_any, get_template_values, root_name
 
 DEF = '@test(__args)\ndef __name(t):\n    __body'
 ASYNC_DEF = '@test(__args)\nasync def __name(t):\n    __body'
@@ -402,4 +402,10 @@ def _(t):
 @test('compare: a placeholder that repeats does not match another code')
 def _(t):
     t.not_ok(compare('f(a, b)', 'f(__a, __a)'))
+    t.end()
+
+
+@test('compare: a starred placeholder argument is not a slot')
+def _(t):
+    t.not_ok(compare('f(a)', 'f(*__a)'))
     t.end()

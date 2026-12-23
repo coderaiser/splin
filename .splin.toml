@@ -3,6 +3,5 @@
 "type-checker" = "on"
 
 [match]
-"splin/compare/*" = { "splin" = "off" }
 "splin/operator/*" = { "splin" = "off" }
 "splin/operator/type_checker/__init__.spec.py" = { "type-checker" = "off" }

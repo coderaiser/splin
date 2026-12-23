@@ -13,12 +13,11 @@ ALLOWED = {
     'config': set(),
     'formatter': set(),
     'formatters': {'formatter'},
-    'compare': {'babel'},
     'exit_codes': set(),
     'loader': set(),
-    'operator': {'babel', 'compare'},
+    'operator': {'babel'},
     'plugins': {'', 'operator', 'types'},
-    'runner': {'babel', 'compare', 'traverser', 'loader', 'operator'},
+    'runner': {'babel', 'traverser', 'loader', 'operator'},
     'test': {'', 'operator'},
     'traverser': set(),
     'types': {'babel'},
@@ -30,7 +29,7 @@ OPTIONS = {
     'package': 'splin',
     'allowed': ALLOWED,
     'external': {'libcst': ['babel']},
-    'public': {'babel': ['types']},
+    'public': {'babel': ['types'], 'operator': ['compare']},
 }
 
 

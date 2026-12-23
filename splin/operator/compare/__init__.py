@@ -2,7 +2,8 @@ import functools
 import re
 
 from splin import babel
-from splin.babel.types import isExpr, isName, isParam, isSimpleString
+from splin.babel.types import isName, isParam, isSimpleString
+from splin.operator.type_checker import createTypeChecker
 
 __all__ = ['compare', 'compare_any', 'get_template_values', 'root_name']
 
@@ -26,18 +27,43 @@ def _name(node):
     return None
 
 
+_is_expr_line = createTypeChecker(
+    [
+        '-: -> !SimpleStatementLine',
+        '+: body.0 -> Expr',
+    ]
+)
+
+
+_is_star_param = createTypeChecker(
+    [
+        '-: -> !Param',
+        '+: star -> +',
+    ]
+)
+
+
+_is_plain_arg = createTypeChecker(
+    [
+        '-: -> !Arg',
+        '-: keyword -> +',
+        '-: star -> +',
+        '+: -> Arg',
+    ]
+)
+
+
 def _slot(template):
     name = _name(template)
     if name:
         return name
-    kind = babel.type_of(template)
-    if kind == 'SimpleStatementLine' and isExpr(template.body[0]):
+    if _is_expr_line(template):
         return _name(template.body[0].value)
-    if kind == 'Param' and template.star:
+    if _is_star_param(template):
         return _name(template.name)
-    if kind != 'Arg' or template.keyword or template.star:
-        return None
-    return _name(template.value)
+    if _is_plain_arg(template):
+        return _name(template.value)
+    return None
 
 
 def _match_slot(nodes, slot, rest, values):

@@ -13,7 +13,7 @@ from splin.babel.types import (
     isSimpleStatementLine,
     isSimpleString,
 )
-from splin.compare import compare, compare_any, get_template_values, root_name
+from splin.operator.compare import compare, compare_any, get_template_values, root_name
 from splin.operator.type_checker import createTypeChecker, is_type_exists
 from splin.operator.type_checker.when_tests_ends import when_tests_ends
 

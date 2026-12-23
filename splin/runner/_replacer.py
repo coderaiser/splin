@@ -1,4 +1,5 @@
-from splin import babel, compare, operator
+from splin import babel, operator
+from splin.operator.compare import get_template_values, root_name
 from splin.runner._place import Place, Position
 from splin.runner._traverser import accepted, message_of
 
@@ -23,7 +24,7 @@ def replacer_visitors(rule, places, fix):
     ).items():
 
         def visit(path, template=template, replacement=replacement):
-            variables = compare.get_template_values(path.node, template)
+            variables = get_template_values(path.node, template)
             if variables is None:
                 return
             guard = guards.get(template)
@@ -33,5 +34,5 @@ def replacer_visitors(rule, places, fix):
             if fix:
                 _apply(replacement, variables, path)
 
-        visitors.append({compare.root_name(template): visit})
+        visitors.append({root_name(template): visit})
     return visitors

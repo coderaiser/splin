@@ -130,3 +130,27 @@ import numpy as np
 
 np.array(a, dtype=int)
 ```
+
+## apply-isin
+
+`np.in1d` is removed in NumPy 2.4. `in1d` always returns a flat array, so the rule adds `.ravel()`.
+
+> `in1d`: Use `np.isin` instead.
+>
+> (c) [NumPy 2.0 migration guide](https://numpy.org/devdocs/numpy_2_0_migration_guide.html#main-namespace)
+
+### ❌ Incorrect
+
+```py
+import numpy as np
+
+np.in1d(a, b)
+```
+
+### ✅ Correct
+
+```py
+import numpy as np
+
+np.isin(a, b).ravel()
+```

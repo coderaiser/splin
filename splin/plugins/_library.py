@@ -1,7 +1,15 @@
 from splin import template
-from splin.operator import extract, get_binding, insert_after, is_simple, remove, replace_with
+from splin.operator import (
+    extract,
+    get_binding,
+    insert_after,
+    is_simple,
+    references,
+    remove,
+    replace_with,
+)
 from splin.operator import traverse as walk
-from splin.types import isAttribute, isImport, isImportFrom, isImportStar, type_of
+from splin.types import isAttribute, isCall, isImport, isImportFrom, isImportStar, type_of
 
 CALL = '__a(__args)'
 
@@ -259,3 +267,64 @@ def _aliases(path, table):
         for alias in path.node.names
         if not alias.asname and f'{module}.{extract(alias.name)}' in table
     ]
+
+
+def renamed(path, node, new):
+    head = str(extract(node)).partition('.')[0]
+    full = imported(path).get(head)
+    if not full or not f'{new}.'.startswith(f'{full}.'):
+        return ''
+    return f'{head}{new[len(full) :]}'
+
+
+def call_mover(table, *, accept, rewrite, keeps_values=False):
+    def include():
+        return ['Call', 'ImportFrom']
+
+    def is_moved(path):
+        if isImportFrom(path.node):
+            return bool(_movable(path, table, accept, keeps_values))
+        func = path.node.func
+        new = table.get(qualified(path, func))
+        return bool(
+            new and isAttribute(func) and renamed(path, func, new) and accept(path.node.args)
+        )
+
+    def fix(path):
+        if isImportFrom(path.node):
+            _move_calls(path, table, _movable(path, table, accept, keeps_values), rewrite)
+            return
+        old = qualified(path, path.node.func)
+        path.node.func = template(renamed(path, path.node.func, table[old]))
+        rewrite(path, old)
+
+    return include, is_moved, fix
+
+
+def _is_callee(use):
+    return isCall(use.parent.node) and use.parent.node.func == use.node
+
+
+def _movable(path, table, accept, keeps_values):
+    module = _module_of(path)
+    root = root_of(path)
+    found = {}
+    for alias in path.node.names if module else []:
+        old = f'{module}.{extract(alias.name)}'
+        if old not in table:
+            continue
+        uses = references(root, local_name(alias))
+        calls = [use.parent for use in uses if _is_callee(use)]
+        if (keeps_values or len(calls) == len(uses)) and all(
+            accept(call.node.args) for call in calls
+        ):
+            found[old] = calls
+    return found
+
+
+def _move_calls(path, table, found, rewrite):
+    moves = {tuple(old.rsplit('.', 1)): tuple(table[old].rsplit('.', 1)) for old in found}
+    move_imports(path, moves)
+    for old, calls in found.items():
+        for call in calls:
+            rewrite(call, old)

@@ -1,3 +1,24 @@
+2026.12.23, v0.17.0
+
+feature:
+- be8137c plugins: pandas: apply-offset-aliases: add
+- a66ce57 plugins: pandas: apply-read-csv: add
+- 7a89901 plugins: torch: apply-meshgrid-indexing: add
+- 8c1ecdc plugins: torch: apply-clip-grad-norm: add
+- b612e14 plugins: torch: apply-multi-dot: add
+- 148a205 plugins: torch: apply-linalg-solve: add
+- cd51583 plugins: torch: apply-linalg-qr: add
+- 4c09193 plugins: torch: apply-linalg-cholesky: add
+- 9a64f92 plugins: torch: apply-outer: add
+- 96d6134 plugins: torch: apply-amp-grad-scaler: add
+- f5ee458 plugins: torch: apply-amp-autocast: add
+- 874d36d plugins: numpy: apply-isin: add
+- 428b772 plugins: numpy: apply-builtin-types: add
+- 4ee3337 plugins: numpy: apply-constants: add
+- 330c8b3 plugins: numpy: apply-reductions: add
+- 6dcdc09 plugins: numpy: apply-vstack: add
+- 9882b2b plugins: numpy: apply-trapezoid: add
+
 2026.12.23, v0.16.1
 
 fix:

@@ -49,3 +49,25 @@ from torch.amp import GradScaler
 
 scaler = GradScaler('cuda')
 ```
+
+## apply-outer
+
+`torch.ger` is deprecated.
+
+See [PyTorch deprecations](https://github.com/pytorch/pytorch/issues/55953).
+
+### ❌ Incorrect
+
+```py
+import torch
+
+torch.ger(a, b)
+```
+
+### ✅ Correct
+
+```py
+import torch
+
+torch.outer(a, b)
+```

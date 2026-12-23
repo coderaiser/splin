@@ -2,6 +2,8 @@ import re
 
 from splin.plugins.type_checker._dsl import set_text, text_of, traverse_dsl
 
+MULTIPLE_SPACES_PATTERN = re.compile(' {2,}')
+
 
 def report(path):
     text = text_of(path)
@@ -19,4 +21,4 @@ def traverse(*, push):
 def _change(text):
     if text[:1] not in ('+', '-'):
         return None
-    return re.sub(' {2,}', ' ', text).replace(' :', ':')
+    return MULTIPLE_SPACES_PATTERN.sub(' ', text).replace(' :', ':')

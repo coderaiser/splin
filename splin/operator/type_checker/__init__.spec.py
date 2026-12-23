@@ -129,7 +129,10 @@ def _(t):
 
 @test('operator: type-checker: comparison: function')
 def _(t):
-    check = createTypeChecker([('+: a', '=', lambda _value, options: options)])
+    def get_options(_value, options):
+        return options
+
+    check = createTypeChecker([('+: a', '=', get_options)])
     result = check({'a': 1}, 1)
     t.ok(result)
     t.end()
@@ -137,7 +140,10 @@ def _(t):
 
 @test('operator: type-checker: options')
 def _(t):
-    check = createTypeChecker([('+', lambda _path, options: options)])
+    def get_path_options(_path, options):
+        return options
+
+    check = createTypeChecker([('+', get_path_options)])
     result = check({}, True)
     t.ok(result)
     t.end()

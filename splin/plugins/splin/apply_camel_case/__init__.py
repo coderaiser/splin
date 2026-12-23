@@ -3,10 +3,12 @@ import re
 from splin import types
 from splin.plugins._library import mover
 
+IS_UPPERCASE_PATTERN = re.compile('is[A-Z]')
+
 CHECKERS = {
     re.sub('(?=[A-Z])', '_', name).lower(): name
     for name in types.__all__
-    if re.match('is[A-Z]', name)
+    if IS_UPPERCASE_PATTERN.match(name)
 }
 
 include, filter, fix = mover(

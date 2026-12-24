@@ -129,7 +129,7 @@ def _is_worker(argv):
         args = parse_args(argv)
     except InvalidOptionError:
         return False
-    return not (args.no_worker or args.help or args.version or is_traced())
+    return not (args.no_worker or args.help or args.version or args.interactive or is_traced())
 
 
 def start(argv=None, out=None, err=None):

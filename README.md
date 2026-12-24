@@ -69,6 +69,7 @@ splin --fix .
 | `--enable-all` | off | turn on the rules that are off or report |
 | `--disable-all` | off | turn off the rules that report |
 | `--match` | none | move the rules of the config to `match` for a glob |
+| `-i`, `--interactive` | off | choose the formatter |
 | `--no-worker` | off | accepted, splin has no worker |
 | `--no-config` | off | do not read the config |
 | `--no-ci` | off | turn off the CI detection |
@@ -89,6 +90,7 @@ splin --fix .
 | `12` | invalid config |
 | `13` | unhandled error |
 | `14` | cannot read the staged files |
+| `15` | `--interactive` was canceled |
 
 The table of all codes is in `splin/exit_codes.py`.
 

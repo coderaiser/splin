@@ -35,6 +35,7 @@ def parse_args(argv):
     parser.add_argument('--enable-all', action='store_true')
     parser.add_argument('--disable-all', action='store_true')
     parser.add_argument('--match')
+    parser.add_argument('-i', '--interactive', action='store_true')
     parser.add_argument('paths', nargs='*')
     args = parser.parse_intermixed_args(argv)
     args.plugins = [name for name in args.plugins.split(',') if name]

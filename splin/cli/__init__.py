@@ -32,6 +32,7 @@ Options:
       --enable-all    turn on the rules that are off or report
       --disable-all   turn off the rules that report
       --match GLOB    move the rules of the config to match
+  -i, --interactive   choose the formatter
   -t, --transform T   apply one Replacer: "from -> to"
       --rulesdir DIR  use more rules from a directory
       --fix           apply the fixes
@@ -141,6 +142,22 @@ def _ruler(session):
     except RulerError as error:
         session.fail(str(error))
         return exit_codes.INVALID_CONFIG
+    return None
+
+
+def _interactive(session):
+    if not session.args.interactive:
+        return None
+    for index, name in enumerate(FORMATTERS, 1):
+        session.err.write(f'{index:>2}) {name}\n')
+    session.err.write('formatter: ')
+    session.err.flush()
+    answer = sys.stdin.readline().strip()
+    if answer.isdigit() and 0 < int(answer) <= len(FORMATTERS):
+        answer = FORMATTERS[int(answer) - 1]
+    if answer not in FORMATTERS:
+        return exit_codes.INTERACTIVE_CANCELED
+    session.args.format = answer
     return None
 
 
@@ -295,12 +312,26 @@ STEPS = (
     _help,
     _config,
     _ruler,
+    _interactive,
     _formatter,
     _files,
     _plugins,
     _run,
     _toggle_all,
     _stage,
+)
+
+FORMATTERS = (
+    'progress_bar',
+    'stream',
+    'dump',
+    'json',
+    'json_lines',
+    'progress',
+    'codeframe',
+    'frame',
+    'memory',
+    'time',
 )
 
 

@@ -23,3 +23,25 @@ if s.startswith('abc'):
     pass
 x = not s.name.startswith('abc')
 ```
+
+## apply-ends-with
+
+> A pattern with a `\Z` at the end is a suffix
+
+### ❌ Incorrect
+
+```py
+import re
+
+if re.search(r'abc\Z', s):
+    pass
+```
+
+### ✅ Correct
+
+```py
+import re
+
+if s.endswith('abc'):
+    pass
+```

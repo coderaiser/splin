@@ -1,12 +1,9 @@
 import bisect
-import weakref
 
 import libcst as cst
 
 from splin.babel._draft import Draft
 from splin.babel._path import NodePath
-
-_INDEXES = weakref.WeakKeyDictionary()
 
 
 class _Indexer(cst.CSTVisitor):
@@ -71,9 +68,16 @@ class Index:
         return paths[position]
 
 
+class Parsed:
+    def __init__(self, module):
+        self.module = module
+        self.index = None
+
+
 def index_of(table):
-    if table.module is None:
+    parsed = table.parsed
+    if parsed is None:
         return None
-    if table not in _INDEXES:
-        _INDEXES[table] = Index(table.module)
-    return _INDEXES[table]
+    if parsed.index is None:
+        parsed.index = Index(parsed.module)
+    return parsed.index

@@ -1,9 +1,10 @@
 import dataclasses
+import functools
 
 import libcst as cst
 
 from splin.babel._draft import Draft, unwrap
-from splin.babel._index import index_of
+from splin.babel._index import Parsed, index_of
 from splin.babel._path import walk
 from splin.babel._scope import get_binding, get_binding_path, rename
 from splin.babel._table import Apply, Table
@@ -138,9 +139,14 @@ __all__ = [
 ParseError = cst.ParserSyntaxError
 
 
+@functools.lru_cache(maxsize=4)
+def _parsed(source):
+    return Parsed(cst.parse_module(source))
+
+
 def parse(source):
-    module = cst.parse_module(source)
-    return Draft(module, Table(module))
+    parsed = _parsed(source)
+    return Draft(parsed.module, Table(parsed.module, parsed))
 
 
 _FORMAT_TYPES = (

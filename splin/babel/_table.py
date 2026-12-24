@@ -12,8 +12,9 @@ LISTS = {
 
 
 class Table:
-    def __init__(self, module):
+    def __init__(self, module, parsed=None):
         self.module = module
+        self.parsed = parsed
         self.changes = {}
         self._resolved = {}
         self.renamed = set()

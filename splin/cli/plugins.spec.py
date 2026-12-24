@@ -21,7 +21,7 @@ def _installed(files, name):
             found.write_text(text)
         with (
             mock.patch.object(sys, 'path', [directory, *sys.path]),
-            mock.patch.dict(os.environ, {'HOME': directory}),
+            mock.patch.dict(os.environ, {'HOME': directory, 'USERPROFILE': directory}),
         ):
             try:
                 return sorted(load_plugin(name).rules)

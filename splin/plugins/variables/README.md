@@ -139,3 +139,28 @@ x = 1
 ```py
 x = 1
 ```
+
+## remove-useless-append
+
+> An append to a local list that nothing reads has no effect
+
+### ❌ Incorrect
+
+```py
+def get(x):
+    a = []
+    b = []
+    a.append(1)
+    b.append(x)
+    return b
+```
+
+### ✅ Correct
+
+```py
+def get(x):
+    a = []
+    b = []
+    b.append(x)
+    return b
+```

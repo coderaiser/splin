@@ -79,3 +79,23 @@ a = f()
 b = f(value)
 c = g.h(1, 2)
 ```
+
+## remove-useless-map
+
+> A `map()` that returns each item changes nothing
+
+### ❌ Incorrect
+
+```py
+a = list(map(lambda x: x, items))
+b = tuple(map(lambda x: x, items))
+c = set(map(lambda x: x, items))
+```
+
+### ✅ Correct
+
+```py
+a = list(items)
+b = tuple(items)
+c = set(items)
+```

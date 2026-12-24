@@ -529,6 +529,49 @@ def _one(**exports):
     return SimpleNamespace(name='p', rules={'r': rule})
 
 
+@test('runner: a traverser has stores')
+def _(t):
+    def traverse(*, store, list_store, upstore, uplist):
+        def enter(path):
+            name = path.node.value
+            store(name, name.upper())
+            list_store(name)
+            list_store(name)
+            upstore(name, {'a': 1})
+            upstore(name, {'b': 2})
+            uplist('names', name)
+
+        def leave(_path):
+            lists = (list_store(), uplist(), store.entries())
+            seen.append((store(), upstore('x'), upstore(), *lists))
+
+        return {'Name': enter, 'Module': {'exit': leave}}
+
+    seen = []
+    splin('x\n', fix=False, plugins=[_one(report=str, traverse=traverse)])
+    stored = {'a': 1, 'b': 2}
+    expected = [(['X'], stored, [stored], ['x'], [['x']], [('x', 'X')])]
+    t.deep_equal(seen, expected)
+    t.end()
+
+
+@test('runner: path_store gives the paths that are not removed')
+def _(t):
+    def traverse(*, push, path_store):
+        def leave(_path):
+            for path in path_store():
+                push(path)
+
+        return {'Name': path_store, 'Module': {'exit': leave}}
+
+    plugin = _one(report=lambda path: path.node.value, traverse=traverse)
+    places = splin('a = b\n', fix=False, plugins=[plugin])[1]
+    result = [place.message for place in places]
+    expected = ['a', 'b']
+    t.deep_equal(result, expected)
+    t.end()
+
+
 @test('runner: an exit visitor of a template runs after the children')
 def _(t):
     order = []

@@ -119,6 +119,7 @@ __all__ = [
     'is_identical',
     'is_node',
     'is_node_type',
+    'is_removed',
     'keep_layout',
     'keys',
     'lines_of',
@@ -250,6 +251,10 @@ def traverse(root, visitors):
     for position, functions in index.events(start, enters, exits):
         path = index.path(table, start, position, paths)
         functions[type(index.nodes[position]).__name__](path)
+
+
+def is_removed(node):
+    return node._table.is_removed(unwrap(node))
 
 
 def is_identical(one, other):

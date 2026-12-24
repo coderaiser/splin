@@ -61,6 +61,9 @@ class Table:
         self.changes[id(node)] = REMOVE
         return True
 
+    def is_removed(self, node):
+        return self.changes.get(id(node)) is REMOVE
+
     def resolve(self, provider):
         if provider not in self._resolved:
             wrapper = meta.MetadataWrapper(self.module, unsafe_skip_copy=True)

@@ -2,6 +2,7 @@ import inspect
 
 from splin import operator
 from splin.runner._place import Place, Position
+from splin.runner._store import create_stores
 
 
 def accepted(function, options):
@@ -19,5 +20,6 @@ def traverser_visitors(rule, places, fixers, fix):
         if fix and rule.fix:
             fixers.append(lambda: rule.fix(path, **accepted(rule.fix, {'options': rule.options})))
 
-    visitors = rule.traverse(**accepted(rule.traverse, {'push': push, 'options': rule.options}))
+    given = {'push': push, 'options': rule.options, **create_stores()}
+    visitors = rule.traverse(**accepted(rule.traverse, given))
     return operator.bind(visitors)

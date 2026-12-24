@@ -33,6 +33,7 @@ Options:
       --disable-all   turn off the rules that report
       --match GLOB    move the rules of the config to match
   -i, --interactive   choose the formatter
+      --ruff-format   run 'ruff format' on the fixed files
   -t, --transform T   apply one Replacer: "from -> to"
       --rulesdir DIR  use more rules from a directory
       --fix           apply the fixes
@@ -291,6 +292,18 @@ def _toggle_all(session):
     return exit_codes.OK
 
 
+def _ruff(session):
+    changed = session.context.changed
+    if not (session.args.ruff_format and changed):
+        return None
+    try:
+        subprocess.run(['ruff', 'format', *map(str, changed)], check=True, capture_output=True)
+    except (subprocess.CalledProcessError, OSError) as error:
+        session.fail(str(error))
+        return exit_codes.UNHANDLED
+    return None
+
+
 def _stage(session):
     context = session.context
     if not (session.args.fix and session.args.staged and context.changed):
@@ -318,6 +331,7 @@ STEPS = (
     _plugins,
     _run,
     _toggle_all,
+    _ruff,
     _stage,
 )
 

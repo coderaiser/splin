@@ -70,6 +70,7 @@ splin --fix .
 | `--disable-all` | off | turn off the rules that report |
 | `--match` | none | move the rules of the config to `match` for a glob |
 | `-i`, `--interactive` | off | choose the formatter |
+| `--ruff-format` | off | run `ruff format` on the fixed files |
 | `--no-worker` | off | accepted, splin has no worker |
 | `--no-config` | off | do not read the config |
 | `--no-ci` | off | turn off the CI detection |

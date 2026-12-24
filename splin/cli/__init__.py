@@ -14,6 +14,7 @@ from splin.cli.git import stage, staged_files
 from splin.cli.parse_args import InvalidOptionError, parse_args
 from splin.cli.plugins import load_plugin
 from splin.cli.project import Project
+from splin.cli.ruler import RulerError, is_ruler, match_rules, toggle
 from splin.cli.runner import Context, run_files
 from splin.config import ConfigError
 from splin.formatter import UnknownFormatterError, create_formatter
@@ -26,6 +27,11 @@ Options:
   -f, --format NAME   stream | dump | progress_bar | json | json_lines | progress
                       | codeframe | frame | memory | time (default: progress_bar)
   -s, --staged        add the staged files
+      --enable RULE   turn a rule on in the config
+      --disable RULE  turn a rule off in the config
+      --enable-all    turn on the rules that are off or report
+      --disable-all   turn off the rules that report
+      --match GLOB    move the rules of the config to match
   -t, --transform T   apply one Replacer: "from -> to"
       --rulesdir DIR  use more rules from a directory
       --fix           apply the fixes
@@ -115,6 +121,27 @@ def _formatter_name(session):
     if os.environ.get('SPLIN_FORMATTER'):
         return os.environ['SPLIN_FORMATTER']
     return 'stream' if session.is_ci else 'progress_bar'
+
+
+def _ruler(session):
+    args = session.args
+    if args.fix and is_ruler(args):
+        session.fail("'--fix' cannot be used with ruler toggler ('--enable', '--disable')")
+        return exit_codes.RULER_WITH_FIX
+    if (args.enable_all or args.disable_all) and not _paths(args):
+        session.fail("'path' is missing for ruler toggler ('--enable-all', '--disable-all')")
+        return exit_codes.RULER_NO_FILES
+    try:
+        if args.match:
+            match_rules(args.match)
+            return exit_codes.OK
+        if args.enable or args.disable:
+            toggle(enable=args.enable, disable=args.disable)
+            return exit_codes.OK
+    except RulerError as error:
+        session.fail(str(error))
+        return exit_codes.INVALID_CONFIG
+    return None
 
 
 def _formatter(session):
@@ -235,6 +262,18 @@ def _run(session):
     return None
 
 
+def _toggle_all(session):
+    args = session.args
+    if not (args.enable_all or args.disable_all):
+        return None
+    try:
+        toggle(places=session.context.rules, enable_all=args.enable_all)
+    except RulerError as error:
+        session.fail(str(error))
+        return exit_codes.INVALID_CONFIG
+    return exit_codes.OK
+
+
 def _stage(session):
     context = session.context
     if not (session.args.fix and session.args.staged and context.changed):
@@ -255,10 +294,12 @@ STEPS = (
     _version,
     _help,
     _config,
+    _ruler,
     _formatter,
     _files,
     _plugins,
     _run,
+    _toggle_all,
     _stage,
 )
 

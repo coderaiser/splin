@@ -18,6 +18,7 @@ class Context:
     files_count: int = 0
     times: dict | None = None
     log: object = None
+    rules: dict = field(default_factory=dict)
 
     def select(self, path):
         if self.config is None:

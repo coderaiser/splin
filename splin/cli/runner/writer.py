@@ -29,6 +29,7 @@ def write(path, index, count, context):
     cached = context.cache.get(path, clean_only=context.fix)
     source, places = (None, cached) if cached is not None else _lint(path, context)
     context.errors_count += len(places)
+    context.rules.update(dict.fromkeys(place.rule for place in places))
     context.files_count += bool(places)
     event = FileEvent(
         name=str(path),

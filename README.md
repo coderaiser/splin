@@ -65,6 +65,10 @@ splin --fix .
 | `--plugins` | none | more plugins, comma-separated |
 | `--fresh` | off | write a fresh cache |
 | `--no-cache` | off | turn off the cache |
+| `--enable`, `--disable` | none | turn a rule on or off in the config |
+| `--enable-all` | off | turn on the rules that are off or report |
+| `--disable-all` | off | turn off the rules that report |
+| `--match` | none | move the rules of the config to `match` for a glob |
 | `--no-worker` | off | accepted, splin has no worker |
 | `--no-config` | off | do not read the config |
 | `--no-ci` | off | turn off the CI detection |
@@ -80,6 +84,8 @@ splin --fix .
 | `6` | stopped by the user |
 | `7` | invalid option |
 | `8` | cannot load a plugin |
+| `10` | a toggle with `--fix` |
+| `11` | `--enable-all` or `--disable-all` with no path |
 | `12` | invalid config |
 | `13` | unhandled error |
 | `14` | cannot read the staged files |

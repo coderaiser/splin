@@ -591,3 +591,30 @@ def k(a, b):
     h()
     g()
 ```
+
+## remove-useless-loop-condition
+
+> The first `if not x: break` of `while x:` can never run
+
+### ❌ Incorrect
+
+```py
+while item := get():
+    if not item:
+        break
+    use(item)
+
+while item:
+    if not item:
+        break
+```
+
+### ✅ Correct
+
+```py
+while item := get():
+    use(item)
+
+while item:
+    pass
+```

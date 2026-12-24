@@ -56,6 +56,7 @@ DEFAULT: dict[str, Any] = {
         'assignment',
         'math',
         'remove_print',
+        'regexp',
     ],
     'ignore': [
         '**/fixture/**',

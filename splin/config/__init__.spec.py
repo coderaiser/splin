@@ -110,6 +110,7 @@ def _(t):
         'assignment',
         'math',
         'remove_print',
+        'regexp',
     ]
     result = DEFAULT['plugins']
     t.deep_equal(result, expected)

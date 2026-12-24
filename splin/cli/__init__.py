@@ -1,4 +1,3 @@
-import importlib
 import os
 import subprocess
 import sys
@@ -13,6 +12,7 @@ from splin.cli.extra_rules import InvalidTransformError, rules_dir_plugin, trans
 from splin.cli.get_files import NoFilesError, get_files
 from splin.cli.git import stage, staged_files
 from splin.cli.parse_args import InvalidOptionError, parse_args
+from splin.cli.plugins import load_plugin
 from splin.cli.project import Project
 from splin.cli.runner import Context, run_files
 from splin.config import ConfigError
@@ -161,10 +161,6 @@ def _files(session):
     return exit_codes.OK
 
 
-def _import(name):
-    return importlib.import_module(f'splin.plugins.{name}')
-
-
 def _plugin_names(session):
     project = session.project
     names = [] if project is None else project.plugin_names(session.files)
@@ -175,7 +171,7 @@ def _plugins(session):
     args = session.args
     extra = []
     try:
-        modules = {name: _import(name) for name in _plugin_names(session)}
+        modules = {name: load_plugin(name) for name in _plugin_names(session)}
         if args.rulesdir:
             extra.append(rules_dir_plugin(args.rulesdir))
         if args.transform:

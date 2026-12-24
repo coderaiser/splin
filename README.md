@@ -172,6 +172,10 @@ Not default. Import it and pass it to `splin(source, plugins=[...])`:
 
 - 🌱[boundaries](https://github.com/coderaiser/splin/tree/master/splin/plugins/boundaries#readme)
 
+## External plugins
+
+A name in `plugins` or `--plugins` is searched in this order: `splin.plugins`, the entry points of the group `splin.plugins`, the package `splin_plugin_<name>`, and the codemods of `~/.splin`. A codemod is `~/.splin/<name>.py` with one rule, or `~/.splin/<name>/__init__.py` with a plugin.
+
 ## Formatters
 
 The order is: `--format`, then `SPLIN_FORMATTER`, then the CI rule, then `progress_bar`. A dash maps to an underscore, so `progress-bar` works.

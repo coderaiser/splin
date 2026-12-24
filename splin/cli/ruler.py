@@ -3,6 +3,8 @@ import re
 import tomllib
 from pathlib import Path
 
+PATH_PATTERN = re.compile(r'[A-Za-z0-9_-]+')
+
 RULES = ('rules',)
 SYSTEM = ('parser', 'system')
 _HEADER = re.compile(r'^\s*\[{1,2}\s*([^\]]+?)\s*\]{1,2}\s*(#.*)?$')
@@ -28,7 +30,7 @@ def _target():
 
 
 def _key(name):
-    return name if re.fullmatch(r'[A-Za-z0-9_-]+', name) else json.dumps(name)
+    return name if PATH_PATTERN.fullmatch(name) else json.dumps(name)
 
 
 def _value(value):

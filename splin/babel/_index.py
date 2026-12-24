@@ -6,6 +6,10 @@ from splin.babel._draft import Draft
 from splin.babel._path import NodePath
 
 
+def get_event_prefix(event):
+    return event[:3]
+
+
 class _Indexer(cst.CSTVisitor):
     def __init__(self, index):
         self.index = index
@@ -52,7 +56,7 @@ class Index:
             (self.ends[position], 0, -position, position, exits)
             for position in self.positions(start, exits)
         ]
-        return [event[3:] for event in sorted(found, key=lambda event: event[:3])]
+        return [event[3:] for event in sorted(found, key=get_event_prefix)]
 
     def path(self, table, start, position, paths):
         chain = []

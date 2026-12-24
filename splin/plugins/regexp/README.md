@@ -91,3 +91,23 @@ import re
 x = re.findall('[ab]+', s)
 y = re.compile(r'[^x]')
 ```
+
+## remove-useless-group
+
+> A group of one letter groups nothing
+
+### ❌ Incorrect
+
+```py
+import re
+
+x = re.compile('(?:a)+b')
+```
+
+### ✅ Correct
+
+```py
+import re
+
+x = re.compile('a+b')
+```

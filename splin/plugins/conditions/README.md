@@ -499,3 +499,33 @@ if a:
 else:
     f()
 ```
+
+## evaluate
+
+> A local name that is always `True` or `False` is not a condition
+
+### ❌ Incorrect
+
+```py
+def f():
+    a = True
+    b = False
+    if a:
+        g()
+    if b:
+        g()
+    else:
+        h()
+    if b:
+        g()
+```
+
+### ✅ Correct
+
+```py
+def f():
+    a = True
+    b = False
+    g()
+    h()
+```

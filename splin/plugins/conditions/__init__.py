@@ -6,6 +6,7 @@ from splin.plugins.conditions import (
     apply_match,
     apply_min_max,
     convert_equal_to_strict_equal,
+    evaluate,
     merge_if_statements,
     merge_if_with_else,
     merge_isinstance,
@@ -44,4 +45,5 @@ rules = {
     'remove-empty': remove_empty,
     'apply-min-max': apply_min_max,
     'reverse-condition': reverse_condition,
+    'evaluate': evaluate,
 }

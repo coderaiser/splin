@@ -144,6 +144,12 @@ def _is_kind(name, node):
     return babel.is_node(node) and _KINDS[typed[1]](babel.type_of(node), node)
 
 
+def _is_same(first, node):
+    if not _PLACEHOLDER.search(babel.template_code(first)):
+        return _compile(first)(node, {})
+    return babel.template_code(first) == babel.template_code(node)
+
+
 def _compile_slot(name):
     def match(node, values):
         if name == _WILDCARD:
@@ -151,7 +157,7 @@ def _compile_slot(name):
         if not _is_kind(name, node):
             return False
         if name in values:
-            return _compile(_value(values[name]))(_value(node), {})
+            return _is_same(_value(values[name]), _value(node))
         values[name] = node
         return True
 

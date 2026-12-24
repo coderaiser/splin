@@ -719,3 +719,12 @@ def _(t):
     expected = [True, False]
     t.deep_equal(result, expected)
     t.end()
+
+
+@test('operator: compare: a captured dunder name links only to itself')
+def _(t):
+    cases = [('__a and __a', '__debug__ and x'), ('__a and __a', '__debug__ and __debug__')]
+    result = _matches(cases)
+    expected = [False, True]
+    t.deep_equal(result, expected)
+    t.end()

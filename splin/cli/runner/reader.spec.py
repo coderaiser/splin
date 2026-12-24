@@ -1,4 +1,5 @@
 from pathlib import Path
+from tempfile import mkdtemp
 
 from tapify import test
 
@@ -18,4 +19,14 @@ def _(t):
     source, places = read(Path('missing-file.py'))
     expected = (None, 'system', 1)
     t.deep_equal((source, places[0].rule, places[0].position.line), expected)
+    t.end()
+
+
+@test('reader: read of a file with bad encoding gives a system place')
+def _(t):
+    path = Path(mkdtemp()) / 'a.py'
+    path.write_bytes(b'\xff\xfe\x00')
+    result = read(path)[1][0].rule
+    expected = 'system'
+    t.equal(result, expected)
     t.end()

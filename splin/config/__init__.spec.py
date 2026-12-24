@@ -107,6 +107,7 @@ def _(t):
         'pandas',
         'type_checker',
         'logical_expressions',
+        'assignment',
     ]
     result = DEFAULT['plugins']
     t.deep_equal(result, expected)

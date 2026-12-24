@@ -53,6 +53,7 @@ DEFAULT: dict[str, Any] = {
         'pandas',
         'type_checker',
         'logical_expressions',
+        'assignment',
     ],
     'ignore': [
         '**/fixture/**',

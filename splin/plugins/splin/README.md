@@ -40,6 +40,7 @@ Rules for the code of splin.
 - ✅ [simplify-replace-template](#simplify-replace-template)
 - ✅ [apply-report](#apply-report);
 - ✅ [check-declare](#check-declare);
+- ✅ [declare-path-variable](#declare-path-variable);
 
 ## convert-report-to-function
 
@@ -896,4 +897,22 @@ def declare():
         'is_hello': 'def is_hello(): pass',
         'is_world': 'def is_world(): pass',
     }
+```
+
+## declare-path-variable
+
+> A guard that reads `path` must take it
+
+### ❌ Incorrect
+
+```py
+def match():
+    return {'a = __a': lambda variables: path.parent}
+```
+
+### ✅ Correct
+
+```py
+def match():
+    return {'a = __a': lambda variables, path: path.parent}
 ```

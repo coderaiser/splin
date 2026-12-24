@@ -32,6 +32,7 @@ from splin.plugins.splin import (
     convert_traverse_to_include,
     convert_traverse_to_replace,
     declare,
+    declare_path_variable,
     includer,
     remove_empty_object_from_transform,
     remove_useless_match,
@@ -84,4 +85,5 @@ rules = {
     'simplify-replace-template': simplify_replace_template,
     'apply-report': apply_report,
     'check-declare': check_declare,
+    'declare-path-variable': declare_path_variable,
 }

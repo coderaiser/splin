@@ -217,3 +217,23 @@ d = list(x)
 if x:
     pass
 ```
+
+## remove-double-negations
+
+> `not not a` is `a` in a condition and `bool(a)` in other places
+
+### ❌ Incorrect
+
+```py
+if not not a:
+    pass
+x = not not b
+```
+
+### ✅ Correct
+
+```py
+if a:
+    pass
+x = bool(b)
+```

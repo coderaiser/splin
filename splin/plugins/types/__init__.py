@@ -3,6 +3,7 @@ from splin.plugins.types import (
     apply_type_alias,
     apply_type_parameters,
     apply_union_operator,
+    remove_double_negations,
     remove_typing_aliases,
     remove_useless_conversion,
     remove_useless_quotes,
@@ -18,4 +19,5 @@ rules = {
     'remove-typing-aliases': remove_typing_aliases,
     'apply-isinstance': apply_isinstance,
     'remove-useless-conversion': remove_useless_conversion,
+    'remove-double-negations': remove_double_negations,
 }

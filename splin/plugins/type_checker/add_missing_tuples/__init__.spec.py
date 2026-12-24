@@ -47,3 +47,9 @@ def _(t):
 def _(t):
     t.transform('attribute')
     t.end()
+
+
+@test('type-checker: add-missing-tuples: transform: tuple_and_function')
+def _(t):
+    t.transform('tuple_and_function')
+    t.end()

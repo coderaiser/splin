@@ -33,8 +33,12 @@ def _is_dsl(rule):
     return (text_of(rule) or '').startswith(('+', '-'))
 
 
-def _is_simple(rule):
-    return not isTuple(rule) and not _is_dsl(rule)
+_is_simple = createTypeChecker(
+    [
+        ('-: -> Tuple',),
+        ('+: -> !', _is_dsl),
+    ]
+)
 
 
 isNamed = createTypeChecker(

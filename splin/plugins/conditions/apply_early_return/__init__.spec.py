@@ -38,3 +38,9 @@ def _(t):
 def _(t):
     t.no_transform('checker_routes')
     t.end()
+
+
+@test('conditions: apply-early-return: no transform: noted_footer')
+def _(t):
+    t.no_transform('noted_footer')
+    t.end()

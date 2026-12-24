@@ -1,6 +1,6 @@
 from splin import template
 from splin.operator import createTypeChecker, is_referenced, remove, replace_with, scope_of
-from splin.types import isFunctionDef, isName
+from splin.types import isFunctionDef
 
 DYNAMIC = ('locals', 'vars', 'eval', 'exec')
 
@@ -29,9 +29,13 @@ def _variable(path):
     return path.node.targets[0].target.value
 
 
-def _is_single_name(path):
-    targets = path.node.targets
-    return len(targets) == 1 and isName(targets[0].target) and len(path.parent.node.body) == 1
+_is_single_name = createTypeChecker(
+    [
+        ('-: node.targets.length', '!=', 1),
+        ('-: node.targets.0.target -> !Name',),
+        ('+: parent.node.body.length', '=', 1),
+    ]
+)
 
 
 def _is_unused(path):

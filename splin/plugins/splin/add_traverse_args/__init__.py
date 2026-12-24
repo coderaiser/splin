@@ -1,4 +1,4 @@
-from splin.operator import add_args, uses_unbound
+from splin.operator import add_args, createTypeChecker, uses_unbound
 from splin.plugins.splin._to_function import is_top_level
 
 NAMES = ('push', 'store', 'list_store', 'path_store', 'options')
@@ -34,5 +34,9 @@ def _first_missing(function, module):
     return None
 
 
-def _is_traverse(path):
-    return is_top_level(path) and path.node.name.value == 'traverse'
+_is_traverse = createTypeChecker(
+    [
+        ('-: -> !', is_top_level),
+        ('+: node.name.value', '=', 'traverse'),
+    ]
+)

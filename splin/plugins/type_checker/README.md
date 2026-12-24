@@ -89,6 +89,49 @@ createTypeChecker([
 ])
 ```
 
+## apply
+
+Convert a predicate function to a type checker.
+
+### ❌ Incorrect
+
+```py
+def is_one_import(path):
+    if not isImport(path.parent):
+        return False
+
+    return len(path.parent.node.names) == 1
+```
+
+### ✅ Correct
+
+```py
+is_one_import = createTypeChecker([
+    ('-: parent -> !Import',),
+    ('+: parent.node.names.length', '=', 1),
+])
+```
+
+The `value` of a name or a literal becomes a second rule.
+
+### ❌ Incorrect
+
+```py
+def is_this(node):
+    return isName(node, value='this')
+```
+
+### ✅ Correct
+
+```py
+is_this = createTypeChecker([
+    ('-: -> !Name',),
+    ('+: value', '=', 'this'),
+])
+```
+
+A function with comments, decorators or more than one parameter stays as it is.
+
 ## apply-boolean-operator
 
 Use `-> +` and `-> -` instead of `bool` and `not_`.
@@ -107,48 +150,6 @@ createTypeChecker([
 createTypeChecker([
     '-: node.value -> +',
 ])
-```
-
-## apply-type-checker
-
-Convert a function which only checks types to a type checker.
-
-### ❌ Incorrect
-
-```py
-def _is_droppable(arg):
-    return type_of(arg.value) in ('Float', 'Integer')
-```
-
-### ✅ Correct
-
-```py
-_is_droppable = createTypeChecker(
-    [
-        '+: value -> Float',
-        '+: value -> Integer',
-    ]
-)
-```
-
-`isinstance()` with a node type of `ast`, `cst` or `libcst` is converted too.
-
-### ❌ Incorrect
-
-```py
-def is_target(node):
-    return isinstance(node.func, (ast.Name, ast.Attribute))
-```
-
-### ✅ Correct
-
-```py
-is_target = createTypeChecker(
-    [
-        '+: func -> Name',
-        '+: func -> Attribute',
-    ]
-)
 ```
 
 ## check-if-success-possible
@@ -198,29 +199,6 @@ Report a type name that is not a `libcst` node. No autofix.
 ```py
 createTypeChecker([
     '+: -> Unknown',
-])
-```
-
-## convert-if-to-checker
-
-Convert a chain of `if` with `return` to a type checker.
-
-### ❌ Incorrect
-
-```py
-def isSupported(path):
-    if isCall(path.parent):
-        return False
-
-    return isName(path.node)
-```
-
-### ✅ Correct
-
-```py
-isSupported = createTypeChecker([
-    '-: parent -> Call',
-    '+: node -> Name',
 ])
 ```
 

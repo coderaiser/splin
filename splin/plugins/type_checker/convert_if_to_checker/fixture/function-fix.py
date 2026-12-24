@@ -1,4 +1,0 @@
-isA = createTypeChecker([
-    ('-: node -> !', check),
-    '+',
-])

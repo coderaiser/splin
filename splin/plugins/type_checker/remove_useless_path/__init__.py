@@ -1,4 +1,11 @@
-from splin.operator import extract, get_binding, is_quoted, references, set_literal_value
+from splin.operator import (
+    createTypeChecker,
+    extract,
+    get_binding,
+    is_quoted,
+    references,
+    set_literal_value,
+)
 from splin.plugins.type_checker._dsl import text_of, traverse_checkers, traverse_dsl
 from splin.types import isAssign, isCall, isName
 
@@ -40,9 +47,12 @@ def _receives_path(call):
     return bool(uses) and all(isCall(use.parent) and _is_path(use.parent) for use in uses)
 
 
-def _has_one_name(assign):
-    targets = assign.node.targets
-    return len(targets) == 1 and bool(isName(targets[0].target))
+_has_one_name = createTypeChecker(
+    [
+        ('-: node.targets.length', '!=', 1),
+        ('+: node.targets.0.target -> Name',),
+    ]
+)
 
 
 def _is_path(call):

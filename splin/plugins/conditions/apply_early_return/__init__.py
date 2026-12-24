@@ -25,8 +25,12 @@ def fix(path):
     block.body = [*block.body, *inner]
 
 
-def isNoted(body):
-    return bool(body.header.comment or body.footer)
+isNoted = createTypeChecker(
+    [
+        '+: header.comment -> +',
+        '+: footer -> +',
+    ]
+)
 
 
 def isReturning(path):

@@ -98,3 +98,9 @@ def _(t):
 def _(t):
     t.no_report_after_transform('not')
     t.end()
+
+
+@test('type-checker: convert-lambda-to-checker: no transform: no_method_result')
+def _(t):
+    t.no_transform('no_method_result')
+    t.end()

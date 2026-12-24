@@ -3,7 +3,6 @@ from splin.operator import createTypeChecker, get_template_values
 from splin.operator import traverse as _traverse
 from splin.plugins.tapify._guards import is_collection, is_not_ok_sentinel
 from splin.plugins.tapify._statements import expression_of
-from splin.types import isSimpleString
 
 OPERATORS = ('equal', 'deep_equal')
 
@@ -41,8 +40,12 @@ isResult = createTypeChecker(
 )
 
 
-def _is_expected(argument):
-    return is_collection(argument) or isSimpleString(argument.value)
+_is_expected = createTypeChecker(
+    [
+        ('+', is_collection),
+        ('+: value -> SimpleString',),
+    ]
+)
 
 
 def _plan(statement, names):

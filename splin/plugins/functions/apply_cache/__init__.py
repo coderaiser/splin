@@ -25,8 +25,12 @@ def isNotLruCache(path):
     return qualified(path, path.node.decorator.func) != 'functools.lru_cache'
 
 
-def isOtherKeyword(arg):
-    return bool(arg.keyword) and arg.keyword.value != 'maxsize'
+isOtherKeyword = createTypeChecker(
+    [
+        ('-: keyword -> -',),
+        ('+: keyword.value', '!=', 'maxsize'),
+    ]
+)
 
 
 def isCacheFree(path):

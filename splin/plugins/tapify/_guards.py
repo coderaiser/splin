@@ -1,4 +1,5 @@
-from splin.types import isDict, isFloat, isInteger, isList, isName, isSimpleString, isTuple
+from splin.operator import createTypeChecker
+from splin.types import isFloat, isInteger, isName, isSimpleString
 
 CONSTANTS = ('None', 'True', 'False')
 
@@ -13,9 +14,13 @@ def is_primitive(argument):
     )
 
 
-def is_collection(argument):
-    value = argument.value
-    return isList(value) or isDict(value) or isTuple(value)
+is_collection = createTypeChecker(
+    [
+        '+: value -> List',
+        '+: value -> Dict',
+        '+: value -> Tuple',
+    ]
+)
 
 
 def is_not_ok_sentinel(argument):

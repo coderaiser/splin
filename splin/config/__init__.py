@@ -52,6 +52,7 @@ DEFAULT: dict[str, Any] = {
         'torch',
         'pandas',
         'type_checker',
+        'logical_expressions',
     ],
     'ignore': [
         '**/fixture/**',

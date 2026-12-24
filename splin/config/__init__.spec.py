@@ -106,6 +106,7 @@ def _(t):
         'torch',
         'pandas',
         'type_checker',
+        'logical_expressions',
     ]
     result = DEFAULT['plugins']
     t.deep_equal(result, expected)

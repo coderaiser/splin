@@ -1,3 +1,59 @@
+2026.12.24, v1.0.0
+
+fix:
+- 2f6c47c operator: compare: link a captured dunder name only to the same name
+- 5374c8c cli: run 10 fix rounds by default
+- 1eebb95 runner: apply the exclude option of a rule
+- ff7ae84 config: read parent configs, reject unknown keys, pass rule options to rules
+- 3b60537 config: ignore venv, node_modules, build and dist by default
+- f1ac996 cli: report a file with bad encoding as a system place
+- 6222698 runner: report a syntax error as a parser place and continue
+- 6090981 operator: compare: add __ wildcard, typed and string variables, __args in all lists
+
+feature:
+- 5b70cb3 plugins: splin: declare-path-variable: add
+- 28bd350 plugins: splin: check-declare: add
+- 7444b85 plugins: splin: apply-report: add
+- ae6ab39 plugins: regexp: remove-useless-escape: add
+- f39c262 plugins: regexp: remove-useless-group: add
+- 4b305e9 plugins: regexp: remove-duplicates-from-character-class: add
+- 636e913 plugins: regexp: remove-useless-regexp: add
+- 93066e5 plugins: regexp: apply-ends-with: add
+- c8e24ea plugins: regexp: apply-starts-with: add
+- d33a64b plugins: asyncio: remove-useless-await: add
+- 952fda4 plugins: variables: remove-useless-append: add
+- 7e7cfb0 plugins: classes: remove-unused-private-method: add
+- 4641fed plugins: functions: remove-useless-map: add
+- d5baebe plugins: functions: remove-iife: add
+- e62ee2c plugins: literals: remove-duplicate-elements: add
+- 7988218 plugins: remove-print: remove-print: add
+- b422a82 plugins: arguments: remove-duplicate: add
+- 8ea50d0 plugins: math: apply-numeric-separators: add
+- 286e3e3 plugins: math: apply-multiplication: add
+- 66faef4 plugins: assignment: convert-to-augmented: add
+- 11029bd plugins: types: remove-double-negations: add
+- d40dfac plugins: types: remove-useless-conversion: add
+- 7dbbc10 plugins: types: apply-isinstance: add
+- fd576f1 plugins: returns: merge-with-next-sibling: add
+- c607766 plugins: returns: convert-from-break: add
+- 7c4d9de plugins: logical-expressions: convert-bitwise-to-logical: add
+- 1388484 plugins: logical-expressions: remove-duplicates: add
+- feb9629 plugins: logical-expressions: simplify: add
+- a16a623 plugins: conditions: remove-useless-loop-condition: add
+- 7753922 plugins: conditions: remove-same-values-condition: add
+- 7962d4d plugins: conditions: convert-comparison-to-boolean: add
+- ef28c2a plugins: conditions: evaluate: add
+- 66f9b98 plugins: conditions: reverse-condition: add
+- 68b4777 cli: add --ruff-format
+- 9c88c1d cli: add --interactive to choose the formatter
+- 7e2be35 cli: add --enable, --disable, --enable-all, --disable-all and --match
+- cdc2567 cli: load plugins from packages, entry points and ~/.splin
+- c94ba99 splin: speed up: resolve metadata once per code, cache rule signatures
+- 0f695ed cli: print the time of each rule with SPLIN_TIME and DEBUG
+- 17fb094 babel: parse each version of the code once
+- ad584ce runner: traverser: add stores
+- 9aa3bf3 runner: traverser: add exit visitors
+
 2026.12.24, v0.19.0
 
 feature:

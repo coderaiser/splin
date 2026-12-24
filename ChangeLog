@@ -1,3 +1,8 @@
+2026.12.24, v0.18.0
+
+feature:
+- cbaf3c5 splin: speed up library rules, match one-line bodies, add putout operators
+
 2026.12.23, v0.17.2
 
 fix:

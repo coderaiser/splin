@@ -24,11 +24,11 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "libcst>=1.9",
+    "libcst>=1.10.0",
 ]
 
 [project.optional-dependencies]
-test = ["tapify>=0.4.0"]
+test = ["tapify>=0.7.1"]
 
 [project.urls]
 Homepage = "https://github.com/coderaiser/splin"
@@ -103,8 +103,8 @@ python-platform = "all"
 
 [dependency-groups]
 dev = [
-    "tapify>=0.4.0",
-    "ruff>=0.17.7",
+    "tapify>=0.7.1",
+    "ruff>=0.17.8",
     "coverage>=7.18.0",
     "ty>=1.5.0",
     "poethepoet>=0.49.0",

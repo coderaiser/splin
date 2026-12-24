@@ -225,17 +225,31 @@ def keys(node):
     ]
 
 
+def _split(visitors):
+    enters, exits = {}, {}
+    for name, visitor in visitors.items():
+        if callable(visitor):
+            enters[name] = visitor
+            continue
+        if 'enter' in visitor:
+            enters[name] = visitor['enter']
+        if 'exit' in visitor:
+            exits[name] = visitor['exit']
+    return enters, exits
+
+
 def traverse(root, visitors):
     table = root._table
+    enters, exits = _split(visitors)
     index = index_of(table)
     start = index.ids.get(id(unwrap(root))) if index else None
     if start is None:
-        walk(table, root, visitors)
+        walk(table, root, enters, exits)
         return
     paths = {}
-    for position in index.positions(start, visitors):
+    for position, functions in index.events(start, enters, exits):
         path = index.path(table, start, position, paths)
-        visitors[type(index.nodes[position]).__name__](path)
+        functions[type(index.nodes[position]).__name__](path)
 
 
 def is_identical(one, other):

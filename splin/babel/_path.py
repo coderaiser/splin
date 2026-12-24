@@ -72,9 +72,10 @@ def _fields(path):
 
 
 class _Walker(cst.CSTVisitor):
-    def __init__(self, table, visitors):
+    def __init__(self, table, visitors, exits):
         self.table = table
         self.visitors = visitors
+        self.exits = exits
         self.nodes = []
         self.paths = []
 
@@ -86,7 +87,10 @@ class _Walker(cst.CSTVisitor):
             visitor(self._path())
         return True
 
-    def on_leave(self, _node):
+    def on_leave(self, node):
+        visitor = self.exits.get(type(node).__name__)
+        if visitor:
+            visitor(self._path())
         self.nodes.pop()
         self.paths.pop()
 
@@ -101,5 +105,5 @@ class _Walker(cst.CSTVisitor):
         return self.paths[last]
 
 
-def walk(table, root, visitors):
-    unwrap(root).visit(_Walker(table, visitors))
+def walk(table, root, visitors, exits):
+    unwrap(root).visit(_Walker(table, visitors, exits))

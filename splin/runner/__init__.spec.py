@@ -522,3 +522,26 @@ def _(t):
     expected = 'for x in y:  # c\n    if x:\n        f()\n'
     t.equal(result, expected)
     t.end()
+
+
+def _one(**exports):
+    rule = SimpleNamespace(**exports)
+    return SimpleNamespace(name='p', rules={'r': rule})
+
+
+@test('runner: an exit visitor of a template runs after the children')
+def _(t):
+    order = []
+
+    def traverse(*, push):
+        def add(text):
+            return lambda _path: order.append(text)
+
+        return {'foo(__a)': {'enter': add('enter'), 'exit': add('exit')}, '1': add('child')}
+
+    splin('foo(1)\n', plugins=[_one(report=str, traverse=traverse)])
+    expected = ['enter', 'child', 'exit']
+    t.deep_equal(order, expected)
+    t.end()
+
+

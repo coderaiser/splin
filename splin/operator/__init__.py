@@ -250,15 +250,20 @@ def insert_after(path, node):
     holder.body = [*statements[: index + 1], node, *statements[index + 1 :]]
 
 
-def _bind_one(key, visitor):
-    if key.isidentifier():
-        return {key: visitor}
-
+def _when(key, visitor):
     def visit(path):
         if compare(path.node, key):
             visitor(path)
 
-    return {root_name(key): visit}
+    return visit
+
+
+def _bind_one(key, visitor):
+    if key.isidentifier():
+        return {key: visitor}
+    if callable(visitor):
+        return {root_name(key): _when(key, visitor)}
+    return {root_name(key): {phase: _when(key, one) for phase, one in visitor.items()}}
 
 
 def bind(visitors):

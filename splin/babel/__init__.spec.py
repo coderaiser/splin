@@ -683,3 +683,21 @@ def _(t):
     expected = 'async def f():\n    pass\n'
     t.equal(result, expected)
     t.end()
+
+
+@test('babel: traverse of a template calls the exit visitor')
+def _(t):
+    seen = []
+    babel.traverse(babel.parse_expression('f(1)'), {'Call': {'exit': seen.append}})
+    result = len(seen)
+    t.equal(result, 1)
+    t.end()
+
+
+@test('babel: traverse takes a visitor with enter only')
+def _(t):
+    seen = []
+    babel.traverse(babel.parse('f(1)\n'), {'Call': {'enter': seen.append}})
+    result = len(seen)
+    t.equal(result, 1)
+    t.end()

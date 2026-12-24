@@ -49,6 +49,14 @@ class Index:
             found.extend(items[first:last])
         return sorted(found)
 
+    def events(self, start, enters, exits):
+        found = [(position, 1, 0, position, enters) for position in self.positions(start, enters)]
+        found += [
+            (self.ends[position], 0, -position, position, exits)
+            for position in self.positions(start, exits)
+        ]
+        return [event[3:] for event in sorted(found, key=lambda event: event[:3])]
+
     def path(self, table, start, position, paths):
         chain = []
         current = position

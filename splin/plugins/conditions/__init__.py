@@ -5,6 +5,7 @@ from splin.plugins.conditions import (
     apply_in,
     apply_match,
     apply_min_max,
+    convert_comparison_to_boolean,
     convert_equal_to_strict_equal,
     evaluate,
     merge_if_statements,
@@ -46,4 +47,5 @@ rules = {
     'apply-min-max': apply_min_max,
     'reverse-condition': reverse_condition,
     'evaluate': evaluate,
+    'convert-comparison-to-boolean': convert_comparison_to_boolean,
 }

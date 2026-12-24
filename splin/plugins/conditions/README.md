@@ -529,3 +529,23 @@ def f():
     g()
     h()
 ```
+
+## convert-comparison-to-boolean
+
+> Compute a comparison of two literals
+
+### ❌ Incorrect
+
+```py
+a = 2 < 3
+b = 'x' == 'y'
+c = 1.5 >= 1
+```
+
+### ✅ Correct
+
+```py
+a = True
+b = False
+c = True
+```

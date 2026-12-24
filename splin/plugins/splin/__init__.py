@@ -14,6 +14,7 @@ from splin.plugins.splin import (
     apply_insert_before,
     apply_plugin_order,
     apply_remove,
+    apply_report,
     apply_transform_with_options,
     apply_type_check,
     check_match,
@@ -80,4 +81,5 @@ rules = {
     'replace-test-message': replace_test_message,
     'shorten-path-get': shorten_path_get,
     'simplify-replace-template': simplify_replace_template,
+    'apply-report': apply_report,
 }

@@ -38,6 +38,7 @@ Rules for the code of splin.
 - ✅ [replace-test-message](#replace-test-message)
 - ✅ [shorten-path-get](#shorten-path-get)
 - ✅ [simplify-replace-template](#simplify-replace-template)
+- ✅ [apply-report](#apply-report);
 
 ## convert-report-to-function
 
@@ -850,4 +851,24 @@ is_name(node)
 from splin.types import isName
 
 isName(node)
+```
+
+## apply-report
+
+> `t.no_report()` takes no message
+
+### ❌ Incorrect
+
+```py
+t.no_report('a', 'Use b')
+t.no_report_after_transform('a', 'Use b')
+t.no_transform('a', 'Use b')
+```
+
+### ✅ Correct
+
+```py
+t.no_report('a')
+t.no_report_after_transform('a')
+t.no_transform('a')
 ```

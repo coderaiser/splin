@@ -15,6 +15,7 @@ from splin.plugins.conditions import (
     remove_constant,
     remove_duplicate_case,
     remove_empty,
+    remove_same_values_condition,
     remove_useless_else,
     remove_useless_operand,
     remove_zero,
@@ -48,4 +49,5 @@ rules = {
     'reverse-condition': reverse_condition,
     'evaluate': evaluate,
     'convert-comparison-to-boolean': convert_comparison_to_boolean,
+    'remove-same-values-condition': remove_same_values_condition,
 }

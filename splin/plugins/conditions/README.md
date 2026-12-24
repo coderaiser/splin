@@ -549,3 +549,45 @@ a = True
 b = False
 c = True
 ```
+
+## remove-same-values-condition
+
+> After `if a != b: return`, the test `a == b` is always true
+
+### ❌ Incorrect
+
+```py
+def f(a, b, items):
+    for x in items:
+        if x != a:
+            continue
+        c = 1
+        if x == a:
+            g()
+
+
+def k(a, b):
+    if a is not b:
+        return
+    h()
+    if a is b:
+        g()
+```
+
+### ✅ Correct
+
+```py
+def f(a, b, items):
+    for x in items:
+        if x != a:
+            continue
+        c = 1
+        g()
+
+
+def k(a, b):
+    if a is not b:
+        return
+    h()
+    g()
+```

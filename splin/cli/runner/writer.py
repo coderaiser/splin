@@ -1,6 +1,7 @@
 from splin import splin
 from splin.cli.runner.reader import read
 from splin.formatter import FileEvent
+from splin.runner import timed
 
 
 def _lint(path, context):
@@ -8,9 +9,15 @@ def _lint(path, context):
     if source is None:
         return None, places
     plugins, rules = context.select(path)
-    code, places = splin(
-        source, fix=context.fix, plugins=plugins, rules=rules, fix_count=context.fix_count
-    )
+    times = None if context.times is None else {}
+    with timed(times):
+        code, places = splin(
+            source, fix=context.fix, plugins=plugins, rules=rules, fix_count=context.fix_count
+        )
+    for name, seconds in (times or {}).items():
+        context.times[name] = context.times.get(name, 0) + seconds
+        if context.log:
+            context.log(f'splin:runner:{name} {path} {seconds * 1000:.3f}ms')
     if code != source:
         path.write_text(code)
         context.changed.append(path)

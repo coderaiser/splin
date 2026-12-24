@@ -16,6 +16,8 @@ class Context:
     changed: list = field(default_factory=list)
     errors_count: int = 0
     files_count: int = 0
+    times: dict | None = None
+    log: object = None
 
     def select(self, path):
         if self.config is None:

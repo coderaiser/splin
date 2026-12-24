@@ -258,3 +258,15 @@ def _(t):
     t.end()
 
 
+@test('cli: SPLIN_TIME prints the time of each rule')
+def _(t):
+    err = _spec([], env={'SPLIN_TIME': '1'})[2]
+    t.match(err, r'tapify/switch-expected-with-result: \d+\.\d{3}s')
+    t.end()
+
+
+@test('cli: DEBUG prints the time of each rule for each file')
+def _(t):
+    err = _spec([], env={'DEBUG': 'splin:runner:*'})[2]
+    t.match(err, r'splin:runner:tapify/switch-expected-with-result a\.spec\.py \d+\.\d{3}ms')
+    t.end()

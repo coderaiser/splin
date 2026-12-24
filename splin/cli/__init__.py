@@ -41,7 +41,8 @@ Options:
 Environment:
   SPLIN_FORMATTER     the name of the formatter
   SPLIN_FILES         more paths, comma-separated
-  SPLIN_TIME          print the time of the run
+  SPLIN_TIME          print the time of the run and of each rule
+  DEBUG               splin:runner prints the time of each rule for each file
   SPLIN_PROGRESS_BAR  0 turns the bar off
   SPLIN_FORMATTER_MEMORY_HEAP
                       1 adds the heap to the memory formatter (slow)
@@ -62,6 +63,14 @@ class Session:
 
     def fail(self, message):
         self.err.write(f'{message}\n' if self.args.raw else f'splin: {message}\n')
+
+    @property
+    def is_timed(self):
+        return os.environ.get('SPLIN_TIME', '0') != '0'
+
+    @property
+    def is_debug(self):
+        return 'splin:runner' in os.environ.get('DEBUG', '')
 
     @property
     def is_colored(self):
@@ -185,7 +194,14 @@ def _plugins(session):
 
 def _cache(session):
     args = session.args
-    enabled = not (args.no_cache or session.is_ci or args.rulesdir or args.transform)
+    enabled = not (
+        args.no_cache
+        or session.is_ci
+        or session.is_timed
+        or session.is_debug
+        or args.rulesdir
+        or args.transform
+    )
     plugins = [(plugin.name, sorted(plugin.rules)) for plugin in session.plugins]
     configs = None if session.project is None else session.project.configs
     key = options_key(__version__, plugins, configs)
@@ -203,6 +219,8 @@ def _run(session):
         session.formatter,
         session.out,
         cache,
+        times={} if session.is_timed or session.is_debug else None,
+        log=(lambda text: session.err.write(f'{text}\n')) if session.is_debug else None,
     )
     started = time.perf_counter()
     try:
@@ -213,7 +231,10 @@ def _run(session):
             session.out.write(text)
         return exit_codes.WAS_STOP
     cache.save()
-    if os.environ.get('SPLIN_TIME', '0') != '0':
+    if session.is_timed:
+        times = session.context.times
+        for name in sorted(times, key=times.get, reverse=True):
+            session.err.write(f'{name}: {times[name]:.3f}s\n')
         session.err.write(f'time: {time.perf_counter() - started:.3f}s\n')
     return None
 

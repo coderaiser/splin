@@ -125,7 +125,8 @@ Environment:
 |----------|---------|
 | `SPLIN_FORMATTER` | the name of the formatter |
 | `SPLIN_FILES` | more paths, comma-separated |
-| `SPLIN_TIME` | any value but `0` prints the time of the run |
+| `SPLIN_TIME` | any value but `0` prints the time of each rule and of the run |
+| `DEBUG` | `splin:runner` prints the time of each rule for each file |
 | `SPLIN_PROGRESS_BAR` | `0` turns the bar off |
 | `SPLIN_FORMATTER_MEMORY_HEAP` | `1` adds `heap used` and `heap total` to `memory`, it slows the run down |
 | `CI` | the default formatter is `stream`, and the cache is off |

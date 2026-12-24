@@ -617,3 +617,13 @@ def _(t):
     t.end()
 
 
+@test('runner: times holds the time of each rule')
+def _(t):
+    times = {}
+    plugin = _one(report=lambda: 'm', replace=lambda: {'foo(__a)': 'bar(__a)'})
+    with runner.timed(times):
+        splin('foo(1)\n', plugins=[plugin])
+    result = list(times)
+    expected = ['p/r']
+    t.deep_equal(result, expected)
+    t.end()

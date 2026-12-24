@@ -92,7 +92,7 @@ Put the config in `.splin.toml`, or in `[tool.splin]` of `pyproject.toml`. The d
 
 ```toml
 plugins = ["tapify", "splin", "remove_useless_comments", "remove_breakpoint", "remove_useless_continue", "imports", "arguments", "variables", "for_in", "declare_before_reference", "asyncio", "conditions", "returns", "remove_unreachable_code", "merge_duplicate_functions", "types", "classes", "errors", "dicts", "strings", "functions", "files", "literals", "transformers", "huggingface_hub", "fastapi", "django", "unittest", "datetime", "subprocess", "numpy", "torch", "pandas"]
-ignore = ["**/fixture/**"]
+ignore = ["**/fixture/**", "**/venv/**", "**/env/**", "**/node_modules/**", "**/build/**", "**/dist/**", "**/site-packages/**"]
 
 [rules]
 "tapify" = "off"
@@ -104,7 +104,7 @@ ignore = ["**/fixture/**"]
 "__init__.py" = { "imports/apply-all" = "on", "imports/remove-unused" = "off", "imports/remove-useless-alias" = "off" }
 ```
 
-`ignore` is a list of globs. A file that matches is not linted. A `**/` at the start also matches the root, as in putout. The default ignores the fixtures at any depth. Your list replaces it:
+`ignore` is a list of globs. A file that matches is not linted. A `**/` at the start also matches the root, as in putout. The default ignores the fixtures, virtual environments, dependencies and build output at any depth. Your list replaces it:
 
 ```toml
 ignore = ["**/fixture/**", "build/**"]

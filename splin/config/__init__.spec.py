@@ -256,3 +256,12 @@ def _(t):
     expected = ['remove-unused']
     t.deep_equal(result, expected)
     t.end()
+@test('config: the default ignores venv and node_modules')
+def _(t):
+    names = ['venv/a.py', 'x/env/a.py', 'node_modules/a.py', 'build/a.py', 'dist/a.py']
+    result = [is_ignored(DEFAULT, name) for name in [*names, 'lib/site-packages/a.py', 'src/a.py']]
+    expected = [True] * 6 + [False]
+    t.deep_equal(result, expected)
+    t.end()
+
+

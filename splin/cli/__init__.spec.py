@@ -208,3 +208,11 @@ def _(t):
     result = _run(['a.spec.py'], files)[0]
     t.equal(result, exit_codes.OK)
     t.end()
+@test('cli: venv is not linted')
+def _(t):
+    files = {'venv/a.spec.py': SOURCE}
+    result = _run(['--fix', '.'], files)[3]['venv/a.spec.py']
+    t.equal(result, SOURCE)
+    t.end()
+
+

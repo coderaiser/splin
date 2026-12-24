@@ -50,7 +50,15 @@ DEFAULT: dict[str, Any] = {
         'pandas',
         'type_checker',
     ],
-    'ignore': ['**/fixture/**'],
+    'ignore': [
+        '**/fixture/**',
+        '**/venv/**',
+        '**/env/**',
+        '**/node_modules/**',
+        '**/build/**',
+        '**/dist/**',
+        '**/site-packages/**',
+    ],
     'rules': {'tapify': 'off', 'splin': 'off', 'type-checker': 'off', 'imports/apply-all': 'off'},
     'match': {
         '*.spec.py': {'tapify': 'on'},

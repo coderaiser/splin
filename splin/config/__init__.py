@@ -8,8 +8,11 @@ from typing import Any
 __all__ = [
     'DEFAULT',
     'ConfigError',
+    'find_base',
     'is_ignored',
     'load',
+    'relative_to_base',
+    'rules_of',
     'select_plugins',
 ]
 
@@ -74,9 +77,14 @@ DEFAULT: dict[str, Any] = {
 BAD_PLUGINS = 'plugins and ignore must be lists of strings'
 BAD_TABLES = 'rules and match must be tables'
 BAD_MATCH = 'each entry of match must be a table'
+NAMES = ('.splin.toml', 'pyproject.toml')
 
 
 class ConfigError(Exception):
+    @classmethod
+    def unknown(cls, path, keys):
+        return cls(f'{path}: unknown key: {", ".join(keys)}')
+
     @classmethod
     def syntax(cls, path, error):
         return cls(f'{path}: {error}')
@@ -114,31 +122,104 @@ def is_ignored(config, filename):
     return any(_matches(Path(filename).as_posix(), glob) for glob in config['ignore'])
 
 
-def load(directory):
-    for name in ('.splin.toml', 'pyproject.toml'):
-        path = Path(directory) / name
+def _found(directory):
+    for name in NAMES:
+        path = directory / name
         section = _section(path) if path.is_file() else None
         if section is not None:
-            config = copy.deepcopy(DEFAULT)
-            for key, value in section.items():
-                config[key] = {**config[key], **value} if isinstance(value, dict) else value
-            return _validate(config)
-    return copy.deepcopy(DEFAULT)
+            return path, section
+    return None
+
+
+def _chain(directory):
+    start = Path(directory).resolve()
+    found = [_found(parent) for parent in [*reversed(start.parents), start]]
+    return [item for item in found if item]
+
+
+def find_base(directory):
+    chain = _chain(directory)
+    return chain[0][0].parent if chain else Path(directory).resolve()
+
+
+def _anchor(glob, prefix):
+    if not prefix or '/' not in glob or glob.startswith('**/'):
+        return glob
+    return f'{prefix}/{glob}'
+
+
+def _anchored(section, prefix):
+    if isinstance(section.get('ignore'), list):
+        ignore = [_anchor(glob, prefix) for glob in section['ignore']]
+        section = {**section, 'ignore': ignore}
+    if isinstance(section.get('match'), dict):
+        match = {_anchor(glob, prefix): table for glob, table in section['match'].items()}
+        section = {**section, 'match': match}
+    return section
+
+
+def _merge(config, path, section):
+    unknown = sorted(set(section) - set(DEFAULT))
+    if unknown:
+        raise ConfigError.unknown(path, unknown)
+    for key, value in section.items():
+        is_table = isinstance(value, dict) and isinstance(config[key], dict)
+        config[key] = {**config[key], **value} if is_table else value
+    return _validate(config)
+
+
+def load(directory):
+    config = copy.deepcopy(DEFAULT)
+    chain = _chain(directory)
+    for path, section in chain:
+        prefix = path.parent.relative_to(chain[0][0].parent).as_posix()
+        config = _merge(config, path, _anchored(section, '' if prefix == '.' else prefix))
+    return config
+
+
+def relative_to_base(filename, base):
+    path = Path(filename).resolve()
+    if path.is_relative_to(base):
+        return path.relative_to(base).as_posix()
+    return path.as_posix()
+
+
+def _state(value):
+    state, *rest = value if isinstance(value, list) else [value]
+    options = rest[0] if rest else {}
+    if isinstance(state, dict):
+        return 'on', state
+    return state, options
+
+
+def _tables(config, filename):
+    path = Path(filename)
+    return [
+        config['rules'],
+        *(
+            table
+            for glob, table in config['match'].items()
+            if fnmatch.fnmatch(path.as_posix(), glob) or fnmatch.fnmatch(path.name, glob)
+        ),
+    ]
+
+
+def rules_of(config, filename):
+    merged = {}
+    for table in _tables(config, filename):
+        for key, value in table.items():
+            state, options = _state(value)
+            previous = merged.get(key, ['on', {}])[1]
+            merged[key] = [state, {**previous, **options}]
+    return merged
 
 
 def _is_on(config, filename, plugin, rule):
-    tables = [config['rules']]
-    tables += [
-        table
-        for glob, table in config['match'].items()
-        if fnmatch.fnmatch(Path(filename).as_posix(), glob)
-        or fnmatch.fnmatch(Path(filename).name, glob)
-    ]
+    rules = rules_of(config, filename)
     state = True
     for key in (plugin, f'{plugin}/{rule}'):
-        for table in tables:
-            if key in table:
-                state = table[key] != 'off'
+        if key in rules:
+            state = rules[key][0] not in ('off', False)
     return state
 
 

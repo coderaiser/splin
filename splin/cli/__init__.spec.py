@@ -16,8 +16,8 @@ def _run(argv, files=None, env=None):
     return run(argv, files, env)
 
 
-def _spec(argv, **kwargs):
-    return _run([*argv, 'a.spec.py'], {'a.spec.py': SOURCE}, **kwargs)
+def _spec(argv, files=None, **kwargs):
+    return _run([*argv, 'a.spec.py'], {'a.spec.py': SOURCE, **(files or {})}, **kwargs)
 
 
 @test('cli: --help prints the usage')
@@ -208,11 +208,36 @@ def _(t):
     result = _run(['a.spec.py'], files)[0]
     t.equal(result, exit_codes.OK)
     t.end()
+
+
 @test('cli: venv is not linted')
 def _(t):
     files = {'venv/a.spec.py': SOURCE}
     result = _run(['--fix', '.'], files)[3]['venv/a.spec.py']
     t.equal(result, SOURCE)
+    t.end()
+
+
+@test('cli: an unknown key in the config gives INVALID_CONFIG')
+def _(t):
+    result = _spec([], files={'.splin.toml': 'plugin = ["x"]'})[0]
+    t.equal(result, exit_codes.INVALID_CONFIG)
+    t.end()
+
+
+@test('cli: a bad nested config gives INVALID_CONFIG')
+def _(t):
+    files = {'sub/a.py': 'x = 1\n', 'sub/.splin.toml': 'plugin = 1'}
+    result = _run(['sub/a.py'], files)[0]
+    t.equal(result, exit_codes.INVALID_CONFIG)
+    t.end()
+
+
+@test('cli: a bad nested config found while linting gives INVALID_CONFIG')
+def _(t):
+    files = {'sub/a.py': 'x = 1\n', 'sub/.splin.toml': 'rules = 1'}
+    result = _run(['--no-cache', 'sub/a.py'], files)[0]
+    t.equal(result, exit_codes.INVALID_CONFIG)
     t.end()
 
 

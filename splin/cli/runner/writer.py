@@ -1,6 +1,5 @@
 from splin import splin
 from splin.cli.runner.reader import read
-from splin.config import select_plugins
 from splin.formatter import FileEvent
 
 
@@ -8,12 +7,10 @@ def _lint(path, context):
     source, places = read(path)
     if source is None:
         return None, places
-    plugins = (
-        context.plugins
-        if context.config is None
-        else select_plugins(context.config, context.plugins, path)
+    plugins, rules = context.select(path)
+    code, places = splin(
+        source, fix=context.fix, plugins=plugins, rules=rules, fix_count=context.fix_count
     )
-    code, places = splin(source, fix=context.fix, plugins=plugins, fix_count=context.fix_count)
     if code != source:
         path.write_text(code)
         context.changed.append(path)

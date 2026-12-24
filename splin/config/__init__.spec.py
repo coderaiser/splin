@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 from tapify import test
 
-from splin.config import DEFAULT, ConfigError, is_ignored, load, select_plugins
+from splin.config import DEFAULT, ConfigError, is_ignored, load, rules_of, select_plugins
 
 
 def _load(files):
@@ -256,6 +256,52 @@ def _(t):
     expected = ['remove-unused']
     t.deep_equal(result, expected)
     t.end()
+
+
+def _nested(files, directory):
+    with tempfile.TemporaryDirectory() as root:
+        for name, text in files.items():
+            path = Path(root) / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        return load(Path(root) / directory)
+
+
+@test('config: load reads the config of a parent directory')
+def _(t):
+    expected = ['x']
+    result = _nested({'.splin.toml': 'plugins = ["x"]', 'a/b.py': ''}, 'a')['plugins']
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('config: load merges a nested config over the parent one')
+def _(t):
+    files = {
+        '.splin.toml': '[rules]\n"a" = "off"\n"b" = "off"',
+        'sub/.splin.toml': '[rules]\n"b" = "on"',
+    }
+    result = _nested(files, 'sub')['rules']
+    expected = {**DEFAULT['rules'], 'a': 'off', 'b': 'on'}
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('config: a path glob of a nested config is relative to its directory')
+def _(t):
+    files = {'.splin.toml': '', 'sub/.splin.toml': 'ignore = ["gen/*", "*.tmp.py"]'}
+    result = _nested(files, 'sub')['ignore']
+    expected = ['sub/gen/*', '*.tmp.py']
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('config: an unknown key gives ConfigError')
+def _(t):
+    t.match(_error({'.splin.toml': 'plugin = ["x"]'}), 'unknown key: plugin')
+    t.end()
+
+
 @test('config: the default ignores venv and node_modules')
 def _(t):
     names = ['venv/a.py', 'x/env/a.py', 'node_modules/a.py', 'build/a.py', 'dist/a.py']
@@ -265,3 +311,18 @@ def _(t):
     t.end()
 
 
+@test('config: rules_of keeps the options when a later table turns a rule on')
+def _(t):
+    config = {'rules': {'p/a': ['on', {'x': 1}]}, 'match': {'*.py': {'p/a': 'on'}}}
+    result = rules_of(config, 'a.py')
+    expected = {'p/a': ['on', {'x': 1}]}
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('config: a rule that is off in a list is dropped')
+def _(t):
+    result = _names({'rules': {'p/a': ['off', {}]}, 'match': {}}, 'x.py')
+    expected = ['b']
+    t.deep_equal(result, expected)
+    t.end()

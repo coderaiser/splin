@@ -13,8 +13,9 @@ from splin.cli.extra_rules import InvalidTransformError, rules_dir_plugin, trans
 from splin.cli.get_files import NoFilesError, get_files
 from splin.cli.git import stage, staged_files
 from splin.cli.parse_args import InvalidOptionError, parse_args
+from splin.cli.project import Project
 from splin.cli.runner import Context, run_files
-from splin.config import ConfigError, is_ignored, load
+from splin.config import ConfigError
 from splin.formatter import UnknownFormatterError, create_formatter
 
 HELP = """Usage: splin [options] [path]
@@ -53,7 +54,7 @@ class Session:
     out: Any
     err: Any
     create: Any = create_formatter
-    config: Any = None
+    project: Any = None
     formatter: Any = None
     files: list = field(default_factory=list)
     plugins: list = field(default_factory=list)
@@ -90,7 +91,8 @@ def _config(session):
     if session.args.no_config:
         return None
     try:
-        session.config = load(Path.cwd())
+        session.project = Project()
+        session.project.config_of(Path.cwd())
     except ConfigError as error:
         session.fail(str(error))
         return exit_codes.INVALID_CONFIG
@@ -138,35 +140,46 @@ def _files(session):
     except (subprocess.CalledProcessError, OSError) as error:
         session.fail(str(error))
         return exit_codes.CANNOT_LINT_STAGED
-    if session.config is not None:
-        files = [path for path in files if not is_ignored(session.config, path)]
+    if session.project is not None:
+        try:
+            files = [path for path in files if not session.project.is_ignored(path)]
+        except ConfigError as error:
+            session.fail(str(error))
+            return exit_codes.INVALID_CONFIG
     session.files = files
     if files:
         return None
     return exit_codes.OK
 
 
+def _import(name):
+    return importlib.import_module(f'splin.plugins.{name}')
+
+
 def _plugin_names(session):
-    names = [] if session.config is None else list(session.config['plugins'])
+    project = session.project
+    names = [] if project is None else project.plugin_names(session.files)
     return names + [name for name in session.args.plugins if name not in names]
 
 
 def _plugins(session):
     args = session.args
+    extra = []
     try:
-        session.plugins = [
-            importlib.import_module(f'splin.plugins.{name}') for name in _plugin_names(session)
-        ]
+        modules = {name: _import(name) for name in _plugin_names(session)}
         if args.rulesdir:
-            session.plugins.append(rules_dir_plugin(args.rulesdir))
+            extra.append(rules_dir_plugin(args.rulesdir))
         if args.transform:
-            session.plugins.append(transform_plugin(args.transform))
+            extra.append(transform_plugin(args.transform))
     except InvalidTransformError as error:
         session.fail(f'Invalid transform: {error}')
         return exit_codes.INVALID_OPTION
     except ImportError as error:
         session.fail(str(error))
         return exit_codes.CANNOT_LOAD_PROCESSOR
+    session.plugins = [*modules.values(), *extra]
+    if session.project is not None:
+        session.project.use(modules, [*args.plugins], extra)
     return None
 
 
@@ -174,7 +187,8 @@ def _cache(session):
     args = session.args
     enabled = not (args.no_cache or session.is_ci or args.rulesdir or args.transform)
     plugins = [(plugin.name, sorted(plugin.rules)) for plugin in session.plugins]
-    key = options_key(__version__, plugins, session.config)
+    configs = None if session.project is None else session.project.configs
+    key = options_key(__version__, plugins, configs)
     return FileCache(Path.cwd(), key, enabled=enabled, fresh=args.fresh)
 
 
@@ -185,7 +199,7 @@ def _run(session):
         args.fix,
         args.fix_count,
         session.plugins,
-        session.config,
+        None if session.project is None else session.project.lint_config,
         session.formatter,
         session.out,
         cache,

@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 
 from splin.cli.runner.writer import write
+from splin.config import rules_of, select_plugins
 
 
 @dataclass
@@ -15,6 +16,12 @@ class Context:
     changed: list = field(default_factory=list)
     errors_count: int = 0
     files_count: int = 0
+
+    def select(self, path):
+        if self.config is None:
+            return self.plugins, None
+        config, filename, plugins = self.config(path)
+        return select_plugins(config, plugins, filename), rules_of(config, filename)
 
 
 def run_files(files, context):

@@ -39,6 +39,7 @@ Rules for the code of splin.
 - ✅ [shorten-path-get](#shorten-path-get)
 - ✅ [simplify-replace-template](#simplify-replace-template)
 - ✅ [apply-report](#apply-report);
+- ✅ [check-declare](#check-declare);
 
 ## convert-report-to-function
 
@@ -871,4 +872,28 @@ t.no_transform('a', 'Use b')
 t.no_report('a')
 t.no_report_after_transform('a')
 t.no_transform('a')
+```
+
+## check-declare
+
+> The code of a declaration binds its name
+
+### ❌ Incorrect
+
+```py
+def declare():
+    return {
+        'is_hello': 'def is_hello(): pass',
+        'is_world': 'def is_hello(): pass',
+    }
+```
+
+### ✅ Correct
+
+```py
+def declare():
+    return {
+        'is_hello': 'def is_hello(): pass',
+        'is_world': 'def is_world(): pass',
+    }
 ```

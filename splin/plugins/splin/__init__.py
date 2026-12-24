@@ -17,6 +17,7 @@ from splin.plugins.splin import (
     apply_report,
     apply_transform_with_options,
     apply_type_check,
+    check_declare,
     check_match,
     check_replace_code,
     convert_include_to_traverse,
@@ -82,4 +83,5 @@ rules = {
     'shorten-path-get': shorten_path_get,
     'simplify-replace-template': simplify_replace_template,
     'apply-report': apply_report,
+    'check-declare': check_declare,
 }

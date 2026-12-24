@@ -191,3 +191,29 @@ if not isinstance(a, list):
 if not isinstance(a, dict):
     pass
 ```
+
+## remove-useless-conversion
+
+> A value that already has the type needs no conversion
+
+### ❌ Incorrect
+
+```py
+a = bool(x is None)
+b = str('a')
+c = int(1)
+d = list(list(x))
+if bool(x):
+    pass
+```
+
+### ✅ Correct
+
+```py
+a = x is None
+b = 'a'
+c = 1
+d = list(x)
+if x:
+    pass
+```

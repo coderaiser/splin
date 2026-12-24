@@ -1,7 +1,7 @@
 from splin import babel, operator
 from splin.operator.compare import get_template_values, root_name
 from splin.runner._place import Place, Position
-from splin.runner._traverser import accepted, message_of
+from splin.runner._traverser import accepted, exclusions, is_excluded, message_of
 
 
 def _apply(replacement, variables, path):
@@ -19,6 +19,7 @@ def _apply(replacement, variables, path):
 def replacer_visitors(rule, places, fix):
     given = {'options': rule.options}
     guards = rule.match(**accepted(rule.match, given))
+    exclude = exclusions(rule)
     visitors = []
     for template, replacement in rule.replace(
         **accepted(rule.replace, {'options': rule.options})
@@ -27,7 +28,7 @@ def replacer_visitors(rule, places, fix):
         def visit(path, template=template, replacement=replacement):
             one_line = not callable(replacement)
             variables = get_template_values(path.node, template, one_line=one_line)
-            if variables is None:
+            if variables is None or is_excluded(path, exclude):
                 return
             guard = guards.get(template)
             if guard and not guard(variables, path):

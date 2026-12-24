@@ -210,6 +210,23 @@ def _(t):
     t.end()
 
 
+@test('cli: the options of a rule in the config reach the rule')
+def _(t):
+    files = {
+        'a.py': 'foo(1)\n',
+        '.splin.toml': (
+            "plugins = []\n[rules]\n'rulesdir/no-foo' = ['on', {exclude = 'foo(__a)'}]\n"
+        ),
+        'rules/no_foo.py': (
+            "def report():\n    return 'no foo'\n\n\n"
+            "def replace():\n    return {'foo(__a)': 'bar(__a)'}\n"
+        ),
+    }
+    code = _run(['--rulesdir', 'rules', 'a.py'], files)[0]
+    t.equal(code, exit_codes.OK)
+    t.end()
+
+
 @test('cli: venv is not linted')
 def _(t):
     files = {'venv/a.spec.py': SOURCE}

@@ -529,6 +529,26 @@ def _one(**exports):
     return SimpleNamespace(name='p', rules={'r': rule})
 
 
+@test('runner: the exclude option is applied to a replacer')
+def _(t):
+    plugin = _one(report=lambda: 'm', replace=lambda: {'foo(__a)': 'bar(__a)'})
+    rules = {'p/r': ['on', {'exclude': 'foo(1)'}]}
+    result = splin('foo(1)\nfoo(2)\n', plugins=[plugin], rules=rules)[0]
+    expected = 'foo(1)\nbar(2)\n'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('runner: the exclude option is applied to a traverser')
+def _(t):
+    plugin = _one(report=lambda: 'm', traverse=lambda *, push: {'Call': push})
+    rules = {'p/r': ['on', {'exclude': ['Call']}]}
+    result = splin('foo(1)\n', plugins=[plugin], rules=rules)[1]
+    expected = []
+    t.deep_equal(result, expected)
+    t.end()
+
+
 @test('runner: a traverser has stores')
 def _(t):
     def traverse(*, store, list_store, upstore, uplist):

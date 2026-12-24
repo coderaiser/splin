@@ -107,7 +107,16 @@ ignore = ["**/fixture/**", "**/venv/**", "**/env/**", "**/node_modules/**", "**/
 `ignore` is a list of globs. A file that matches is not linted. A `**/` at the start also matches the root, as in putout. The default ignores the fixtures, virtual environments, dependencies and build output at any depth. Your list replaces it:
 
 ```toml
-ignore = ["**/fixture/**", "build/**"]
+ignore = ["**/fixture/**", "**/venv/**", "gen/**"]
+```
+
+splin reads the configs of all parent directories of a file. A nearer config wins, its tables merge with the parent ones. A glob with `/` is relative to the directory of its config. An unknown key is an error.
+
+The options of a rule can hold `exclude`: a node type or a template, or a list of them. A node that matches is not reported and not fixed:
+
+```toml
+[rules]
+"conditions/apply-in" = ["on", { exclude = "x == 1 or x == 2" }]
 ```
 
 Environment:

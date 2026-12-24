@@ -1,22 +1,14 @@
 import dataclasses
 
-from splin import babel, operator
-from splin.runner._traverser import traverser_visitors
-
-
-def _is_excluded(path, exclude):
-    return any(
-        babel.type_of(path.node) == key if key.isidentifier() else operator.compare(path.node, key)
-        for key in exclude
-    )
+from splin.runner._traverser import exclusions, is_excluded, traverser_visitors
 
 
 def includer_visitors(rule, places, fixers, fix):
-    exclude = rule.exclude() if rule.exclude else []
+    exclude = exclusions(rule)
 
     def traverse(*, push):
         def visit(path):
-            if _is_excluded(path, exclude):
+            if is_excluded(path, exclude):
                 return
             if rule.filter is None or rule.filter(path):
                 push(path)

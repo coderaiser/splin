@@ -51,3 +51,21 @@ c = {k: v}
 d = (x, y)
 e = [x for x in y if x]
 ```
+
+## remove-duplicate-elements
+
+> A set keeps one copy of each value
+
+### ❌ Incorrect
+
+```py
+a = {1, 2, 1}
+b = {'x', 'x', 'y'}
+```
+
+### ✅ Correct
+
+```py
+a = {1, 2}
+b = {'x', 'y'}
+```

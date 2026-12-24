@@ -8,6 +8,7 @@ LISTS = {
     'Import': 'names',
     'ImportFrom': 'names',
     'Parameters': 'params',
+    'Set': 'elements',
 }
 
 

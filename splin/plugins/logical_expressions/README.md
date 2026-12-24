@@ -41,3 +41,25 @@ if a and b:
 while a or b:
     f()
 ```
+
+## convert-bitwise-to-logical
+
+> A `not` operand of `|` or `&` in a condition shows a mistake
+
+### ❌ Incorrect
+
+```py
+if a | (not b):
+    f()
+if a & (not b):
+    f()
+```
+
+### ✅ Correct
+
+```py
+if a or not b:
+    f()
+if a and not b:
+    f()
+```

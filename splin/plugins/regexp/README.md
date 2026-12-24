@@ -111,3 +111,23 @@ import re
 
 x = re.compile('a+b')
 ```
+
+## remove-useless-escape
+
+> These characters need no escape
+
+### ❌ Incorrect
+
+```py
+import re
+
+x = re.compile(r'a\:b\/c')
+```
+
+### ✅ Correct
+
+```py
+import re
+
+x = re.compile(r'a:b/c')
+```

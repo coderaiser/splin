@@ -107,6 +107,7 @@ ignore = ["**/fixture/**", "**/venv/**", "**/env/**", "**/node_modules/**", "**/
 "tapify" = "off"
 "splin" = "off"
 "imports/apply-all" = "off"
+"types/apply-isinstance" = "off"
 
 [match]
 "*.spec.py" = { "tapify" = "on" }

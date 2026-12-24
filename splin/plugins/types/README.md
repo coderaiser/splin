@@ -161,3 +161,33 @@ def f(a: list[int], b: dict[str, Any], c: Callable) -> list[int]:
 
 x: set[int]
 ```
+
+## apply-isinstance
+
+> `isinstance()` also accepts a subclass, so the rule is off by default
+
+### ❌ Incorrect
+
+```py
+if type(a) == int:
+    pass
+if type(a) is str:
+    pass
+if type(a) != list:
+    pass
+if type(a) is not dict:
+    pass
+```
+
+### ✅ Correct
+
+```py
+if isinstance(a, int):
+    pass
+if isinstance(a, str):
+    pass
+if not isinstance(a, list):
+    pass
+if not isinstance(a, dict):
+    pass
+```

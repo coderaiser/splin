@@ -63,7 +63,13 @@ DEFAULT: dict[str, Any] = {
         '**/dist/**',
         '**/site-packages/**',
     ],
-    'rules': {'tapify': 'off', 'splin': 'off', 'type-checker': 'off', 'imports/apply-all': 'off'},
+    'rules': {
+        'tapify': 'off',
+        'splin': 'off',
+        'type-checker': 'off',
+        'imports/apply-all': 'off',
+        'types/apply-isinstance': 'off',
+    },
     'match': {
         '*.spec.py': {'tapify': 'on'},
         '__init__.py': {

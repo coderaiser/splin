@@ -55,6 +55,7 @@ DEFAULT: dict[str, Any] = {
         'logical_expressions',
         'assignment',
         'math',
+        'remove_print',
     ],
     'ignore': [
         '**/fixture/**',
@@ -71,6 +72,7 @@ DEFAULT: dict[str, Any] = {
         'type-checker': 'off',
         'imports/apply-all': 'off',
         'types/apply-isinstance': 'off',
+        'remove-print': 'off',
     },
     'match': {
         '*.spec.py': {'tapify': 'on'},

@@ -7,7 +7,7 @@ from splin.babel._index import index_of
 from splin.babel._path import walk
 from splin.babel._scope import get_binding, get_binding_path, rename
 from splin.babel._table import Apply, Table
-from splin.babel._template import template, variables_of
+from splin.babel._template import template, template_code, variables_of
 from splin.babel.types import (
     isAdd,
     isAddAssign,
@@ -128,6 +128,7 @@ __all__ = [
     'rename',
     'table_of',
     'template',
+    'template_code',
     'traverse',
     'type_of',
     'variables_of',

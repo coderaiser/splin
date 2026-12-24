@@ -119,3 +119,32 @@ def _(t):
     expected = []
     t.deep_equal(places, expected)
     t.end()
+
+
+def _replaced(to, source):
+    rule = SimpleNamespace(report=lambda: 'm', replace=lambda: {'f(__a)': to})
+    return splin(source, plugins=[SimpleNamespace(name='p', rules={'r': rule})])[0]
+
+
+@test('template: a quoted placeholder takes a string as it is')
+def _(t):
+    result = _replaced('g("__a")', 'f("hi")\n')
+    expected = 'g("hi")\n'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('template: a quoted placeholder keeps the quotes around a name')
+def _(t):
+    result = _replaced("g('__a')", 'f(x)\n')
+    expected = "g('x')\n"
+    t.equal(result, expected)
+    t.end()
+
+
+@test('template: a quoted word that is no variable stays')
+def _(t):
+    result = _replaced('g("__main__", __a)', 'f(x)\n')
+    expected = 'g("__main__", x)\n'
+    t.equal(result, expected)
+    t.end()

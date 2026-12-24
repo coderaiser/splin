@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from tapify import test
 
 from splin import babel, operator, splin
+from splin.operator import compare
 
 
 @test('operator: replace_with changes the code')
@@ -646,4 +647,75 @@ def _(t):
     found = []
     babel.traverse(babel.parse('def f():\n    await a\n'), {'FunctionDef': found.append})
     t.not_ok(operator.contains(found[0], ['await b']))
+    t.end()
+
+
+def _matches(cases):
+    return [compare(code, template) for template, code in cases]
+
+
+@test('operator: compare: __ matches any node')
+def _(t):
+    result = _matches([('foo(__)', 'foo(1)'), ('foo(__, __)', 'foo(1, 2)')])
+    expected = [True, True]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('operator: compare: a typed variable matches its node type only')
+def _(t):
+    cases = [
+        ('__identifier', 'x'),
+        ('__identifier', '1'),
+        ('__identifier', 'None'),
+        ('__bool', 'False'),
+        ('__bool', '1'),
+        ('__object', '{1: 2}'),
+        ('__dict', '1'),
+        ('__array', '[1]'),
+        ('__array', '1'),
+    ]
+    result = _matches(cases)
+    expected = [True, False, False, True, False, True, False, True, False]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('operator: compare: a string variable matches and links a string')
+def _(t):
+    cases = [
+        ('x = "__a"', 'x = "hi"'),
+        ('x = "__a"', 'x = y'),
+        ('f("__a", "__a")', "f('a', 'a')"),
+        ('f("__a", "__a")', "f('a', 'b')"),
+    ]
+    result = _matches(cases)
+    expected = [True, False, True, False]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('operator: compare: __args works in all lists')
+def _(t):
+    cases = [
+        ('[__args]', '[1, 2]'),
+        ('{__args}', '{1: 2}'),
+        ('{__args}', '{1, 2}'),
+        ('(__args)', '(1, 2)'),
+        ('def f(__args):\n    __body', 'def f(a, b=1):\n    pass'),
+        ('foo(__args__a, [__args__a])', 'foo(1, 2, [1, 2])'),
+        ('foo(__args__a, [__args__a])', 'foo(1, 2, [1, 3])'),
+        ('from m import __imports', 'from m import a, b as c'),
+    ]
+    result = _matches(cases)
+    expected = [True, True, True, True, True, True, False, True]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('operator: compare: a wildcard string matches any string')
+def _(t):
+    result = _matches([('f("__")', "f('a')"), ('f("__")', 'f(a)')])
+    expected = [True, False]
+    t.deep_equal(result, expected)
     t.end()

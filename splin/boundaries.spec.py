@@ -43,7 +43,7 @@ def _problems():
     return [*_places(path) for path in sources(specs=False)]
 
 
-@test('boundaries: every import follows the table of layers', timeout=30000)
+@test('boundaries: every import follows the table of layers', timeout=30_000)
 def _(t):
     result = _problems()
     expected = []

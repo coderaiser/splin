@@ -34,7 +34,7 @@ def _(t):
 
 @test('memory: format_size gives megabytes with two digits')
 def _(t):
-    result = format_size(65 * MEGABYTE + 300000)
+    result = format_size(65 * MEGABYTE + 300_000)
     expected = '65.29mb'
     t.equal(result, expected)
     t.end()

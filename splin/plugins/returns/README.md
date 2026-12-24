@@ -74,3 +74,25 @@ def f():
 def f():
     g()
 ```
+
+## convert-from-break
+
+> 'break' outside of a loop is a syntax error
+
+### ❌ Incorrect
+
+```py
+def f(a):
+    if a:
+        break
+    return False
+```
+
+### ✅ Correct
+
+```py
+def f(a):
+    if a:
+        return
+    return False
+```

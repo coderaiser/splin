@@ -1,5 +1,6 @@
 import io
 import os
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -84,7 +85,7 @@ def _(t):
 
 @test('flags: -f json prints a list')
 def _(t):
-    t.match(_spec(['-f', 'json'])[1], r'^\[\{"name": "a.spec.py"')
+    t.match(_spec(['-f', 'json'])[1], re.compile(r'^\[\{"name": "a.spec.py"'))
     t.end()
 
 

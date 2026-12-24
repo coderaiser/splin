@@ -1,5 +1,6 @@
 import io
 import os
+import re
 
 from tapify import test
 
@@ -95,14 +96,14 @@ def _(t):
         result = formatter.report(FileEvent('a.py', '', [], 0, 1, 0, 0))
     finally:
         os.environ.pop('SPLIN_FORMATTER_MEMORY_HEAP')
-    t.match(result, r'heap used: [\d.]+(b|kb|mb)\n')
+    t.match(result, re.compile(r'heap used: [\d.]+(b|kb|mb)\n'))
     t.end()
 
 
 @test('memory: report prints the info when there is no dump')
 def _(t):
     result = _formatter().report(FileEvent('a.py', '', [], 0, 1, 0, 0))
-    t.match(result, r'^\r\nheap used: 10mb\n')
+    t.match(result, re.compile(r'^\r\nheap used: 10mb\n'))
     t.end()
 
 
@@ -118,7 +119,7 @@ def _(t):
 def _(t):
     formatter = create_formatter(io.StringIO())
     result = formatter.report(FileEvent('a.py', '', [], 0, 1, 0, 0))
-    t.match(result, r'^\r\nrss: [\d.]+(b|kb|mb|gb)\n')
+    t.match(result, re.compile(r'^\r\nrss: [\d.]+(b|kb|mb|gb)\n'))
     t.end()
 
 

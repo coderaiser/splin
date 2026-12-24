@@ -46,7 +46,7 @@ def _(t):
 def _(t):
     code = 't.equal(expected, t.equal(expected, a))\n'
     result = splin(code, fix=True, plugins=[tapify_plugin], fix_count=4)
-    t.equal(
+    t.deep_equal(
         result,
         splin(code, fix=True, plugins=[tapify_plugin]),
     )

@@ -1,3 +1,5 @@
+import re
+
 from tapify import test
 
 from splin.formatter import FileEvent
@@ -12,13 +14,13 @@ LAST = FileEvent('b.py', '', [], 1, 2, 1, 1)
 
 @test('time: report prints the dump before the last file')
 def _(t):
-    t.match(create_formatter().report(FIRST), r'^a.py')
+    t.match(create_formatter().report(FIRST), re.compile(r'^a.py'))
     t.end()
 
 
 @test('time: report prints the time on the last file')
 def _(t):
-    t.match(create_formatter().report(CLEAN), r'^time: \d+\.\d{3}s\n$')
+    t.match(create_formatter().report(CLEAN), re.compile(r'^time: \d+\.\d{3}s\n$'))
     t.end()
 
 
@@ -33,5 +35,5 @@ def _(t):
 def _(t):
     formatter = create_formatter()
     formatter.report(FileEvent('a.py', '', [], 0, 2, 0, 0))
-    t.match(formatter.report(FileEvent('b.py', '', [], 1, 2, 0, 0)), r'^time: ')
+    t.match(formatter.report(FileEvent('b.py', '', [], 1, 2, 0, 0)), re.compile(r'^time: '))
     t.end()

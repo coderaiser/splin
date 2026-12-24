@@ -1,4 +1,5 @@
 import io
+import re
 import tempfile
 from pathlib import Path
 
@@ -9,6 +10,8 @@ from splin.cli import main
 from splin.cli._harness import run
 
 SOURCE = 't.equal(expected, a)\n'
+POSITION = re.compile(r'^a\.spec\.py:1:0')
+POSITION_AND_RULE = re.compile(r'^a\.spec\.py:1:0: .* \(tapify/switch-expected-with-result\)')
 FIXED = 't.equal(a, expected)\n'
 
 
@@ -28,7 +31,7 @@ def _(t):
 
 @test('cli: --version prints the version')
 def _(t):
-    t.match(_run(['-v'])[1], r'^v\d+\.\d+\.\d+')
+    t.match(_run(['-v'])[1], re.compile(r'^v\d+\.\d+\.\d+'))
     t.end()
 
 
@@ -56,7 +59,8 @@ def _(t):
 @test('cli: the stream formatter prints the position')
 def _(t):
     t.match(
-        _spec(['-f', 'stream'])[1], r'^a\.spec\.py:1:0: .* \(tapify/switch-expected-with-result\)'
+        _spec(['-f', 'stream'])[1],
+        POSITION_AND_RULE,
     )
     t.end()
 
@@ -75,13 +79,13 @@ def _(t):
 
 @test('cli: --format wins over SPLIN_FORMATTER')
 def _(t):
-    t.match(_spec(['-f', 'stream'], env={'SPLIN_FORMATTER': 'dump'})[1], r'^a\.spec\.py:1:0')
+    t.match(_spec(['-f', 'stream'], env={'SPLIN_FORMATTER': 'dump'})[1], POSITION)
     t.end()
 
 
 @test('cli: CI chooses the stream formatter')
 def _(t):
-    t.match(_spec([], env={'CI': '1'})[1], r'^a\.spec\.py:1:0')
+    t.match(_spec([], env={'CI': '1'})[1], POSITION)
     t.end()
 
 

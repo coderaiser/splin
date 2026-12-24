@@ -302,7 +302,7 @@ def _(t):
     expected = dict(os.environ)
     ProgressBarFormatter(io.StringIO(), columns=30).report(_events()[0])
     result = dict(os.environ)
-    t.equal(result, expected)
+    t.deep_equal(result, expected)
     t.end()
 
 

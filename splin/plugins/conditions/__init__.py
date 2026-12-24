@@ -16,6 +16,7 @@ from splin.plugins.conditions import (
     remove_useless_else,
     remove_useless_operand,
     remove_zero,
+    reverse_condition,
     simplify,
     simplify_ternary,
 )
@@ -42,4 +43,5 @@ rules = {
     'remove-duplicate-case': remove_duplicate_case,
     'remove-empty': remove_empty,
     'apply-min-max': apply_min_max,
+    'reverse-condition': reverse_condition,
 }

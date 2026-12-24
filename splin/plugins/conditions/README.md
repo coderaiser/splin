@@ -477,3 +477,25 @@ def f(a):
     y()
     z()
 ```
+
+## reverse-condition
+
+> Swap the branches of `if not x: ... else: ...`
+
+### ❌ Incorrect
+
+```py
+if not a:
+    f()
+else:
+    g()
+```
+
+### ✅ Correct
+
+```py
+if a:
+    g()
+else:
+    f()
+```

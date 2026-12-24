@@ -47,6 +47,7 @@ __all__ = [
     'scope_of',
     'set_literal_value',
     'syntax_error',
+    'syntax_message',
     'template_variables',
     'traverse',
     'uses_unbound',
@@ -197,9 +198,12 @@ def syntax_error(source):
     try:
         babel.parse(source)
     except babel.ParseError as error:
-        message = _DETAILS.sub('', error.message.removeprefix('parser error: '))
-        return f'{message} ({error.raw_line}:{error.raw_column})'
+        return f'{syntax_message(error)} ({error.raw_line}:{error.raw_column})'
     return None
+
+
+def syntax_message(error):
+    return _DETAILS.sub('', error.message.removeprefix('parser error: '))
 
 
 def template_variables(text):

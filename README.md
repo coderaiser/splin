@@ -81,7 +81,7 @@ splin --fix .
 | `7` | invalid option |
 | `8` | cannot load a plugin |
 | `12` | invalid config |
-| `13` | unhandled error, for example a syntax error |
+| `13` | unhandled error |
 | `14` | cannot read the staged files |
 
 The table of all codes is in `splin/exit_codes.py`.

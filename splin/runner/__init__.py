@@ -1,4 +1,4 @@
-from splin import babel, loader, traverser
+from splin import babel, loader, operator, traverser
 from splin.runner._declarator import declarator_visitors
 from splin.runner._includer import includer_visitors
 from splin.runner._place import Place, Position
@@ -51,7 +51,16 @@ def _fix_round(code, rules):
     return code
 
 
+def _parser_place(error):
+    message = operator.syntax_message(error)
+    return Place('parser', message, Position(error.raw_line, error.raw_column))
+
+
 def run(source, plugins, *, fix, fix_count, rules=None):
+    try:
+        babel.parse(source)
+    except babel.ParseError as error:
+        return source, [_parser_place(error)]
     loaded = [rule for rule in loader.load(plugins, rules) if rule.library in source]
     code = source
     places = _check(code, loaded)

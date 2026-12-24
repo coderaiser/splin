@@ -162,10 +162,18 @@ def _(t):
     t.end()
 
 
-@test('cli: a syntax error gives UNHANDLED')
+@test('cli: a syntax error is a place of the parser rule')
 def _(t):
-    result = _run(['a.py'], {'a.py': 'x = (\n'})[0]
-    t.equal(result, exit_codes.UNHANDLED)
+    code, out, _err, _files = _run(['-f', 'stream', 'a.py'], {'a.py': 'x = (\n'})
+    t.ok(code == exit_codes.PLACE and '(parser)' in out)
+    t.end()
+
+
+@test('cli: a syntax error does not stop the run')
+def _(t):
+    files = {'a.py': 'x = (\n', 'b.spec.py': SOURCE}
+    out = _run(['-f', 'stream', 'a.py', 'b.spec.py'], files)[1]
+    t.match(out, r'b\.spec\.py')
     t.end()
 
 

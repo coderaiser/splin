@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Any
 
 from splin import __version__, exit_codes
-from splin.babel import ParseError
 from splin.cli.cache import FileCache, options_key
 from splin.cli.extra_rules import InvalidTransformError, rules_dir_plugin, transform_plugin
 from splin.cli.get_files import NoFilesError, get_files
@@ -194,9 +193,6 @@ def _run(session):
     started = time.perf_counter()
     try:
         run_files([Path(path) for path in session.files], session.context)
-    except ParseError as error:
-        session.fail(str(error))
-        return exit_codes.UNHANDLED
     except KeyboardInterrupt:
         text = getattr(session.formatter, 'stop', lambda: None)()
         if text:

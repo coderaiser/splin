@@ -588,3 +588,12 @@ def _(t):
     t.end()
 
 
+@test('runner: a syntax error is a place of the parser rule')
+def _(t):
+    place = splin('x = (\n', plugins=[])[1][0]
+    result = (place.rule, place.position.line)
+    expected = ('parser', 2)
+    t.deep_equal(result, expected)
+    t.end()
+
+

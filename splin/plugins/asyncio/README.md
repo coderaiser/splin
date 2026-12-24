@@ -61,3 +61,25 @@ def f():
 async def f():
     await g()
 ```
+
+## remove-useless-await
+
+> A literal cannot be awaited
+
+### ❌ Incorrect
+
+```py
+async def f():
+    a = await 1
+    b = await None
+    c = await [1]
+```
+
+### ✅ Correct
+
+```py
+async def f():
+    a = 1
+    b = None
+    c = [1]
+```

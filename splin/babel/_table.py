@@ -16,7 +16,7 @@ class Table:
         self.module = module
         self.parsed = parsed
         self.changes = {}
-        self._resolved = {}
+        self._resolved = parsed.resolved if parsed else {}
         self.renamed = set()
         self.reads = {}
         self.cache = {}

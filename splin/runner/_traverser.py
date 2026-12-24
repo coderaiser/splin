@@ -1,3 +1,4 @@
+import functools
 import inspect
 
 from splin import babel, operator
@@ -5,8 +6,13 @@ from splin.runner._place import Place, Position
 from splin.runner._store import create_stores
 
 
+@functools.lru_cache(maxsize=4096)
+def _parameters(function):
+    return frozenset(inspect.signature(function).parameters)
+
+
 def accepted(function, options):
-    names = inspect.signature(function).parameters
+    names = _parameters(function)
     return {name: value for name, value in options.items() if name in names}
 
 

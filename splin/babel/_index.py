@@ -72,6 +72,7 @@ class Parsed:
     def __init__(self, module):
         self.module = module
         self.index = None
+        self.resolved = {}
 
 
 def index_of(table):

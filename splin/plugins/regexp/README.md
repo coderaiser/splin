@@ -69,3 +69,25 @@ if 'abc' in s:
     pass
 x = s.replace('a', 'b')
 ```
+
+## remove-duplicates-from-character-class
+
+> `[aab]` is `[ab]`
+
+### ❌ Incorrect
+
+```py
+import re
+
+x = re.findall('[aab]+', s)
+y = re.compile(r'[^xx]')
+```
+
+### ✅ Correct
+
+```py
+import re
+
+x = re.findall('[ab]+', s)
+y = re.compile(r'[^x]')
+```

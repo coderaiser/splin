@@ -1,6 +1,6 @@
 import argparse
 
-DEFAULT_FIX_COUNT = 4
+DEFAULT_FIX_COUNT = 10
 DEFAULT_PLUGINS = ''
 
 

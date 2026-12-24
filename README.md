@@ -61,7 +61,7 @@ splin --fix .
 | `-t`, `--transform` | none | apply one Replacer: `"from -> to"` |
 | `--rulesdir` | none | use more rules from a directory |
 | `--fix` | off | apply the fixes. With `--staged`, stage the changed files |
-| `--fix-count` | 4 | count of fix rounds |
+| `--fix-count` | 10 | count of fix rounds |
 | `--plugins` | none | more plugins, comma-separated |
 | `--fresh` | off | write a fresh cache |
 | `--no-cache` | off | turn off the cache |

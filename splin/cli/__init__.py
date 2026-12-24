@@ -29,7 +29,7 @@ Options:
   -t, --transform T   apply one Replacer: "from -> to"
       --rulesdir DIR  use more rules from a directory
       --fix           apply the fixes
-      --fix-count N   count of fix rounds (default: 4)
+      --fix-count N   count of fix rounds (default: 10)
       --plugins LIST  more plugins, comma-separated
       --fresh         write a fresh cache
       --no-cache      turn off the cache

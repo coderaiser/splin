@@ -15,10 +15,10 @@ def _(t):
     t.end()
 
 
-@test('parse_args: --fix-count is 4 by default')
+@test('parse_args: --fix-count is 10 by default')
 def _(t):
     result = parse_args([]).fix_count
-    t.equal(result, 4)
+    t.equal(result, 10)
     t.end()
 
 

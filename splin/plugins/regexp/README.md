@@ -45,3 +45,27 @@ import re
 if s.endswith('abc'):
     pass
 ```
+
+## remove-useless-regexp
+
+> A pattern with no special characters needs no `re`
+
+### ❌ Incorrect
+
+```py
+import re
+
+if re.search('abc', s):
+    pass
+x = re.sub('a', 'b', s)
+```
+
+### ✅ Correct
+
+```py
+import re
+
+if 'abc' in s:
+    pass
+x = s.replace('a', 'b')
+```

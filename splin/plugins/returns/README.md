@@ -96,3 +96,31 @@ def f(a):
         return
     return False
 ```
+
+## merge-with-next-sibling
+
+> A value under a bare `return` is never returned
+
+### ❌ Incorrect
+
+```py
+def f():
+    return
+    {'a': 1}
+
+
+def g(a):
+    return
+    a + 1
+```
+
+### ✅ Correct
+
+```py
+def f():
+    return {'a': 1}
+
+
+def g(a):
+    return a + 1
+```

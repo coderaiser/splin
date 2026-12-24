@@ -100,7 +100,7 @@ The table of all codes is in `splin/exit_codes.py`.
 Put the config in `.splin.toml`, or in `[tool.splin]` of `pyproject.toml`. The default turns `tapify` on for `*.spec.py`, and `imports/apply-all` on for `__init__.py`, where imports are re-exports:
 
 ```toml
-plugins = ["tapify", "splin", "remove_useless_comments", "remove_breakpoint", "remove_useless_continue", "imports", "arguments", "variables", "for_in", "declare_before_reference", "asyncio", "conditions", "returns", "remove_unreachable_code", "merge_duplicate_functions", "types", "classes", "errors", "dicts", "strings", "functions", "files", "literals", "transformers", "huggingface_hub", "fastapi", "django", "unittest", "datetime", "subprocess", "numpy", "torch", "pandas", "type_checker", "logical_expressions", "assignment"]
+plugins = ["tapify", "splin", "remove_useless_comments", "remove_breakpoint", "remove_useless_continue", "imports", "arguments", "variables", "for_in", "declare_before_reference", "asyncio", "conditions", "returns", "remove_unreachable_code", "merge_duplicate_functions", "types", "classes", "errors", "dicts", "strings", "functions", "files", "literals", "transformers", "huggingface_hub", "fastapi", "django", "unittest", "datetime", "subprocess", "numpy", "torch", "pandas", "type_checker", "logical_expressions", "assignment", "math"]
 ignore = ["**/fixture/**", "**/venv/**", "**/env/**", "**/node_modules/**", "**/build/**", "**/dist/**", "**/site-packages/**"]
 
 [rules]
@@ -179,6 +179,7 @@ Environment:
 - 🌱[pandas](https://github.com/coderaiser/splin/tree/master/splin/plugins/pandas#readme)
 - 🌱[logical-expressions](https://github.com/coderaiser/splin/tree/master/splin/plugins/logical_expressions#readme)
 - 🌱[assignment](https://github.com/coderaiser/splin/tree/master/splin/plugins/assignment#readme)
+- 🌱[math](https://github.com/coderaiser/splin/tree/master/splin/plugins/math#readme)
 
 Not default. Import it and pass it to `splin(source, plugins=[...])`:
 

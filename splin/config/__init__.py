@@ -54,6 +54,7 @@ DEFAULT: dict[str, Any] = {
         'type_checker',
         'logical_expressions',
         'assignment',
+        'math',
     ],
     'ignore': [
         '**/fixture/**',

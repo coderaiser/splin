@@ -108,6 +108,7 @@ def _(t):
         'type_checker',
         'logical_expressions',
         'assignment',
+        'math',
     ]
     result = DEFAULT['plugins']
     t.deep_equal(result, expected)

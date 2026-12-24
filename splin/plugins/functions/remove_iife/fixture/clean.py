@@ -1,0 +1,6 @@
+a = (lambda x: f(x, x))(value)
+b = (lambda x: x.f(x))(value)
+c = (lambda x=1: f(x))(2)
+d = (lambda: a + b)()
+e = (lambda *x: f(x))(1)
+g = (lambda x: f(x))(*value)

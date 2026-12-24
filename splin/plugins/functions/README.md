@@ -59,3 +59,23 @@ def f():
 def g():
     pass
 ```
+
+## remove-iife
+
+> `(lambda x: f(x))(value)` is `f(value)`
+
+### ❌ Incorrect
+
+```py
+a = (lambda: f())()
+b = (lambda x: f(x))(value)
+c = (lambda x, y: g.h(x, y))(1, 2)
+```
+
+### ✅ Correct
+
+```py
+a = f()
+b = f(value)
+c = g.h(1, 2)
+```

@@ -106,3 +106,21 @@ class A:
             c = set()
         return c
 ```
+
+## remove-duplicate
+
+> Python does not accept two parameters with one name
+
+### ❌ Incorrect
+
+```py
+def f(a, b, a):
+    pass
+```
+
+### ✅ Correct
+
+```py
+def f(a, b):
+    pass
+```

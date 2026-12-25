@@ -54,10 +54,18 @@ def _declaration(path):
     scope = scope_of(path)
     if not isFunctionDef(scope.node) or any(is_referenced(scope, name) for name in DYNAMIC):
         return None
+    if _is_dead(path, scope):
+        return None
     binding = get_binding(path, path.node.value)
     if not binding or binding.kind != 'var' or not binding.constant or binding.references != 1:
         return None
     return binding.path
+
+
+def _is_dead(path, scope):
+    targets = getattr(path.node, 'targets', [])
+    target = targets[0].target if len(targets) == 1 else None
+    return bool(target) and isName(target) and not is_referenced(scope, target.value)
 
 
 def isAssignedBefore(path):

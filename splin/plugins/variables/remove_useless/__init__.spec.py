@@ -44,3 +44,15 @@ def _(t):
 def _(t):
     t.no_transform('routes')
     t.end()
+
+
+@test('variables/remove-useless: no report: the target is not used')
+def _(t):
+    t.no_report_code('def a():\n    c = 1\n    d = c\n')
+    t.end()
+
+
+@test('variables/remove-useless: no transform: the value is used twice')
+def _(t):
+    t.no_transform_code('def a():\n    c = 1\n    d = c\n    print(c, d)\n')
+    t.end()

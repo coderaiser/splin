@@ -1,0 +1,1 @@
+isName(node, 'push')

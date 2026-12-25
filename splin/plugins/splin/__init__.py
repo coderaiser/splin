@@ -12,6 +12,7 @@ from splin.plugins.splin import (
     apply_fixture_name_to_message,
     apply_insert_after,
     apply_insert_before,
+    apply_name_to_is_identifier,
     apply_plugin_order,
     apply_remove,
     apply_report,
@@ -45,6 +46,7 @@ from splin.plugins.splin import (
 name = 'splin'
 
 rules = {
+    'apply-name-to-is-identifier': apply_name_to_is_identifier,
     'remove-useless-type-check-declaration': remove_useless_type_check_declaration,
     'convert-to-no-transform-code': convert_to_no_transform_code,
     'convert-replace-with-multiple': convert_replace_with_multiple,

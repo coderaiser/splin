@@ -41,6 +41,7 @@ Rules for the code of splin.
 - ✅ [apply-report](#apply-report);
 - ✅ [check-declare](#check-declare);
 - ✅ [declare-path-variable](#declare-path-variable);
+- ✅ [apply-name-to-is-identifier](#apply-name-to-is-identifier);
 
 ## convert-report-to-function
 
@@ -915,4 +916,19 @@ def match():
 ```py
 def match():
     return {'a = __a': lambda variables, path: path.parent}
+```
+
+## apply-name-to-is-identifier
+> Use `value=` in 'isName()'
+
+### ❌ Incorrect
+
+```py
+isName(node, 'push')
+```
+
+### ✅ Correct
+
+```py
+isName(node, value='push')
 ```

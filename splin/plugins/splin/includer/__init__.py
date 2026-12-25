@@ -1,12 +1,11 @@
+from functools import partial
+
 from splin import template
 from splin.operator import createTypeChecker
 from splin.plugins.splin._to_function import is_top_level
 from splin.types import isList
 
-ASSIGN = 'include = __a'
-RETURNS = 'def include():\n    return __a'
-RETURNS_LIST = 'def include():\n    return __a'
-RETURNS_ARRAY = 'def include():\n    return [__a]'
+NAMES = ('include', 'exclude')
 
 
 def report():
@@ -14,16 +13,22 @@ def report():
 
 
 def match():
-    return {ASSIGN: isArrayOrString, RETURNS: isString}
+    return {
+        **{f'{name} = __a': isArrayOrString for name in NAMES},
+        **{f'def {name}():\n    return __a': isString for name in NAMES},
+    }
 
 
 def replace():
-    return {ASSIGN: _wrap, RETURNS: RETURNS_ARRAY}
+    return {
+        **{f'{name} = __a': partial(_wrap, name) for name in NAMES},
+        **{f'def {name}():\n    return __a': f'def {name}():\n    return [__a]' for name in NAMES},
+    }
 
 
-def _wrap(variables, _path):
-    code = RETURNS_LIST if isList(variables['__a']) else RETURNS_ARRAY
-    return template(code, variables, statement=True)
+def _wrap(name, variables, _path):
+    value = '__a' if isList(variables['__a']) else '[__a]'
+    return template(f'def {name}():\n    return {value}', variables, statement=True)
 
 
 def isNested(_variables, path):

@@ -6,10 +6,15 @@ lazy from splin.formatter import FileEvent
 
 class JsonLinesFormatter:
     def report(self, event: FileEvent):
-        if not event.places:
-            return None
-        places = [dataclasses.asdict(place) for place in event.places]
-        return json.dumps({'name': event.name, 'places': places}) + '\n'
+        result = {
+            'name': event.name,
+            'places': [dataclasses.asdict(place) for place in event.places],
+            'index': event.index,
+            'count': event.count,
+            'filesCount': event.files_count,
+            'errorsCount': event.errors_count,
+        }
+        return json.dumps(result, separators=(',', ':'), ensure_ascii=False) + '\n'
 
 
 def create_formatter(**_):

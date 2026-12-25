@@ -22,10 +22,12 @@ def _rows(places, colors):
     positions = [f'{place.position.line}:{place.position.column}' for place in places]
     position_width = max(len(position) for position in positions)
     message_width = max(len(place.message) for place in places)
+    rule_width = max(len(place.rule) for place in places)
     return [
-        f'  {style(position.ljust(position_width), "gray", enabled=colors)}  '
+        f' {style(position.ljust(position_width), "gray", enabled=colors)}  '
         f'{style("error", "red", enabled=colors)}   '
-        f'{place.message.ljust(message_width)}  {style(place.rule, "gray", enabled=colors)}\n'
+        f'{place.message.ljust(message_width)}  '
+        f'{style(place.rule.ljust(rule_width), "gray", enabled=colors)} \n'
         for position, place in zip(positions, places, strict=True)
     ]
 

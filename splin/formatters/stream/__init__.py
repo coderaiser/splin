@@ -1,15 +1,3 @@
-lazy from splin.formatter import FileEvent
+from splin.formatters.dump import create_formatter
 
-
-class StreamFormatter:
-    def report(self, event: FileEvent):
-        lines = [
-            f'{event.name}:{place.position.line}:{place.position.column}: '
-            f'{place.message} ({place.rule})\n'
-            for place in event.places
-        ]
-        return ''.join(lines) or None
-
-
-def create_formatter(**_):
-    return StreamFormatter()
+__all__ = ['create_formatter']

@@ -14,12 +14,13 @@ LAST = FileEvent('b.py', '', [], 1, 2, 1, 1)
 
 @test('json_lines: report returns a line for a file with places')
 def _(t):
-    t.match(create_formatter().report(FIRST), re.compile(r'^\{"name": "a.py", "places": \['))
+    t.match(create_formatter().report(FIRST), re.compile(r'^\{"name":"a.py","places":\['))
     t.end()
 
 
-@test('json_lines: report returns nothing for a clean file')
+@test('json_lines: report returns a line for a clean file')
 def _(t):
-    create_formatter().report(CLEAN)
-    t.not_ok(create_formatter().report(CLEAN))
+    result = create_formatter().report(CLEAN)
+    expected = '{"name":"a.py","places":[],"index":0,"count":1,"filesCount":0,"errorsCount":0}\n'
+    t.equal(result, expected)
     t.end()

@@ -18,7 +18,7 @@ def _(t):
         False, 1, [], None, create_formatter(), out, FileCache('.', 'k', enabled=False, fresh=False)
     )
     write(Path('missing-file.py'), 0, 1, context)
-    t.match(out.getvalue(), r'missing-file\.py:1:1: .* \(system\)')
+    t.match(out.getvalue(), r'missing-file\.py\n 1:1  error   .*  system ')
     t.end()
 
 
@@ -36,7 +36,7 @@ def _cached(fix):
 
 @test('writer: write in check mode reports the places from the cache')
 def _(t):
-    t.match(_cached(False), r'a\.py:1:0: bad')
+    t.match(_cached(False), r'a\.py\n 1:0  error   bad')
     t.end()
 
 

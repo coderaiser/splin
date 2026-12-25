@@ -1,3 +1,5 @@
+import re
+
 from tapify import test
 
 from splin.formatter import FileEvent
@@ -15,13 +17,16 @@ def _(t):
     event = FileEvent('a.py', 'x\n', [PLACE], 0, 1, 1, 1)
     t.match(
         create_formatter().report(event),
-        r'\^\n\n✖ 1 error in 1 file\n  fixable with the `--fix` option\n$',
+        re.compile(
+            r'^\r100%\ra\.py:2:3\n  1 \| x\n> 2 \|\n    \| \^ bad \(p/r\)\n\n✖ 1 error in 1 file\n'
+        ),
     )
     t.end()
 
 
-@test('frame: report returns nothing for a clean file')
+@test('frame: report prints the percent for a clean file')
 def _(t):
-    create_formatter().report(CLEAN)
-    t.not_ok(create_formatter().report(CLEAN))
+    result = create_formatter().report(CLEAN)
+    expected = '\r100%\r'
+    t.equal(result, expected)
     t.end()

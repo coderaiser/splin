@@ -83,9 +83,9 @@ def _(t):
     t.end()
 
 
-@test('flags: -f json prints a list')
+@test('flags: -f json prints an object')
 def _(t):
-    t.match(_spec(['-f', 'json'])[1], re.compile(r'^\[\{"name": "a.spec.py"'))
+    t.match(_spec(['-f', 'json'])[1], re.compile(r'^\{\n    "errors": \['))
     t.end()
 
 
@@ -93,7 +93,7 @@ def _(t):
 def _(t):
     files = {'rules/swap_f.py': RULE, 'a.py': 'f(1)\n'}
     t.match(
-        run(['--rulesdir', 'rules', '-f', 'stream', 'a.py'], files)[1], r'use g \(rulesdir/swap-f\)'
+        run(['--rulesdir', 'rules', '-f', 'stream', 'a.py'], files)[1], r'use g  rulesdir/swap-f '
     )
     t.end()
 
@@ -114,11 +114,12 @@ def _(t):
         os.chdir(directory)
         Path('rules').mkdir()
         Path('rules/stop.py').write_text(LATE)
-        Path('a.py').write_text('f(1)\n')
-        Path('b.py').write_text('f(1)\n')
+        names = [f'{index:02}.py' for index in range(11)]
+        for name in names:
+            Path(name).write_text('f(1)\n')
         try:
             cli.main(
-                ['--rulesdir', 'rules', '-f', 'progress_bar', 'a.py', 'b.py'],
+                ['--rulesdir', 'rules', '-f', 'progress_bar', *names],
                 out=io.StringIO(),
                 err=err,
             )
@@ -133,8 +134,8 @@ def _(t):
     found = ('f(1)\n', [Place('p/r', 'bad', Position(1, 0))])
     files = {'a.py': 'f(1)\n', 'b.py': 'f(1)\n'}
     with mock.patch('splin.cli.runner.writer.splin', side_effect=[found, KeyboardInterrupt]):
-        out = run(['-f', 'progress_bar', 'a.py', 'b.py'], files)[1]
-    t.match(out, r'a\.py\n  1:0  error   bad')
+        out = run(['-f', 'progress', 'a.py', 'b.py'], files)[1]
+    t.match(out, r'a\.py\n 1:0  error   bad')
     t.end()
 
 
@@ -149,7 +150,7 @@ def _(t):
 @test('flags: --transform applies one Replacer')
 def _(t):
     out = run(['-t', 'f(__a) -> g(__a)', '-f', 'stream', 'a.py'], {'a.py': 'f(1)\n'})[1]
-    t.match(out, r'Transform \(transform/transform\)')
+    t.match(out, r'Transform  transform/transform ')
     t.end()
 
 
@@ -246,7 +247,7 @@ def _(t):
         cli.main(['a.spec.py', '-f', 'stream'], out=io.StringIO())
 
     out = _spec(['-f', 'stream'], setup=again)[1]
-    result = out.count('\n')
+    result = out.count('  error ')
     t.equal(result, 1)
     t.end()
 

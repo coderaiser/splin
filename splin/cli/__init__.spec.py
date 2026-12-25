@@ -1,17 +1,20 @@
 import io
+import os
 import re
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 from tapify import test
 
 from splin import exit_codes
 from splin.cli import main
 from splin.cli._harness import run
+from splin.formatter import create_formatter
 
 SOURCE = 't.equal(expected, a)\n'
-POSITION = re.compile(r'^a\.spec\.py:1:0')
-POSITION_AND_RULE = re.compile(r'^a\.spec\.py:1:0: .* \(tapify/switch-expected-with-result\)')
+POSITION = re.compile(r'^a\.spec\.py\n 1:0 ')
+POSITION_AND_RULE = re.compile(r'^a\.spec\.py\n 1:0 .* tapify/switch-expected-with-result \n')
 FIXED = 't.equal(a, expected)\n'
 
 
@@ -21,6 +24,20 @@ def _run(argv, files=None, env=None):
 
 def _spec(argv, files=None, **kwargs):
     return _run([*argv, 'a.spec.py'], {'a.spec.py': SOURCE, **(files or {})}, **kwargs)
+
+
+def _chosen(argv, env=None):
+    names = []
+
+    def create(name, **options):
+        names.append(name)
+        return create_formatter(name, **options)
+
+    with mock.patch.dict(os.environ, env or {}):
+        for name in {'CI', 'SPLIN_FORMATTER'} - set(env or {}):
+            os.environ.pop(name, None)
+        main(argv, out=io.StringIO(), err=io.StringIO(), create=create)
+    return names[0]
 
 
 @test('cli: --help prints the usage')
@@ -67,7 +84,9 @@ def _(t):
 
 @test('cli: the default formatter is progress_bar')
 def _(t):
-    t.match(_spec([])[2], r'100% \| 1 \| 1/1 \| a\.spec\.py')
+    result = _chosen([])
+    expected = 'progress_bar'
+    t.equal(result, expected)
     t.end()
 
 
@@ -85,13 +104,17 @@ def _(t):
 
 @test('cli: CI chooses the stream formatter')
 def _(t):
-    t.match(_spec([], env={'CI': '1'})[1], POSITION)
+    result = _chosen([], {'CI': '1'})
+    expected = 'stream'
+    t.equal(result, expected)
     t.end()
 
 
 @test('cli: --no-ci turns the CI rule off')
 def _(t):
-    t.match(_spec(['--no-ci'], env={'CI': '1'})[2], r'1/1')
+    result = _chosen(['--no-ci'], {'CI': '1'})
+    expected = 'progress_bar'
+    t.equal(result, expected)
     t.end()
 
 
@@ -139,7 +162,7 @@ def _(t):
 
 @test('cli: --plugins does not repeat a plugin of the config')
 def _(t):
-    result = _spec(['--plugins', 'tapify', '-f', 'stream'])[1].count('\n')
+    result = _spec(['--plugins', 'tapify', '-f', 'stream'])[1].count('  error ')
     t.equal(result, 1)
     t.end()
 
@@ -169,7 +192,7 @@ def _(t):
 @test('cli: a syntax error is a place of the parser rule')
 def _(t):
     code, out, _err, _files = _run(['-f', 'stream', 'a.py'], {'a.py': 'x = (\n'})
-    t.ok(code == exit_codes.PLACE and '(parser)' in out)
+    t.ok(code == exit_codes.PLACE and ' parser' in out)
     t.end()
 
 

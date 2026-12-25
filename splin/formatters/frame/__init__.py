@@ -1,15 +1,6 @@
-from splin.formatters.codeframe import frame
-from splin.formatters.dump import summary
-lazy from splin.formatter import FileEvent
-
-
-class FrameFormatter:
-    def __init__(self, colors=False):
-        self.colors = colors
-
-    def report(self, event: FileEvent):
-        return frame(event) + summary(event, self.colors) or None
+from splin.formatters.codeframe import create_formatter as create_codeframe
+from splin.formatters.progress import ProgressFormatter
 
 
 def create_formatter(colors=False, **_):
-    return FrameFormatter(colors)
+    return ProgressFormatter(create_codeframe(colors))

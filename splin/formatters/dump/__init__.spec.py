@@ -11,7 +11,7 @@ PLACE = Place('p/r', 'bad', Position(2, 3))
 def _(t):
     event = FileEvent('a.py', '', [PLACE], 0, 2, 1, 1)
     result = create_formatter().report(event)
-    expected = 'a.py\n  2:3  error   bad  p/r\n\n'
+    expected = 'a.py\n 2:3  error   bad  p/r \n\n'
     t.equal(result, expected)
     t.end()
 
@@ -51,7 +51,7 @@ def _(t):
     places = [Place('p/r', 'bad', Position(2, 3)), Place('p/s', 'worse', Position(10, 4))]
     event = FileEvent('a.py', '', places, 0, 2, 1, 2)
     result = create_formatter().report(event)
-    expected = 'a.py\n  2:3   error   bad    p/r\n  10:4  error   worse  p/s\n\n'
+    expected = 'a.py\n 2:3   error   bad    p/r \n 10:4  error   worse  p/s \n\n'
     t.equal(
         result,
         expected,

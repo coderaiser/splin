@@ -17,7 +17,7 @@ def _answer(text):
 
 @test('cli: --interactive takes the number of a formatter')
 def _(t):
-    t.match(_answer('2\n')[1], r'a\.spec\.py:1:0')
+    t.match(_answer('2\n')[1], r'a\.spec\.py\n 1:0 ')
     t.end()
 
 

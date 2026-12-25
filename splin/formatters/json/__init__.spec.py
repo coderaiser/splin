@@ -19,20 +19,21 @@ def _(t):
     t.end()
 
 
-@test('json: report returns a list on the last file')
+@test('json: report returns all errors on the last file')
 def _(t):
     formatter = create_formatter()
     formatter.report(FIRST)
     place = {'rule': 'p/r', 'message': 'bad', 'position': {'line': 2, 'column': 3}}
     result = json.loads(formatter.report(LAST))
-    expected = [{'name': 'a.py', 'places': [place]}]
+    error = {'name': 'a.py', 'source': FIRST.source, 'places': [place]}
+    expected = {'errors': [error], 'filesCount': 1, 'errorsCount': 1}
     t.deep_equal(result, expected)
     t.end()
 
 
-@test('json: report returns an empty list for a clean run')
+@test('json: report returns no errors for a clean run')
 def _(t):
-    result = create_formatter().report(CLEAN)
-    expected = '[]\n'
-    t.equal(result, expected)
+    result = json.loads(create_formatter().report(CLEAN))
+    expected = {'errors': [], 'filesCount': 0, 'errorsCount': 0}
+    t.deep_equal(result, expected)
     t.end()

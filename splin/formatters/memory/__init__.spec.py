@@ -72,7 +72,7 @@ def _(t):
     formatter.report(FIRST)
     result = formatter.report(LAST)
     expected = (
-        '\ra.py\n  2:3  error   bad  p/r\n\n'
+        '\ra.py\n 2:3  error   bad  p/r \n\n'
         '✖ 1 error in 1 file\n  fixable with the `--fix` option\n'
         '\nheap used: 10mb\nheap total: 20mb\nrss: 65mb\ntime: 00:00\n\n'
     )

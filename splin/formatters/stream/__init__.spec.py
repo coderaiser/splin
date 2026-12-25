@@ -7,11 +7,12 @@ from splin.runner import Place, Position
 PLACE = Place('p/r', 'bad', Position(2, 3))
 
 
-@test('stream: report prints a line for a place')
+@test('stream: report prints the places of a file')
 def _(t):
     event = FileEvent('a.py', '', [PLACE], 0, 1, 1, 1)
     result = create_formatter().report(event)
-    expected = 'a.py:2:3: bad (p/r)\n'
+    summary = '✖ 1 error in 1 file\n  fixable with the `--fix` option\n'
+    expected = f'a.py\n 2:3  error   bad  p/r \n\n{summary}'
     t.equal(result, expected)
     t.end()
 

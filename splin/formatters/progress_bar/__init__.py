@@ -13,6 +13,7 @@ OK = '👌'
 FRAME_SECONDS = 0.1
 BLUE = '#6fbdf1'
 BAR_SIZE = 40
+MIN_COUNT = 10
 MIN_BAR = 10
 MIN_NAME = 10
 MAX_BMP = 0xFFFF
@@ -124,7 +125,7 @@ class ProgressBarFormatter:
 
 
 def create_formatter(stream, colors=False, **_):
-    if os.environ.get('SPLIN_PROGRESS_BAR') == '0':
+    if os.environ.get('SPLIN_PROGRESS_BAR') == '0' or not _is_tty(stream):
         stream = io.StringIO()
     color = os.environ.get('SPLIN_PROGRESS_BAR_COLOR', BLUE)
-    return ProgressBarFormatter(stream, color, colors=colors)
+    return ProgressBarFormatter(stream, color, MIN_COUNT, colors=colors)

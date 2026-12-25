@@ -10,7 +10,7 @@ from splin.formatters.progress_bar import ProgressBarFormatter, create_formatter
 from splin.runner import Place, Position
 
 PLACE = Place('p/r', 'bad', Position(2, 3))
-DUMP = 'a.py\n  2:3  error   bad  p/r\n\n✖ 1 error in 1 file\n  fixable with the `--fix` option\n'
+DUMP = 'a.py\n 2:3  error   bad  p/r \n\n✖ 1 error in 1 file\n  fixable with the `--fix` option\n'
 
 
 class Tty(io.StringIO):
@@ -255,19 +255,45 @@ def _(t):
     stream = Tty()
     os.environ['SPLIN_PROGRESS_BAR_COLOR'] = 'green'
     try:
-        _run(create_formatter(stream=stream))
+        _many(create_formatter(stream=stream))
     finally:
         os.environ.pop('SPLIN_PROGRESS_BAR_COLOR')
     t.match(stream.getvalue(), r'\x1b\[32m█')
     t.end()
 
 
-@test('progress_bar: create_formatter draws on the stream')
+def _many(formatter):
+    return [formatter.report(FileEvent('a.py', '', [], index, 11, 0, 0)) for index in range(11)]
+
+
+@test('progress_bar: create_formatter draws on a terminal')
+def _(t):
+    stream = Tty()
+    os.environ.pop('SPLIN_PROGRESS_BAR', None)
+    _many(create_formatter(stream=stream))
+    t.match(stream.getvalue(), '100%')
+    t.end()
+
+
+@test('progress_bar: create_formatter draws nothing out of a terminal')
 def _(t):
     stream = io.StringIO()
     os.environ.pop('SPLIN_PROGRESS_BAR', None)
-    _run(create_formatter(stream=stream))
-    t.match(stream.getvalue(), '100%')
+    _many(create_formatter(stream=stream))
+    result = stream.getvalue()
+    expected = ''
+    t.equal(result, expected)
+    t.end()
+
+
+@test('progress_bar: create_formatter skips the bar for ten files')
+def _(t):
+    stream = Tty()
+    formatter = create_formatter(stream=stream)
+    formatter.report(FileEvent('a.py', '', [], 0, 10, 0, 0))
+    result = stream.getvalue()
+    expected = ''
+    t.equal(result, expected)
     t.end()
 
 
@@ -366,6 +392,6 @@ def _(t):
     formatter = ProgressBarFormatter(io.StringIO())
     formatter.report(_events()[0])
     result = formatter.stop()
-    expected = '\r' + 'a.py\n  2:3  error   bad  p/r\n\n'
+    expected = '\r' + 'a.py\n 2:3  error   bad  p/r \n\n'
     t.equal(result, expected)
     t.end()

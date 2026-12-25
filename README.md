@@ -199,14 +199,14 @@ The order is: `--format`, then `SPLIN_FORMATTER`, then the CI rule, then `progre
 
 | Name | Output |
 |------|--------|
-| `stream` | one line for each place, at once |
+| `stream` | as `dump`, each file at once |
 | `dump` | the places of each file, then a summary |
-| `progress_bar` | a bar on stderr, then `dump` |
-| `json` | one list at the end |
-| `json_lines` | one JSON object for each file with places |
-| `progress` | `.` or `x` for each file, then `dump` |
-| `codeframe` | the line of each place, with a caret |
-| `frame` | `codeframe`, then the summary |
+| `progress_bar` | a bar on stderr in a terminal, for more than 10 files, then `dump` |
+| `json` | `errors`, `filesCount` and `errorsCount` at the end |
+| `json_lines` | one JSON object for each file |
+| `progress` | the percent, then `dump` |
+| `codeframe` | the lines around each place, with a caret, then the summary |
+| `frame` | the percent, then `codeframe` |
 | `memory` | `progress_bar` with the rss, then `dump`, then the rss and the time |
 | `time` | `dump`, then the time of the run |
 

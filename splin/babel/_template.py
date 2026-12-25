@@ -61,6 +61,8 @@ def template(text, variables=None, *, statement=False):
             if isinstance(inner, cst.SimpleString):
                 return _code(value)
             return found[0] if value is None else f'{quote}{_code(value)}{quote}'
+        if name not in variables:
+            return found[0]
         value = variables[name]
         line = text[text.rfind('\n', 0, found.start()) + 1 : found.start()]
         if _is_block(value) and not line.strip():

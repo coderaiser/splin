@@ -701,3 +701,11 @@ def _(t):
     result = len(seen)
     t.equal(result, 1)
     t.end()
+
+
+@test('babel: template keeps a dunder name that is not a variable')
+def _(t):
+    result = babel.template_code(babel.template('[a.__dict__]'))
+    expected = '[a.__dict__]'
+    t.equal(result, expected)
+    t.end()

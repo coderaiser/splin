@@ -8,24 +8,33 @@ from splin.operator import (
     replace_with,
     scope_of,
 )
+from splin.types import isAttribute, isCall
 
 LIST = '[*__s[:__i], *__new, *__s[__i + 1 :]]'
 STEPS = 2
+FIRST = ord('a')
 
 
-def report():
+def report(path):
+    if isCall(path.node):
+        return "Use 'operator.replace_with_multiple()' instead of 'path.replace_with_multiple()'"
     return "Use 'replace_with_multiple()' to splice statements"
 
 
 def include():
-    return ['Assign']
+    return ['Assign', 'Call']
 
 
 def filter(path):
+    if isCall(path.node):
+        return _is_method(path)
     return bool(_found(path))
 
 
 def fix(path):
+    if isCall(path.node):
+        _to_operator(path)
+        return
     values, previous = _found(path)
     variables = {'__new': values['__new']}
     call = template('replace_with_multiple(path, __new)', variables, statement=True)
@@ -33,6 +42,22 @@ def fix(path):
     for line in previous:
         remove(block.get(f'body.{line}'))
     replace_with(path.parent, call)
+
+
+def _is_method(path):
+    func = path.node.func
+    return (
+        isAttribute(func)
+        and func.attr.value == 'replace_with_multiple'
+        and not compare(func.value, 'operator')
+    )
+
+
+def _to_operator(path):
+    args = [path.node.func.value, *(argument.value for argument in path.node.args)]
+    variables = {f'__{chr(FIRST + index)}': argument for index, argument in enumerate(args)}
+    text = ', '.join(variables)
+    replace_with(path, template(f'replace_with_multiple({text})', variables))
 
 
 def _spliced(node):

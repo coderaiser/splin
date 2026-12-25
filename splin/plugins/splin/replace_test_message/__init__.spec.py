@@ -62,3 +62,9 @@ def _(t):
 def _(t):
     t.no_transform('no_replace_test_message')
     t.end()
+
+
+@test('splin/replace-test-message: transform: addons')
+def _(t):
+    t.transform('addons')
+    t.end()

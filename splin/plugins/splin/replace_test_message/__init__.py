@@ -11,13 +11,20 @@ KINDS = (
     'transform with options',
     'no transform',
     'no transform with options',
+    'no report after transform',
 )
 CALLS = {
     't.report(__a, __b)': ('report', 'report'),
     't.report_with_options(__a, __b, __c)': ('report_with_options', 'report with options'),
     't.no_report(__a)': ('no_report', 'no report'),
+    't.no_report(__a, __b)': ('no_report', 'no report'),
+    't.no_report_after_transform(__a)': (
+        'no_report_after_transform',
+        'no report after transform',
+    ),
     't.no_report_with_options(__a, __b)': ('no_report_with_options', 'no report with options'),
     't.transform(__a)': ('transform', 'transform'),
+    't.transform(__a, __b)': ('transform', 'transform'),
     't.transform_with_options(__a, __b)': ('transform_with_options', 'transform with options'),
     't.no_transform(__a)': ('no_transform', 'no transform'),
     't.no_transform_with_options(__a, __b)': (

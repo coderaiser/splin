@@ -22,7 +22,7 @@ def _(t):
     t.end()
 
 
-@test('type-checker: add-missing-tuples: no report after transform')
+@test('type-checker: add-missing-tuples: no report after transform: function')
 def _(t):
     t.no_report_after_transform('function')
     t.end()

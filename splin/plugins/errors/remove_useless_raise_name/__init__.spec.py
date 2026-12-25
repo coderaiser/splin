@@ -16,7 +16,7 @@ def _(t):
     t.end()
 
 
-@test('errors/remove-useless-raise-name: no report after transform')
+@test('errors/remove-useless-raise-name: no report after transform: remove_useless_raise_name')
 def _(t):
     t.no_report_after_transform('remove_useless_raise_name')
     t.end()

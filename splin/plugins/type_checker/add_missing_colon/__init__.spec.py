@@ -28,7 +28,7 @@ def _(t):
     t.end()
 
 
-@test('type-checker: add-missing-colon: no report after transform')
+@test('type-checker: add-missing-colon: no report after transform: add_missing_colon_transform')
 def _(t):
     t.no_report_after_transform('add_missing_colon_transform')
     t.end()

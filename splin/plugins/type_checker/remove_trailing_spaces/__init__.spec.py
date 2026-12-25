@@ -22,7 +22,10 @@ def _(t):
     t.end()
 
 
-@test('type-checker: remove-trailing-spaces: no report after transform')
+@test(
+    'type-checker: remove-trailing-spaces: no report after transform: '
+    'remove_trailing_spaces_transform'
+)
 def _(t):
     t.no_report_after_transform('remove_trailing_spaces_transform')
     t.end()

@@ -40,7 +40,7 @@ def _(t):
     t.end()
 
 
-@test('type-checker: add-missing-arrow: no report after transform')
+@test('type-checker: add-missing-arrow: no report after transform: not')
 def _(t):
     t.no_report_after_transform('not')
     t.end()

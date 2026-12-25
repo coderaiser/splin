@@ -31,7 +31,7 @@ def _(t):
     t.end()
 
 
-@test('type-checker: remove-useless-arrow: no report after transform')
+@test('type-checker: remove-useless-arrow: no report after transform: comparison')
 def _(t):
     t.no_report_after_transform('comparison')
     t.end()

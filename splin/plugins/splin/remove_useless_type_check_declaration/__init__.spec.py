@@ -18,7 +18,10 @@ def _(t):
     t.end()
 
 
-@test('splin/remove-useless-type-check-declaration: no report after transform')
+@test(
+    'splin/remove-useless-type-check-declaration: no report after transform: '
+    'remove_useless_type_check_declaration'
+)
 def _(t):
     t.no_report_after_transform('remove_useless_type_check_declaration')
     t.end()

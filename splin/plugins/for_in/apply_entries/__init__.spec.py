@@ -16,7 +16,7 @@ def _(t):
     t.end()
 
 
-@test('for-in/apply-entries: no report after transform')
+@test('for-in/apply-entries: no report after transform: apply_entries')
 def _(t):
     t.no_report_after_transform('apply_entries')
     t.end()

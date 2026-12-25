@@ -16,7 +16,7 @@ def _(t):
     t.end()
 
 
-@test('errors/apply-not-implemented-error: no report after transform')
+@test('errors/apply-not-implemented-error: no report after transform: apply_not_implemented_error')
 def _(t):
     t.no_report_after_transform('apply_not_implemented_error')
     t.end()

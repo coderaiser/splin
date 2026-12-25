@@ -16,7 +16,7 @@ def _(t):
     t.end()
 
 
-@test('subprocess/apply-capture-output: no report after transform')
+@test('subprocess/apply-capture-output: no report after transform: apply_capture_output')
 def _(t):
     t.no_report_after_transform('apply_capture_output')
     t.end()

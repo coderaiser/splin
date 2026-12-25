@@ -16,7 +16,7 @@ def _(t):
     t.end()
 
 
-@test('functions/apply-cache: no report after transform')
+@test('functions/apply-cache: no report after transform: apply_cache')
 def _(t):
     t.no_report_after_transform('apply_cache')
     t.end()

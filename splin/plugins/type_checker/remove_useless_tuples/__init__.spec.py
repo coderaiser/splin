@@ -34,7 +34,7 @@ def _(t):
     t.end()
 
 
-@test('type-checker: remove-useless-tuples: no report after transform')
+@test('type-checker: remove-useless-tuples: no report after transform: remove_useless_tuples')
 def _(t):
     t.no_report_after_transform('remove_useless_tuples')
     t.end()

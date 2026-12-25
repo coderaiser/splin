@@ -16,7 +16,7 @@ def _(t):
     t.end()
 
 
-@test('conditions/remove-useless-operand: no report after transform')
+@test('conditions/remove-useless-operand: no report after transform: remove_useless_operand')
 def _(t):
     t.no_report_after_transform('remove_useless_operand')
     t.end()

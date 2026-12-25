@@ -22,7 +22,7 @@ def _(t):
     t.end()
 
 
-@test('type-checker: remove-useless-not: no report after transform')
+@test('type-checker: remove-useless-not: no report after transform: remove_useless_not_transform')
 def _(t):
     t.no_report_after_transform('remove_useless_not_transform')
     t.end()

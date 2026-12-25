@@ -16,7 +16,7 @@ def _(t):
     t.end()
 
 
-@test('datetime/apply-utc: no report after transform')
+@test('datetime/apply-utc: no report after transform: apply_utc')
 def _(t):
     t.no_report_after_transform('apply_utc')
     t.end()

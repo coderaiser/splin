@@ -28,7 +28,7 @@ def _(t):
     t.end()
 
 
-@test('type-checker: remove-useless-spaces: no report after transform')
+@test('type-checker: remove-useless-spaces: no report after transform: double')
 def _(t):
     t.no_report_after_transform('double')
     t.end()

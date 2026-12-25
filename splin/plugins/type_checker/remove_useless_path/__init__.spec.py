@@ -73,7 +73,7 @@ def _(t):
     t.end()
 
 
-@test('type-checker: remove-useless-path: no report after transform')
+@test('type-checker: remove-useless-path: no report after transform: private')
 def _(t):
     t.no_report_after_transform('private')
     t.end()

@@ -16,7 +16,7 @@ def _(t):
     t.end()
 
 
-@test('strings/remove-useless-f-string: no report after transform')
+@test('strings/remove-useless-f-string: no report after transform: remove_useless_f_string')
 def _(t):
     t.no_report_after_transform('remove_useless_f_string')
     t.end()

@@ -70,7 +70,7 @@ def _(t):
     t.end()
 
 
-@test('type-checker: apply: no report after transform')
+@test('type-checker: apply: no report after transform: conditions')
 def _(t):
     t.no_report_after_transform('conditions')
     t.end()

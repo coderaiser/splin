@@ -16,7 +16,7 @@ def _(t):
     t.end()
 
 
-@test('splin/convert-to-no-transform-code: no report after transform')
+@test('splin/convert-to-no-transform-code: no report after transform: convert_to_no_transform_code')
 def _(t):
     t.no_report_after_transform('convert_to_no_transform_code')
     t.end()

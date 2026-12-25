@@ -46,7 +46,7 @@ def _(t):
     t.end()
 
 
-@test('type-checker: reverse-comparison: no report after transform')
+@test('type-checker: reverse-comparison: no report after transform: reverse_comparison_transform')
 def _(t):
     t.no_report_after_transform('reverse_comparison_transform')
     t.end()

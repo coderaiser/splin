@@ -16,7 +16,7 @@ def _(t):
     t.end()
 
 
-@test('unittest/apply-assert-equal: no report after transform')
+@test('unittest/apply-assert-equal: no report after transform: apply_assert_equal')
 def _(t):
     t.no_report_after_transform('apply_assert_equal')
     t.end()

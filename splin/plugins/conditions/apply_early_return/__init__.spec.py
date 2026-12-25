@@ -16,7 +16,7 @@ def _(t):
     t.end()
 
 
-@test('conditions/apply-early-return: no report after transform')
+@test('conditions/apply-early-return: no report after transform: apply_early_return')
 def _(t):
     t.no_report_after_transform('apply_early_return')
     t.end()

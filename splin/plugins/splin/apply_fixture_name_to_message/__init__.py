@@ -5,12 +5,29 @@ from splin.types import isSimpleString
 
 CALLS = [
     't.report(__a, __b)',
+    't.report_with_options(__a, __b, __c)',
     't.no_report(__a)',
+    't.no_report(__a, __b)',
+    't.no_report_after_transform(__a)',
+    't.no_report_with_options(__a, __b)',
     't.transform(__a)',
+    't.transform(__a, __b)',
+    't.transform_with_options(__a, __b)',
     't.no_transform(__a)',
+    't.no_transform_with_options(__a, __b)',
+    't.compare_places(__a, __b)',
 ]
-FIXTURE = ['report', 'transform']
-NAMES = [*FIXTURE, 'no report', 'no transform']
+FIXTURE = ['report', 'transform', 'compare_places']
+NAMES = [
+    *FIXTURE,
+    'transform with options',
+    'report with options',
+    'no transform with options',
+    'no report after transform',
+    'no report with options',
+    'no report',
+    'no transform',
+]
 
 
 def report():

@@ -61,3 +61,12 @@ def _(t):
 def _(t):
     t.no_transform('no_apply_fixture_name_to_message')
     t.end()
+
+
+@test('splin/apply-fixture-name-to-message: transform: an operator with options')
+def _(t):
+    t.transform_code(
+        "@test('a: transform')\ndef _(t):\n    t.transform_with_options('x', {})\n    t.end()\n",
+        "@test('a: transform: x')\ndef _(t):\n    t.transform_with_options('x', {})\n    t.end()\n",
+    )
+    t.end()

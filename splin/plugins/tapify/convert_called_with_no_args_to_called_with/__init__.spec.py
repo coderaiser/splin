@@ -29,3 +29,9 @@ def _(t):
 def _(t):
     t.no_transform('no_with_args')
     t.end()
+
+
+@test('tapify/convert-called-with-no-args-to-called-with: transform: many')
+def _(t):
+    t.transform('many')
+    t.end()

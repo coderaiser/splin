@@ -26,3 +26,9 @@ def _(t):
 def _(t):
     t.no_transform('no_remove_useless_not_called_args')
     t.end()
+
+
+@test('tapify/remove-useless-not-called-args: transform: many')
+def _(t):
+    t.transform('many')
+    t.end()

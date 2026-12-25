@@ -26,3 +26,9 @@ def _(t):
 def _(t):
     t.no_transform('no_convert_ok_to_called_with')
     t.end()
+
+
+@test('tapify/convert-ok-to-called-with: transform: couple')
+def _(t):
+    t.transform('couple')
+    t.end()

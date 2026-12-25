@@ -1,0 +1,7 @@
+t.report('a')
+t.report('a', 'Use b', {'index': 1})
+t.no_report_with_options('a')
+t.no_report_with_options('a', 'Use b', {'index': 1})
+t.no_report('a', {'apply_equality': apply_equality})
+t.no_report('a', {'index': 1})
+t.no_report('a', f'Use {b}')

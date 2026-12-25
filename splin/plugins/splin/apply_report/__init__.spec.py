@@ -9,9 +9,10 @@ def _(t):
     t.report(
         'apply_report',
         [
-            "Remove the message from a 'no report' assertion",
-            "Remove the message from a 'no report' assertion",
-            "Remove the message from a 'no report' assertion",
+            "Use 't.no_report(__a)' instead of 't.no_report(__a, __b)'",
+            "Use 't.no_report_after_transform(__a)' "
+            "instead of 't.no_report_after_transform(__a, __b)'",
+            "Use 't.no_transform(__a)' instead of 't.no_transform(__a, __b)'",
         ],
     )
     t.end()
@@ -32,4 +33,16 @@ def _(t):
 @test('splin/apply-report: no transform: clean')
 def _(t):
     t.no_transform('clean')
+    t.end()
+
+
+@test('splin/apply-report: transform: operators')
+def _(t):
+    t.transform('operators')
+    t.end()
+
+
+@test('splin/apply-report: no report: kept')
+def _(t):
+    t.no_report('kept')
     t.end()

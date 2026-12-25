@@ -1,4 +1,5 @@
 from splin import template
+from splin.operator import createTypeChecker
 from splin.plugins.tapify._statements import (
     ends_with_callback,
     has_t_end_inside_with,
@@ -42,4 +43,13 @@ def _is_missing(variables, _path):
 
 def _transform(_variables, path):
     block = path.get('body')
-    block.node.body = [*block.node.body, template('t.end()', statement=True)]
+    kept = [statement for statement in block.node.body if not _is_pass(statement)]
+    block.node.body = [*kept, template('t.end()', statement=True)]
+
+
+_is_pass = createTypeChecker(
+    [
+        '-: -> !SimpleStatementLine',
+        '+: body.0 -> Pass',
+    ]
+)

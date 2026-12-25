@@ -23,6 +23,9 @@ def _(t):
     t.end()
 
 
+NO_EXTRACT = {'tapify/extract-result-from-assertion': ['off']}
+
+
 @test('splin: with no plugin there is no place')
 def _(t):
     expected = []
@@ -33,7 +36,7 @@ def _(t):
 
 @test('splin: fix mode changes the code')
 def _(t):
-    result = splin(SOURCE, fix=True, plugins=[tapify_plugin])[0]
+    result = splin(SOURCE, fix=True, plugins=[tapify_plugin], rules=NO_EXTRACT)[0]
     expected = 't.equal(a, expected)\nt.equal(f(1), expected)\n'
     t.equal(
         result,
@@ -45,10 +48,10 @@ def _(t):
 @test('splin: fix_count 4 is the same as the default')
 def _(t):
     code = 't.equal(expected, t.equal(expected, a))\n'
-    result = splin(code, fix=True, plugins=[tapify_plugin], fix_count=4)
+    result = splin(code, fix=True, plugins=[tapify_plugin], rules=NO_EXTRACT, fix_count=4)
     t.deep_equal(
         result,
-        splin(code, fix=True, plugins=[tapify_plugin]),
+        splin(code, fix=True, plugins=[tapify_plugin], rules=NO_EXTRACT),
     )
     t.end()
 
@@ -56,7 +59,7 @@ def _(t):
 @test('splin: the default makes more than one pass')
 def _(t):
     code = 't.equal(expected, t.equal(expected, a))\n'
-    result = splin(code, fix=True, plugins=[tapify_plugin])[0]
+    result = splin(code, fix=True, plugins=[tapify_plugin], rules=NO_EXTRACT)[0]
     expected = 't.equal(t.equal(a, expected), expected)\n'
     t.equal(
         result,
@@ -68,7 +71,7 @@ def _(t):
 @test('splin: fix_count 2 makes two passes')
 def _(t):
     code = 't.equal(expected, t.equal(expected, a))\n'
-    result = splin(code, fix=True, plugins=[tapify_plugin], fix_count=2)[0]
+    result = splin(code, fix=True, plugins=[tapify_plugin], rules=NO_EXTRACT, fix_count=2)[0]
     expected = 't.equal(t.equal(a, expected), expected)\n'
     t.equal(
         result,

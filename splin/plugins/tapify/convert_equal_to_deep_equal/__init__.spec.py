@@ -26,3 +26,15 @@ def _(t):
 def _(t):
     t.no_transform('no_convert_equal_to_deep_equal')
     t.end()
+
+
+@test('tapify/convert-equal-to-deep-equal: transform: names')
+def _(t):
+    t.transform('names')
+    t.end()
+
+
+@test('tapify/convert-equal-to-deep-equal: transform: dates')
+def _(t):
+    t.transform('dates')
+    t.end()

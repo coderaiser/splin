@@ -56,3 +56,15 @@ def _(t):
 def _(t):
     t.no_transform('no_add_args')
     t.end()
+
+
+@test('tapify/add-args: transform: operators')
+def _(t):
+    t.transform('operators')
+    t.end()
+
+
+@test('tapify/add-args: no transform: defined_operator')
+def _(t):
+    t.no_transform('defined_operator')
+    t.end()

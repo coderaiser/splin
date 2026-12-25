@@ -11,5 +11,6 @@ def replace():
         't.equal(__a, __b, "should equal")': 't.equal(__a, __b)',
         't.not_equal(__a, __b, "should not equal")': 't.not_equal(__a, __b)',
         't.deep_equal(__a, __b, "should deep equal")': 't.deep_equal(__a, __b)',
+        't.deep_equal(__a, __b, "should equal")': 't.deep_equal(__a, __b)',
         't.not_deep_equal(__a, __b, "should not deep equal")': 't.not_deep_equal(__a, __b)',
     }

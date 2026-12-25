@@ -1,3 +1,5 @@
-t.deep_equal(a, [1])
+expected = [1]
+t.deep_equal(a, expected)
 t.deep_equal({}, a, 'message')
-t.deep_equal(a, (1, 2))
+expected = (1, 2)
+t.deep_equal(a, expected)

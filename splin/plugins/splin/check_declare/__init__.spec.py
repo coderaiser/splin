@@ -25,3 +25,20 @@ def _(t):
 def _(t):
     t.no_transform('clean')
     t.end()
+
+
+@test('splin/check-declare: report: repeated')
+def _(t):
+    t.report(
+        'repeated',
+        [
+            "Identifier 'is_number' has already been declared",
+        ],
+    )
+    t.end()
+
+
+@test('splin/check-declare: no report: expressions')
+def _(t):
+    t.no_report('expressions')
+    t.end()

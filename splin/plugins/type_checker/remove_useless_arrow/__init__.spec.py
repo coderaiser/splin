@@ -41,3 +41,15 @@ def _(t):
 def _(t):
     t.transform('one_tuple')
     t.end()
+
+
+@test('type-checker: remove-useless-arrow: transform: infix')
+def _(t):
+    t.transform('infix')
+    t.end()
+
+
+@test('type_checker/remove-useless-arrow: no transform: negated')
+def _(t):
+    t.no_transform('negated')
+    t.end()

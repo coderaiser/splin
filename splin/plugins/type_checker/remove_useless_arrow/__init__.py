@@ -36,4 +36,8 @@ def _is_comparison(string):
 
 def _change(text, comparison):
     text = text.replace('-> ->', '->')
-    return text.removesuffix(' ->') if comparison else text
+    if not comparison:
+        return text
+    if '!' not in text:
+        text = text.replace(': -> ', ': ')
+    return text.removesuffix(' ->')

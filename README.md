@@ -70,11 +70,10 @@ splin --fix .
 | `--disable-all` | off | turn off the rules that report |
 | `--match` | none | move the rules of the config to `match` for a glob |
 | `-i`, `--interactive` | off | choose the formatter |
-| `--ruff-format` | off | run `ruff format` on the fixed files |
 | `--no-worker` | off | accepted, splin has no worker |
 | `--no-config` | off | do not read the config |
 | `--no-ci` | off | turn off the CI detection |
-| `--raw` | off | print the errors without the `splin:` prefix |
+| `--raw` | off | print the errors without the `🐊` prefix and color |
 
 | Code | Meaning |
 |------|---------|
@@ -193,6 +192,8 @@ Not default. Import it and pass it to `splin(source, plugins=[...])`:
 A name in `plugins` or `--plugins` is searched in this order: `splin.plugins`, the entry points of the group `splin.plugins`, the package `splin_plugin_<name>`, and the codemods of `~/.splin`. A codemod is `~/.splin/<name>.py` with one rule, or `~/.splin/<name>/__init__.py` with a plugin.
 
 ## Formatters
+
+After `--fix`, splin runs `ruff format` one time on the changed files, when the project has a ruff config and `ruff` is installed.
 
 The order is: `--format`, then `SPLIN_FORMATTER`, then the CI rule, then `progress_bar`. A dash maps to an underscore, so `progress-bar` works.
 

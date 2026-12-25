@@ -86,3 +86,32 @@ def _(t):
     expected = (True, True)
     t.deep_equal((args.no_config, args.no_ci), expected)
     t.end()
+
+
+def _error(argv):
+    try:
+        parse_args(argv)
+    except InvalidOptionError as error:
+        return str(error)
+
+
+@test('parse_args: an unknown flag suggests the closest one')
+def _(t):
+    result = _error(['--nope'])
+    expected = 'Invalid option `--nope`. Perhaps you meant `--ci`'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('parse_args: an unknown short flag has no suggestion')
+def _(t):
+    result = _error(['-z'])
+    expected = "Invalid option '-z'"
+    t.equal(result, expected)
+    t.end()
+
+
+@test('parse_args: a flag with a bad value is an invalid option')
+def _(t):
+    t.match(_error(['--fix-count', 'x']), 'invalid int value')
+    t.end()

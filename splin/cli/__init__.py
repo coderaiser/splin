@@ -1,4 +1,5 @@
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -14,47 +15,47 @@ from splin.cli.git import stage, staged_files
 from splin.cli.parse_args import InvalidOptionError, parse_args
 from splin.cli.plugins import load_plugin
 from splin.cli.project import Project
+from splin.cli.ruff import has_ruff_config
 from splin.cli.ruler import RulerError, is_ruler, match_rules, toggle
 from splin.cli.runner import Context, run_files
 from splin.config import ConfigError
-from splin.formatter import UnknownFormatterError, create_formatter
+from splin.formatter import UnknownFormatterError, create_formatter, style
 
 HELP = """Usage: splin [options] [path]
-
-Options:
-  -h, --help          print the help
-  -v, --version       print the version
-  -f, --format NAME   stream | dump | progress_bar | json | json_lines | progress
-                      | codeframe | frame | memory | time (default: progress_bar)
-  -s, --staged        add the staged files
-      --enable RULE   turn a rule on in the config
-      --disable RULE  turn a rule off in the config
-      --enable-all    turn on the rules that are off or report
-      --disable-all   turn off the rules that report
-      --match GLOB    move the rules of the config to match
-  -i, --interactive   choose the formatter
-      --ruff-format   run 'ruff format' on the fixed files
-  -t, --transform T   apply one Replacer: "from -> to"
-      --rulesdir DIR  use more rules from a directory
-      --fix           apply the fixes
-      --fix-count N   count of fix rounds (default: 10)
-      --plugins LIST  more plugins, comma-separated
-      --fresh         write a fresh cache
-      --no-cache      turn off the cache
-      --no-worker     lint in the main process
-      --no-config     do not read the config
-      --no-ci         turn off the CI detection
-      --raw           print the errors without decoration
-
-Environment:
-  SPLIN_FORMATTER     the name of the formatter
-  SPLIN_FILES         more paths, comma-separated
-  SPLIN_TIME          print the time of the run and of each rule
-  DEBUG               splin:runner prints the time of each rule for each file
-  SPLIN_PROGRESS_BAR  0 turns the bar off
-  SPLIN_FORMATTER_MEMORY_HEAP
-                      1 adds the heap to the memory formatter (slow)
+Options: 
+   -h, --help                  display this help and exit
+   -v, --version               output version information and exit
+   -f, --format [formatter]    use a specific output format, the default is: 'progress-bar' \
+locally and 'stream' on CI
+   -s, --staged                add staged files when in git repository
+   -i, --interactive           set lint options using interactive menu
+   --fix                       apply fixes of errors to code
+   --fix-count [count = 10]    count of fixes rounds
+   --rulesdir                  use additional rules from directory
+   --transform [replacer]      apply Replacer, for example 'foo(__a) -> bar(__a)', \
+read about Replacer https://git.io/JqcMn
+   --plugins [plugins]         a comma-separated list of plugins to use
+   --enable [rule]             enable the rule and save it to '.splin.toml' \
+walking up parent directories
+   --disable [rule]            disable the rule and save it to '.splin.toml' \
+walking up parent directories
+   --enable-all                enable all found rules and save them to '.splin.toml' \
+walking up parent directories
+   --disable-all               disable all found rules (set baseline) \
+and save them to '.splin.toml' walking up parent directories
+   --match [pattern]           read '.splin.toml' and convert 'rules' to 'match' \
+according to 'pattern'
+   --fresh                     generate a fresh cache
+   --no-config                 avoid reading '.splin.toml'
+   --no-ci                     disable the CI detection
+   --no-cache                  disable the cache
+   --no-worker                 disable worker thread
 """
+
+
+def write_error(err, message, *, raw):
+    colored = getattr(err, 'isatty', lambda: False)() and 'NO_COLOR' not in os.environ
+    err.write(f'{message}\n' if raw else style(f'🐊 {message}', 'red', enabled=colored) + '\n')
 
 
 @dataclass
@@ -70,7 +71,7 @@ class Session:
     context: Any = None
 
     def fail(self, message):
-        self.err.write(f'{message}\n' if self.args.raw else f'splin: {message}\n')
+        write_error(self.err, message, raw=self.args.raw)
 
     @property
     def is_timed(self):
@@ -294,10 +295,11 @@ def _toggle_all(session):
 
 def _ruff(session):
     changed = session.context.changed
-    if not (session.args.ruff_format and changed):
+    if not (changed and has_ruff_config(Path.cwd()) and shutil.which('ruff')):
         return None
     try:
-        subprocess.run(['ruff', 'format', *map(str, changed)], check=True, capture_output=True)
+        command = ['ruff', 'format', '--force-exclude', *map(str, changed)]
+        subprocess.run(command, check=True, capture_output=True)
     except (subprocess.CalledProcessError, OSError) as error:
         session.fail(str(error))
         return exit_codes.UNHANDLED
@@ -351,10 +353,11 @@ FORMATTERS = (
 
 def main(argv=None, out=None, err=None, create=create_formatter):
     err = err or sys.stderr
+    argv = sys.argv[1:] if argv is None else argv
     try:
-        args = parse_args(sys.argv[1:] if argv is None else argv)
+        args = parse_args(argv)
     except InvalidOptionError as error:
-        err.write(f'{error}\n')
+        write_error(err, str(error), raw='--raw' in argv)
         return exit_codes.INVALID_OPTION
     session = Session(args, out or sys.stdout, err, create)
     for step in STEPS:

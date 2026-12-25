@@ -71,7 +71,7 @@ def _(t):
 @test('flags: an error has a prefix without --raw')
 def _(t):
     result = _spec(['-f', 'nope'])[2]
-    expected = 'splin: Unknown formatter: nope\n'
+    expected = '🐊 Unknown formatter: nope\n'
     t.equal(result, expected)
     t.end()
 

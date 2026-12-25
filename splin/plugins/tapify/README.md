@@ -7,11 +7,17 @@ Rules for tapify test files.
 - ✅ [add-args](#add-args)
 - ✅ [add-t-end](#add-t-end)
 - ✅ [apply-assertions-order](#apply-assertions-order)
+- ✅ [convert-called-with-args](#convert-called-with-args)
+- ✅ [convert-called-with-no-args-to-called-with](#convert-called-with-no-args-to-called-with)
+- ✅ [convert-called-with-to-called-with-no-args](#convert-called-with-to-called-with-no-args)
 - ✅ [convert-deep-equal-to-equal](#convert-deep-equal-to-equal)
+- ✅ [convert-equal-to-called-once](#convert-equal-to-called-once)
 - ✅ [convert-equal-to-deep-equal](#convert-equal-to-deep-equal)
 - ✅ [convert-equal-to-not-ok](#convert-equal-to-not-ok)
 - ✅ [convert-equal-to-ok](#convert-equal-to-ok)
+- ✅ [convert-equals-to-equal](#convert-equals-to-equal)
 - ✅ [convert-match-regexp-to-string](#convert-match-regexp-to-string)
+- ✅ [convert-ok-to-called-with](#convert-ok-to-called-with)
 - ✅ [convert-ok-to-match](#convert-ok-to-match)
 - ✅ [convert-ok-to-not-ok](#convert-ok-to-not-ok)
 - ✅ [convert-ok-to-pass](#convert-ok-to-pass)
@@ -22,9 +28,12 @@ Rules for tapify test files.
 - ✅ [remove-only](#remove-only)
 - ✅ [remove-skip](#remove-skip)
 - ✅ [remove-useless-condition](#remove-useless-condition)
+- ✅ [remove-useless-not-called-args](#remove-useless-not-called-args)
 - ✅ [remove-useless-prefix](#remove-useless-prefix)
 - ✅ [remove-useless-t-end](#remove-useless-t-end)
+- ✅ [remove-useless-undefined](#remove-useless-undefined)
 - ✅ [switch-expected-with-result](#switch-expected-with-result)
+- ✅ [sync-with-name](#sync-with-name)
 
 ## Configuration
 
@@ -454,4 +463,171 @@ t.equal(expected, a, "message")
 ```py
 t.equal(a, expected)
 t.equal(a, expected, "message")
+```
+
+## convert-equals-to-equal
+> Use 't.equal()' instead of 't.equals()'
+
+### ❌ Incorrect
+
+```py
+def f(t):
+    t.equals(a, b)
+    t.equals(a, b, 'x')
+```
+
+### ✅ Correct
+
+```py
+def f(t):
+    t.equal(a, b)
+    t.equal(a, b, 'x')
+```
+
+## remove-useless-undefined
+> Avoid useless 'returns(None)'
+
+### ❌ Incorrect
+
+```py
+fn = stub().returns(None)
+```
+
+### ✅ Correct
+
+```py
+fn = stub()
+```
+
+## remove-useless-not-called-args
+> Remove useless 'not_called' args
+
+### ❌ Incorrect
+
+```py
+def f(t):
+    t.not_called(fn, [])
+    t.not_called(fn, [1])
+```
+
+### ✅ Correct
+
+```py
+def f(t):
+    t.not_called(fn)
+    t.not_called(fn)
+```
+
+## convert-equal-to-called-once
+> Use 't.called_once()' instead of 't.equal()'
+
+### ❌ Incorrect
+
+```py
+def f(t):
+    t.equal(fn.call_count, 1)
+    t.equal(fn.call_count, 1, 'x')
+```
+
+### ✅ Correct
+
+```py
+def f(t):
+    t.called_once(fn)
+    t.called_once(fn, 'x')
+```
+
+## convert-called-with-to-called-with-no-args
+> Use 't.called_with_no_args()' when arguments are absent
+
+### ❌ Incorrect
+
+```py
+def f(t):
+    t.called_with(fn)
+    t.called_with(fn, [])
+    t.called_with(fn, [], 'x')
+```
+
+### ✅ Correct
+
+```py
+def f(t):
+    t.called_with_no_args(fn)
+    t.called_with_no_args(fn)
+    t.called_with_no_args(fn, 'x')
+```
+
+## convert-called-with-no-args-to-called-with
+> Use 't.called_with()' when arguments are present
+
+### ❌ Incorrect
+
+```py
+def f(t):
+    t.called_with_no_args(fn, [1])
+    t.called_with_no_args(fn, [1], 'x')
+```
+
+### ✅ Correct
+
+```py
+def f(t):
+    t.called_with(fn, [1])
+    t.called_with(fn, [1], 'x')
+```
+
+## convert-ok-to-called-with
+> Use a stub operator instead of 't.ok()'
+
+### ❌ Incorrect
+
+```py
+def f(t):
+    t.ok(fn.called_with())
+    t.ok(fn.called_with(1), 'x')
+    t.not_ok(fn.called)
+```
+
+### ✅ Correct
+
+```py
+def f(t):
+    t.called_with_no_args(fn)
+    t.called_with(fn, [1], 'x')
+    t.not_called(fn)
+```
+
+## convert-called-with-args
+> Use a list as args to 'called_with()'
+
+### ❌ Incorrect
+
+```py
+def f(t):
+    t.called_with(fn, 1)
+    t.called_with(fn, 'a', 'x')
+```
+
+### ✅ Correct
+
+```py
+def f(t):
+    t.called_with(fn, [1])
+    t.called_with(fn, ['a'], 'x')
+```
+
+## sync-with-name
+> 'stub().with_name()' should be synced with the variable name
+
+### ❌ Incorrect
+
+```py
+fn = stub().with_name('other')
+```
+
+### ✅ Correct
+
+```py
+fn = stub().with_name('fn')
 ```

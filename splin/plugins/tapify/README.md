@@ -34,6 +34,10 @@ Rules for tapify test files.
 - ✅ [remove-useless-undefined](#remove-useless-undefined)
 - ✅ [switch-expected-with-result](#switch-expected-with-result)
 - ✅ [sync-with-name](#sync-with-name)
+- ✅ [apply-stub](#apply-stub)
+- ✅ [apply-with-name](#apply-with-name)
+- ✅ [extract-args-from-called-with](#extract-args-from-called-with)
+- ✅ [convert-equal-length-to-match-string](#convert-equal-length-to-match-string)
 
 ## Configuration
 
@@ -630,4 +634,71 @@ fn = stub().with_name('other')
 
 ```py
 fn = stub().with_name('fn')
+```
+
+## apply-stub
+> Use 'stub()' instead of creating a function
+
+### ❌ Incorrect
+
+```py
+def fn():
+    pass
+```
+
+### ✅ Correct
+
+```py
+fn = stub()
+```
+
+## apply-with-name
+> 'stub().with_name()' should be used
+
+### ❌ Incorrect
+
+```py
+a = stub()
+b = stub()
+t.called_before(a, b)
+```
+
+### ✅ Correct
+
+```py
+a = stub().with_name('a')
+b = stub().with_name('b')
+t.called_before(a, b)
+```
+
+## extract-args-from-called-with
+> Extract 'args' from 't.called_with()'
+
+### ❌ Incorrect
+
+```py
+t.called_with(fn, [{'a': 1}])
+```
+
+### ✅ Correct
+
+```py
+args = [{'a': 1}]
+t.called_with(fn, args)
+```
+
+## convert-equal-length-to-match-string
+> Use 't.match()' instead of 't.equal()'
+
+### ❌ Incorrect
+
+```py
+count = len(re.findall('a+', text))
+t.equal(count, 1)
+```
+
+### ✅ Correct
+
+```py
+t.match(text, re.compile('a+'))
 ```

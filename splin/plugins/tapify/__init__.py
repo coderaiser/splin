@@ -2,10 +2,13 @@ from splin.plugins.tapify import (
     add_args,
     add_t_end,
     apply_assertions_order,
+    apply_stub,
+    apply_with_name,
     convert_called_with_args,
     convert_called_with_no_args_to_called_with,
     convert_called_with_to_called_with_no_args,
     convert_deep_equal_to_equal,
+    convert_equal_length_to_match_string,
     convert_equal_to_called_once,
     convert_equal_to_deep_equal,
     convert_equal_to_not_ok,
@@ -17,6 +20,7 @@ from splin.plugins.tapify import (
     convert_ok_to_not_ok,
     convert_ok_to_pass,
     declare,
+    extract_args_from_called_with,
     extract_result_from_assertion,
     move_t_end_inside_with,
     remove_default_messages,
@@ -34,6 +38,10 @@ from splin.plugins.tapify import (
 name = 'tapify'
 
 rules = {
+    'convert-equal-length-to-match-string': convert_equal_length_to_match_string,
+    'extract-args-from-called-with': extract_args_from_called_with,
+    'apply-with-name': apply_with_name,
+    'apply-stub': apply_stub,
     'add-args': add_args,
     'add-t-end': add_t_end,
     'apply-assertions-order': apply_assertions_order,

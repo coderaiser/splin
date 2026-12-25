@@ -42,6 +42,7 @@ Rules for the code of splin.
 - ✅ [check-declare](#check-declare);
 - ✅ [declare-path-variable](#declare-path-variable);
 - ✅ [apply-name-to-is-identifier](#apply-name-to-is-identifier);
+- ✅ [apply-rename](#apply-rename);
 
 ## convert-report-to-function
 
@@ -931,4 +932,19 @@ isName(node, 'push')
 
 ```py
 isName(node, value='push')
+```
+
+## apply-rename
+> Use 'rename(path, old, new)' instead of 'path.scope.rename(old, new)'
+
+### ❌ Incorrect
+
+```py
+path.scope.rename('a', 'b')
+```
+
+### ✅ Correct
+
+```py
+rename(path, 'a', 'b')
 ```

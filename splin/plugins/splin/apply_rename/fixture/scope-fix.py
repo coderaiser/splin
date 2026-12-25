@@ -1,0 +1,1 @@
+rename(path, 'a', 'b')

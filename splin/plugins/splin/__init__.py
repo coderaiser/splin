@@ -15,6 +15,7 @@ from splin.plugins.splin import (
     apply_name_to_is_identifier,
     apply_plugin_order,
     apply_remove,
+    apply_rename,
     apply_report,
     apply_transform_with_options,
     apply_type_check,
@@ -46,6 +47,7 @@ from splin.plugins.splin import (
 name = 'splin'
 
 rules = {
+    'apply-rename': apply_rename,
     'apply-name-to-is-identifier': apply_name_to_is_identifier,
     'remove-useless-type-check-declaration': remove_useless_type_check_declaration,
     'convert-to-no-transform-code': convert_to_no_transform_code,

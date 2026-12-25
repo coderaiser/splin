@@ -709,3 +709,15 @@ def _(t):
     expected = '[a.__dict__]'
     t.equal(result, expected)
     t.end()
+
+
+@test('babel: path.scope.rename renames the binding')
+def _(t):
+    root = babel.parse('a = 1\nf(a)\n')
+    scopes = []
+    babel.traverse(root, {'Call': lambda path: scopes.append(path.scope)})
+    scopes[0].rename('a', 'b')
+    result = babel.generate(root)
+    expected = 'b = 1\nf(b)\n'
+    t.equal(result, expected)
+    t.end()

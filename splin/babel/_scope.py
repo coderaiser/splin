@@ -4,7 +4,7 @@ import libcst as cst
 import libcst.metadata as meta
 
 from splin.babel._draft import unwrap
-from splin.babel._path import walk
+from splin.babel._path import Scope, walk
 
 _WITH_BODY = (cst.FunctionDef, cst.ClassDef, cst.Lambda)
 
@@ -203,3 +203,10 @@ def rename(path, old, new):
         table.set_field(node, 'value', new)
     table.renamed.add(new)
     return True
+
+
+def _rename_in_scope(scope, old, new):
+    return rename(scope.path, old, new)
+
+
+Scope.rename = _rename_in_scope

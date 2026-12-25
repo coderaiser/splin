@@ -1,3 +1,11 @@
+2026.12.25, v1.1.1
+
+fix:
+- 04c65a6 splin: tapify: convert more arguments of the stub operators
+- 507bcc0 splin: splin: replace-test-message: check more operators
+- aef2996 splin: type-checker: remove-useless-arrow: remove an arrow before a selector in a comparison
+- f813557 splin: tapify: report and fix the same cases as plugin-tape
+
 2026.12.25, v1.1.0
 
 fix:

@@ -26,3 +26,9 @@ def _(t):
 def _(t):
     t.no_transform('bound')
     t.end()
+
+
+@test('splin: declare: transform: operators')
+def _(t):
+    t.transform('operators')
+    t.end()

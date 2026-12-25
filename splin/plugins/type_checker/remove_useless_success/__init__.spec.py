@@ -94,7 +94,7 @@ def _(t):
     t.end()
 
 
-@test('type-checker: remove-useless-success: no report after transform')
+@test('type-checker: remove-useless-success: no report after transform: type')
 def _(t):
     t.no_report_after_transform('type')
     t.end()
@@ -103,4 +103,10 @@ def _(t):
 @test('type-checker: remove-useless-success: transform: one_tuple')
 def _(t):
     t.transform('one_tuple')
+    t.end()
+
+
+@test('type-checker: remove-useless-success: no transform: two string checks')
+def _(t):
+    t.no_transform_code("createTypeChecker([('-: -> !A', '-: -> !B'), '+ -> +'])\n")
     t.end()

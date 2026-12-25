@@ -1,1 +1,1 @@
-createTypeChecker(['-: a -> +'])
+createTypeChecker([('-: a -> +',)])

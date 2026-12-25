@@ -52,7 +52,16 @@ def _(t):
     t.end()
 
 
-@test('type-checker: merge-tuples: no report after transform')
+@test('type-checker: merge-tuples: no report after transform: merge_tuples_transform')
 def _(t):
     t.no_report_after_transform('merge_tuples_transform')
+    t.end()
+
+
+@test('type-checker: merge-tuples: transform: bool')
+def _(t):
+    t.transform_code(
+        "createTypeChecker([('-: a -> !', bool)])\n",
+        "createTypeChecker([('-: a -> -',)])\n",
+    )
     t.end()

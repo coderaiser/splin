@@ -58,7 +58,34 @@ def _(t):
     t.end()
 
 
-@test('type-checker: apply-boolean-operator: no report after transform')
+@test('type-checker: apply-boolean-operator: no report after transform: not')
 def _(t):
     t.no_report_after_transform('not')
+    t.end()
+
+
+@test('type-checker: apply-boolean-operator: transform: a length that is not zero')
+def _(t):
+    t.transform_code(
+        "createTypeChecker([('-: node.body.length', '!=', 0)])\n",
+        "createTypeChecker([('-: node.body.length -> +',)])\n",
+    )
+    t.end()
+
+
+@test('type-checker: apply-boolean-operator: no transform: not a length')
+def _(t):
+    t.no_transform_code("createTypeChecker([('-: node.size', '!=', 0)])\n")
+    t.end()
+
+
+@test('type-checker: apply-boolean-operator: no transform: a length with an arrow')
+def _(t):
+    t.no_transform_code("createTypeChecker([('-: a.length ->', '!=', 0)])\n")
+    t.end()
+
+
+@test('type-checker: apply-boolean-operator: no transform: a length that is not one')
+def _(t):
+    t.no_transform_code("createTypeChecker([('-: a.length', '!=', 1)])\n")
     t.end()

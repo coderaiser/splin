@@ -1,1 +1,1 @@
-createTypeChecker(['+: parent -> Call'])
+createTypeChecker([('+: parent -> Call',)])

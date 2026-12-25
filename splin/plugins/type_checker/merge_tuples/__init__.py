@@ -17,7 +17,7 @@ def report(path):
 
 def fix(path):
     quote = path.node.elements[0].value.value[0]
-    replace_with(path, template(f'{quote}{_merged(path)}{quote}'))
+    replace_with(path, template(f'({quote}{_merged(path)}{quote},)'))
 
 
 def traverse(*, push):
@@ -35,10 +35,12 @@ def _merged(rule):
     check = rule.node.elements[1].value
     text = text_of(rule.get('elements.0.value'))
     parsed = parse_dsl(text) if text else None
-    if not parsed or not isName(check) or not check.value.startswith('is'):
-        return None
-    name = check.value.removeprefix('is')
-    if not is_type_exists(name):
+    if not parsed or not isName(check):
         return None
     sign, selector, negation = parsed
+    if check.value == 'bool':
+        return format_dsl(sign, selector, '-' if negation else '+')
+    name = check.value.removeprefix('is')
+    if name == check.value or not is_type_exists(name):
+        return None
     return format_dsl(sign, selector, f'{negation or ""}{name}')

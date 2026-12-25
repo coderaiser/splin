@@ -8,7 +8,7 @@ from splin.plugins.type_checker._dsl import (
     text_of,
     traverse_checkers,
 )
-from splin.types import isTuple
+from splin.types import isSimpleString, isTuple
 
 _SHORTEST = 2
 
@@ -69,7 +69,7 @@ def _inverted(rule):
     if is_tuple_of(rule, 3):
         return f'+{text[1:]}' if text_of(rule.get('elements.1.value')) in _INVERT else None
     if is_tuple_of(rule, 2):
-        return _inverted_function(text)
+        return None if isSimpleString(rule.node.elements[1].value) else _inverted_function(text)
     return _inverted_target(text)
 
 

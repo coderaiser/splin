@@ -1,1 +1,1 @@
-createTypeChecker(['-: node.a -> -'])
+createTypeChecker([('-: node.a -> -',)])

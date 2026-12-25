@@ -1,3 +1,24 @@
+2026.12.25, v1.1.0
+
+fix:
+- 9e7756f splin: splin: declare: add the operators and types of splin
+- 4729944 splin: splin: convert-replace-with-multiple: convert a path method
+- cd5f8a9 splin: splin: includer: check exclude as well
+- 10d01b5 splin: splin: check-declare: report a name that is declared twice
+- f716ac0 splin: splin: apply-report: check the calls of the test runner
+- 12f18e4 splin: type-checker: rewrite tuples as putout does
+- 3176dea splin: apply-fixture-name-to-message: check all operators of the test runner
+- 88c4a0f splin: babel: template: keep a dunder name that is not a variable
+- 9c9c96c splin: variables: remove-useless: skip a target that is not used
+
+feature:
+- e1ae6bd splin: babel: add path.scope.rename and the apply-rename rule
+- 65d90a0 splin: tapify: add apply-stub, apply-with-name, extract-args-from-called-with and convert-equal-length-to-match-string
+- d657511 splin: splin: add apply-name-to-is-identifier
+- d2bb3a9 splin: tapify: add nine rules of plugin-tape
+- 3b44dd0 splin: formatters: print the output of putout
+- fb00743 splin: cli: help, flags and errors as in putout
+
 2026.12.24, v1.0.0
 
 fix:
